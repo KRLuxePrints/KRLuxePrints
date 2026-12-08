@@ -356,14 +356,14 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #16302a;disp
         </div>
         <div class="plan pick">
           <div class="tt"><h3>Online store</h3><span class="badge">Most popular</span></div>
-          <div class="price">$5,500</div>
+          <div class="price">$10,000</div>
           <p class="muted">For brands selling products online, built to convert.</p>
           <ul><li>Custom storefront design</li><li>Up to 50 products loaded and organised</li><li>Checkout, payments, shipping and taxes</li><li>Reviews, email capture, abandoned-cart email</li><li>Live in about 4 weeks</li></ul>
           <a class="btn go" href="#quote" data-plan="Online store">Choose Online store</a>
         </div>
         <div class="plan">
           <div class="tt"><h3>Custom build</h3></div>
-          <div class="price">$9,500<small> and up</small></div>
+          <div class="price">$18,000<small> and up</small></div>
           <p class="muted">For larger catalogs and features no template offers.</p>
           <ul><li>Unlimited pages and a full design system</li><li>Subscriptions, wholesale, bundles or memberships</li><li>Custom integrations and product filtering</li><li>Migration from your current site</li><li>Live in about 6 weeks</li></ul>
           <a class="btn" href="#quote" data-plan="Custom build">Choose Custom build</a>
@@ -565,14 +565,14 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #16302a;disp
     $("pages-o").textContent = pages; $("prods-o").textContent = prods;
     const chosen = FEATS.filter((f) => $(f.id).checked);
     const parts = [
-      { l: store ? "Store design and setup" : "Design and build", v: (store ? 3800 : 1500) + Math.min(pages, incl) * 200 },
+      { l: store ? "Store design and setup" : "Design and build", v: (store ? 8800 : 1900) + Math.min(pages, incl) * 200 },
       { l: "Extra pages", v: Math.max(0, pages - incl) * 250 },
       { l: "Products over 50", v: Math.max(0, prods - 50) * 8 },
       { l: "Features", v: chosen.reduce((s, f) => s + f.cost, 0) }
     ];
     const total = parts.reduce((s, p) => s + p.v, 0), max = Math.max(...parts.map((p) => p.v), 1);
     const weeks = Math.min(10, Math.ceil((store ? 4 : 2) + Math.floor(pages / 10) + Math.floor(prods / 200) + chosen.reduce((s, f) => s + f.wk, 0) / 2));
-    const tier = total >= 9500 || chosen.some((f) => f.id === "f-whole" || f.id === "f-sub") ? "Custom build" : store ? "Online store" : "Launch site";
+    const tier = total >= 18000 || chosen.some((f) => f.id === "f-whole" || f.id === "f-sub") ? "Custom build" : store ? "Online store" : "Launch site";
     $("total").textContent = money(total); $("tier").textContent = tier; $("weeks").textContent = weeks + " weeks";
     $("lines").innerHTML = parts.map((p) => `<div class="line"><span>${esc(p.l)}</span><div class="bar"><i style="width:${(p.v / max) * 100}%"></i></div><b>${money(p.v)}</b></div>`).join("");
     est = { tier, total, pages, prods, feats: chosen.map((f) => f.label) };
