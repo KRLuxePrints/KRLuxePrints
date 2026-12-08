@@ -349,7 +349,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #16302a;disp
       <div class="plans">
         <div class="plan">
           <div class="tt"><h3>Launch site</h3></div>
-          <div class="price">$2,500</div>
+          <div class="price">$4,500</div>
           <p class="muted">For a new brand that needs a sharp, credible presence fast.</p>
           <ul><li>Up to 5 custom-designed pages</li><li>Mobile-first, fast-loading build</li><li>Contact form and email sign-up</li><li>SEO basics and Google Analytics</li><li>Live in about 2 weeks</li></ul>
           <a class="btn" href="#quote" data-plan="Launch site">Choose Launch site</a>
@@ -565,7 +565,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #16302a;disp
     $("pages-o").textContent = pages; $("prods-o").textContent = prods;
     const chosen = FEATS.filter((f) => $(f.id).checked);
     const parts = [
-      { l: store ? "Store design and setup" : "Design and build", v: (store ? 8800 : 1900) + Math.min(pages, incl) * 200 },
+      { l: store ? "Store design and setup" : "Design and build", v: (store ? 8800 : 3900) + Math.min(pages, incl) * 200 },
       { l: "Extra pages", v: Math.max(0, pages - incl) * 250 },
       { l: "Products over 50", v: Math.max(0, prods - 50) * 8 },
       { l: "Features", v: chosen.reduce((s, f) => s + f.cost, 0) }
