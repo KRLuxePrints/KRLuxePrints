@@ -211,7 +211,18 @@ input[type=range]{width:100%;height:44px;accent-color:var(--green);margin:0}
 .grp+.grp{margin-top:18px}
 .grp h4{margin:0;font:600 15px Inter,sans-serif;color:var(--muted)}
 .req{font-size:14px;color:var(--muted);margin-top:-4px}
-.checks label.full{grid-column:1/-1;font-weight:600}
+.checks>label:last-child:nth-child(odd){grid-column:1/-1}
+.staff{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.staff>div:first-child{display:flex;flex-direction:column;line-height:1.3;margin-right:auto}
+.staff small{color:var(--muted);font-weight:500;font-size:13px}
+.stepper{display:flex;flex-direction:row;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stepper button{width:44px;height:42px;border:0;background:var(--panel);color:var(--ink);font:600 20px Inter,sans-serif;cursor:pointer}
+.stepper button:disabled{opacity:.35;cursor:not-allowed}
+.stepper output{min-width:40px;text-align:center;font:600 17px "Space Grotesk",sans-serif}
+.ctrls .unl{flex-direction:row;display:flex;align-items:center;gap:8px;font-weight:500;font-size:14.5px;cursor:pointer;min-height:44px}
+.unl input{width:20px;height:20px;accent-color:var(--green)}
+.staff.off{opacity:.45;background:var(--panel);pointer-events:none}
+.checks>label.full{grid-column:1/-1;font-weight:600}
 .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .seg{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .seg legend{font-weight:600;margin-bottom:8px;padding:0}
@@ -220,9 +231,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--green);margin:0}
 .seg input{width:20px;height:20px;accent-color:var(--green);flex:none;margin:0}
 .seg span{display:flex;flex-direction:column;line-height:1.3}
 .seg small{color:var(--muted);font-weight:500;font-size:13px}
-.checks label{flex-direction:row;align-items:center;gap:10px;font-weight:500;font-size:14.5px;line-height:1.3;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .15s,background-color .15s}
-.checks label:has(input:disabled){opacity:.45;cursor:not-allowed;background:var(--panel)}
-.checks label:has(input:checked){border-color:var(--green);background:var(--mist)}
+.checks>label{flex-direction:row;align-items:center;gap:10px;font-weight:500;font-size:14.5px;line-height:1.3;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .15s,background-color .15s}
+.checks>label:has(input:disabled){opacity:.45;cursor:not-allowed;background:var(--panel)}
+.checks>label:has(input:checked){border-color:var(--green);background:var(--mist)}
 .checks input{width:20px;height:20px;accent-color:var(--green);flex:none}
 .checks small{margin-left:auto;color:var(--muted);font-weight:500;white-space:nowrap}
 .result{background:var(--deep);color:var(--on-deep);border-radius:22px;padding:30px;display:flex;flex-direction:column;gap:22px}
@@ -237,7 +248,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--green);margin:0}
 @media(max-width:900px){.est{grid-template-columns:1fr}}
 @media(max-width:600px){.checks,.seg{grid-template-columns:1fr}.line{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto}.ctrls,.result{padding:22px}}
 .mbar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:12px;padding:12px 18px;border-radius:16px;background:var(--deep);color:var(--on-deep);text-decoration:none;box-shadow:0 16px 40px -12px rgba(0,0,0,.5);font-size:14px}
-.mbar b{font:600 22px "Space Grotesk",sans-serif;color:#fff;white-space:nowrap}
+.mbar b{font:600 21px "Space Grotesk",sans-serif;color:#fff;white-space:nowrap}
+@media(max-width:440px){.mbar>span:first-child{display:none}.mbar{padding:12px 16px}}
 .mbar span:last-child{margin-left:auto;color:#3fd893;font-weight:600;white-space:nowrap}
 .mbar[hidden]{display:none}
 @media(min-width:901px){.mbar{display:none!important}}
@@ -444,7 +456,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
           <div id="feats"></div>
         </div>
         <div class="result" id="result" aria-live="polite">
-          <div><p class="sub">Estimated project price</p><div class="big" id="total">$0</div><p class="sub" style="margin-top:10px">Closest package: <span class="tier" id="tier"></span> · about <b id="weeks" style="color:#fff"></b> to launch</p></div>
+          <div><p class="sub">Estimated project price</p><div class="big" id="total">$0</div><p class="sub" id="qnote" hidden style="margin-top:8px">plus your custom feature, quoted by us after your appointment</p><p class="sub" style="margin-top:10px">Closest package: <span class="tier" id="tier"></span> · about <b id="weeks" style="color:#fff"></b> to launch</p></div>
           <div class="lines" id="lines"></div>
           <a class="btn go" href="#quote" id="est-cta" style="align-self:flex-start">Get a quote for this <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
@@ -484,7 +496,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
         <details><summary>Can you redesign my existing site?</summary><p>Yes. We move your products, pages and customer data across, set up redirects so you keep your search rankings, and switch over with no downtime.</p></details>
         <details><summary>Do you offer marketing after launch?</summary><p>Yes. Email, SMS and paid ads are available as separate monthly services, so the team that built your store can help it sell.</p></details>
         <details><summary>Shopify won't allow my products. Can you still build my store?</summary><p>Often, yes. Some legal products are restricted by Shopify and similar platforms or by their payment providers. We build on a platform that accepts your category, connect a payment provider that supports it, and set the site up to meet their rules from day one.</p></details>
-        <details><summary>What is a control center?</summary><p>A private dashboard on your own site where you run the business day to day: an orders dashboard, customers, stock levels and a sales overview, plus live shipping rates, one-click shipping labels, label and packing-slip printing, and a login for each staff member. Inventory and lot tracking, multiple warehouses and 3PLs, ship-by alerts and problem-order review can be added on.</p></details>
+        <details><summary>What is a control center?</summary><p>A private dashboard on your own site where you run the business day to day: an orders dashboard, customers, stock levels and a sales overview, plus live shipping rates, one-click shipping labels, label and packing-slip printing, and 2 logins (1 admin, 1 staff). You can add more staff logins or unlimited logins, and add-ons such as inventory and lot tracking, inbound shipments, warehouses and 3PLs, delayed-order alerts, an AI customer inbox, barcode scanning and fraud screening. Need something else? We design and quote custom features too.</p></details>
         <details><summary>Can you make my product images?</summary><p>Yes. We prepare clean, consistent product images for your store: white-background shots, edited and resized for every page, plus lifestyle and mockup images for banners and ads.</p></details>
         <details><summary>Are there products you won't build for?</summary><p>We build for legal businesses only, and we don't help hide products from a platform's or payment provider's rules. That protects your accounts and keeps your store online.</p></details>
       </div>
@@ -589,9 +601,16 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     { g: "Operations", id: "f-cc", label: "Control center", cost: 7500, wk: 2, full: true },
     { g: "Operations", id: "f-inv", label: "Inventory and lot tracking", cost: 1500, wk: 1 },
     { g: "Operations", id: "f-3pl", label: "Warehouses and 3PL routing", cost: 2500, wk: 1 },
-    { g: "Operations", id: "f-late", label: "Ship-by alerts and holidays", cost: 600, wk: 0 },
-    { g: "Operations", id: "f-flag", label: "Problem-order review", cost: 700, wk: 0 }
+    { g: "Operations", id: "f-in", label: "Inbound shipments and deliveries", cost: 1200, wk: 1 },
+    { g: "Operations", id: "f-late", label: "Delayed orders and holidays", cost: 600, wk: 0 },
+    { g: "Operations", id: "f-flag", label: "Problem-order review", cost: 700, wk: 0 },
+    { g: "Operations", id: "f-ai", label: "AI customer inbox", cost: 2000, wk: 1 },
+    { g: "Operations", id: "f-low", label: "Low-stock reorder alerts", cost: 600, wk: 0 },
+    { g: "Operations", id: "f-scan", label: "Barcode scanning", cost: 1200, wk: 1 },
+    { g: "Operations", id: "f-fraud", label: "Fraud screening", cost: 700, wk: 0 },
+    { g: "Something else", id: "f-custom", label: "A custom feature built for your business", cost: 0, wk: 2, full: true, quote: true }
   ];
+  const STAFF = { each: 250, max: 20, unlimited: 2000 };
   const PLAT = { shopify: { label: "Shopify", cost: 0, wk: 0 }, custom: { label: "Custom built", cost: 4000, wk: 2 } };
 
   const $ = (id) => document.getElementById(id);
@@ -650,7 +669,8 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
 
   /* estimator */
   const groups = [...new Set(FEATS.map((f) => f.g))];
-  $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req">Control center includes an orders dashboard, customers, stock levels, a sales overview, shipping rates and labels, label and slip printing, and staff logins. Select it to unlock the add-ons below.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"${f.full ? ' class="full"' : ""}><input type="checkbox" id="${f.id}">${esc(f.label)}<small>+${money(f.cost)}</small></label>`).join("")}</div></div>`).join("");
+  const staffBox = `<div class="staff" id="staff-box"><div><b>Extra staff logins</b><small>+${money(STAFF.each)} each, or unlimited</small></div><div class="stepper"><button type="button" id="st-minus" aria-label="Remove one staff login">−</button><output id="st-n" aria-live="polite">0</output><button type="button" id="st-plus" aria-label="Add one staff login">+</button></div><label for="st-unl" class="unl"><input type="checkbox" id="st-unl">Unlimited <small>+${money(STAFF.unlimited)}</small></label></div>`;
+  $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req">Control center includes an orders dashboard, customers, stock levels, a sales overview, shipping rates and labels, label and slip printing, and 2 logins: 1 admin and 1 staff. Select it to unlock the add-ons below.</p>` : ""}${g === "Something else" ? `<p class="req">Need something not listed? Describe it in your request and we'll design it and quote it for you.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"${f.full ? ' class="full"' : ""}><input type="checkbox" id="${f.id}">${esc(f.label)}<small>${f.quote ? "Quoted" : "+" + money(f.cost)}</small></label>${f.id === "f-cc" ? staffBox : ""}`).join("")}</div></div>`).join("");
   let est = {};
   function calc() {
     const pages = +$("pages").value, prods = +$("prods").value, store = prods > 0, incl = store ? 6 : 3;
@@ -658,6 +678,9 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     const chosen = FEATS.filter((f) => $(f.id).checked);
     const plat = PLAT[document.querySelector('input[name="plat"]:checked').value];
     const sum = (g) => chosen.filter((f) => f.g === g).reduce((s, f) => s + f.cost, 0);
+    const cc = $("f-cc").checked, unl = cc && $("st-unl").checked, extra = cc && !unl ? +$("st-n").value : 0;
+    const staffCost = unl ? STAFF.unlimited : extra * STAFF.each;
+    const custom = $("f-custom").checked;
     const parts = [
       { l: store ? "Store design and setup" : "Design and build", v: (store ? 8800 : 3900) + Math.min(pages, incl) * 200 },
       { l: "Extra pages", v: Math.max(0, pages - incl) * 250 },
@@ -665,14 +688,17 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
       { l: "Custom-built platform", v: plat.cost },
       { l: "Design and content", v: sum("Design and content") },
       { l: "Selling features", v: sum("Selling") },
-      { l: "Operations", v: sum("Operations") }
+      { l: "Operations", v: sum("Operations") + staffCost }
     ].filter((p, i) => i === 0 || p.v > 0);
+    if (custom) parts.push({ l: "Custom feature", v: 0, txt: "Quoted" });
     const total = parts.reduce((s, p) => s + p.v, 0), max = Math.max(...parts.map((p) => p.v), 1);
     const weeks = Math.min(14, Math.ceil((store ? 4 : 2) + plat.wk + Math.floor(pages / 10) + Math.floor(prods / 200) + chosen.reduce((s, f) => s + f.wk, 0) / 2));
-    const tier = total >= 15000 || plat.cost > 0 || chosen.some((f) => f.id === "f-whole" || f.id === "f-sub" || f.id === "f-cc") ? "Custom build" : store ? "Online store" : "Launch site";
-    $("total").textContent = money(total); $("tier").textContent = tier; $("mbar-total").textContent = money(total); $("mbar-tier").textContent = tier; $("weeks").textContent = weeks + " weeks";
-    $("lines").innerHTML = parts.map((p) => `<div class="line"><span>${esc(p.l)}</span><div class="bar"><i style="width:${(p.v / max) * 100}%"></i></div><b>${money(p.v)}</b></div>`).join("");
-    est = { tier, total, pages, prods, plat: plat.label, feats: chosen.map((f) => f.label) };
+    const tier = total >= 15000 || plat.cost > 0 || custom || chosen.some((f) => f.id === "f-whole" || f.id === "f-sub" || f.id === "f-cc") ? "Custom build" : store ? "Online store" : "Launch site";
+    $("total").textContent = money(total); $("tier").textContent = tier; $("mbar-total").textContent = money(total) + (custom ? " + quote" : ""); $("qnote").hidden = !custom; $("mbar-tier").textContent = tier; $("weeks").textContent = weeks + " weeks";
+    $("lines").innerHTML = parts.map((p) => `<div class="line"><span>${esc(p.l)}</span><div class="bar"><i style="width:${(p.v / max) * 100}%"></i></div><b>${p.txt || money(p.v)}</b></div>`).join("");
+    const feats = chosen.map((f) => f.quote ? f.label + " (to be quoted)" : f.label);
+    if (unl) feats.push("Unlimited staff logins"); else if (extra) feats.push(extra + " extra staff login" + (extra > 1 ? "s" : ""));
+    est = { tier, total, pages, prods, plat: plat.label, feats };
   }
   const mbarObs = new IntersectionObserver((es) => {
     const ctrlsIn = es.find((e) => e.target.classList.contains("ctrls"));
@@ -687,7 +713,19 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   function lockOps() {
     const on = $("f-cc").checked;
     opsIds.forEach((id) => { $(id).disabled = !on; if (!on) $(id).checked = false; });
+    if (!on) { $("st-n").value = 0; $("st-unl").checked = false; }
+    $("staff-box").classList.toggle("off", !on);
+    $("st-unl").disabled = !on;
+    syncStaff();
   }
+  function syncStaff() {
+    const on = $("f-cc").checked, unl = $("st-unl").checked, n = +$("st-n").value;
+    $("st-minus").disabled = !on || unl || n <= 0; $("st-plus").disabled = !on || unl || n >= STAFF.max;
+    $("st-n").textContent = unl ? "∞" : String(n);
+  }
+  $("st-minus").addEventListener("click", () => { $("st-n").value = Math.max(0, +$("st-n").value - 1); syncStaff(); calc(); });
+  $("st-plus").addEventListener("click", () => { $("st-n").value = Math.min(STAFF.max, +$("st-n").value + 1); syncStaff(); calc(); });
+  $("st-unl").addEventListener("change", () => { syncStaff(); calc(); });
   FEATS.forEach((f) => $(f.id).addEventListener("change", () => { if (f.id === "f-cc") lockOps(); calc(); }));
   lockOps(); calc();
   document.querySelectorAll('input[name="plat"]').forEach((r) => r.addEventListener("change", calc));
