@@ -589,6 +589,20 @@ nav.top .acct:hover{border-color:var(--on-deep)}
 nav.top .acct svg{width:18px;height:18px;flex:none}
 nav.top .acct+.btn{margin-left:0}
 @media(max-width:480px){nav.top .acct{padding:0 12px}nav.top .acct-t{display:none}}
+/* ===== compact header ===== */
+nav.top .wrap{max-width:none;padding:0 clamp(16px,2.2vw,32px)}
+.links{align-items:center}
+.links .car{width:10px;height:6px;margin-left:6px;vertical-align:middle;opacity:.7}
+.links>a,.dd>a{white-space:nowrap}
+@media(max-width:1060px){nav.top .wide{display:none}}
+.dd{position:relative}
+.dd::after{content:"";position:absolute;left:-12px;right:-12px;top:100%;height:16px}
+.dd-m{display:none;position:absolute;top:calc(100% + 14px);left:-14px;min-width:190px;padding:6px;flex-direction:column;background:var(--deep);border:1px solid #2a2f35;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.dd:hover .dd-m,.dd:focus-within .dd-m{display:flex}
+.links .dd-m a{padding:9px 12px;border-radius:8px;box-shadow:none}
+.links .dd-m a:hover{background:#1b1f24;color:var(--on-deep)}
+.links .dd-m a[aria-current=page]{color:#fff;background:#1b1f24;box-shadow:none}
+.links .dd>a[aria-current=page],.links .dd:has(.dd-m [aria-current])>a{color:#fff;box-shadow:inset 0 -2px 0 var(--green)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -601,7 +615,7 @@ nav.top .acct+.btn{margin-left:0}
 <nav class="top" aria-label="Main">
   <div class="wrap">
     <a class="logo" href="index.html"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand">Your Studio</span></a>
-    <div class="links"><a href="work.html">Work</a><a href="services.html">Services</a><a href="pricing.html">Pricing</a><a href="build-your-own.html">Build your own</a><a href="process.html">Process</a><a href="faq.html" aria-current="page">FAQ</a></div>
+    <div class="links"><div class="dd"><a href="work.html">Work &amp; services<svg class="car" aria-hidden="true" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="dd-m"><a href="work.html">Previous builds</a><a href="services.html">Services</a></div></div><div class="dd"><a href="pricing.html">Pricing &amp; process<svg class="car" aria-hidden="true" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="dd-m"><a href="pricing.html">Packages</a><a href="build-your-own.html">Build your own</a><a href="process.html">Process</a></div></div><a href="faq.html" aria-current="page">FAQ</a></div>
     <a class="btn acct" href="dashboard.html" aria-label="Client account sign in"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="acct-t">Account</span></a>
     <a class="btn go" href="#quote" aria-label="Schedule appointment"><span>Schedule<span class="wide"> appointment</span></span></a>
   </div>
