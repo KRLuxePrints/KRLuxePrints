@@ -139,6 +139,7 @@ nav.top .btn{min-height:42px;padding:0 18px}
 .card{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
 .card:hover{transform:translateY(-3px);box-shadow:0 24px 48px -28px rgba(6,20,14,.35)}
 .frame{padding:22px 22px 0;background:var(--k);height:290px;overflow:hidden}
+.real{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
 .frame .browser{box-shadow:0 18px 40px -18px rgba(0,0,0,.35);pointer-events:none}
 .frame .ms-hero{padding:18px 16px}.frame .ms-hero h4{font-size:20px}.frame .ms-art{height:130px}.frame .ms-row{padding:0 16px 16px}
 .card .body{padding:22px 24px 24px;display:flex;flex-direction:column;gap:10px;flex:1}
@@ -287,7 +288,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #16302a;disp
           </div>
         </div>
       </div>
-      <div class="tabs" id="tabs" role="group" aria-label="Choose a project to preview"><span class="note">Recent builds, shown as illustrations</span></div>
+      <div class="tabs" id="tabs" role="group" aria-label="Choose a project to preview"><span class="note">Recent builds</span></div>
       <div class="devices" aria-live="polite">
         <div class="browser">
           <div class="chrome"><i></i><i></i><i></i><div class="url" id="url"></div></div>
@@ -475,7 +476,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #16302a;disp
       <div><h4>Studio</h4><ul><li><a href="#work">Work</a></li><li><a href="#included">Services</a></li><li><a href="#process">Process</a></li><li><a href="#pricing">Pricing</a></li></ul></div>
       <div><h4>Contact</h4><ul><li><a href="#quote">Start a project</a></li><li><a href="#faq">FAQ</a></li><li id="foot-mail"></li></ul></div>
     </div>
-    <div class="legal"><span>© <span id="yr"></span> <span class="brand">Your Studio</span>. All rights reserved.</span><span>Project previews are illustrations of the builds.</span></div>
+    <div class="legal"><span>© <span id="yr"></span> <span class="brand">Your Studio</span>. All rights reserved.</span><span>Previews of AFA, StatPeptides and Vitalixa are illustrations; Vyal is a screenshot of the live site.</span></div>
   </div>
 </footer>
 
@@ -485,10 +486,10 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #16302a;disp
   const CONFIG = { brand: "Your Studio", email: "" };
   /* Past builds. Replace the text, colours and links with the real details; leave link empty to hide "Visit site". */
   const WORK = [
+    { name: "Vyal", domain: "vyalcases.com", link: "https://vyalcases.com/", type: "Online store", shotD: "img/vyal-d.jpg", shotM: "img/vyal-m.jpg", shotAlt: "Vyal homepage: a black travel case with a built-in temperature display, under the line Carry with confidence", shape: "bottle", head: "Carry with confidence.", sub: "A premium black-and-white store for a slim travel case for vials and daily medication, with an ice pack and a built-in temperature display.", cta: "Shop Vyal Compact", a: "#000000", b: "#f0efeb", c: "#9a9a9a", k: "#d8d6cf", items: ["Compact", "Ice pack", "Strap", "Bundle"], tags: ["Shopify store", "Product launch", "Wholesale page"] },
     { name: "AFA", domain: "afabiosciences.com", link: "https://afabiosciences.com/", type: "Online store", shape: "vial", head: "Science you can trust, shipped fast", sub: "Product catalog, clear documentation pages and a checkout built for repeat orders.", cta: "Shop the catalog", a: "#0f2a4a", b: "#f4f7fb", c: "#1f7ae0", k: "#dde8f6", items: ["Starter kit", "Core series", "Lab pack", "Bundle"], tags: ["Custom storefront", "Product catalog", "Checkout"] },
     { name: "StatPeptides", domain: "stat-peptides.com", link: "https://stat-peptides.com/", type: "Online store", shape: "vial", head: "Research-grade, ready when you are", sub: "A clinical, fast catalog with product data up front and fulfilment built in.", cta: "Browse products", a: "#111418", b: "#f5f7f6", c: "#00a862", k: "#dcefe5", items: ["5 mg", "10 mg", "Twin pack", "Sampler"], tags: ["Online store", "Fulfilment setup", "Mobile-first"] },
-    { name: "Vitalixa", domain: "vitalixa.ma", link: "https://vitalixa.ma/", type: "Brand site and store", shape: "jar", head: "Daily wellness, made simple", sub: "A warm brand story leading into a focused product range and subscribe-and-save.", cta: "Find your routine", a: "#3b2a1e", b: "#fcf7f1", c: "#e2763a", k: "#f6e3d3", items: ["Morning", "Focus", "Calm", "Daily set"], tags: ["Brand design", "Online store", "Subscriptions"] },
-    { name: "Vyal", domain: "vyalcases.com", link: "https://vyalcases.com/", type: "Brand site and store", shape: "bottle", head: "Less noise. Better formulas.", sub: "A minimal, editorial storefront where the product photography does the talking.", cta: "Explore Vyal", a: "#1c1b2e", b: "#f6f5fa", c: "#6a5cff", k: "#e3e0f8", items: ["No. 1", "No. 2", "No. 3", "The set"], tags: ["Minimal design", "Storefront", "Fast loading"] }
+    { name: "Vitalixa", domain: "vitalixa.ma", link: "https://vitalixa.ma/", type: "Brand site and store", shape: "jar", head: "Daily wellness, made simple", sub: "A warm brand story leading into a focused product range and subscribe-and-save.", cta: "Find your routine", a: "#3b2a1e", b: "#fcf7f1", c: "#e2763a", k: "#f6e3d3", items: ["Morning", "Focus", "Calm", "Daily set"], tags: ["Brand design", "Online store", "Subscriptions"] }
   ];
   const PRICES = ["$49", "$89", "$129", "$199"];
   const INC = [
@@ -527,6 +528,8 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #16302a;disp
     </div>`;
   }
 
+  const view = (w, m) => (m ? w.shotM : w.shotD) ? `<img class="real" src="${m ? w.shotM : w.shotD}" alt="${esc(w.shotAlt)}">` : mini(w, m);
+
   /* hero devices */
   let cur = 0, timer = null;
   $("tabs").insertAdjacentHTML("afterbegin", WORK.map((w, i) => `<button type="button" data-i="${i}" aria-pressed="false"><i style="background:${w.c}"></i>${esc(w.name)}</button>`).join(""));
@@ -534,7 +537,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #16302a;disp
   function show(i) {
     cur = i; const w = WORK[i];
     $("url").textContent = w.domain;
-    $("desk").innerHTML = mini(w, false); $("mob").innerHTML = mini(w, true);
+    $("desk").innerHTML = view(w, false); $("mob").innerHTML = view(w, true);
     if (!reduce) { $("desk").firstElementChild.classList.add("build"); $("mob").firstElementChild.classList.add("build"); }
     btns.forEach((b, k) => b.setAttribute("aria-pressed", k === i ? "true" : "false"));
   }
@@ -545,7 +548,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #16302a;disp
   /* work cards */
   $("work-grid").innerHTML = WORK.map((w) => `
     <article class="card">
-      <div class="frame" style="--k:${w.k}" aria-hidden="true"><div class="browser"><div class="chrome"><i></i><i></i><i></i><div class="url">${esc(w.domain)}</div></div>${mini(w, false)}</div></div>
+      <div class="frame" style="--k:${w.k}" aria-hidden="true"><div class="browser"><div class="chrome"><i></i><i></i><i></i><div class="url">${esc(w.domain)}</div></div>${view(w, false)}</div></div>
       <div class="body">
         <div class="top"><h3 style="font-size:24px">${esc(w.name)}</h3><span>${esc(w.type)}</span></div>
         <p class="muted">${esc(w.sub)}</p>
