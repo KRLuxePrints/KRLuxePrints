@@ -172,3 +172,12 @@
     } else draw(fixed);
   }
 })();
+
+/* Buttons that preselect a package in the appointment form, e.g. data-plan="Redesign of my current site". */
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest("[data-plan]");
+  const sel = document.getElementById("q-plan");
+  if (!a || !sel) return;
+  const opt = [...sel.options].find((o) => o.text === a.dataset.plan);
+  if (opt) sel.value = opt.value;
+});

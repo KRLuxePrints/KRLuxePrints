@@ -36,6 +36,9 @@ def faq_items():
 
 
 def phero(crumb, h1, lede, facts=(), cta=True):
+    if "<em>" not in h1 and "<" not in h1:
+        w = h1.rsplit(" ", 2)
+        h1 = f"{w[0]} <em>{' '.join(w[1:])}</em>" if len(w) == 3 else h1
     f = "".join(f"<li>{x}</li>" for x in facts)
     c = ('<div class="cta"><a class="btn go" href="#quote">Schedule appointment <svg aria-hidden="true"><use href="#arrow"/></svg></a>'
          '<a class="btn ghost" href="build-your-own.html">Build your own package</a></div>') if cta else ""
