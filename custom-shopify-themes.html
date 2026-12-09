@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,12 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>/* theme: saved choice, else the device setting; set before paint so there is no flash */
-(function(){var d=document.documentElement,t;try{t=localStorage.getItem("theme")}catch(e){}
-d.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".theme");if(!b)return;
-var n=d.dataset.theme==="dark"?"light":"dark";d.dataset.theme=n;try{localStorage.setItem("theme",n)}catch(e){}
-document.querySelectorAll(".theme").forEach(function(x){x.setAttribute("aria-label","Switch to "+(n==="dark"?"light":"dark")+" theme")})});
-document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll(".theme").forEach(function(x){x.setAttribute("aria-label","Switch to "+(d.dataset.theme==="dark"?"light":"dark")+" theme")})})})();</script>
+document.documentElement.dataset.theme="dark";</script>
 <style>
 /* VOICE occasion: a studio's own site; calm, exact and premium, the work does the selling
    IDEA a studio's showroom: finished client sites presented on devices, then the spec sheet a client signs
@@ -23,8 +18,7 @@ document.addEventListener("DOMContentLoaded",function(){document.querySelectorAl
    COLOUR charcoal #0e1013 hero and closing bands, white body, light grey #f4f5f7 alternate bands, signal green #00a862 only on buttons and highlights
    TYPE Bricolage Grotesque 650-750 display + Inter text
    LAYOUT laptop: title and intro across the top, devices full width below with project tabs; phone: title, devices, tabs, buttons */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0d10);--ink:light-dark(#0e1013,#eef0f3);--muted:light-dark(#474d55,#b3b9c1);--line:light-dark(#e3e6ea,#2a2e34);--mist:light-dark(#f4f5f7,#15181c);--panel:light-dark(#f9fafb,#131519);--card:light-dark(#ffffff,#16191d);--field:light-dark(#ffffff,#0f1114);--field-line:light-dark(#cfd6d2,#343940);--green:#00a862;--green-ink:light-dark(#00804b,#3fd893);--deep:#0e1013;--deep-2:#16191d;--on-deep:#eef0f3;--on-deep-2:#a3a8b0}
-:root[data-theme=light]{color-scheme:light}
+:root{color-scheme:dark;--bg:light-dark(#ffffff,#0c0d10);--ink:light-dark(#0e1013,#eef0f3);--muted:light-dark(#474d55,#b3b9c1);--line:light-dark(#e3e6ea,#2a2e34);--mist:light-dark(#f4f5f7,#15181c);--panel:light-dark(#f9fafb,#131519);--card:light-dark(#ffffff,#16191d);--field:light-dark(#ffffff,#0f1114);--field-line:light-dark(#cfd6d2,#343940);--green:#00a862;--green-ink:light-dark(#00804b,#3fd893);--deep:#0e1013;--deep-2:#16191d;--on-deep:#eef0f3;--on-deep-2:#a3a8b0}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
@@ -598,7 +592,6 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
   <div class="wrap">
     <a class="logo" href="index.html"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand">Your Studio</span></a>
     <div class="links"><a href="work.html">Work</a><a href="services.html">Services</a><a href="pricing.html">Pricing</a><a href="build-your-own.html">Build your own</a><a href="process.html">Process</a><a href="faq.html">FAQ</a></div>
-    <button class="theme" type="button" aria-label="Switch theme"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <a class="btn go" href="#quote" aria-label="Schedule appointment"><span>Schedule<span class="wide"> appointment</span></span></a>
   </div>
 </nav>
@@ -712,7 +705,7 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
       <div><h4>Industries</h4><ul><li><a href="custom-shopify-themes.html">Custom Shopify themes</a></li><li><a href="restricted-products.html">Restricted products</a></li><li><a href="health-wellness-brands.html">Health and wellness brands</a></li><li><a href="wholesale-b2b.html">Wholesale and B2B</a></li></ul></div>
       <div><h4>Contact</h4><ul><li><a href="#quote">Start a project</a></li><li><a href="faq.html">FAQ</a></li><li><a href="review.html">Leave a review</a></li><li id="foot-mail"></li></ul></div>
     </div>
-    <div class="legal"><span>© <span id="yr"></span> <span class="brand">Your Studio</span>. All rights reserved. · <a href="https://claude.ai/artifact/MBj3ZtZirV5qPVAcCxwDmQ" target="_blank" rel="noopener">Terms of Service</a> · <a href="privacy.html">Privacy policy</a><span> · <a href="#" data-cookies>Cookie settings</a></span></span><span>Previews of AFA, StatPeptides and Vitalixa are illustrations; Vyal is a screenshot of the live site.</span></div>
+    <div class="legal"><span>© <span id="yr"></span> <span class="brand">Your Studio</span>. All rights reserved. · <a href="https://claude.ai/artifact/MBj3ZtZirV5qPVAcCxwDmQ" target="_blank" rel="noopener">Terms of Service</a> · <a href="privacy.html">Privacy policy</a><span> · <a href="#" data-cookies>Cookie settings</a></span></span><span>Vyal and Riva are screenshots of the live sites; previews of AFA and StatPeptides are illustrations.</span></div>
   </div>
 </footer>
 
@@ -726,7 +719,7 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
     { name: "Vyal", domain: "vyalcases.com", link: "https://vyalcases.com/", type: "Online store", img: "vyal", caseUrl: "case-vyal.html", pages: [["home", "Home"], ["shop", "Shop"], ["product", "Product page"], ["story", "Our story"], ["wholesale", "Wholesale"], ["faq", "FAQ"]], shape: "bottle", head: "Carry with confidence.", sub: "A premium black-and-white store for a slim travel case for vials and daily medication, with an ice pack and a built-in temperature display.", cta: "Shop Vyal Compact", a: "#000000", b: "#f0efeb", c: "#9a9a9a", k: "#d8d6cf", items: ["Compact", "Ice pack", "Strap", "Bundle"], tags: ["Shopify store", "Product launch", "Wholesale page"] },
     { name: "AFA", domain: "afabiosciences.com", link: "https://afabiosciences.com/", type: "Online store", shape: "vial", head: "Science you can trust, shipped fast", sub: "Product catalog, clear documentation pages and a checkout built for repeat orders.", cta: "Shop the catalog", a: "#0f2a4a", b: "#f4f7fb", c: "#1f7ae0", k: "#dde8f6", items: ["Starter kit", "Core series", "Lab pack", "Bundle"], tags: ["Custom storefront", "Product catalog", "Checkout"] },
     { name: "StatPeptides", domain: "stat-peptides.com", link: "https://stat-peptides.com/", type: "Online store", shape: "vial", head: "Research-grade, ready when you are", sub: "A clinical, fast catalog with product data up front and fulfilment built in.", cta: "Browse products", a: "#111418", b: "#f5f7f6", c: "#00a862", k: "#dcefe5", items: ["5 mg", "10 mg", "Twin pack", "Sampler"], tags: ["Online store", "Fulfilment setup", "Mobile-first"] },
-    { name: "Vitalixa", domain: "vitalixa.ma", link: "https://vitalixa.ma/", type: "Brand site and store", shape: "jar", head: "Daily wellness, made simple", sub: "A warm brand story leading into a focused product range and subscribe-and-save.", cta: "Find your routine", a: "#3b2a1e", b: "#fcf7f1", c: "#e2763a", k: "#f6e3d3", items: ["Morning", "Focus", "Calm", "Daily set"], tags: ["Brand design", "Online store", "Subscriptions"] }
+    { name: "Riva", domain: "rivanutrition.com", link: "https://rivanutrition.com/", type: "Online store", img: "riva", pages: [["home","Home"],["shop","Shop"],["product","Product page"],["story","Our story"],["faq","FAQ"]], shape: "jar", head: "Supplements that taste like a treat", sub: "A store for sugar-free gummy supplements, with a build-your-own trio bundle, subscribe and save, a brand story and a help center.", cta: "Shop gummies", a: "#1d1d1f", b: "#f6f5f2", c: "#6b6b6b", k: "#e4e2dc", items: ["Creatine", "Pre-workout", "NAD+", "Sleep"], tags: ["Online store", "Build-a-bundle", "Subscribe and save"] }
   ];
   const SVC = [
     ["Basic websites", "Landing pages, portfolios and company sites that look sharp and load fast.", "For new brands, local businesses, personal brands", '<rect x="3" y="5" width="22" height="18" rx="3"/><path d="M3 10h22"/>'],
