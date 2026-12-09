@@ -8,9 +8,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>/* theme: saved choice, else the device setting; set before paint so there is no flash */
+(function(){var d=document.documentElement,t;try{t=localStorage.getItem("theme")}catch(e){}
+d.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".theme");if(!b)return;
+var n=d.dataset.theme==="dark"?"light":"dark";d.dataset.theme=n;try{localStorage.setItem("theme",n)}catch(e){}
+document.querySelectorAll(".theme").forEach(function(x){x.setAttribute("aria-label","Switch to "+(n==="dark"?"light":"dark")+" theme")})});
+document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll(".theme").forEach(function(x){x.setAttribute("aria-label","Switch to "+(d.dataset.theme==="dark"?"light":"dark")+" theme")})})})();</script>
 <style>
 /* Studio admin: same look as the client dashboard, denser. Charcoal top, client list on the left, one client on the right. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0c0e);--ink:light-dark(#0e1013,#eceef1);--muted:light-dark(#5b6068,#a0a6ae);--line:light-dark(#e5e7ea,#24272c);--mist:light-dark(#f4f5f7,#131519);--green:#00a862;--green-ink:light-dark(#00804b,#3fd893);--blue:light-dark(#1d4ed8,#8ab4ff);--red:light-dark(#b42318,#ff8a80);--amber:light-dark(#9a5b00,#f2b04a);--amber-bg:light-dark(#fff6e6,#2a2010);--deep:#0e1013;--on-deep:#eef0f3;--on-deep-2:#a3a8b0}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--mist);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin:0}

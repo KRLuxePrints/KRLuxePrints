@@ -9,6 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>/* theme: saved choice, else the device setting; set before paint so there is no flash */
+(function(){var d=document.documentElement,t;try{t=localStorage.getItem("theme")}catch(e){}
+d.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".theme");if(!b)return;
+var n=d.dataset.theme==="dark"?"light":"dark";d.dataset.theme=n;try{localStorage.setItem("theme",n)}catch(e){}
+document.querySelectorAll(".theme").forEach(function(x){x.setAttribute("aria-label","Switch to "+(n==="dark"?"light":"dark")+" theme")})});
+document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll(".theme").forEach(function(x){x.setAttribute("aria-label","Switch to "+(d.dataset.theme==="dark"?"light":"dark")+" theme")})})})();</script>
 <style>
 /* VOICE occasion: a studio's own site; calm, exact and premium, the work does the selling
    IDEA a studio's showroom: finished client sites presented on devices, then the spec sheet a client signs
@@ -16,7 +23,7 @@
    COLOUR charcoal #0e1013 hero and closing bands, white body, light grey #f4f5f7 alternate bands, signal green #00a862 only on buttons and highlights
    TYPE Space Grotesk 600/700 display + Inter text
    LAYOUT laptop: title and intro across the top, devices full width below with project tabs; phone: title, devices, tabs, buttons */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0c0e);--ink:light-dark(#0e1013,#eceef1);--muted:light-dark(#5b6068,#a0a6ae);--line:light-dark(#e5e7ea,#24272c);--mist:light-dark(#f4f5f7,#131519);--panel:light-dark(#f9fafb,#111316);--green:#00a862;--green-ink:light-dark(#00804b,#3fd893);--deep:#0e1013;--deep-2:#16191d;--on-deep:#eef0f3;--on-deep-2:#a3a8b0}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0d10);--ink:light-dark(#0e1013,#eef0f3);--muted:light-dark(#474d55,#b3b9c1);--line:light-dark(#e3e6ea,#2a2e34);--mist:light-dark(#f4f5f7,#15181c);--panel:light-dark(#f9fafb,#131519);--card:light-dark(#ffffff,#16191d);--field:light-dark(#ffffff,#0f1114);--field-line:light-dark(#cfd6d2,#343940);--green:#00a862;--green-ink:light-dark(#00804b,#3fd893);--deep:#0e1013;--deep-2:#16191d;--on-deep:#eef0f3;--on-deep-2:#a3a8b0}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -189,7 +196,7 @@ nav.top .btn,.logo{white-space:nowrap}
 .inc div{padding:28px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .inc svg{width:30px;height:30px;color:var(--green-ink)}
 .inc p{color:var(--muted);font-size:15px}
-.inc ul{list-style:none;padding:12px 0 0;margin:auto 0 0;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:6px;font-size:14px}
+.inc ul{list-style:none;padding:12px 0 0;margin:auto 0 0;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:7px;font-size:15px}
 .inc li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px}
 .inc li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);margin:7px 0 0 3px}
 .inc-note{display:flex;gap:12px;align-items:flex-start;margin:24px 0 0;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--mist);color:var(--muted);font-size:15px}
@@ -351,13 +358,13 @@ details p{margin-top:10px;color:var(--muted);max-width:64ch}
 .promise{list-style:none;padding:0;margin:28px 0 0;display:flex;flex-direction:column;gap:14px}
 .promise li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;color:var(--on-deep)}
 .promise li b{width:28px;height:28px;border-radius:8px;background:#1c2025;color:#3fd893;display:grid;place-items:center;font:600 14px "Space Grotesk",sans-serif}
-form{display:flex;flex-direction:column;gap:16px;background:#fff;color:#0b0f0d;border-radius:22px;padding:30px;box-shadow:0 40px 80px -40px rgba(0,0,0,.6)}
+form{display:flex;flex-direction:column;gap:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:0 40px 80px -40px rgba(0,0,0,.6)}
 form label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
-input[type=text],input[type=email],input[type=url],input[type=tel],select,textarea{font:16px Inter,sans-serif;padding:12px 14px;border-radius:10px;border:1px solid #cfd6d2;background:#fff;color:#0b0f0d;min-height:48px;transition:border-color .15s}
+input[type=text],input[type=email],input[type=url],input[type=tel],select,textarea{font:16px Inter,sans-serif;padding:12px 14px;border-radius:10px;border:1px solid var(--field-line);background:var(--field);color:var(--ink);min-height:48px;transition:border-color .15s}
 input:focus,select:focus,textarea:focus{border-color:#00a862;outline:3px solid rgba(0,168,98,.2);outline-offset:0}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-#msg{font-size:14px;min-height:1.4em;color:#00804b}
-form .fine{font-size:13px;color:#5a625e}
+#msg{font-size:14px;min-height:1.4em;color:var(--green-ink)}
+form .fine{font-size:13px;color:var(--muted)}
 @media(max-width:900px){.contact .wrap{grid-template-columns:1fr;gap:36px}}
 @media(max-width:600px){.two{grid-template-columns:1fr}form{padding:22px}}
 .byo{margin:28px 0 8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;padding:20px 24px;border:1px solid var(--line,#e3e5e8);border-radius:14px}
@@ -375,18 +382,18 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
 .links a[aria-current=page]{color:#fff;box-shadow:inset 0 -2px 0 var(--green)}
 /* time picker, honeypot, reviews, cookie banner */
 [hidden]{display:none!important}
-.pick{border:1px solid #d9dde2;border-radius:14px;padding:14px 16px 16px;margin:0;display:flex;flex-direction:column;gap:10px}
+.pick{border:1px solid var(--field-line);border-radius:14px;padding:14px 16px 16px;margin:0;display:flex;flex-direction:column;gap:10px}
 .pick legend{font-weight:600;padding:0 6px;font-size:14px}
-.pick legend small{color:#6b7280;font-weight:400}
-.pick-tz,.pick-note{margin:0;font-size:13px;color:#5a625e}
-.pick-note b{color:#0b0f0d}
+.pick legend small{color:var(--muted);font-weight:400}
+.pick-tz,.pick-note{margin:0;font-size:13px;color:var(--muted)}
+.pick-note b{color:var(--ink)}
 .days,.times{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .times{flex-wrap:wrap;max-height:132px;overflow-y:auto}
-.days button,.times button{flex:none;min-height:36px;padding:0 12px;border-radius:9px;border:1px solid #d3d8de;background:#fff;color:#0b0f0d;font:500 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.days button,.times button{flex:none;min-height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--field-line);background:var(--field);color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .days button[aria-pressed=true],.times button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#0e1013}
 .linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
 .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
-#msg.ok{color:#3fd893}
+#msg.ok{color:var(--green-ink)}
 .rvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
 .rv{margin:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:24px;display:flex;flex-direction:column;gap:12px}
 .rv blockquote{margin:0;font-size:16px;line-height:1.55}
@@ -459,6 +466,68 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
 .cta-band .cta{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:1000px){.levels{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{grid-template-columns:1fr 1fr}.stage>div:first-child{grid-column:1/-1}}
 @media(max-width:760px){.dgrid,.cols3,.levels,.fgroups{grid-template-columns:1fr}.stage{grid-template-columns:1fr}.fgroups h3{position:static}.cta-band{padding:22px}}
+
+/* ===== theme toggle ===== */
+.theme{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid #33383f;background:transparent;color:var(--on-deep);display:grid;place-items:center;cursor:pointer;margin-left:auto;transition:border-color .15s,background-color .15s}
+.theme:hover{border-color:var(--on-deep);background:rgba(255,255,255,.06)}
+.theme svg{width:20px;height:20px}
+.links+.theme{margin-left:0}
+:root[data-theme=dark] .theme .moon,:root:not([data-theme=dark]) .theme .sun{display:none}
+@media(max-width:860px){nav.top .theme+.btn{margin-left:0}.links+.theme{margin-left:auto}}
+nav.top .wrap{gap:clamp(12px,2vw,28px)}
+/* ===== easier reading ===== */
+body{font-size:17px;line-height:1.7}
+.lede{font-size:19px;line-height:1.6}
+h3{font-size:21px;line-height:1.25}
+.dcard p,.cols3 p,.cols3 li,.svc p,.inc p,.step p,.fit p,.fit ul,.callout,.cta-band p,details p,.care ul,.plan ul,.stage ul,.dcard ul{font-size:16.5px;line-height:1.7}
+.levels p{font-size:15.5px;line-height:1.65}
+.dcard .for,.levels .lv-f{font-size:15px;line-height:1.6}
+.dcard p,.cols3 p,details p{max-width:68ch}
+.dcard{padding:32px;gap:16px;border-radius:20px}
+.dcard ul,.cols3 ul,.stage ul{list-style:none;padding-left:0;gap:10px}
+.dcard li,.cols3 li,.stage li{position:relative;padding-left:28px}
+.dcard li::before,.cols3 li::before,.stage li::before{content:"";position:absolute;left:0;top:.42em;width:17px;height:17px;border-radius:50%;background:color-mix(in srgb,var(--green) 16%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.2 2.2 4.8-5' fill='none' stroke='%2300a862' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat}
+.head .lede{max-width:52ch}
+/* ===== section labels ===== */
+main{counter-reset:sec}
+main>section.band:not(.contact) .head{counter-increment:sec}
+main>section.band:not(.contact) .head h2::before{content:counter(sec,decimal-leading-zero);display:flex;align-items:center;gap:12px;width:max-content;font:600 13px/1 Inter,sans-serif;letter-spacing:.14em;color:var(--green-ink);margin-bottom:18px}
+main>section.band:not(.contact) .head h2::after{content:"";display:block;width:56px;height:3px;border-radius:2px;margin-top:20px;background:linear-gradient(90deg,var(--green),transparent)}
+/* ===== band backgrounds ===== */
+main>section.band{position:relative;isolation:isolate}
+main>section.band.mist::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(color-mix(in srgb,var(--ink) 13%,transparent) 1px,transparent 1.6px) 0 0/24px 24px;-webkit-mask-image:radial-gradient(70% 60% at 100% 0,#000,transparent 75%);mask-image:radial-gradient(70% 60% at 100% 0,#000,transparent 75%)}
+main>section.band:not(.mist):not(.contact)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(45% 55% at 0 0,color-mix(in srgb,var(--green) 7%,transparent),transparent 70%)}
+main>section.band+section.band:not(.mist):not(.contact){border-top:1px solid var(--line)}
+/* ===== cards ===== */
+.dcard,.cols3>div,.levels>div,.svc article,.step,.rv,.ind-links a,.plan,.care{box-shadow:0 1px 2px rgba(14,16,19,.04),0 16px 36px -28px rgba(14,16,19,.28);transition:transform .2s,box-shadow .2s,border-color .2s}
+.dcard:hover,.cols3>div:hover,.svc article:hover,.ind-links a:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--green) 40%,var(--line));box-shadow:0 1px 2px rgba(14,16,19,.04),0 26px 48px -30px rgba(14,16,19,.4)}
+:root[data-theme=dark] .dcard,:root[data-theme=dark] .cols3>div,:root[data-theme=dark] .levels>div,:root[data-theme=dark] .svc article,:root[data-theme=dark] .step,:root[data-theme=dark] .rv,:root[data-theme=dark] .ind-links a,:root[data-theme=dark] .plan,:root[data-theme=dark] .care,:root[data-theme=dark] .ctrls,:root[data-theme=dark] .result{background:var(--card);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 20px 40px -30px #000}
+.dcard{position:relative;overflow:hidden}
+.dcard::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--green),color-mix(in srgb,var(--green) 0%,transparent) 75%)}
+.cols3{counter-reset:c3}
+.cols3>div{padding:28px;border-radius:20px}
+.cols3>div::before{counter-increment:c3;content:counter(c3,decimal-leading-zero);font:600 14px "Space Grotesk",sans-serif;color:var(--green-ink);width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--green) 14%,var(--card));display:grid;place-items:center;margin-bottom:6px}
+.callout{background:var(--card);border-radius:14px;padding:20px 24px}
+.cta-band{position:relative;overflow:hidden;background:var(--deep);color:var(--on-deep);border-color:#262a30;padding:36px 40px}
+.cta-band::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(50% 120% at 100% 0,color-mix(in srgb,var(--green) 22%,transparent),transparent 70%),radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.6px) 0 0/22px 22px;-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000);mask-image:linear-gradient(90deg,transparent 30%,#000)}
+.cta-band>*{position:relative}
+.cta-band p{color:var(--on-deep-2)}
+.cta-band .btn:not(.go){background:transparent;color:var(--on-deep);border-color:#3a3f46}
+/* ===== inner page header ===== */
+.phero{position:relative;overflow:hidden;isolation:isolate;border-bottom:1px solid #22262b}
+.phero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(40% 70% at 88% 20%,color-mix(in srgb,var(--green) 20%,transparent),transparent 70%),linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px) 0 0/56px 56px;-webkit-mask-image:linear-gradient(90deg,transparent 15%,#000 75%);mask-image:linear-gradient(90deg,transparent 15%,#000 75%)}
+.phero::after{content:"";position:absolute;z-index:-1;right:max(5vw,16px);top:50%;width:min(34vw,440px);aspect-ratio:16/11;transform:translateY(-46%) rotate(-4deg);border-radius:18px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(rgba(255,255,255,.07) 0 30px,transparent 30px),linear-gradient(90deg,transparent 0 8%,rgba(255,255,255,.06) 8% 52%,transparent 52%) 0 62px/100% 20px no-repeat,linear-gradient(90deg,transparent 0 8%,rgba(255,255,255,.035) 8% 80%,transparent 80%) 0 96px/100% 10px no-repeat,linear-gradient(90deg,transparent 0 8%,rgba(255,255,255,.035) 8% 70%,transparent 70%) 0 116px/100% 10px no-repeat,linear-gradient(90deg,transparent 0 8%,color-mix(in srgb,var(--green) 70%,transparent) 8% 30%,transparent 30%) 0 146px/100% 26px no-repeat,linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.01));box-shadow:-40px 40px 0 -1px var(--deep),-40px 40px 0 0 rgba(255,255,255,.07),0 40px 80px -30px rgba(0,0,0,.8)}
+.phero .wrap>*{position:relative}
+.phero h1,.phero .lede,.phero .crumb{max-width:min(62ch,58vw)}
+.phero h1{max-width:min(18ch,60vw)}
+@media(max-width:1000px){.phero::after{display:none}.phero h1,.phero .lede,.phero .crumb{max-width:none}}
+.phero .facts li{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04)}
+.phero .facts li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+/* ===== dark theme touch-ups ===== */
+:root[data-theme=dark] .contact,:root[data-theme=dark] footer,:root[data-theme=dark] .hero,:root[data-theme=dark] .phero{background:#08090b}
+:root[data-theme=dark] .contact{border-top:1px solid var(--line)}
+:root[data-theme=dark] .lb-top button,:root[data-theme=dark] .btn:not(.go):not(.ghost):not(.dark){background:var(--card)}
+:root[data-theme=dark] .cta-band{background:#08090b}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -472,6 +541,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   <div class="wrap">
     <a class="logo" href="index.html"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand">Your Studio</span></a>
     <div class="links"><a href="work.html">Work</a><a href="services.html" aria-current="page">Services</a><a href="pricing.html">Pricing</a><a href="build-your-own.html">Build your own</a><a href="process.html">Process</a><a href="faq.html">FAQ</a></div>
+    <button class="theme" type="button" aria-label="Switch theme"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <a class="btn go" href="#quote" aria-label="Schedule appointment"><span>Schedule<span class="wide"> appointment</span></span></a>
   </div>
 </nav>
