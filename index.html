@@ -475,7 +475,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
         <div class="ctrls">
           <fieldset class="seg"><legend>Built on</legend>
             <label for="p-shopify"><input type="radio" id="p-shopify" name="plat" value="shopify" checked><span><b>Shopify</b><small>Fastest launch, easy editing</small></span></label>
-            <label for="p-custom"><input type="radio" id="p-custom" name="plat" value="custom"><span><b>Custom built</b><small>Any feature, any industry, +$4,500</small></span></label>
+            <label for="p-custom"><input type="radio" id="p-custom" name="plat" value="custom"><span><b>Custom built</b><small>Any feature, any industry, +$4,500. Includes a simple editor so you can change your own content.</small></span></label>
           </fieldset>
           <label for="pages"><span class="row">Custom-designed pages <output id="pages-o">6</output></span><input id="pages" type="range" min="1" max="30" value="6"></label>
           <label for="prods"><span class="row">Products to sell <output id="prods-o">40</output></span><input id="prods" type="range" min="0" max="14" step="1" value="7" aria-describedby="prods-note"><small id="prods-note" class="muted" style="font-weight:500;font-size:13px">Up to 50 products included. Over 150 is quoted for you.</small></label>
@@ -516,7 +516,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     <div class="wrap faq">
       <div><h2>Questions before you start</h2><p class="lede" style="margin-top:16px">Don't see yours? Ask in the project form and we'll answer within one business day.</p></div>
       <div>
-        <details open><summary>What platform do you build on?</summary><p>Whatever fits the business. Many stores go on Shopify with a custom theme for a reliable checkout and easy editing. When Shopify isn't the right fit, or doesn't allow your products, we use WooCommerce or build a fully custom site. We recommend one at your discovery appointment and explain why.</p></details>
+        <details open><summary>What platform do you build on?</summary><p>Whatever fits the business. Many stores go on Shopify with a custom theme for a reliable checkout and easy editing. When Shopify isn't the right fit, or doesn't allow your products, we use WooCommerce or build a fully custom site. Custom sites come with a simple content editor, so you can still update your pages, products and blog yourself. We recommend one at your discovery appointment and explain why.</p></details>
         <details><summary>Will I be able to edit the site myself?</summary><p>Yes. Products, prices, text, images and blog posts are all editable without code, and you get a recorded walkthrough at launch.</p></details>
         <details><summary>Who owns the site and the accounts?</summary><p>You do. Domain, hosting, store and analytics accounts are set up in your name from day one, and the design files are handed over at launch.</p></details>
         <details><summary>What do you need from me?</summary><p>Your logo and brand colours (or we can create them), product photos and details, and quick feedback at each stage. We send a checklist after the kickoff call.</p></details>
@@ -635,7 +635,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     ],
     "f-blog": [
     "Blog or guides section designed to match your site",
-    "Add and edit posts yourself, no code",
+    "Edit and publish posts yourself: in your Shopify admin, or in the content editor that comes with custom builds",
     "Search-friendly links and share images",
     "Posts can link straight to your products"
     ],
@@ -792,7 +792,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   const prodLabel = (n) => n === 0 ? "None" : n > 150 ? "150+" : String(n);
   const IMG = { included: 10, each: 75, max: 500 };
   const STAFF = { each: 65, max: 20, unlimited: 2000 };
-  const PLAT = { shopify: { label: "Shopify", cost: 0, wk: 0 }, custom: { label: "Custom built", cost: 4500, wk: 2 } };
+  const PLAT = { shopify: { label: "Shopify", cost: 0, wk: 0 }, custom: { label: "Custom built (with content editor)", cost: 4500, wk: 2 } };
 
   const $ = (id) => document.getElementById(id);
   const money = (v) => "$" + Math.round(v).toLocaleString("en-US");
