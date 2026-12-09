@@ -611,10 +611,11 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   /* Estimator add-ons, grouped by section. */
   const MORE = {
     "f-brand": [
-    "Logo designed with you, in every format: website, social, print and browser icon",
-    "Colour palette and font pairing",
-    "One-page brand guide showing how to use them",
-    "All files handed over for you to keep"
+    "We design your logo with you, from first ideas to the final version",
+    "Logo in every format: website, social, packaging, print and browser icon",
+    "Colour palette and font pairing that make you look established from day one",
+    "One-page brand guide, so everything you make after looks consistent",
+    "All files handed over for you to keep and own"
     ],
     "f-img": [
     "10 images included, more at $75 each",
@@ -758,7 +759,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     };
   const descHtml = (f) => `<p>${esc(f.d)}</p><ul>${(MORE[f.id] || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
   const FEATS = [
-    { g: "Design and content", id: "f-brand", d: "Logo in every format, colour palette, fonts and a one-page guide on using them.", label: "Logo and brand kit", cost: 1500, wk: 1 },
+    { g: "Design and content", id: "f-brand", d: "New brand? No logo, or no idea where to start? We'll create the whole look for you, so you launch looking like you've been around for years.", label: "Logo and brand kit", cost: 1600, wk: 1 },
     { g: "Design and content", id: "f-img", d: "Clean, matching product photos edited and sized for your store and ads.", label: "Product images", cost: 1200, wk: 0, note: "10 included" },
     { g: "Design and content", id: "f-copy", d: "We write the homepage, about page, product descriptions and buttons.", label: "Copywriting", cost: 800, wk: 0 },
     { g: "Design and content", id: "f-blog", d: "A blog or guides section you can post to, to help people find you on Google.", label: "Blog or content hub", cost: 600, wk: 0 },
