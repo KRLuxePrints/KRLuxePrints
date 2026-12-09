@@ -620,7 +620,7 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
         <div class="ctrls">
           <fieldset class="seg"><legend>Built on</legend>
             <label for="p-shopify"><input type="radio" id="p-shopify" name="plat" value="shopify" checked><span><b>Shopify</b><small>Fastest launch, easy editing</small></span></label>
-            <label for="p-custom"><input type="radio" id="p-custom" name="plat" value="custom"><span><b>Custom built</b><small>Any feature, any industry, +$4,500. Includes a simple content editor and a free order inbox.</small></span></label>
+            <label for="p-custom"><input type="radio" id="p-custom" name="plat" value="custom"><span><b>Custom built</b><small>Any feature, any industry, +$4,500. Includes a simple content editor and a basic order list.</small></span></label>
           </fieldset>
           <label for="pages"><span class="row">Custom-designed pages <output id="pages-o">6</output></span><input id="pages" type="range" min="1" max="30" value="6"></label>
           <label for="prods"><span class="row">Products to sell <output id="prods-o">10</output></span><input id="prods" type="range" min="0" max="14" step="1" value="2" aria-describedby="prods-note"><small id="prods-note" class="muted" style="font-weight:500;font-size:13px">Up to 50 products included. Over 150 is quoted for you.</small></label>
@@ -955,7 +955,7 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
   const prodLabel = (n) => n === 0 ? "None" : n > 150 ? "150+" : String(n);
   const IMG = { included: 10, each: 75, max: 500 };
   const STAFF = { each: 65, max: 20, unlimited: 2000 };
-  const PLAT = { shopify: { label: "Shopify", cost: 0, wk: 0 }, custom: { label: "Custom built (with content editor and order inbox)", cost: 4500, wk: 2 } };
+  const PLAT = { shopify: { label: "Shopify", cost: 0, wk: 0 }, custom: { label: "Custom built (with content editor)", cost: 4500, wk: 2 } };
 
   const $ = (id) => document.getElementById(id);
   const money = (v) => "$" + Math.round(v).toLocaleString("en-US");
@@ -1181,7 +1181,7 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
     if (!cc) { $("st-n").value = 0; $("st-unl").checked = false; }
     $("staff-box").classList.toggle("off", !cc);
     $("st-unl").disabled = !cc;
-    $("ops-req").textContent = shop ? "On Shopify, your Shopify admin already runs your orders, so most add-ons plug straight into it. Delayed orders, carrier rules, pick lists and the AI team assistant need a control center." : "Custom builds include a free order inbox for seeing your orders. Payments and shipping stay in Stripe and your shipping platform. Select Control center for shipping labels, stock, staff logins and the add-ons below.";
+    $("ops-req").textContent = shop ? "On Shopify, your Shopify admin already runs your orders, so most add-ons plug straight into it. Delayed orders, carrier rules, pick lists and the AI team assistant need a control center." : "Without a control center, custom builds get a basic view-only order list, and everything else is done in Stripe and your shipping platform. Add a control center to run orders, labels, stock and staff logins from one place, and to unlock the add-ons below.";
     layoutGrid();
     syncStaff();
   }

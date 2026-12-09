@@ -908,7 +908,7 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
   const prodLabel = (n) => n === 0 ? "None" : n > 150 ? "150+" : String(n);
   const IMG = { included: 10, each: 75, max: 500 };
   const STAFF = { each: 65, max: 20, unlimited: 2000 };
-  const PLAT = { shopify: { label: "Shopify", cost: 0, wk: 0 }, custom: { label: "Custom built (with content editor and order inbox)", cost: 4500, wk: 2 } };
+  const PLAT = { shopify: { label: "Shopify", cost: 0, wk: 0 }, custom: { label: "Custom built (with content editor)", cost: 4500, wk: 2 } };
 
   const $ = (id) => document.getElementById(id);
   const money = (v) => "$" + Math.round(v).toLocaleString("en-US");
@@ -1134,7 +1134,7 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
     if (!cc) { $("st-n").value = 0; $("st-unl").checked = false; }
     $("staff-box").classList.toggle("off", !cc);
     $("st-unl").disabled = !cc;
-    $("ops-req").textContent = shop ? "On Shopify, your Shopify admin already runs your orders, so most add-ons plug straight into it. Delayed orders, carrier rules, pick lists and the AI team assistant need a control center." : "Custom builds include a free order inbox for seeing your orders. Payments and shipping stay in Stripe and your shipping platform. Select Control center for shipping labels, stock, staff logins and the add-ons below.";
+    $("ops-req").textContent = shop ? "On Shopify, your Shopify admin already runs your orders, so most add-ons plug straight into it. Delayed orders, carrier rules, pick lists and the AI team assistant need a control center." : "Without a control center, custom builds get a basic view-only order list, and everything else is done in Stripe and your shipping platform. Add a control center to run orders, labels, stock and staff logins from one place, and to unlock the add-ons below.";
     layoutGrid();
     syncStaff();
   }
