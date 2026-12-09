@@ -5,83 +5,152 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Client dashboard</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="A client dashboard for a website studio's build projects: progress through four stages, what the client needs to send or approve, page and feature checklist, design approvals, dated updates, payments and project files.">
+<meta name="claude:search" content="A client dashboard for a website studio: build progress, messages with the studio, glitch reports and edit requests, a log of fixes and edits, monthly care-plan hours remaining, invoices, plan upgrades and downgrades, every subscription the client pays for, site health and account access.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Same system as the studio site: charcoal top bar, white body, grey panels, green only for progress and actions */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0c0e);--ink:light-dark(#0e1013,#eceef1);--muted:light-dark(#5b6068,#a0a6ae);--line:light-dark(#e5e7ea,#24272c);--mist:light-dark(#f4f5f7,#131519);--green:#00a862;--green-ink:light-dark(#00804b,#3fd893);--amber:light-dark(#9a5b00,#f2b04a);--amber-bg:light-dark(#fff6e6,#2a2010);--deep:#0e1013;--on-deep:#eef0f3;--on-deep-2:#a3a8b0}
+/* Same system as the studio site: charcoal top, grey page, white cards, green for progress and actions, amber for "needs you" */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0c0e);--ink:light-dark(#0e1013,#eceef1);--muted:light-dark(#5b6068,#a0a6ae);--line:light-dark(#e5e7ea,#24272c);--mist:light-dark(#f4f5f7,#131519);--green:#00a862;--green-ink:light-dark(#00804b,#3fd893);--blue:light-dark(#1d4ed8,#8ab4ff);--red:light-dark(#b42318,#ff8a80);--amber:light-dark(#9a5b00,#f2b04a);--amber-bg:light-dark(#fff6e6,#2a2010);--deep:#0e1013;--on-deep:#eef0f3;--on-deep-2:#a3a8b0}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--mist);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin:0}
 p{margin:0}
 a{color:inherit}
-:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
 header{background:var(--deep);color:var(--on-deep)}
 header .wrap{display:flex;align-items:center;gap:16px;height:64px}
 .logo{font:700 18px "Space Grotesk",sans-serif;display:flex;align-items:center;gap:10px;text-decoration:none;white-space:nowrap}
 .logo svg{width:24px;height:24px}
 .tag{color:var(--on-deep-2);font-size:14px;border-left:1px solid #2c3036;padding-left:16px;white-space:nowrap}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 18px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Inter,sans-serif;text-decoration:none;white-space:nowrap}
-.btn.go{background:var(--green);border-color:var(--green);color:#0e1013}
-header .btn{margin-left:auto}
+.who{margin-left:auto;color:var(--on-deep-2);font-size:14px;white-space:nowrap}
 @media(max-width:600px){.tag{display:none}}
-.hero{background:var(--deep);color:var(--on-deep);padding:28px 0 34px}
-.hero .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 40px}
-.hero h1{font-size:clamp(28px,4vw,42px)}
-.hero .sub{color:var(--on-deep-2);margin-top:6px}
-.kpis{display:flex;gap:28px;flex-wrap:wrap}
-.kpi b{display:block;font:600 26px "Space Grotesk",sans-serif;color:#fff}
-.kpi span{font-size:13px;color:var(--on-deep-2)}
-.bar{height:10px;border-radius:99px;background:#262a30;margin-top:24px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--green);border-radius:99px}
-.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px;list-style:none;padding:0}
-.stages li{border:1px solid #2c3036;border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
-.stages .dot{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font:600 13px "Space Grotesk",sans-serif;background:#23272d;color:var(--on-deep-2)}
-.stages .done .dot{background:var(--green);color:#0e1013}
-.stages .current{border-color:var(--green);background:rgba(0,168,98,.08)}
-.stages .current .dot{background:#fff;color:#0e1013}
-.stages b{display:block;font-size:15px;color:#fff}
-.stages small{color:var(--on-deep-2);font-size:13px}
-@media(max-width:820px){.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
-main{padding:28px 0 56px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 18px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.go{background:var(--green);border-color:var(--green);color:#0e1013}
+.btn.go:hover{background:#00bd6e}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px;border-radius:9px}
+.btn[disabled]{opacity:.5;cursor:default}
+.link{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:14px}
+.demo{background:var(--amber-bg);color:var(--amber);font-size:13px;border-bottom:1px solid color-mix(in srgb,var(--amber) 30%,transparent)}
+.demo .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-top:8px;padding-bottom:8px}
+.demo .seg{display:inline-flex;border:1px solid color-mix(in srgb,var(--amber) 40%,transparent);border-radius:9px;overflow:hidden}
+.demo .seg button{border:0;background:none;padding:4px 12px;cursor:pointer;font-weight:600;color:var(--amber)}
+.demo .seg button[aria-pressed=true]{background:var(--amber);color:#fff}
+.top{background:var(--deep);color:var(--on-deep);padding:22px 0 0}
+.top .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px 32px}
+.top h1{font-size:clamp(26px,3.6vw,38px)}
+.top .sub{color:var(--on-deep-2);margin-top:4px}
+.top .sub a{color:var(--on-deep)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border:1px solid #2c3036;border-radius:99px;padding:5px 12px;color:var(--on-deep)}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--green)}
+nav.tabs{display:flex;gap:4px;margin-top:18px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:none;padding:12px 14px;text-decoration:none;color:var(--on-deep-2);font-weight:500;font-size:14px;border-bottom:2px solid transparent;white-space:nowrap;display:flex;gap:6px;align-items:center}
+nav.tabs a:hover{color:var(--on-deep)}
+nav.tabs a[aria-current=page]{color:#fff;border-bottom-color:var(--green)}
+nav.tabs .n{background:var(--green);color:#0e1013;border-radius:99px;font-size:11px;font-weight:700;padding:1px 7px}
+main{padding:24px 0 56px}
 .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.grid.even{grid-template-columns:repeat(2,minmax(0,1fr))}
 .col{display:grid;gap:20px}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
+@media(max-width:900px){.grid,.grid.even{grid-template-columns:1fr}}
 .card{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:22px}
-.card h2{font-size:19px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.card>h2{font-size:19px;margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card>h2 .right{margin-left:auto}
+.hint{color:var(--muted);font-size:14px}
 .count{font:600 12px Inter,sans-serif;background:var(--mist);border-radius:99px;padding:2px 9px;color:var(--muted)}
 .card.you{border-color:var(--amber);background:var(--amber-bg)}
-.card.you h2 .count{background:var(--amber);color:#fff}
-.todo{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.todo li{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
-.todo .due{font-size:13px;color:var(--amber);font-weight:600;white-space:nowrap}
 .empty{color:var(--muted)}
-.group{margin-top:18px}
-.group:first-of-type{margin-top:0}
-.group h3{font-size:14px;font-family:Inter,sans-serif;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between;margin-bottom:8px}
-.items{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px}
-.items li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--line);align-items:center}
-.items li:first-child{border-top:0}
-.pill{font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;background:var(--mist);color:var(--muted)}
-.pill.done,.pill.approved,.pill.paid{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green-ink)}
-.pill.prog,.pill.review{background:color-mix(in srgb,#3b82f6 14%,transparent);color:light-dark(#1d4ed8,#8ab4ff)}
+.pill{font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;background:var(--mist);color:var(--muted);display:inline-block}
+.pill.ok{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green-ink)}
+.pill.prog{background:color-mix(in srgb,#3b82f6 14%,transparent);color:var(--blue)}
 .pill.you{background:var(--amber-bg);color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 40%,transparent)}
-.feed{list-style:none;margin:0;padding:0;display:grid;gap:16px}
-.feed li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px}
-.feed time{font-size:13px;color:var(--muted);font-weight:600}
+.pill.bad{background:color-mix(in srgb,#e5484d 14%,transparent);color:var(--red)}
 .rows{list-style:none;margin:0;padding:0}
-.rows li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
-.rows li:first-child{border-top:0;padding-top:0}
-.rows .r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.rows .amt{font-weight:600}
+.rows>li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);align-items:center}
+.rows>li:first-child{border-top:0;padding-top:0}
+.rows .r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.rows .t small{display:block;color:var(--muted);font-size:13px}
+.amt{font-weight:600}
+.meter{height:12px;border-radius:99px;background:var(--mist);overflow:hidden;margin:12px 0 8px}
+.meter i{display:block;height:100%;background:var(--green);border-radius:99px}
+.big{font:600 34px "Space Grotesk",sans-serif;letter-spacing:-.02em}
+.big small{font:500 15px Inter,sans-serif;color:var(--muted);letter-spacing:0}
+.qa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.qa a{display:flex;flex-direction:column;gap:2px;padding:14px;border:1px solid var(--line);border-radius:14px;text-decoration:none;background:var(--bg)}
+.qa a:hover{border-color:var(--ink)}
+.qa b{font-size:15px}
+.qa span{font-size:13px;color:var(--muted)}
+@media(max-width:560px){.qa{grid-template-columns:1fr}}
+/* build tracker */
+.bar{height:10px;border-radius:99px;background:var(--mist);margin:14px 0 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:99px}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 0;list-style:none;padding:0}
+.stages li{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.stages .dot{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:600 13px "Space Grotesk",sans-serif;background:var(--mist);color:var(--muted)}
+.stages .done .dot{background:var(--green);color:#0e1013}
+.stages .current{border-color:var(--green)}
+.stages .current .dot{background:var(--ink);color:var(--bg)}
+.stages b{display:block;font-size:14px}
+.stages small{color:var(--muted);font-size:12px}
+@media(max-width:820px){.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpis{display:flex;gap:28px;flex-wrap:wrap}
+.kpi b{display:block;font:600 24px "Space Grotesk",sans-serif}
+.kpi span{font-size:13px;color:var(--muted)}
+.group{margin-top:16px}
+.group h3{font:600 13px Inter,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between;margin-bottom:8px}
+.items{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px}
+.items li{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;border-top:1px solid var(--line);align-items:center}
+.items li:first-child{border-top:0}
+/* messages */
+.thread{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;max-height:520px;overflow-y:auto;padding-right:4px}
+.msg{max-width:80%;display:flex;flex-direction:column;gap:4px}
+.msg .b{padding:11px 14px;border-radius:16px;background:var(--mist);border-bottom-left-radius:4px;white-space:pre-wrap}
+.msg.me{align-self:flex-end;align-items:flex-end}
+.msg.me .b{background:var(--deep);color:var(--on-deep);border-bottom-left-radius:16px;border-bottom-right-radius:4px}
+.msg small{color:var(--muted);font-size:12px}
+@media(max-width:560px){.msg{max-width:92%}}
+form .f{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+label{font-weight:600;font-size:14px}
+input[type=text],textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--bg)}
+textarea{min-height:96px;resize:vertical}
+.compose{display:flex;gap:10px;margin-top:16px;align-items:flex-end}
+.compose textarea{min-height:48px;height:48px}
+.choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.choice label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;font-weight:400}
+.choice label:has(input:checked){border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.choice input{margin-top:4px;accent-color:var(--green)}
+.choice b{display:block;font-size:15px}
+.choice span span{font-size:13px;color:var(--muted)}
+.urg{display:flex;flex-wrap:wrap;gap:8px}
+.urg label{font-weight:500;border:1px solid var(--line);border-radius:99px;padding:6px 12px;display:flex;gap:6px;align-items:center;cursor:pointer}
+.urg label:has(input:checked){border-color:var(--ink)}
+.urg input{accent-color:var(--green);margin:0}
+@media(max-width:560px){.choice{grid-template-columns:1fr}}
+/* billing */
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.plan{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.plan.cur{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.plan ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px;flex:1}
+.plan .p{font:600 22px "Space Grotesk",sans-serif}
+.plan .p small{font:500 13px Inter,sans-serif;color:var(--muted)}
+@media(max-width:560px){.plans{grid-template-columns:1fr}}
+.sub-h{font:600 13px Inter,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:18px 0 6px}
 .total{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:2px solid var(--ink);font-weight:600}
-.links a{text-decoration:none;font-weight:500}
-.links a:hover{text-decoration:underline}
-.soon{font-size:13px;color:var(--muted)}
-.help p{color:var(--muted);margin-bottom:14px}
+.scores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.score{border:1px solid var(--line);border-radius:14px;padding:14px}
+.score b{display:block;font:600 24px "Space Grotesk",sans-serif}
+.score span{font-size:13px;color:var(--muted)}
+@media(max-width:700px){.scores{grid-template-columns:repeat(2,minmax(0,1fr))}}
+dialog{border:1px solid var(--line);border-radius:18px;padding:24px;max-width:440px;width:calc(100% - 32px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{font-size:20px;margin-bottom:8px}
+dialog p{color:var(--muted)}
+dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:var(--on-deep);padding:12px 18px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50;max-width:calc(100% - 32px)}
 .note{color:var(--muted);font-size:13px;margin-top:22px}
 .err{padding:80px 0;text-align:center}
 </style>
@@ -93,90 +162,235 @@ main{padding:28px 0 56px}
 <header><div class="wrap">
   <a class="logo" href="index.html"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand">Your Studio</span></a>
   <span class="tag">Client dashboard</span>
-  <a class="btn go" href="index.html#quote">Schedule appointment</a>
+  <span class="who" id="who"></span>
 </div></header>
+<div id="demo"></div>
 <div id="app"></div>
+<dialog id="dlg"></dialog>
 <script>
 (() => {
-  const CONFIG = { brand: "Your Studio" };
-  // Shown when no project code is in the link, or when data files can't be fetched (e.g. opened from disk).
-  const DEMO = {"client": "Northwind Botanicals", "contact": "Sam", "project": "Shopify store with control center", "platform": "Shopify", "started": "2026-11-16", "launch": "2026-12-21", "preview": "", "stages": [{"name": "Discover", "when": "Nov 16 – 20", "status": "done"}, {"name": "Design", "when": "Nov 23 – Dec 1", "status": "done"}, {"name": "Build", "when": "Dec 2 – 16", "status": "current"}, {"name": "Launch and hand over", "when": "Dec 17 – 21", "status": "upcoming"}], "waiting": [{"task": "Send photos or samples for the 6 new spring products", "due": "2026-12-11"}, {"task": "Approve the wording on the shipping policy page", "due": "2026-12-12"}, {"task": "Add us as a staff member in your 3PL account", "due": "2026-12-12"}], "work": [{"group": "Pages", "items": [{"t": "Homepage", "s": "done"}, {"t": "Shop and collection pages", "s": "done"}, {"t": "Product pages", "s": "done"}, {"t": "About and contact", "s": "in progress"}, {"t": "Policy pages", "s": "waiting on you"}]}, {"group": "Store setup", "items": [{"t": "48 products loaded and organised", "s": "done"}, {"t": "Payments, taxes and shipping rates", "s": "done"}, {"t": "Order emails from your domain", "s": "in progress"}, {"t": "Product images (AI-generated)", "s": "in progress"}]}, {"group": "Add-ons", "items": [{"t": "Control center", "s": "in progress"}, {"t": "Warehouses and 3PL routing", "s": "waiting on you"}, {"t": "Review requests", "s": "not started"}, {"t": "Low-stock alerts", "s": "not started"}]}, {"group": "Launch", "items": [{"t": "Testing on phones, tablets and desktop", "s": "not started"}, {"t": "Speed and SEO checks", "s": "not started"}, {"t": "Domain connected", "s": "not started"}, {"t": "Recorded walkthrough", "s": "not started"}]}], "approvals": [{"t": "Homepage design", "s": "approved", "date": "2026-11-27"}, {"t": "Product page design", "s": "approved", "date": "2026-11-28"}, {"t": "Phone layouts", "s": "approved", "date": "2026-12-01"}, {"t": "Control center screens", "s": "ready for review", "date": "2026-12-08"}], "updates": [{"date": "2026-12-08", "text": "Control center screens are ready for you to review. Order queue and packing screen are working on test orders."}, {"date": "2026-12-05", "text": "All 48 products are loaded with descriptions. First batch of product images is done."}, {"date": "2026-12-02", "text": "Designs approved. Build has started."}, {"date": "2026-11-20", "text": "Kickoff done. Quote and timeline signed, deposit received."}], "payments": [{"label": "Deposit (50%)", "amount": 9250, "status": "paid", "date": "2026-11-18"}, {"label": "Extra 3PL location (change request)", "amount": 1000, "status": "approved, due at launch"}, {"label": "Balance (50%)", "amount": 9250, "status": "due at launch"}], "links": [{"label": "Signed quote and timeline", "url": ""}, {"label": "Brand kit and logo files", "url": ""}, {"label": "Terms of Service", "url": "https://claude.ai/artifact/MBj3ZtZirV5qPVAcCxwDmQ"}], "care": {"plan": "Care Plus", "starts": "2026-12-21", "reports": []}};
+  const CONFIG = { brand: "Your Studio", rate: 100 };
+  const PLANS = [
+    { name: "Care", price: 350, hours: 3, features: ["Theme, app and code updates", "Daily backups and uptime monitoring", "Fixes for glitches or bugs in our work", "3 hours of edits a month", "Replies within 1 business day"] },
+    { name: "Care Plus", price: 650, hours: 6, features: ["Everything in Care", "Monitoring of labels, printers, tracking emails and AI add-ons", "6 hours of edits a month", "Monthly report", "Same-day replies on business days"] }
+  ];
+  // Example projects, shown when the link has no project code.
+  const DEMOS = {"build": {"phase": "build", "client": "Northwind Botanicals", "contact": "Sam", "project": "Shopify store with control center", "platform": "Shopify", "site": "", "build": {"started": "2026-11-16", "launch": "2026-12-21", "preview": "", "stages": [{"name": "Discover", "when": "Nov 16 – 20", "status": "done"}, {"name": "Design", "when": "Nov 23 – Dec 1", "status": "done"}, {"name": "Build", "when": "Dec 2 – 16", "status": "current"}, {"name": "Launch and hand over", "when": "Dec 17 – 21", "status": "upcoming"}], "waiting": [{"task": "Send photos or samples for the 6 new spring products", "due": "2026-12-11"}, {"task": "Approve the wording on the shipping policy page", "due": "2026-12-12"}, {"task": "Add us as a staff member in your 3PL account", "due": "2026-12-12"}], "work": [{"group": "Pages", "items": [{"t": "Homepage", "s": "done"}, {"t": "Shop and collection pages", "s": "done"}, {"t": "Product pages", "s": "done"}, {"t": "About and contact", "s": "in progress"}, {"t": "Policy pages", "s": "waiting on you"}]}, {"group": "Store setup", "items": [{"t": "48 products loaded and organised", "s": "done"}, {"t": "Payments, taxes and shipping rates", "s": "done"}, {"t": "Order emails from your domain", "s": "in progress"}, {"t": "Product images (AI-generated)", "s": "in progress"}]}, {"group": "Add-ons", "items": [{"t": "Control center", "s": "in progress"}, {"t": "Warehouses and 3PL routing", "s": "waiting on you"}, {"t": "Review requests", "s": "not started"}, {"t": "Low-stock alerts", "s": "not started"}]}, {"group": "Launch", "items": [{"t": "Testing on phones, tablets and desktop", "s": "not started"}, {"t": "Speed and SEO checks", "s": "not started"}, {"t": "Domain connected", "s": "not started"}, {"t": "Recorded walkthrough", "s": "not started"}]}], "approvals": [{"t": "Homepage design", "s": "approved", "date": "2026-11-27"}, {"t": "Product page design", "s": "approved", "date": "2026-11-28"}, {"t": "Phone layouts", "s": "approved", "date": "2026-12-01"}, {"t": "Control center screens", "s": "ready for review", "date": "2026-12-08"}], "payments": [{"label": "Deposit (50%)", "amount": 9250, "status": "paid", "date": "2026-11-18"}, {"label": "Extra 3PL location (change request)", "amount": 1000, "status": "approved, due at launch"}, {"label": "Balance (50%)", "amount": 9250, "status": "due at launch"}]}, "updates": [{"date": "2026-12-08", "text": "Control center screens are ready for you to review. Order queue and packing screen are working on test orders."}, {"date": "2026-12-05", "text": "All 48 products are loaded with descriptions. First batch of product images is done."}, {"date": "2026-12-02", "text": "Designs approved. Build has started."}, {"date": "2026-11-20", "text": "Kickoff done. Quote and timeline signed, deposit received."}], "plan": null, "messages": [{"from": "studio", "name": "Alex", "at": "2026-12-08T10:12", "text": "Hi Sam, the control center screens are ready for you to look at. Let me know what you think!"}, {"from": "client", "name": "Sam", "at": "2026-12-08T14:40", "text": "Looks great. Can the packing screen show the customer's note in bigger text?"}, {"from": "studio", "name": "Alex", "at": "2026-12-08T15:05", "text": "Yes, easy change. I'll have it done tomorrow."}], "requests": [], "worklog": [], "invoices": [{"id": "INV-1001", "date": "2026-11-17", "label": "Deposit (50%), Shopify store with control center", "amount": 9250, "status": "paid", "url": ""}], "subscriptions": [{"name": "Shopify Basic", "by": "Shopify", "price": 39, "cycle": "month", "note": "Billed to your Shopify account"}], "health": null, "reports": [], "access": [{"account": "Shopify admin", "who": "Your Studio, 2 staff accounts", "since": "2026-11-18"}, {"account": "Domain DNS", "who": "Your Studio", "since": "2026-11-19"}], "links": [{"label": "Signed quote and timeline", "url": ""}, {"label": "Brand kit and logo files", "url": ""}, {"label": "Terms of Service", "url": "https://claude.ai/artifact/MBj3ZtZirV5qPVAcCxwDmQ"}]}, "live": {"phase": "live", "client": "Northwind Botanicals", "contact": "Sam", "project": "Shopify store with control center", "platform": "Shopify", "site": "northwindbotanicals.com", "build": {"started": "2026-08-11", "launch": "2026-09-19", "preview": "", "stages": [{"name": "Discover", "when": "Aug 11 – 15", "status": "done"}, {"name": "Design", "when": "Aug 18 – 26", "status": "done"}, {"name": "Build", "when": "Aug 27 – Sep 12", "status": "done"}, {"name": "Launch and hand over", "when": "Sep 15 – 19", "status": "done"}], "waiting": [], "work": [], "approvals": [], "payments": []}, "updates": [{"date": "2026-12-08", "text": "Packing screen now shows customer notes in large text."}, {"date": "2026-12-03", "text": "Theme and app updates installed and tested."}], "plan": {"name": "Care Plus", "price": 650, "hours": 6, "cycleStart": "2026-12-01", "renews": "2027-01-01", "since": "2026-09-19"}, "messages": [{"from": "studio", "name": "Alex", "at": "2026-12-04T09:20", "text": "Morning Sam! The label printer at the warehouse went offline overnight. We got the alert and reconnected it at 7:40am, before your team started packing. Nothing missed."}, {"from": "client", "name": "Sam", "at": "2026-12-04T09:31", "text": "Amazing, thank you! Didn't even notice."}, {"from": "client", "name": "Sam", "at": "2026-12-08T14:40", "text": "Can the packing screen show the customer's note in bigger text?"}, {"from": "studio", "name": "Alex", "at": "2026-12-08T16:05", "text": "Done! It's live now. That took 30 minutes, so it's come out of this month's hours."}], "requests": [{"id": "R-118", "type": "edit", "title": "Add a holiday shipping cut-off banner", "detail": "Show 'Order by Dec 18 for Christmas delivery' across the top of the site.", "urgency": "", "status": "in progress", "date": "2026-12-08", "hours": null}, {"id": "R-117", "type": "glitch", "title": "Discount code not applying to gift sets", "detail": "Customer emailed that WINTER10 wouldn't work on the Calm gift set.", "urgency": "broken", "status": "done", "date": "2026-12-06", "hours": 0}, {"id": "R-116", "type": "edit", "title": "Bigger customer notes on the packing screen", "detail": "", "urgency": "", "status": "done", "date": "2026-12-08", "hours": 0.5}], "worklog": [{"date": "2026-12-08", "title": "Packing screen: customer notes in large text", "kind": "edit", "hours": 0.5, "counted": true}, {"date": "2026-12-06", "title": "Fixed discount codes not applying to gift sets", "kind": "fix", "hours": 1, "counted": false}, {"date": "2026-12-04", "title": "Warehouse label printer reconnected after going offline", "kind": "fix", "hours": 0.25, "counted": false}, {"date": "2026-12-03", "title": "Theme and app updates installed and tested", "kind": "care", "hours": 1, "counted": false}, {"date": "2026-12-02", "title": "New winter collection page and banner", "kind": "edit", "hours": 2, "counted": true}, {"date": "2026-11-24", "title": "Black Friday offer set up and removed afterwards", "kind": "edit", "hours": 1.5, "counted": true}, {"date": "2026-11-14", "title": "Fixed tracking emails using the wrong carrier link", "kind": "fix", "hours": 0.75, "counted": false}], "invoices": [{"id": "INV-1031", "date": "2026-12-01", "label": "Care Plus, December", "amount": 650, "status": "paid", "url": ""}, {"id": "INV-1027", "date": "2026-11-24", "label": "Extra work: wholesale price list page (1.5 h)", "amount": 150, "status": "due", "due": "2026-12-15", "url": ""}, {"id": "INV-1019", "date": "2026-11-01", "label": "Care Plus, November", "amount": 650, "status": "paid", "url": ""}, {"id": "INV-1004", "date": "2026-09-19", "label": "Balance (50%), Shopify store with control center", "amount": 10250, "status": "paid", "url": ""}], "subscriptions": [{"name": "Care Plus", "by": "us", "price": 650, "cycle": "month", "renews": "2027-01-01"}, {"name": "Shopify Basic", "by": "Shopify", "price": 39, "cycle": "month", "note": "Billed to your Shopify account"}, {"name": "Judge.me reviews (Awesome)", "by": "Judge.me", "price": 15, "cycle": "month", "note": "Shopify app"}, {"name": "PrintNode (label printing)", "by": "PrintNode", "price": 9, "cycle": "month", "note": ""}, {"name": "AI usage (order checks and customer service)", "by": "OpenAI", "price": null, "cycle": "month", "note": "Pay as you go, about $20 to $40 a month"}, {"name": "Domain name", "by": "Namecheap", "price": 16, "cycle": "year", "note": "Renews Aug 2027"}], "health": {"uptime": 99.97, "checked": "2026-12-09T08:00", "backup": "2026-12-09T03:00", "speed": {"mobile": 84, "desktop": 97}, "incidents": [{"date": "2026-12-04", "text": "Warehouse label printer offline. Reconnected before packing started.", "minutes": 0}, {"date": "2026-11-21", "text": "Site slow for 12 minutes during a Shopify outage. Nothing for us to fix.", "minutes": 12}]}, "reports": [{"label": "November 2026 report", "url": ""}, {"label": "October 2026 report", "url": ""}], "access": [{"account": "Shopify admin", "who": "Your Studio, 2 staff accounts", "since": "2026-08-12"}, {"account": "Domain DNS", "who": "Your Studio", "since": "2026-08-12"}, {"account": "3PL portal (ShipHero)", "who": "Your Studio, read only", "since": "2026-09-02"}], "links": [{"label": "Recorded walkthrough of your site", "url": ""}, {"label": "Brand kit and logo files", "url": ""}, {"label": "Terms of Service", "url": "https://claude.ai/artifact/MBj3ZtZirV5qPVAcCxwDmQ"}]}};
 
+  const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const money = (n) => "$" + Number(n || 0).toLocaleString("en-US");
-  const day = (d) => d ? new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+  const money = (n) => "$" + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const day = (d) => d ? new Date(d.length > 10 ? d : d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+  const dayY = (d) => d ? new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
+  const when = (d) => new Date(d).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const hrs = (h) => (Math.round(h * 100) / 100) + (h === 1 ? " hour" : " hours");
   const safeUrl = (u) => /^https?:\/\//i.test(u || "") ? u : "";
-  const pillCls = (s) => ({ "done": "done", "approved": "approved", "paid": "paid", "in progress": "prog", "ready for review": "review", "waiting on you": "you" })[String(s).toLowerCase()] || "";
+  const nowIso = () => { const d = new Date(); d.setSeconds(0, 0); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
+  const todayIso = () => nowIso().slice(0, 10);
+  const pill = (s) => {
+    const k = String(s).toLowerCase();
+    const c = /^(done|approved|paid|fixed|included)/.test(k) ? "ok" : /^(in progress|ready for review|new|received)/.test(k) ? "prog" : /^(waiting on you|due|change requested)/.test(k) ? "you" : /^overdue/.test(k) ? "bad" : "";
+    return `<span class="pill ${c}">${esc(s)}</span>`;
+  };
   document.querySelectorAll(".brand").forEach((n) => { n.textContent = CONFIG.brand; });
 
-  function render(p, isDemo) {
-    const all = p.work.flatMap((g) => g.items);
-    const done = all.filter((i) => i.s === "done").length;
+  let P, isDemo = false, demoKey = "live";
+  const TABS = [["overview", "Overview"], ["messages", "Messages"], ["requests", "Requests"], ["work", "Work log"], ["billing", "Plan and billing"], ["health", "Site health"], ["files", "Files and access"]];
+  const tab = () => { const t = location.hash.slice(1); return TABS.some((x) => x[0] === t) ? t : "overview"; };
+
+  function toast(t) { const n = document.createElement("div"); n.className = "toast"; n.setAttribute("role", "status"); n.textContent = t; document.body.append(n); setTimeout(() => n.remove(), 4200); }
+  const sent = (what) => isDemo ? `Example only: ${what} wasn't sent anywhere.` : `${what[0].toUpperCase() + what.slice(1)} sent. We'll reply by email too.`;
+
+  // ---- derived numbers
+  function hoursInfo() {
+    if (!P.plan) return null;
+    const used = P.worklog.filter((w) => w.counted && w.date >= P.plan.cycleStart).reduce((a, w) => a + w.hours, 0);
+    const extra = Math.max(0, used - P.plan.hours);
+    return { used, total: P.plan.hours, left: Math.max(0, P.plan.hours - used), extra };
+  }
+  const openReqs = () => P.requests.filter((r) => r.status !== "done");
+  const dueInv = () => P.invoices.filter((i) => i.status !== "paid");
+
+  // ---- pieces
+  function hoursCard() {
+    const h = hoursInfo();
+    if (!h) return `<section class="card"><h2>Monthly edit hours</h2><p class="hint">Your care plan starts when your site launches. Choose Care or Care Plus under <a href="#billing">Plan and billing</a>.</p></section>`;
+    const pct = Math.min(100, h.used / h.total * 100);
+    return `<section class="card" aria-labelledby="h-hours"><h2 id="h-hours">Edit hours this month <span class="count right">resets ${day(P.plan.renews)}</span></h2>
+      <div class="big">${hrs(h.left).replace(/ (hours?)/, "<small> $1 left</small>")}</div>
+      <div class="meter" role="meter" aria-label="Edit hours used" aria-valuemin="0" aria-valuemax="${h.total}" aria-valuenow="${h.used}"><i style="width:${pct}%"></i></div>
+      <p class="hint">${hrs(h.used)} used of ${h.total} on ${esc(P.plan.name)}.${h.extra ? ` ${hrs(h.extra)} over, billed at ${money(CONFIG.rate)} an hour.` : ""} Glitch fixes in our work never use your hours. Unused hours don't roll over.</p></section>`;
+  }
+  const quick = () => `<section class="card" aria-labelledby="h-qa"><h2 id="h-qa">How can we help?</h2><div class="qa">
+      <a href="#requests" data-req="glitch"><b>Report a glitch</b><span>Something broken or not working</span></a>
+      <a href="#requests" data-req="edit"><b>Request an edit</b><span>A change or something new</span></a>
+      <a href="#messages"><b>Message us</b><span>Questions, ideas, anything</span></a></div></section>`;
+  function reqRows(list) {
+    if (!list.length) return `<p class="empty">No requests yet.</p>`;
+    return `<ul class="rows">${list.map((r) => `<li><span class="t">${esc(r.title)}<small>${r.type === "glitch" ? "Glitch" : "Edit"} · ${esc(r.id)} · ${day(r.date)}${r.status === "done" && r.hours != null ? (r.type === "glitch" || !r.hours ? " · free" : " · " + hrs(r.hours)) : ""}</small></span><span class="r">${pill(r.status)}</span></li>`).join("")}</ul>`;
+  }
+  function msgList(list) {
+    return list.map((m) => `<li class="msg ${m.from === "client" ? "me" : ""}"><div class="b">${esc(m.text)}</div><small>${m.from === "client" ? "You" : esc(m.name) + ", " + esc(CONFIG.brand)} · ${when(m.at)}</small></li>`).join("");
+  }
+  function tracker() {
+    const B = P.build, all = B.work.flatMap((g) => g.items), done = all.filter((i) => i.s === "done").length;
     const pct = all.length ? Math.round(done / all.length * 100) : 0;
-    const today = new Date(); today.setHours(12, 0, 0, 0);
-    const daysLeft = Math.ceil((new Date(p.launch + "T12:00:00") - today) / 864e5);
-    const cur = p.stages.find((s) => s.status === "current") || p.stages[p.stages.length - 1];
-    const owed = p.payments.filter((x) => x.status !== "paid").reduce((a, x) => a + x.amount, 0);
-    const total = p.payments.reduce((a, x) => a + x.amount, 0);
-    document.title = p.client + " · Client dashboard";
+    const cur = B.stages.find((s) => s.status === "current") || B.stages[B.stages.length - 1];
+    const today = new Date(todayIso() + "T12:00:00"), left = Math.ceil((new Date(B.launch + "T12:00:00") - today) / 864e5);
+    return `<section class="card" aria-labelledby="h-build"><h2 id="h-build">Your build</h2>
+      <div class="kpis"><div class="kpi"><b>${pct}%</b><span>complete</span></div><div class="kpi"><b>${esc(cur.name.split(" ")[0])}</b><span>current stage</span></div><div class="kpi"><b>${left > 0 ? left + " days" : "Launch day"}</b><span>to launch, ${day(B.launch)}</span></div></div>
+      <div class="bar" role="progressbar" aria-label="Build progress" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+      <ol class="stages">${B.stages.map((s, i) => `<li class="${esc(s.status)}"${s.status === "current" ? ' aria-current="step"' : ""}><span class="dot">${s.status === "done" ? "✓" : i + 1}</span><span><b>${esc(s.name)}</b><small>${esc(s.when)}</small></span></li>`).join("")}</ol>
+      ${B.work.map((g) => { const d = g.items.filter((i) => i.s === "done").length; return `<div class="group"><h3><span>${esc(g.group)}</span><span>${d} of ${g.items.length}</span></h3><ul class="items">${g.items.map((i) => `<li><span>${esc(i.t)}</span>${pill(i.s)}</li>`).join("")}</ul></div>`; }).join("")}
+    </section>`;
+  }
 
-    const stages = p.stages.map((s, i) => `<li class="${esc(s.status)}"${s.status === "current" ? ' aria-current="step"' : ""}><span class="dot">${s.status === "done" ? "✓" : i + 1}</span><span><b>${esc(s.name)}</b><small>${esc(s.when)}${s.status === "current" ? " · now" : ""}</small></span></li>`).join("");
+  // ---- tabs
+  const V = {};
+  V.overview = () => {
+    const live = P.phase === "live", reqs = openReqs(), inv = dueInv();
+    const left = live
+      ? hoursCard() + quick() + `<section class="card"><h2>Open requests <span class="count">${reqs.length}</span><a class="link right" href="#requests">All requests</a></h2>${reqRows(reqs)}</section>` + `<section class="card"><h2>Latest messages<a class="link right" href="#messages">Open messages</a></h2><ul class="thread">${msgList(P.messages.slice(-2))}</ul></section>`
+      : (P.build.waiting.length ? `<section class="card you"><h2>Waiting on you <span class="count">${P.build.waiting.length}</span></h2><ul class="rows">${P.build.waiting.map((w) => `<li><span>${esc(w.task)}</span><span class="r"><span class="pill you">by ${day(w.due)}</span></span></li>`).join("")}</ul></section>` : "") + tracker() + quick();
+    const right = (inv.length ? `<section class="card you"><h2>Invoice due</h2><ul class="rows">${inv.map((i) => `<li><span class="t">${esc(i.label)}<small>${esc(i.id)}${i.due ? " · due " + day(i.due) : ""}</small></span><span class="r"><span class="amt">${money(i.amount)}</span><button class="btn go sm" data-pay="${esc(i.id)}">Pay now</button></span></li>`).join("")}</ul></section>` : "")
+      + (live && P.health ? `<section class="card"><h2>Site health<a class="link right" href="#health">Details</a></h2><ul class="rows"><li><span>Uptime, last 30 days</span><b>${P.health.uptime}%</b></li><li><span>Last backup</span><b>${when(P.health.backup)}</b></li><li><span>Phone speed score</span><b>${P.health.speed.mobile}/100</b></li></ul></section>` : "")
+      + `<section class="card"><h2>Recent work and updates<a class="link right" href="#work">Work log</a></h2><ul class="rows">${(live ? P.worklog.slice(0, 4).map((w) => `<li><span class="t">${esc(w.title)}<small>${day(w.date)}</small></span><span class="r">${kindPill(w)}</span></li>`) : P.updates.slice(0, 4).map((u) => `<li><span class="t">${esc(u.text)}<small>${day(u.date)}</small></span></li>`)).join("")}</ul></section>`
+      + (!live ? `<section class="card"><h2>Designs and approvals</h2><ul class="rows">${P.build.approvals.map((a) => `<li><span class="t">${esc(a.t)}<small>${day(a.date)}</small></span><span class="r">${a.s === "ready for review" ? `<button class="btn go sm" data-approve="${esc(a.t)}">Approve</button>` : pill(a.s)}</span></li>`).join("")}</ul></section>` : "");
+    return `<div class="grid"><div class="col">${left}</div><div class="col">${right}</div></div>`;
+  };
+  V.messages = () => `<div class="grid"><section class="card" aria-labelledby="h-msg"><h2 id="h-msg">Messages</h2>
+      <ul class="thread" id="thread">${msgList(P.messages)}</ul>
+      <form class="compose" id="compose"><div style="flex:1"><label for="mtext" class="sr" style="position:absolute;left:-9999px">Message</label><textarea id="mtext" placeholder="Write a message…" required></textarea></div><button class="btn go">Send</button></form></section>
+    <div class="col"><section class="card"><h2>When we reply</h2><ul class="rows"><li><span>Anything stopping orders</span><b>Same day</b></li><li><span>${P.plan && P.plan.name === "Care Plus" ? "Everything else, business days" : "Everything else"}</span><b>${P.plan && P.plan.name === "Care Plus" ? "Same day" : "Within 1 business day"}</b></li></ul><p class="hint" style="margin-top:12px">You'll also get an email when we reply. Something broken? <a href="#requests" data-req="glitch">Report a glitch</a> so it's tracked.</p></section>
+    <section class="card"><h2>Rather talk?</h2><p class="hint" style="margin-bottom:14px">Book a time by phone, Zoom or whatever suits you.</p><a class="btn go" href="index.html#quote">Schedule appointment</a></section></div></div>`;
+  V.requests = () => `<div class="grid"><section class="card" aria-labelledby="h-new"><h2 id="h-new">New request</h2>
+      <form id="reqform">
+        <fieldset style="border:0;padding:0;margin:0"><legend class="sr" style="position:absolute;left:-9999px">Request type</legend><div class="choice">
+          <label><input type="radio" name="type" value="glitch" ${REQ === "glitch" ? "checked" : ""}><span><b>Report a glitch</b><span>Something broken or not working. Fixes in our work are free.</span></span></label>
+          <label><input type="radio" name="type" value="edit" ${REQ === "edit" ? "checked" : ""}><span><b>Request an edit</b><span>A change or something new. We'll send a time estimate before starting.</span></span></label>
+        </div></fieldset>
+        <div class="f"><label for="rtitle">${REQ === "glitch" ? "What's going wrong?" : "What would you like changed?"}</label><input type="text" id="rtitle" required maxlength="120" placeholder="${REQ === "glitch" ? "e.g. Checkout button does nothing on iPhone" : "e.g. Add a banner about holiday shipping"}"></div>
+        <div class="f"><label for="rdetail">Details</label><textarea id="rdetail" placeholder="${REQ === "glitch" ? "Which page, what you clicked, what happened, and any order number" : "Wording, pages, examples you like"}"></textarea></div>
+        <div class="f"><label for="rfile">Screenshot or file <span class="hint">(optional)</span></label><input type="file" id="rfile" accept="image/*,.pdf"></div>
+        ${REQ === "glitch" ? `<div class="f"><span style="font-weight:600;font-size:14px" id="urg-l">How bad is it?</span><div class="urg" role="radiogroup" aria-labelledby="urg-l"><label><input type="radio" name="urg" value="orders" required> Stopping orders</label><label><input type="radio" name="urg" value="broken"> Something's broken</label><label><input type="radio" name="urg" value="minor"> Minor</label></div></div>` : ""}
+        <button class="btn go">${REQ === "glitch" ? "Send glitch report" : "Send edit request"}</button>
+      </form></section>
+    <div class="col">${P.plan ? hoursCard() : ""}<section class="card"><h2>Your requests <span class="count">${P.requests.length}</span></h2>${reqRows(P.requests)}</section></div></div>`;
+  function kindPill(w) { return w.kind === "fix" ? `<span class="pill ok">Fix · free</span>` : w.kind === "care" ? `<span class="pill">Included</span>` : `<span class="pill prog">Edit · ${hrs(w.hours)}</span>`; }
+  V.work = () => {
+    if (!P.worklog.length) return `<section class="card"><h2>Work log</h2><p class="empty">Every fix, edit and update we make after launch will be listed here, with the time it took.</p></section>`;
+    const months = {};
+    P.worklog.forEach((w) => { const k = w.date.slice(0, 7); (months[k] = months[k] || []).push(w); });
+    return `<section class="card"><h2>Work log</h2><p class="hint" style="margin:-6px 0 8px">Everything we've fixed, changed or updated on your site. Only edits use your monthly hours.</p>${Object.keys(months).sort().reverse().map((k) => {
+      const list = months[k], used = list.filter((w) => w.counted).reduce((a, w) => a + w.hours, 0), fixes = list.filter((w) => w.kind === "fix").length;
+      return `<div class="sub-h" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>${new Date(k + "-15T12:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" })}</span><span>${fixes} fix${fixes === 1 ? "" : "es"} · ${hrs(used)} of edits</span></div><ul class="rows">${list.map((w) => `<li><span class="t">${esc(w.title)}<small>${day(w.date)}</small></span><span class="r">${kindPill(w)}</span></li>`).join("")}</ul>`;
+    }).join("")}</section>`;
+  };
+  V.billing = () => {
+    const cur = P.plan && P.plan.name;
+    const ours = P.subscriptions.filter((s) => s.by === "us"), theirs = P.subscriptions.filter((s) => s.by !== "us");
+    const monthly = (l) => l.reduce((a, s) => a + (s.price == null ? 0 : s.cycle === "year" ? s.price / 12 : s.price), 0);
+    const subRow = (s) => `<li><span class="t">${esc(s.name)}<small>${s.by === "us" ? "Billed by " + esc(CONFIG.brand) + (s.renews ? " · renews " + day(s.renews) : "") : esc(s.by) + (s.note ? " · " + esc(s.note) : "")}</small></span><span class="r"><span class="amt">${s.price == null ? "Varies" : money(s.price) + (s.cycle === "year" ? "/yr" : "/mo")}</span></span></li>`;
+    return `<div class="grid"><div class="col">
+      <section class="card" aria-labelledby="h-plan"><h2 id="h-plan">Your care plan</h2>${cur ? `<p class="hint" style="margin:-6px 0 14px">On ${esc(cur)} since ${dayY(P.plan.since)}. Next bill ${day(P.plan.renews)}.</p>` : `<p class="hint" style="margin:-6px 0 14px">Pick a plan to start when your site launches. You can change it any time.</p>`}
+        <div class="plans">${PLANS.map((pl) => {
+          const isCur = pl.name === cur, up = cur && pl.price > P.plan.price;
+          return `<div class="plan ${isCur ? "cur" : ""}"><b>${esc(pl.name)}</b><div class="p">${money(pl.price)}<small> / month</small></div><ul>${pl.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>${isCur ? `<span class="pill ok" style="align-self:flex-start">Current plan</span>` : `<button class="btn ${up || !cur ? "go" : ""} sm" data-plan="${esc(pl.name)}">${!cur ? "Choose " + esc(pl.name) : up ? "Upgrade" : "Downgrade"}</button>`}</div>`;
+        }).join("")}</div>
+        ${cur ? `<p class="hint" style="margin-top:14px">Upgrades start straight away, and you only pay the difference for the rest of this month. Downgrades start at your next bill. <button class="link" data-cancel>Cancel plan</button></p>` : ""}
+      </section>
+      ${P.phase === "build" && P.build.payments.length ? `<section class="card" aria-labelledby="h-bp"><h2 id="h-bp">Build payments</h2><ul class="rows">${P.build.payments.map((x) => `<li><span class="t">${esc(x.label)}${x.date ? `<small>${dayY(x.date)}</small>` : ""}</span><span class="r"><span class="amt">${money(x.amount)}</span>${pill(x.status)}</span></li>`).join("")}</ul><div class="total"><span>Still to pay</span><span>${money(P.build.payments.filter((x) => x.status !== "paid").reduce((a, x) => a + x.amount, 0))}</span></div></section>` : ""}
+      <section class="card" aria-labelledby="h-inv"><h2 id="h-inv">Invoices</h2><ul class="rows">${P.invoices.map((i) => `<li><span class="t">${esc(i.label)}<small>${esc(i.id)} · ${dayY(i.date)}${i.status !== "paid" && i.due ? " · due " + day(i.due) : ""}</small></span><span class="r"><span class="amt">${money(i.amount)}</span>${i.status === "paid" ? pill("paid") : `<button class="btn go sm" data-pay="${esc(i.id)}">Pay now</button>`}</span></li>`).join("")}</ul></section>
+    </div><div class="col">
+      <section class="card" aria-labelledby="h-subs"><h2 id="h-subs">Everything you pay for</h2><p class="hint" style="margin:-6px 0 4px">Every subscription your site runs on, so there are no surprises.</p>
+        ${ours.length ? `<div class="sub-h">Paid to us</div><ul class="rows">${ours.map(subRow).join("")}</ul>` : ""}
+        <div class="sub-h">Paid directly to others</div><ul class="rows">${theirs.map(subRow).join("")}</ul>
+        <div class="total"><span>About per month</span><span>${money(Math.round(monthly(P.subscriptions)))}${P.subscriptions.some((s) => s.price == null) ? " + usage" : ""}</span></div>
+        <p class="hint" style="margin-top:10px">Services paid directly to others are billed to your own accounts. We list them so you can see the full cost of running your site.</p></section>
+      <section class="card"><h2>Payment details</h2><p class="hint" style="margin-bottom:14px">Update your card or billing email securely.</p><button class="btn sm" data-card>Update payment method</button></section>
+    </div></div>`;
+  };
+  V.health = () => {
+    if (!P.health) return `<section class="card"><h2>Site health</h2><p class="empty">Uptime, speed and backups show here once your site is live.</p></section>`;
+    const H = P.health;
+    return `<div class="col"><section class="card"><h2>Site health <span class="count right">checked ${when(H.checked)}</span></h2><div class="scores">
+        <div class="score"><b>${H.uptime}%</b><span>Uptime, last 30 days</span></div>
+        <div class="score"><b>${H.speed.mobile}</b><span>Phone speed score</span></div>
+        <div class="score"><b>${H.speed.desktop}</b><span>Desktop speed score</span></div>
+        <div class="score"><b>${day(H.backup)}</b><span>Last backup</span></div></div></section>
+      <div class="grid even"><section class="card"><h2>Incidents</h2>${H.incidents.length ? `<ul class="rows">${H.incidents.map((n) => `<li><span class="t">${esc(n.text)}<small>${day(n.date)}${n.minutes ? " · " + n.minutes + " minutes" : ""}</small></span></li>`).join("")}</ul>` : `<p class="empty">No incidents.</p>`}</section>
+      <section class="card"><h2>Monthly reports</h2>${P.reports.length ? `<ul class="rows">${P.reports.map((r) => { const u = safeUrl(r.url); return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(r.label)} ↗</a>` : `<span>${esc(r.label)}</span><span class="hint">Coming soon</span>`}</li>`; }).join("")}</ul>` : `<p class="empty">${P.plan && P.plan.name === "Care Plus" ? "Your first report arrives at the end of the month." : "Monthly reports come with Care Plus."}</p>`}</section></div></div>`;
+  };
+  V.files = () => {
+    const links = [...(P.phase === "build" ? [{ label: "Preview your site", url: P.build.preview, soon: "Shared once the build is far enough along" }] : []), ...P.links];
+    return `<div class="grid even"><section class="card"><h2>Files and links</h2><ul class="rows">${links.map((l) => { const u = safeUrl(l.url); return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>` : `<span>${esc(l.label)}</span><span class="hint">${esc(l.soon || "Coming soon")}</span>`}</li>`; }).join("")}</ul></section>
+      <section class="card"><h2>Who has access</h2><p class="hint" style="margin:-6px 0 8px">Accounts of yours we can log in to. You can remove our access any time.</p><ul class="rows">${P.access.map((a) => `<li><span class="t">${esc(a.account)}<small>${esc(a.who)} · since ${dayY(a.since)}</small></span><span class="r"><button class="btn sm" data-revoke="${esc(a.account)}">Remove access</button></span></li>`).join("")}</ul>
+      <p class="hint" style="margin-top:12px">We never ask for your passwords here. Add us as a staff member instead.</p></section></div>`;
+  };
 
-    const waiting = p.waiting.length
-      ? `<ul class="todo">${p.waiting.map((w) => `<li><span>${esc(w.task)}</span><span class="due">by ${day(w.due)}</span></li>`).join("")}</ul>`
-      : `<p class="empty">Nothing right now. We'll add it here, and email you, when we need something.</p>`;
-
-    const work = p.work.map((g) => {
-      const d = g.items.filter((i) => i.s === "done").length;
-      return `<div class="group"><h3><span>${esc(g.group)}</span><span>${d} of ${g.items.length}</span></h3><ul class="items">${g.items.map((i) => `<li><span>${esc(i.t)}</span><span class="pill ${pillCls(i.s)}">${esc(i.s)}</span></li>`).join("")}</ul></div>`;
-    }).join("");
-
-    const approvals = p.approvals.map((a) => `<li><span>${esc(a.t)}</span><span class="r"><span class="pill ${pillCls(a.s)}">${esc(a.s)}</span><span class="soon">${day(a.date)}</span></span></li>`).join("");
-    const updates = p.updates.map((u) => `<li><time datetime="${esc(u.date)}">${day(u.date)}</time><p>${esc(u.text)}</p></li>`).join("");
-    const pays = p.payments.map((x) => `<li><span>${esc(x.label)}</span><span class="r"><span class="amt">${money(x.amount)}</span><span class="pill ${pillCls(x.status)}">${esc(x.status)}${x.date ? " " + day(x.date) : ""}</span></span></li>`).join("");
-    const links = [{ label: "Preview your site", url: p.preview, soon: "Shared once the build is far enough along" }, ...p.links]
-      .map((l) => { const u = safeUrl(l.url); return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>` : `<span>${esc(l.label)}</span><span class="soon">${esc(l.soon || "Coming soon")}</span>`}</li>`; }).join("");
-    const care = p.care ? `<section class="card" aria-labelledby="h-care"><h2 id="h-care">After launch</h2><p>${esc(p.care.plan)} starts ${day(p.care.starts)}.</p>${p.care.reports && p.care.reports.length ? `<ul class="rows links" style="margin-top:12px">${p.care.reports.map((r) => { const u = safeUrl(r.url); return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(r.label)} ↗</a>` : esc(r.label)}</li>`; }).join("")}</ul>` : `<p class="soon" style="margin-top:6px">Your monthly reports will appear here.</p>`}</section>` : "";
-
-    document.getElementById("app").innerHTML = `
-      <section class="hero"><div class="wrap">
-        <div class="top">
-          <div><h1>${esc(p.client)}</h1><p class="sub">${esc(p.project)} · ${esc(p.platform)}${isDemo ? " · Example project" : ""}</p></div>
-          <div class="kpis">
-            <div class="kpi"><b>${pct}%</b><span>complete</span></div>
-            <div class="kpi"><b>${esc(cur.name.split(" ")[0])}</b><span>current stage</span></div>
-            <div class="kpi"><b>${daysLeft > 0 ? daysLeft + " days" : daysLeft === 0 ? "Today" : "Live"}</b><span>${daysLeft >= 0 ? "to launch, " + day(p.launch) : "launched " + day(p.launch)}</span></div>
-          </div>
-        </div>
-        <div class="bar" role="progressbar" aria-label="Build progress" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
-        <ol class="stages">${stages}</ol>
+  let REQ = "glitch";
+  function draw() {
+    const t = tab(), unread = 0;
+    const live = P.phase === "live";
+    document.title = P.client + " · " + TABS.find((x) => x[0] === t)[1];
+    $("who").textContent = P.contact ? "Signed in as " + P.contact : "";
+    $("app").innerHTML = `<section class="top"><div class="wrap">
+        <div class="row"><div><h1>${esc(P.client)}</h1><p class="sub">${esc(P.project)} · ${esc(P.platform)}${P.site ? ` · <a href="https://${esc(P.site)}" target="_blank" rel="noopener">${esc(P.site)}</a>` : ""}</p></div>
+        <span class="badge"><i style="${live ? "" : "background:#f2b04a"}"></i>${live ? "Live" + (P.plan ? " · " + esc(P.plan.name) : "") : "In build"}</span></div>
+        <nav class="tabs" aria-label="Dashboard">${TABS.map(([k, n]) => `<a href="#${k}"${k === t ? ' aria-current="page"' : ""}>${n}${k === "requests" && openReqs().length ? `<span class="n">${openReqs().length}</span>` : ""}${k === "billing" && dueInv().length ? `<span class="n">${dueInv().length}</span>` : ""}</a>`).join("")}</nav>
       </div></section>
-      <main><div class="wrap"><div class="grid">
-        <div class="col">
-          <section class="card you" aria-labelledby="h-you"><h2 id="h-you">Waiting on you <span class="count">${p.waiting.length}</span></h2>${waiting}</section>
-          <section class="card" aria-labelledby="h-work"><h2 id="h-work">Build progress <span class="count">${done} of ${all.length} done</span></h2>${work}</section>
-          <section class="card" aria-labelledby="h-up"><h2 id="h-up">Updates</h2><ul class="feed">${updates}</ul></section>
-        </div>
-        <div class="col">
-          <section class="card" aria-labelledby="h-ap"><h2 id="h-ap">Designs and approvals</h2><ul class="rows">${approvals}</ul></section>
-          <section class="card" aria-labelledby="h-pay"><h2 id="h-pay">Payments</h2><ul class="rows">${pays}</ul><div class="total"><span>Still to pay</span><span>${money(owed)} of ${money(total)}</span></div></section>
-          <section class="card" aria-labelledby="h-files"><h2 id="h-files">Files and links</h2><ul class="rows links">${links}</ul></section>
-          ${care}
-          <section class="card help" aria-labelledby="h-help"><h2 id="h-help">Questions?</h2><p>Book a time to talk it through by phone, Zoom or whatever suits you.</p><a class="btn go" href="index.html#quote">Schedule appointment</a></section>
-        </div>
-      </div>
-      <p class="note">Updated by ${esc(CONFIG.brand)} as work moves forward. Keep this link private: anyone with it can see this page.</p>
-      </div></main>`;
+      <main><div class="wrap">${V[t]()}<p class="note">Keep this dashboard private. ${isDemo ? "This is an example project: nothing you do here is sent." : ""}</p></div></main>`;
+    const th = $("thread"); if (th) th.scrollTop = th.scrollHeight;
+  }
+
+  // ---- actions
+  function ask(title, body, okText, onOk) {
+    const d = $("dlg");
+    d.innerHTML = `<h2>${esc(title)}</h2><p>${body}</p><form method="dialog" class="acts"><button class="btn" value="no">Not now</button><button class="btn go" value="ok">${esc(okText)}</button></form>`;
+    d.onclose = () => { if (d.returnValue === "ok") onOk(); };
+    d.showModal();
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-req]"); if (a) { REQ = a.dataset.req; if (location.hash === "#requests") { e.preventDefault(); draw(); } }
+    const pay = e.target.closest("[data-pay]");
+    if (pay) { const inv = P.invoices.find((i) => i.id === pay.dataset.pay); const u = safeUrl(inv.url);
+      if (u && !isDemo) { location.href = u; return; }
+      ask("Pay " + money(inv.amount), `${esc(inv.label)} (${esc(inv.id)}). You'll go to a secure payment page to pay by card or bank.`, "Go to payment", () => { if (isDemo) { inv.status = "paid"; draw(); toast("Example only: no payment was taken."); } else toast("Payment link not ready yet. We'll email it to you."); }); }
+    const pl = e.target.closest("[data-plan]");
+    if (pl) { const np = PLANS.find((x) => x.name === pl.dataset.plan), cur = P.plan, up = !cur || np.price > cur.price;
+      const body = !cur ? `${money(np.price)} a month, starting when your site launches.` : up ? `${money(np.price)} a month. Starts today. You'll pay the difference for the days left this month, and get ${np.hours - cur.hours} more edit hours straight away.` : `${money(np.price)} a month from your next bill on ${day(cur.renews)}. You keep ${esc(cur.name)} until then. Your edit hours drop to ${np.hours} a month.`;
+      ask((!cur ? "Choose " : up ? "Upgrade to " : "Downgrade to ") + np.name, body, !cur ? "Choose plan" : up ? "Upgrade now" : "Downgrade", () => {
+        if (isDemo && cur && up) { Object.assign(P.plan, { name: np.name, price: np.price, hours: np.hours }); P.subscriptions.forEach((s) => { if (s.by === "us") { s.name = np.name; s.price = np.price; } }); }
+        P.messages.push({ from: "client", name: P.contact, at: nowIso(), text: `Plan change: ${!cur ? "chose" : up ? "upgraded to" : "downgrade to"} ${np.name}${cur && !up ? " from " + day(cur.renews) : ""}.` });
+        draw(); toast(isDemo ? "Example only: plan change wasn't sent." : "Plan change requested. We'll confirm by email."); }); }
+    if (e.target.closest("[data-cancel]")) ask("Cancel your care plan?", `Per your terms, plans end with 30 days' notice. Your site keeps working, but updates, backups, monitoring and fixes stop, and edits are billed at ${money(CONFIG.rate)} an hour.`, "Request cancellation", () => toast(sent("cancellation request")));
+    if (e.target.closest("[data-card]")) toast(isDemo ? "Example only: this would open a secure card form." : "We'll email you a secure link to update your card.");
+    const rv = e.target.closest("[data-revoke]");
+    if (rv) ask("Remove our access to " + rv.dataset.revoke + "?", "We won't be able to fix or update anything that needs this account. You can add us back any time.", "Remove access", () => toast(sent("access removal request")));
+    const ap = e.target.closest("[data-approve]");
+    if (ap) ask("Approve " + ap.dataset.approve + "?", "Once approved we'll build it as shown. Changes after approval count as change requests.", "Approve", () => { const x = P.build.approvals.find((y) => y.t === ap.dataset.approve); x.s = "approved"; x.date = todayIso(); draw(); toast(sent("approval")); });
+  });
+  document.addEventListener("change", (e) => { if (e.target.name === "type") { REQ = e.target.value; draw(); } });
+  document.addEventListener("submit", (e) => {
+    if (e.target.id === "compose") { e.preventDefault(); const t = $("mtext").value.trim(); if (!t) return;
+      P.messages.push({ from: "client", name: P.contact, at: nowIso(), text: t }); draw(); toast(sent("message")); }
+    if (e.target.id === "reqform") { e.preventDefault(); const f = e.target, title = $("rtitle").value.trim(); if (!title) return;
+      const n = Math.max(100, ...P.requests.map((r) => +r.id.slice(2) || 0)) + 1;
+      P.requests.unshift({ id: "R-" + n, type: REQ, title, detail: $("rdetail").value.trim(), urgency: (f.urg && f.urg.value) || "", status: "new", date: todayIso(), hours: null });
+      draw(); toast(sent(REQ === "glitch" ? "glitch report" : "edit request")); }
+  });
+  addEventListener("hashchange", () => { draw(); scrollTo(0, 0); });
+
+  function demoBar() {
+    $("demo").innerHTML = `<div class="demo"><div class="wrap"><b>Example dashboard</b><span>See it</span><span class="seg" role="group" aria-label="Example stage"><button data-demo="build" aria-pressed="${demoKey === "build"}">During the build</button><button data-demo="live" aria-pressed="${demoKey === "live"}">After launch</button></span></div></div>`;
+    $("demo").onclick = (e) => { const b = e.target.closest("[data-demo]"); if (!b) return; demoKey = b.dataset.demo; P = structuredClone(DEMOS[demoKey]); demoBar(); draw(); };
   }
 
   const code = new URLSearchParams(location.search).get("p");
-  const fail = () => { document.getElementById("app").innerHTML = `<div class="wrap err"><h1>We couldn't find that project</h1><p class="empty" style="margin-top:10px">Check the link we sent you, or schedule an appointment and we'll sort it out.</p></div>`; };
-  if (!code) { render(DEMO, true); return; }
+  const fail = () => { $("app").innerHTML = `<div class="wrap err"><h1>We couldn't find that project</h1><p class="empty" style="margin-top:10px">Check the link we sent you, or <a href="index.html#quote">schedule an appointment</a> and we'll sort it out.</p></div>`; };
+  if (!code) { isDemo = true; P = structuredClone(DEMOS[demoKey]); demoBar(); draw(); return; }
   if (!/^[a-z0-9-]{6,64}$/i.test(code)) { fail(); return; }
-  fetch("data/" + code + ".json", { cache: "no-store" })
-    .then((r) => { if (!r.ok) throw 0; return r.json(); })
-    .then((p) => render(p, false))
-    .catch(fail);
+  fetch("data/" + code + ".json", { cache: "no-store" }).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((p) => { P = p; draw(); }).catch(fail);
 })();
 </script>
 </body>
