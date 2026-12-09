@@ -1,0 +1,20 @@
+# Served from public_html on cPanel (copied there by .cpanel.yml).
+RewriteEngine On
+
+# Always https://krwebwork.com (no www, no plain http). Let AutoSSL's checks through.
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://krwebwork.com%{REQUEST_URI} [R=301,L]
+
+# Keep the dashboards and private pages out of search engines.
+<FilesMatch "^(dashboard|admin|onboarding|quote|client-dashboard)\.html$">
+  Header set X-Robots-Tag "noindex"
+</FilesMatch>
+
+# Always fetch the latest Supabase settings.
+<Files "config.js">
+  Header set Cache-Control "no-cache"
+</Files>
+
+Options -Indexes
