@@ -9,9 +9,9 @@ window.PORTAL = {
   supabaseAnonKey: "",  // the "anon public" key
 
   // Where appointment requests go if Supabase isn't set up yet (opens the visitor's email app).
-  studioEmail: "",
+  studioEmail: "support@krwebwork.com",
 
-  // Optional: your Cal.com or Calendly link, e.g. "https://cal.com/yourstudio/discovery".
+  // Optional: your Cal.com or Calendly link, e.g. "https://cal.com/krwebwork/discovery".
   // When set, visitors can book straight into your calendar with real availability.
   bookingUrl: "",
 

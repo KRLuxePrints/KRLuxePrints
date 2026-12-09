@@ -18,8 +18,8 @@
       { id: C.ff, name: "Fern & Fable Kids", contact_name: "Jo", email: "jo@fernfable.example", project: "Launch site", platform: "Shopify", site: "fernandfable.example", phase: "live", started: d(-60), launch: d(-44), plan_name: null, created_at: t(-60 * 24) },
     ],
     profiles: [
-      { id: "staff-1", role: "staff", full_name: "You", client_id: null, created_at: t(-200 * 24), email: "you@krwebworks.example", last_sign_in_at: t(0) },
-      { id: "staff-2", role: "staff", full_name: "Jordan Lee", client_id: null, created_at: t(-90 * 24), email: "jordan@krwebworks.example", last_sign_in_at: t(-5) },
+      { id: "staff-1", role: "staff", full_name: "You", client_id: null, created_at: t(-200 * 24), email: "you@krwebwork.example", last_sign_in_at: t(0) },
+      { id: "staff-2", role: "staff", full_name: "Jordan Lee", client_id: null, created_at: t(-90 * 24), email: "jordan@krwebwork.example", last_sign_in_at: t(-5) },
     ],
     stages: [], tasks: [], waiting: [], approvals: [], updates: [], messages: [], requests: [], worklog: [], invoices: [], services: [],
     health: [], incidents: [], reports: [], access: [], links: [], monitoring: [], onboarding: [], bookings: [], quotes: [], reviews: [],
@@ -192,7 +192,7 @@
   const chan = { on() { return chan; }, subscribe() { return chan; } };
   window.DEMO_SUPABASE = {
     auth: {
-      getSession: async () => ({ data: { session: { user: { id: "staff-1", email: "you@krwebworks.example" } } } }),
+      getSession: async () => ({ data: { session: { user: { id: "staff-1", email: "you@krwebwork.example" } } } }),
       signOut: () => { location.href = "index.html"; return new Promise(() => {}); },
       signInWithOtp: async () => ({ error: null }),
     },

@@ -31,7 +31,7 @@ Until then, `admin.html` runs a demo on made-up example clients (open it from th
 2. **Project settings → API:** copy the **Project URL** and the **anon public** key. Put both in `js/config.js`, and set your studio name there too.
 3. **SQL Editor:** paste the whole of `supabase/migrations/20261209000001_client_portal.sql` and press Run. Then do the same with `20261209000002_storage_realtime.sql`, then `20261209000003_sales.sql` (appointment requests, quotes, reviews, onboarding).
 4. **Authentication → Sign In / Providers → Email:** turn **off** "Allow new users to sign up". Only people you invite can then log in.
-5. **Authentication → URL Configuration:** set **Site URL** to your website, e.g. `https://yourstudio.com`. Under **Redirect URLs** add `https://yourstudio.com/dashboard.html` and `https://yourstudio.com/admin.html`.
+5. **Authentication → URL Configuration:** set **Site URL** to your website, e.g. `https://krwebwork.com`. Under **Redirect URLs** add `https://krwebwork.com/dashboard.html` and `https://krwebwork.com/admin.html`.
 6. **Authentication → Emails → SMTP Settings:** turn on custom SMTP with Resend's details: host `smtp.resend.com`, port `465`, username `resend`, password = your Resend API key, sender = an address on your verified domain. Supabase's built-in email only sends a few emails an hour, so this step matters.
 7. Optional: under **Authentication → Emails → Templates**, reword the *Invite user* and *Magic link* emails in your brand's voice.
 
@@ -69,7 +69,7 @@ npx supabase link --project-ref YOUR-PROJECT-REF
 Fill in your own values, then run:
 
 ```bash
-npx supabase secrets set STRIPE_SECRET_KEY=sk_... STRIPE_WEBHOOK_SECRET=whsec_... STRIPE_PRICE_CARE=price_... STRIPE_PRICE_CARE_PLUS=price_... RESEND_API_KEY=re_... EMAIL_FROM="KRWebWorks <hello@yourstudio.com>" STUDIO_EMAIL=you@yourstudio.com SITE_URL=https://yourstudio.com
+npx supabase secrets set STRIPE_SECRET_KEY=sk_... STRIPE_WEBHOOK_SECRET=whsec_... STRIPE_PRICE_CARE=price_... STRIPE_PRICE_CARE_PLUS=price_... RESEND_API_KEY=re_... EMAIL_FROM="KRWebWorks <support@krwebwork.com>" STUDIO_EMAIL=support@krwebwork.com SITE_URL=https://krwebwork.com
 ```
 
 ```bash
@@ -147,10 +147,10 @@ After editing `index.html`, run `python3 tools/build-pages.py` to rebuild the ot
 
    ```sql
    update profiles set role = 'staff', full_name = 'Your name'
-   where id = (select id from auth.users where email = 'you@yourstudio.com');
+   where id = (select id from auth.users where email = 'you@krwebwork.com');
    ```
 
-3. Go to `https://yourstudio.com/admin.html` and sign in.
+3. Go to `https://krwebwork.com/admin.html` and sign in.
 
 For the rest of your team, use **Admin → Team → Add a team member** instead: they get an email with a sign-in link. Remove someone from the same page, and their login is deleted.
 
@@ -175,7 +175,7 @@ When everything works, switch Stripe to **Live mode**: repeat steps 3.2–3.5 wi
 - **Appointment requests:** they appear in Admin → Appointment requests, with an email to you. Set status and notes, or press **Make a quote**.
 - **Quotes:** fill in line items, timeline, deposit % and valid until, press **Save**, then **Send to client**. They get a link to their quote page, accept it with their name, and pay the deposit on Stripe. The quote turns *paid* by itself. Then press **Create client**: it reuses the Stripe customer and adds the deposit to their billing as paid.
 - **Onboarding:** new clients see "Your onboarding form" on their dashboard during the build. Answers and uploads appear in the client's **Onboarding** tab, and you get a message when they send it.
-- **Reviews:** send happy clients the link `https://yourstudio.com/review.html`. Reviews wait in Admin → Reviews until you approve them. Only approved ones show on the site.
+- **Reviews:** send happy clients the link `https://krwebwork.com/review.html`. Reviews wait in Admin → Reviews until you approve them. Only approved ones show on the site.
 
 - **New client:** Admin → New client. This creates their dashboard and Stripe customer, and emails them a sign-in link. Their 4 build stages are added for you.
 - **During the build:** fill in Build (waiting on the client, designs to approve, checklist, updates) and set dates under Client details.
