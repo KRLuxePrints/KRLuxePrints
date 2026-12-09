@@ -118,11 +118,32 @@ That runs at 7:17 UTC every day. Each check takes about 20 seconds per site, so 
 
 **Check it:** open a live client in Admin → Site and press **Refresh now**. Uptime, speed and the matched monitor appear within a minute. If it says no monitor matches, check that the website address under Settings matches the UptimeRobot monitor's URL, or type the monitor's id (shown in its UptimeRobot URL).
 
-## 5. Put the site online
+## 5. Put the site online at krwebwork.com
 
-1. Sign up at netlify.com → **Add new site → Import from GitHub**, and pick this repository. Leave the build command empty and set the publish directory to `/`.
-2. **Domain settings:** connect your domain.
-3. Make sure `js/config.js` has your Supabase URL and anon key, committed and pushed.
+**Netlify (hosting):**
+
+1. Sign up at netlify.com with your GitHub account → **Add new project → Import an existing project → GitHub**, and pick the **ShopNuraX/My** repository.
+2. **Branch to deploy:** `claude/focused-ramanujan-6esyog` (the only branch with the site). Leave the build settings as Netlify reads them from `netlify.toml`: it publishes only the pages, `js` and `img`, so this guide and the server code stay private.
+3. Press **Deploy**. You get a temporary address like `something.netlify.app`. Open it and check the site.
+4. **Domain management → Add a domain** → type `krwebwork.com` → **Verify** → **Add domain**. Netlify then shows the DNS records to add. They're normally these two:
+
+   | Type | Host | Value |
+   |---|---|---|
+   | A | `@` | `75.2.60.5` |
+   | CNAME | `www` | your `something.netlify.app` address |
+
+   Use the values Netlify shows you if they differ.
+
+**Squarespace Domains (where krwebwork.com is registered):**
+
+5. Sign in at account.squarespace.com → **Domains** → **krwebwork.com** → **DNS** (or **DNS Settings**).
+6. Under **Squarespace Defaults**, delete the default records: they point the domain at a Squarespace website and would clash with the ones above. Leave any email records (MX, TXT) alone.
+7. Under **Custom records**, add the A and CNAME records from step 4 and save.
+8. Wait. It usually works within an hour, and can take up to 48. Back in Netlify, **Domain management** then shows the domain as active, and Netlify adds the free HTTPS certificate by itself. Under **HTTPS**, press **Verify DNS configuration** if it hasn't.
+
+**Email at support@krwebwork.com:** Resend only *sends* email. To *receive* mail at support@krwebwork.com, add a mailbox or forwarding: in Squarespace, **Domains → krwebwork.com → Email** offers Google Workspace, or email forwarding to your own inbox where it's available for your domain. Resend's sending records (step 1) live alongside these in the same DNS page.
+
+9. Make sure `js/config.js` has your Supabase URL and anon key, committed and pushed. Netlify redeploys by itself after every push.
 
 ## 5b. Fill in `js/config.js`
 

@@ -1,13 +1,23 @@
-# Static site: no build step. Keep the client dashboard and admin out of search engines.
+# Only the website itself is published (pages, js, img). SETUP.md, supabase/ and tools/ stay private.
 [build]
-  publish = "."
+  command = "rm -rf _site && mkdir _site && cp *.html _site/ && cp -r js img _site/"
+  publish = "_site"
 
+# Keep the dashboards and private pages out of search engines.
 [[headers]]
   for = "/dashboard.html"
   [headers.values]
     X-Robots-Tag = "noindex"
 [[headers]]
   for = "/admin.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+[[headers]]
+  for = "/onboarding.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+[[headers]]
+  for = "/quote.html"
   [headers.values]
     X-Robots-Tag = "noindex"
 [[headers]]
