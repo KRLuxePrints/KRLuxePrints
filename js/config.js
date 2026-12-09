@@ -5,8 +5,8 @@ window.PORTAL = {
 
   // Supabase (Project settings → API). The anon key can only do what the database's row-level security allows.
   // While these are empty, the dashboard, quote, onboarding and review pages show examples, and forms don't save.
-  supabaseUrl: "",      // e.g. "https://abcd1234.supabase.co"
-  supabaseAnonKey: "",  // the "anon public" key
+  supabaseUrl: "https://cledtwerkvxzmsqnjbzj.supabase.co",      // e.g. "https://abcd1234.supabase.co"
+  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsZWR0d2Vya3Z4em1zcW5qYnpqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MzYyOTIsImV4cCI6MjExMjQxMjI5Mn0.bNrh_-Uyv0rrdi1YCm4tWHH-WLIixoh3WXqGek6HG08",  // the "anon public" key
 
   // Where appointment requests go if Supabase isn't set up yet (opens the visitor's email app).
   studioEmail: "support@krwebwork.com",
