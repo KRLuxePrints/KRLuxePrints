@@ -259,8 +259,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--green);margin:0}
 .infop .ih{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
 .infop ul,.fd ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 .fd p{margin:0}
-.pp{font-size:13px;font-weight:600;margin:6px 0 0}
-.infop .pp{color:#fff}
+
+
 .infop .ih span{white-space:nowrap;color:#3fd893;font-weight:600}
 @media(max-width:900px){.infop{display:none}.checks>label.open .fd{display:block}}
 .checks input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);flex:none}
@@ -776,8 +776,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   const priceTxt = (f) => f.quote ? "Quoted" : f.cost ? "+" + money(f.cost) : "Included";
   const descHtml = (f) => {
     const sh = onShop() && SHOP[f.id], d = sh ? sh[0] : f.d, list = sh ? sh[1] : MORE[f.id] || [];
-    const both = f.costCustom !== undefined && (f.costCustom !== f.costShopify || f.quoteShopify) ? `<p class="pp">Shopify: ${f.quoteShopify ? "quoted" : f.costShopify ? money(f.costShopify) : "included"} · Custom built: ${money(f.costCustom)}</p>` : "";
-    return `<p>${esc(d)}</p>${both}<ul>${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    return `<p>${esc(d)}</p><ul>${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
   };
   function infoHtml(f) { return `<div class="ih"><b>${esc(f.label)}</b><span>${priceTxt(f)}</span></div>${descHtml(f)}`; }
   function refreshInfo() {
