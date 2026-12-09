@@ -118,6 +118,48 @@ That runs at 7:17 UTC every day. Each check takes about 20 seconds per site, so 
 
 **Check it:** open a live client in Admin → Site and press **Refresh now**. Uptime, speed and the matched monitor appear within a minute. If it says no monitor matches, check that the website address under Settings matches the UptimeRobot monitor's URL, or type the monitor's id (shown in its UptimeRobot URL).
 
+## 4c. Auto-fix agent: Claude reacts to outages within a minute
+
+Every minute, the database asks UptimeRobot whether any live client site is down. When one goes down, it wakes a Claude Code session straight away, which:
+
+1. checks the site, works out why it's down (DNS, certificate, platform outage, a code change), and
+2. fixes what it safely can (code in a repository it has access to goes on a new branch for you to review), then
+3. sends a summary to your phone: what's down, why, what it did, and what you need to do.
+
+It's woken once per outage, not every minute while a site stays down. You also get an email with a link to the session. The outage shows on the client's Site tab as an incident.
+
+What it **won't** do on its own: change DNS or domains, touch payments, change anything inside a client's Shopify admin, delete anything, or contact clients.
+
+**1. Get the agent's address and key.** At [claude.ai/code/routines](https://claude.ai/code/routines), open **KRWebWorks auto-fix: site down** (already created for you).
+- Under repositories, make sure **ShopNuraX/My** is selected, plus the repository of any client site whose code you'd like it to be able to fix.
+- Under the trigger, choose **Add another trigger → API → Generate token**.
+- Copy the URL it shows (ends in `/fire`) and the token (starts with `sk-ant-oat01-`, shown only once).
+
+**2. Secrets.**
+
+```bash
+npx supabase secrets set AGENT_FIRE_URL=https://api.anthropic.com/v1/claude_code/routines/trig_.../fire AGENT_FIRE_TOKEN=sk-ant-oat01-...
+```
+
+Then deploy again: `npx supabase functions deploy site-health`.
+
+**3. Check every minute.** In the SQL Editor (same project ref and `CRON_SECRET` as in 4b):
+
+```sql
+select cron.schedule('site-health-watch', '* * * * *', $$
+  select net.http_post(
+    url := 'https://YOUR-PROJECT-REF.supabase.co/functions/v1/site-health',
+    headers := '{"Content-Type": "application/json", "x-cron-secret": "your-long-random-password"}'::jsonb,
+    body := '{"action": "watch"}'::jsonb,
+    timeout_milliseconds := 30000
+  );
+$$);
+```
+
+**4. Let the agent reach the sites.** The agent runs in a cloud environment with a limited network. Each new client domain has to be allowed there, or it can't load the site to diagnose it. Ask Claude to "allow the client domains for the auto-fix agent" after adding clients.
+
+Notes: your UptimeRobot monitors need a **60-second interval** (paid plans) for this to react within a minute. The agent can be woken at most 30 times an hour, and each run uses your Claude plan's usage like a normal session.
+
 ## 5. Put the site online at krwebwork.com
 
 **Netlify (hosting):**

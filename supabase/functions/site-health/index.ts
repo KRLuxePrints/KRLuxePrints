@@ -3,6 +3,8 @@
 //   { action: "sync" }                       nightly run (from the scheduler, with the CRON_SECRET header), or by staff
 //   { action: "sync", client_id }            staff "Refresh now" for one client
 //   { action: "backup", client_id, token }   a site's backup job saying "backup done" (token from the admin page)
+//   { action: "watch" }                      every minute, from the scheduler (CRON_SECRET header): spots sites that just went
+//                                            down and wakes the auto-fix agent (a Claude Code routine) once per outage
 //
 // For each live client it:
 //   1. finds the client's UptimeRobot monitor (by matching the site's domain, or a monitor id set on the admin page),
@@ -12,17 +14,18 @@
 import { admin, caller, cors, env, json, sendEmail } from "../_shared/util.ts";
 
 type Client = { id: string; name: string; site: string };
-type Monitor = { id: number; friendly_name: string; url: string; custom_uptime_ratio?: string; logs?: { id: number; type: number; datetime: number; duration: number; reason?: { detail?: string } }[] };
+type Monitor = { id: number; friendly_name: string; url: string; status?: number; custom_uptime_ratio?: string; logs?: { id: number; type: number; datetime: number; duration: number; reason?: { detail?: string } }[] };
 
 const host = (u: string) => u.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[/?#].*$/, "");
 const BACKUP_LATE_HOURS = 26;
 
-async function uptimeMonitors(): Promise<Monitor[]> {
+async function uptimeMonitors(light = false): Promise<Monitor[]> {
   const key = Deno.env.get("UPTIMEROBOT_API_KEY");
   if (!key) return [];
   const out: Monitor[] = [];
   for (let offset = 0; offset < 5000; offset += 50) {
-    const body = new URLSearchParams({ api_key: key, format: "json", custom_uptime_ratios: "30", logs: "1", logs_limit: "20", offset: String(offset), limit: "50" });
+    const body = new URLSearchParams({ api_key: key, format: "json", logs: "1", logs_limit: light ? "3" : "20", offset: String(offset), limit: "50" });
+    if (!light) body.set("custom_uptime_ratios", "30");
     const r = await fetch("https://api.uptimerobot.com/v2/getMonitors", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "Cache-Control": "no-cache" }, body });
     const d = await r.json();
     if (d.stat !== "ok") throw new Error("UptimeRobot: " + JSON.stringify(d.error ?? d));
@@ -83,6 +86,8 @@ async function sync(onlyClient?: string) {
           body: "Site was unreachable" + (l.reason?.detail ? ` (${l.reason.detail})` : "") + ". We were alerted automatically.",
           minutes: Math.max(1, Math.round(l.duration / 60)),
         })), { onConflict: "source", ignoreDuplicates: true });
+        // Keep the length of outages already copied up to date (the watch adds them while they're still going).
+        for (const l of downs) await db.from("incidents").update({ minutes: Math.max(1, Math.round(l.duration / 60)) }).eq("source", `uptimerobot:${l.id}`);
       }
     } else notes.push(urErr || "no UptimeRobot monitor matches " + host(c.site));
 
@@ -110,6 +115,54 @@ async function sync(onlyClient?: string) {
   return report;
 }
 
+/** Wakes the auto-fix agent: a Claude Code routine with an API trigger (claude.ai/code/routines). One call starts one session. */
+async function fireAgent(text: string): Promise<string> {
+  const url = Deno.env.get("AGENT_FIRE_URL"), token = Deno.env.get("AGENT_FIRE_TOKEN");
+  if (!url || !token) return "not set up";
+  const r = await fetch(url, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "anthropic-version": "2023-06-01", "anthropic-beta": "experimental-cc-routine-2026-04-01", "Content-Type": "application/json" },
+    body: JSON.stringify({ text: text.slice(0, 60000) }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`agent ${r.status}: ${d?.error?.message ?? "no details"}`);
+  return d.claude_code_session_url ?? "started";
+}
+
+// UptimeRobot monitor status: 8 = seems down, 9 = down. Log type 1 = down.
+async function watch() {
+  const db = admin();
+  const { data: clients } = await db.from("clients").select("id, name, site, platform").eq("phase", "live").neq("site", "");
+  const list = (clients ?? []) as (Client & { platform: string })[];
+  if (!list.length) return { down: 0 };
+  const { data: mons } = await db.from("monitoring").select("client_id, uptimerobot_id").in("client_id", list.map((c) => c.id));
+  const M = new Map((mons ?? []).map((m) => [m.client_id, m]));
+  const monitors = await uptimeMonitors(true);
+  const fresh: string[] = [];
+  for (const c of list) {
+    const m = M.get(c.id);
+    const mon = monitors.find((x) => m?.uptimerobot_id ? x.id === m.uptimerobot_id : host(x.url) === host(c.site));
+    if (!mon || (mon.status !== 8 && mon.status !== 9)) continue;
+    const log = (mon.logs ?? []).find((l) => l.type === 1);
+    if (!log) continue;
+    // The unique source makes this insert succeed once per outage, so the agent is woken once, not every minute.
+    const { data: added } = await db.from("incidents").upsert({
+      client_id: c.id, source: `uptimerobot:${log.id}`, date: new Date(log.datetime * 1000).toISOString().slice(0, 10),
+      body: "Site was unreachable" + (log.reason?.detail ? ` (${log.reason.detail})` : "") + ". We were alerted automatically and are on it.", minutes: 1,
+    }, { onConflict: "source", ignoreDuplicates: true }).select("id");
+    if (added?.length) fresh.push(`- ${c.name} (client id ${c.id}, ${c.platform || "unknown platform"}): ${mon.url} is ${mon.status === 9 ? "down" : "seems down"} since ${new Date(log.datetime * 1000).toISOString()}. Reason: ${log.reason?.detail || "not given"}. UptimeRobot monitor ${mon.id} "${mon.friendly_name}".`);
+  }
+  if (!fresh.length) return { down: 0 };
+  let agent = "";
+  try { agent = await fireAgent(`New outage${fresh.length > 1 ? "s" : ""} detected by UptimeRobot:\n${fresh.join("\n")}`); }
+  catch (e) { agent = "failed: " + String((e as Error).message ?? e); }
+  if (agent !== "not set up") {
+    await sendEmail(env("STUDIO_EMAIL"), `Site down: ${fresh.length} new outage${fresh.length > 1 ? "s" : ""}`, [fresh.join("\n"),
+      agent.startsWith("failed") ? `The auto-fix agent could not be started (${agent}). Please check it yourself.` : `The auto-fix agent is on it: ${agent}`]);
+  }
+  return { down: fresh.length, agent };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
@@ -122,6 +175,12 @@ Deno.serve(async (req) => {
       await db.from("health").upsert({ client_id: m.client_id, last_backup: new Date().toISOString() }, { onConflict: "client_id" });
       await db.from("monitoring").update({ backup_alerted_at: null }).eq("client_id", m.client_id);
       return json({ ok: true });
+    }
+
+    if (body.action === "watch") {
+      const cron = req.headers.get("x-cron-secret");
+      if (!cron || cron !== env("CRON_SECRET")) return json({ error: "Not allowed" }, 403);
+      return json({ ok: true, ...(await watch()) });
     }
 
     if (body.action === "sync") {
