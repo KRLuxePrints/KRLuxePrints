@@ -675,7 +675,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
 
   /* estimator */
   const groups = [...new Set(FEATS.map((f) => f.g))];
-  const imgBox = `<div class="staff" id="img-box"><div><b>How many product images?</b><small>${IMG.included} included, +${money(IMG.each)} for each extra image</small></div><div class="stepper"><button type="button" id="im-minus" aria-label="Five fewer images">−</button><input id="im-n" type="number" inputmode="numeric" min="${IMG.included}" max="${IMG.max}" value="${IMG.included}" aria-label="Number of product images"><button type="button" id="im-plus" aria-label="Five more images">+</button></div><small id="im-cost" class="imc">+$0</small></div>`;
+  const imgBox = `<div class="staff" id="img-box"><div><b>How many product images?</b><small>${IMG.included} included, +${money(IMG.each)} for each extra image</small></div><div class="stepper"><button type="button" id="im-minus" aria-label="One fewer image">−</button><input id="im-n" type="number" inputmode="numeric" min="${IMG.included}" max="${IMG.max}" value="${IMG.included}" aria-label="Number of product images"><button type="button" id="im-plus" aria-label="One more image">+</button></div><small id="im-cost" class="imc">+$0</small></div>`;
   const staffBox = `<div class="staff" id="staff-box"><div><b>Extra staff logins</b><small>+${money(STAFF.each)} each, or unlimited</small></div><div class="stepper"><button type="button" id="st-minus" aria-label="Remove one staff login">−</button><output id="st-n" aria-live="polite">0</output><button type="button" id="st-plus" aria-label="Add one staff login">+</button></div><label for="st-unl" class="unl"><input type="checkbox" id="st-unl">Unlimited <small>+${money(STAFF.unlimited)}</small></label></div>`;
   $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req">Control center includes an orders dashboard, customers, stock levels, a sales overview, shipping rates and labels, label and slip printing, and 2 logins: 1 admin and 1 staff. Select it to unlock the add-ons below.</p>` : ""}${g === "Something else" ? `<p class="req">Need something not listed? Describe it in your request and we'll design it and quote it for you.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"${f.full ? ' class="full"' : ""}><input type="checkbox" id="${f.id}">${esc(f.label)}<small>${f.quote ? "Quoted" : "+" + money(f.cost)}${f.note ? `<br>${f.note}` : ""}</small></label>${f.id === "f-cc" ? staffBox : ""}${f.id === "f-img" ? imgBox : ""}`).join("")}</div></div>`).join("");
   let est = {};
@@ -736,8 +736,8 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     if (!on) $("im-n").value = IMG.included;
     $("im-minus").disabled = !on || imgCount() <= IMG.included; $("im-plus").disabled = !on || imgCount() >= IMG.max;
   }
-  $("im-minus").addEventListener("click", () => { $("im-n").value = Math.max(IMG.included, imgCount() - 5); syncImg(); calc(); });
-  $("im-plus").addEventListener("click", () => { $("im-n").value = Math.min(IMG.max, imgCount() + 5); syncImg(); calc(); });
+  $("im-minus").addEventListener("click", () => { $("im-n").value = Math.max(IMG.included, imgCount() - 1); syncImg(); calc(); });
+  $("im-plus").addEventListener("click", () => { $("im-n").value = Math.min(IMG.max, imgCount() + 1); syncImg(); calc(); });
   $("im-n").addEventListener("input", () => { syncImg(); calc(); });
   $("im-n").addEventListener("change", () => { $("im-n").value = imgCount(); syncImg(); calc(); });
   function syncStaff() {
