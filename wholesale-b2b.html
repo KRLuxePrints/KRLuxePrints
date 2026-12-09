@@ -715,7 +715,7 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
     ["Shopify stores", "Custom-designed Shopify stores with checkout, shipping, taxes and apps set up.", "For product brands of any size", '<path d="M6 9h16l-1.5 14h-13z"/><path d="M10 9a4 4 0 0 1 8 0"/>'],
     ["Fully custom sites", "Hand-coded sites and web apps for when a template or platform can't do what you need.", "For unusual features, bookings, portals", '<path d="M10 8l-6 6 6 6M18 8l6 6-6 6"/>'],
     ["Industries platforms won't host", "Legal products that Shopify and others restrict: we use platforms and payment providers that accept them.", "For regulated and restricted categories", '<path d="M14 3l9 4v6c0 6-4 10-9 12-5-2-9-6-9-12V7z"/><path d="M10 14l3 3 5-6"/>'],
-    ["Control centers", "A private dashboard for orders, customers, stock, shipping labels, printing and staff logins in one place.", "For stores outgrowing spreadsheets", '<rect x="3" y="4" width="22" height="20" rx="3"/><path d="M8 18v-4M13 18V10M18 18v-6"/>'],
+    ["Control centers", "An all-in-one dashboard for orders, cancellations, payments, financials, stock, shipping labels and staff logins.", "For stores outgrowing spreadsheets", '<rect x="3" y="4" width="22" height="20" rx="3"/><path d="M8 18v-4M13 18V10M18 18v-6"/>'],
     ["Product images", "AI-generated product images and mockups, or real photos if you send us your products. Sized for your store and ads.", "For catalogs that need to look premium", '<rect x="3" y="6" width="22" height="16" rx="3"/><circle cx="14" cy="14" r="4"/><path d="M9 6l2-3h6l2 3"/>']
   ];
   const PRICES = ["$49", "$89", "$129", "$199"];
@@ -918,7 +918,7 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
     { g: "Selling", id: "f-rev", d: "An email asking for a review a few days after each order is delivered.", label: "Automatic review requests", cost: 400, wk: 0 },
     { g: "Selling", id: "f-mail", d: "Order and tracking emails sent from your own address, set up to avoid spam.", label: "Order emails from your domain", cost: 0, costShopify: 0, costCustom: 600, wk: 0 },
     { g: "Selling", id: "f-addr", d: "Customers pick their correct address as they type, so fewer delivery mix-ups, fewer support emails and fewer frustrated customers.", label: "Address autocomplete", cost: 0, costShopify: 0, costCustom: 300, wk: 0 },
-    { g: "Operations", id: "f-cc", d: "Your private back office for running orders, stock and shipping day to day.", label: "Control center", hookShop: "For multiple stores, warehouses or packing teams", cost: 7500, costShopify: 7500, costCustom: 7500, wk: 2, full: true },
+    { g: "Operations", id: "f-cc", d: "Your all-in-one back office: orders, cancellations, payments, financials, stock and shipping in one place.", label: "Control center", hookShop: "For multiple stores, warehouses or packing teams", cost: 7500, costShopify: 7500, costCustom: 7500, wk: 2, full: true },
     { g: "Operations", id: "f-inv", d: "Know exactly what you have, where it is and where it came from.", label: "Inventory tracking", cost: 1000, costShopify: 1000, costCustom: 1500, wk: 1 },
     { g: "Operations", id: "f-3pl", d: "Several warehouses or 3PLs, orders sent to the one that has the stock, transfers between them.", label: "Warehouses and 3PL routing", cost: 1800, costShopify: 1800, costCustom: 2500, wk: 1 },
     { g: "Operations", id: "f-in", d: "Add incoming supplier shipments once, track them, and they go into stock automatically on arrival.", label: "Inbound shipments and deliveries", cost: 900, costShopify: 900, costCustom: 1200, wk: 1 },
@@ -1024,8 +1024,8 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
   const ccBlock = () => `
       <div class="cc-block">
         <p class="kicker">Control center · Back office</p>
-        <h4>The system the team runs it from</h4>
-        <p class="muted">One sign-in for orders, payments, stock and reports, with access set per person. Shown here with invented demo data.</p>
+        <h4>The all-in-one system the team runs it from</h4>
+        <p class="muted">One sign-in for orders, cancellations, payments, financials, stock and reports, with access set per person. Shown here with invented demo data.</p>
         <div class="thumbs cc-thumbs" aria-label="Control center screens">${CC.pages.map(([k, t]) => `<button type="button" data-w="${WORK.length}" data-p="${k}"><img src="${shot(CC, k, "t")}" alt="" loading="lazy"><span>${esc(t)}</span></button>`).join("")}</div>
       </div>`;
   const feats = WORK.filter((w) => w.pages), rest = WORK.filter((w) => !w.pages);
@@ -1161,7 +1161,7 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
     if (!cc) { $("st-n").value = 0; $("st-unl").checked = false; }
     $("staff-box").classList.toggle("off", !cc);
     $("st-unl").disabled = !cc;
-    $("ops-req").textContent = shop ? "On Shopify, your Shopify admin already runs your orders, so most add-ons plug straight into it. Delayed orders, carrier rules, pick lists and the AI team assistant need a control center." : "Without a control center, custom builds get a basic view-only order list, and everything else is done in your payment processor's site and your shipping platform. Add a control center to run orders, labels, stock and staff logins from one place, and to unlock the add-ons below.";
+    $("ops-req").textContent = shop ? "On Shopify, your Shopify admin already runs your orders, so most add-ons plug straight into it. Delayed orders, carrier rules, pick lists and the AI team assistant need a control center." : "Without a control center, custom builds get a basic view-only order list, and everything else is done in your payment processor's site and your shipping platform. Add a control center to run orders, cancellations, payments, financials, labels, stock and staff logins from one place, and to unlock the add-ons below.";
     layoutGrid();
     syncStaff();
   }
