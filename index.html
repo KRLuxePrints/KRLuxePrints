@@ -526,7 +526,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
         <details><summary>Can you redesign my existing site?</summary><p>Yes. We move your products, pages and customer data across, set up redirects so you keep your search rankings, and switch over with little to no downtime.</p></details>
         <details><summary>Do you offer marketing after launch?</summary><p>Yes. Email, SMS and paid ads are available as separate monthly services, so the team that built your store can help it sell.</p></details>
         <details><summary>Shopify won't allow my products. Can you still build my store?</summary><p>Often, yes. Some legal products are restricted by Shopify and similar platforms or by their payment providers. We build on a platform that accepts your category, connect a payment provider that supports it, and set the site up to meet their rules from day one.</p></details>
-        <details><summary>What is a control center?</summary><p>A private dashboard on your own site where you run the business day to day: an orders dashboard, customers, stock levels and a sales overview, plus live shipping rates, one-click shipping labels including international orders, label and packing-slip printing, and 2 logins (1 admin, 1 staff). You can add more staff logins or unlimited logins, and add-ons such as inventory tracking, inbound shipments, warehouses and 3PLs, delayed-order alerts, AI order checks for shipping problems and fraud, and AI customer service. Need something else? We design and quote custom features too. On Shopify most stores don't need one, because your Shopify admin already does this job. If you run several stores, warehouses or a packing team, we build one on top of Shopify for the same price.</p></details>
+        <details><summary>What is a control center?</summary><p>A private dashboard on your own site where you run the business day to day: an orders dashboard, customers, stock levels and a sales overview, plus live shipping rates, one-click shipping labels including international orders, label and packing-slip printing, and 2 logins (1 admin, 1 staff). You can add more staff logins or unlimited logins, and add-ons such as inventory tracking, inbound shipments, warehouses and 3PLs, delayed-order alerts, AI that checks orders and answers customer emails, and an AI assistant for your team. Need something else? We design and quote custom features too. On Shopify most stores don't need one, because your Shopify admin already does this job. If you run several stores, warehouses or a packing team, we build one on top of Shopify for the same price.</p></details>
         <details><summary>Can you make my product images?</summary><p>Yes. We prepare clean, consistent product images for your store: white-background shots, edited and resized for every page, plus lifestyle and mockup images for banners and ads.</p></details>
         <details><summary>Are there products you won't build for?</summary><p>We build for legal businesses only, and we don't help hide products from a platform's or payment provider's rules. That protects your accounts and keeps your store online.</p></details>
       </div>
@@ -733,13 +733,6 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     "Weekends and carrier holidays skipped automatically",
     "Holiday list with a reminder 30 days ahead"
     ],
-    "f-flag": [
-    "AI checks every order before it ships",
-    "Shipping problems: bad addresses, missing phone numbers, not enough stock or carrier issues",
-    "Fraud risks: mismatched billing and shipping addresses, risky emails and past chargebacks",
-    "Flagged orders are held and sent to your staff with the reason",
-    "Staff confirm the order is fine or fix the issue, then it goes back in the queue"
-    ],
     "f-carrier": ["PO Box and military addresses sent by USPS automatically",
     "Signature on delivery above an order value you choose",
     "Your own rules, like a carrier per state or a minimum service on heavy boxes",
@@ -753,10 +746,20 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     "Refunds limited to admins, never 3PL or staff logins",
     "Every replacement and refund noted on the original order"],
     "f-ai": [
-    "Connects to your existing support inbox",
-    "Answers questions like where is my order, returns and product questions",
-    "Pulls in the customer's order, tracking and history, and writes in your tone",
+    "Checks every order before it ships for shipping problems: bad addresses, missing phone numbers, not enough stock, carrier issues",
+    "Flags fraud risks: mismatched billing and shipping addresses, risky emails, past chargebacks",
+    "Flagged orders held and sent to your staff to confirm or fix",
+    "Answers customer emails with each customer's order, tracking and history",
+    "Handles where-is-my-order, returns, order changes and product questions, in your brand's voice",
     "You review and send, nothing goes out without you"
+    ],
+    "f-team": [
+    "Staff ask in plain English: \"Which orders are late?\", \"Where is order 1234?\", \"How many of this are left at the 3PL?\"",
+    "Answers from your live orders, stock and shipping data",
+    "Walks new staff through your own procedures step by step",
+    "Drafts order notes and messages for staff to send",
+    "Daily summary of what shipped, what's late and what's stuck",
+    "Only sees what each staff login is allowed to see"
     ],
     "f-low": [
     "Reorder point set for each product",
@@ -771,7 +774,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     "For example booking systems, custom calculators or links to your other tools"
     ]
     };
-  const SHOP = {"f-ai": ["Shopify's free AI only answers your website chat. Ours answers your customer emails, where most support actually happens, using each customer's real order details.", ["Answers customer emails, not just website chat", "Looks up each customer's order, tracking and history before it replies", "Handles where-is-my-order, returns, order changes and product questions", "Written in your brand's voice, in the language your customer writes in", "You review and send, nothing goes out without you", "Shopify's free assistant only covers website chat, and its suggested replies work in English only", "We also set up Shopify's free chat assistant for you, so chat and email are both covered"]], "f-inv": ["Lot, batch or SKU tracking added to your Shopify inventory.", ["Lot, batch or SKU tracking on every unit you stock", "Works with Shopify's own stock counts per location", "Returns booked back in, damaged units written off", "History of who changed what, and when"]], "f-3pl": ["Each warehouse or 3PL set up as a Shopify location, with orders sent to the one that has the stock.", ["Includes 2 locations: your own business location and 1 3PL", "Add more from the dropdown at +$1,000 each", "Order routing rules so each order ships from the right place", "Stock transfers between locations"]], "f-addr": ["Already built into Shopify checkout. We make sure it's on and working, at no extra charge.", ["Included with Shopify: we check it's switched on and test it at checkout", "Customers pick their correct address as they type", "Fewer wrong addresses, returned parcels and \"where's my order?\" emails"]], "f-mail": ["Included on Shopify: we connect your domain so order emails come from your own address.", ["Sender email set to your own domain, with DNS authenticated so it lands in the inbox", "Order, shipping and tracking emails restyled to match your brand", "Doesn't change where your existing mail is delivered"]], "f-legal": ["Included on Shopify: we set up Shopify's policy pages with your business details.", ["Refund, privacy, terms and shipping policies set up from your store settings", "Filled in with your business name, address and rules", "Linked from the footer and checkout"]], "f-repl": ["Included on Shopify: we set up refunds, exchanges and replacements in your Shopify admin.", ["Refunds limited to the staff you choose", "Replacement orders at no charge to the customer", "Exchanges and returns set up to match your policy"]], "f-offer": ["We set up Shopify's built-in discounts and bundles, plus free gifts added automatically.", ["Buy X get Y, bundles and spend-and-save deals set up for you", "Free gifts added to the cart automatically", "Applied at checkout, no code to type", "Turn offers on and off yourself"]], "f-low": ["We set up automatic low-stock emails using Shopify Flow.", ["Reorder point set for each product", "Email alert when stock falls below it", "Per location if you have several warehouses"]], "f-cc": ["Only needed if you run several stores, warehouses or a packing team. We build it on top of your Shopify admin.", ["All your stores and sales channels in one order queue and dashboard", "Logins for each warehouse or 3PL that only see their own orders and stock", "A simple packing-station screen: one-press fulfil, auto-print and free label reprints", "Carriers and shipping rules Shopify Shipping doesn't support", "Rules Shopify doesn't enforce: lot numbers on receiving, late-order alerts, review before shipping", "Profit per order after product cost, shipping, fees and ad spend", "Unlocks delayed orders, carrier rules and pick lists"]]};
+  const SHOP = {"f-ai": ["Shopify flags risky payments and its free AI only answers website chat. Ours checks every order for shipping problems too, and answers your customer emails with their real order details.", ["Checks every order for shipping problems Shopify doesn't catch: bad addresses, missing phone numbers, not enough stock, carrier issues", "Adds to Shopify's fraud score: mismatched addresses, risky emails, past chargebacks", "Problem orders put on hold in your Shopify admin with the reason, for staff to confirm or fix", "Answers customer emails, not just website chat, using each customer's order, tracking and history", "Written in your brand's voice, in the language your customer writes in; you review and send", "Shopify's free assistant only covers website chat, and its suggested replies work in English only", "We also set up Shopify's free chat assistant for you, so chat and email are both covered"]], "f-inv": ["Lot, batch or SKU tracking added to your Shopify inventory.", ["Lot, batch or SKU tracking on every unit you stock", "Works with Shopify's own stock counts per location", "Returns booked back in, damaged units written off", "History of who changed what, and when"]], "f-3pl": ["Each warehouse or 3PL set up as a Shopify location, with orders sent to the one that has the stock.", ["Includes 2 locations: your own business location and 1 3PL", "Add more from the dropdown at +$1,000 each", "Order routing rules so each order ships from the right place", "Stock transfers between locations"]], "f-addr": ["Already built into Shopify checkout. We make sure it's on and working, at no extra charge.", ["Included with Shopify: we check it's switched on and test it at checkout", "Customers pick their correct address as they type", "Fewer wrong addresses, returned parcels and \"where's my order?\" emails"]], "f-mail": ["Included on Shopify: we connect your domain so order emails come from your own address.", ["Sender email set to your own domain, with DNS authenticated so it lands in the inbox", "Order, shipping and tracking emails restyled to match your brand", "Doesn't change where your existing mail is delivered"]], "f-legal": ["Included on Shopify: we set up Shopify's policy pages with your business details.", ["Refund, privacy, terms and shipping policies set up from your store settings", "Filled in with your business name, address and rules", "Linked from the footer and checkout"]], "f-repl": ["Included on Shopify: we set up refunds, exchanges and replacements in your Shopify admin.", ["Refunds limited to the staff you choose", "Replacement orders at no charge to the customer", "Exchanges and returns set up to match your policy"]], "f-offer": ["We set up Shopify's built-in discounts and bundles, plus free gifts added automatically.", ["Buy X get Y, bundles and spend-and-save deals set up for you", "Free gifts added to the cart automatically", "Applied at checkout, no code to type", "Turn offers on and off yourself"]], "f-low": ["We set up automatic low-stock emails using Shopify Flow.", ["Reorder point set for each product", "Email alert when stock falls below it", "Per location if you have several warehouses"]], "f-cc": ["Only needed if you run several stores, warehouses or a packing team. We build it on top of your Shopify admin.", ["All your stores and sales channels in one order queue and dashboard", "Logins for each warehouse or 3PL that only see their own orders and stock", "A simple packing-station screen: one-press fulfil, auto-print and free label reprints", "Carriers and shipping rules Shopify Shipping doesn't support", "Rules Shopify doesn't enforce: lot numbers on receiving, late-order alerts, review before shipping", "Profit per order after product cost, shipping, fees and ad spend", "Unlocks delayed orders, carrier rules, pick lists and the AI team assistant"]]};
   const onShop = () => $("p-shopify").checked;
   const priceTxt = (f) => f.quote ? "Quoted" : f.cost ? "+" + money(f.cost) : "Included";
   const descHtml = (f) => {
@@ -804,9 +807,9 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     { g: "Operations", id: "f-late", d: "Late orders highlighted by how overdue they are, with a ship-by cutoff and carrier holidays.", label: "Delayed orders and holidays", cost: 600, wk: 0 },
     { g: "Operations", id: "f-carrier", d: "Your shipping rules applied on every label automatically, so staff never have to remember them.", label: "Carrier and signature rules", cost: 500, wk: 0 },
     { g: "Operations", id: "f-pick", d: "One sheet with every product to pull for a batch of orders, so packing goes faster.", label: "Pick lists", cost: 300, wk: 0 },
-    { g: "Operations", id: "f-flag", d: "AI checks every order for shipping problems and fraud, and sends anything flagged to your staff to confirm or fix.", label: "AI order checks", cost: 900, costShopify: 900, costCustom: 1200, wk: 0 },
     { g: "Operations", id: "f-repl", d: "Lost, damaged or wrong orders fixed from the control center, with refunds kept to the right people.", label: "Replacements and refunds", cost: 0, costShopify: 0, costCustom: 600, wk: 0 },
-    { g: "Operations", id: "f-ai", d: "AI answers customer emails with their order details, ready for you to send.", label: "AI customer service", cost: 2000, wk: 1 },
+    { g: "Operations", id: "f-ai", d: "AI that checks every order before it ships and answers your customer emails with their real order details.", label: "AI order checks and customer service", cost: 2500, costShopify: 2500, costCustom: 2800, wk: 1 },
+    { g: "Operations", id: "f-team", d: "An AI assistant inside your control center that your staff can ask anything about orders, stock and how you do things.", label: "AI team assistant", cost: 1500, wk: 1 },
     { g: "Operations", id: "f-low", d: "An alert when a product drops below its reorder point, so you never run out.", label: "Low-stock reorder alerts", cost: 200, costShopify: 200, costCustom: 600, wk: 0 },
     { g: "Something else", id: "f-custom", d: "Need something not listed? Describe it in your request and we'll design and quote it for you.", label: "A custom feature built for your business", cost: 0, wk: 2, full: true, quote: true }
   ];
@@ -941,7 +944,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   mbarObs.observe(document.querySelector("#estimate .ctrls")); mbarObs.observe($("result"));
   ["pages", "prods"].forEach((id) => $(id).addEventListener("input", calc));
   const opsIds = FEATS.filter((f) => f.g === "Operations" && f.id !== "f-cc").map((f) => f.id);
-  const CC_ONLY = ["f-late", "f-carrier", "f-pick"];
+  const CC_ONLY = ["f-late", "f-carrier", "f-pick", "f-team"];
   const lab = (id) => document.querySelector(`label[for="${id}"]`);
   function layoutGrid() {
     document.querySelectorAll("#feats .checks").forEach((c) => {
@@ -959,7 +962,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     if (!cc) { $("st-n").value = 0; $("st-unl").checked = false; }
     $("staff-box").classList.toggle("off", !cc);
     $("st-unl").disabled = !cc;
-    $("ops-req").textContent = shop ? "On Shopify, your Shopify admin already runs your orders, so most add-ons plug straight into it. Delayed orders, carrier rules and pick lists need a control center." : "Select Control center to unlock the add-ons below.";
+    $("ops-req").textContent = shop ? "On Shopify, your Shopify admin already runs your orders, so most add-ons plug straight into it. Delayed orders, carrier rules, pick lists and the AI team assistant need a control center." : "Select Control center to unlock the add-ons below.";
     layoutGrid();
     syncStaff();
   }
