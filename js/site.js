@@ -192,3 +192,16 @@ document.addEventListener("click", (e) => {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !m.hidden) { set(false); b.focus(); } });
   matchMedia("(min-width:861px)").addEventListener("change", (e) => { if (e.matches) set(false); });
 })();
+
+/* Account button: client dashboards are invite-only, so show who it's for before sending anyone to sign in. */
+(() => {
+  const d = document.getElementById("acct-d");
+  if (!d || !d.showModal) return;
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-acct]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    d.showModal();
+  });
+  d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
+})();

@@ -635,6 +635,17 @@ main>section.band+section.band.mist{border-top:1px solid var(--line)}
 /* ===== green glow flows across section seams ===== */
 main>section.band:not(.mist):not(.contact)::before{inset:-360px 0 0 0;background:radial-gradient(60% 520px at 0 360px,color-mix(in srgb,var(--green) 9%,transparent),transparent 72%)}
 main>section.band+section.band:not(.mist):not(.contact){border-top-color:transparent}
+/* ===== account popup ===== */
+.acct-d{border:1px solid var(--line);border-radius:18px;padding:32px;width:min(480px,92vw);background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.acct-d::backdrop{background:rgba(8,9,11,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.acct-d h2{font-size:28px;margin:6px 0 12px}
+.acct-d>p:not(.kicker):not(.acct-s){color:var(--muted);font-size:16px;margin:0 0 22px}
+.acct-a{display:flex;flex-direction:column;gap:10px}
+.acct-a .btn{width:100%}
+.acct-s{margin:18px 0 0;font-size:14px;color:var(--muted);text-align:center}
+.acct-s a{color:var(--ink)}
+.acct-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.acct-d{position:fixed}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -648,16 +659,27 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
   <div class="wrap">
     <a class="logo" href="index.html"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand">Your Studio</span></a>
     <div class="links"><div class="dd"><a href="work.html">Work &amp; services<svg class="car" aria-hidden="true" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="dd-m"><a href="work.html">Previous builds</a><a href="services.html">Services</a><a href="custom-shopify-themes.html">Shopify themes</a><a href="industries.html">Industries we serve</a></div></div><div class="dd"><a href="pricing.html">Pricing &amp; process<svg class="car" aria-hidden="true" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="dd-m"><a href="pricing.html">Packages</a><a href="build-your-own.html">Build your own</a><a href="process.html">Process</a><a href="timelines.html">Timelines</a></div></div><a href="faq.html">FAQ</a></div>
-    <a class="btn acct" href="dashboard.html" aria-label="Client account sign in"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="acct-t">Account</span></a>
+    <a class="btn acct" href="dashboard.html" data-acct aria-label="Client account sign in"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="acct-t">Account</span></a>
     <button class="menu-b" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="m1" d="M4 7h16"/><path class="m2" d="M4 12h16"/><path class="m3" d="M4 17h16"/></svg></button>
     <a class="btn go" href="#quote" aria-label="Schedule appointment"><span>Schedule<span class="wide"> appointment</span></span></a>
   </div>
   <div class="mnav" id="mnav" hidden>
     <p>Work &amp; services</p><a href="work.html">Previous builds</a><a href="services.html">Services</a><a href="custom-shopify-themes.html">Shopify themes</a><a href="industries.html">Industries we serve</a>
     <p>Pricing &amp; process</p><a href="pricing.html">Packages</a><a href="build-your-own.html">Build your own</a><a href="process.html">Process</a><a href="timelines.html">Timelines</a>
-    <p>Help</p><a href="faq.html">FAQ</a><a href="dashboard.html">Client account</a>
+    <p>Help</p><a href="faq.html">FAQ</a><a href="dashboard.html" data-acct>Client account</a>
   </div>
 </nav>
+<dialog class="acct-d" id="acct-d" aria-labelledby="acct-t">
+  <button class="acct-x" type="button" aria-label="Close" data-close>&times;</button>
+  <p class="kicker">Client dashboard</p>
+  <h2 id="acct-t">For active clients only</h2>
+  <p>Your dashboard is where you follow your build, review designs, request edits and pay invoices. We set up your account and email you an invite once you've agreed to work with us.</p>
+  <div class="acct-a">
+    <a class="btn go" href="#quote" data-close>Schedule appointment <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a class="btn" href="dashboard.html?demo">See an example dashboard</a>
+  </div>
+  <p class="acct-s">Already a client? <a href="dashboard.html">Sign in with your invited email</a></p>
+</dialog>
 
 <main id="top">
   <section class="phero">

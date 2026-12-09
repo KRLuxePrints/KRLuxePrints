@@ -476,7 +476,7 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex
       <p class="hint" style="margin-bottom:18px">Enter the email we invited, and we'll send you a sign-in link. No password needed.</p>
       <form id="login"><div class="f"><label for="lemail">Email</label><input type="text" inputmode="email" autocomplete="email" id="lemail" required></div><button class="btn go" style="width:100%">Email me a sign-in link</button></form>
       <p class="hint" id="lmsg" role="status" style="margin-top:14px">${esc(note || "")}</p></section>
-      <p class="note" style="text-align:center">Not a client yet? <a href="index.html">See what we build</a>.</p></div>`;
+      <p class="note" style="text-align:center">Dashboards are for active clients and are set up by invite. Not a client yet? <a href="index.html#quote">Schedule an appointment</a>.</p></div>`;
   }
   async function login(f) {
     const email = $("lemail").value.trim(), btn = f.querySelector("button"); btn.disabled = true;

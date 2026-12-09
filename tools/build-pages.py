@@ -570,7 +570,7 @@ for fn, (label, title, body, opt) in PAGES.items():
         t = t.replace('<script src="js/site.js"></script>', '<script src="js/site.js"></script>\n' + "\n".join(f'<script src="{x}"></script>' for x in opt["scripts"]), 1)
     if opt.get("quote") is False:
         # Pages without the appointment form send "Schedule appointment" to the homepage's form.
-        h = h.replace('<a class="btn go" href="#quote"', '<a class="btn go" href="index.html#quote"', 1)
+        h = h.replace('<a class="btn go" href="#quote"', '<a class="btn go" href="index.html#quote"')
         t = t.replace('href="#quote"', 'href="index.html#quote"')
         body = body.replace('href="#quote"', 'href="index.html#quote"')
     page = h + '<main id="top">\n' + body + (section("quote") if opt.get("quote", True) else "") + "\n" + t
