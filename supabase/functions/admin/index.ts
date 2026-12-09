@@ -3,6 +3,9 @@
 //   { action: "invite", client_id, email }                                    gives another person at a client a login
 //   { action: "create_invoice", client_id, items: [{description, amount}], days_until_due }  creates and emails a Stripe invoice
 //   { action: "send_quote", quote_id }                                        marks a quote sent and emails the client its link
+//   { action: "list_staff" }                                                  everyone with a staff login, with email and last sign-in
+//   { action: "invite_staff", email, name }                                   gives a team member a staff login (emails them an invite)
+//   { action: "remove_staff", user_id }                                       takes away a staff login (you can't remove yourself)
 // create_client also takes an optional quote_id: the quote is linked to the new client, and a paid deposit shows on their dashboard.
 import { admin, caller, cors, env, json, sendEmail, stripe } from "../_shared/util.ts";
 
@@ -106,6 +109,44 @@ Deno.serve(async (req) => {
         "Any questions, just reply to this email.",
       ].filter(Boolean), { url, label: "View your quote" });
       return json({ ok: true, url });
+    }
+
+    if (body.action === "list_staff") {
+      const { data: profs } = await db.from("profiles").select("id, full_name, created_at").eq("role", "staff");
+      const { data: list } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
+      const staff = (profs ?? []).map((p) => {
+        const u = list?.users.find((x) => x.id === p.id);
+        return { ...p, email: u?.email ?? "", last_sign_in_at: u?.last_sign_in_at ?? null, invited: !u?.last_sign_in_at };
+      });
+      return json({ staff });
+    }
+
+    if (body.action === "invite_staff") {
+      const email = clean(body.email).toLowerCase(), name = clean(body.name);
+      if (!isEmail(email)) return json({ error: "Valid email needed" }, 400);
+      const { data, error } = await db.auth.admin.inviteUserByEmail(email, { redirectTo: `${site}/admin.html` });
+      let userId = data?.user?.id;
+      if (error) {
+        const { data: list } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
+        userId = list?.users.find((u) => u.email?.toLowerCase() === email)?.id;
+        if (!userId) throw error;
+        const { data: p } = await db.from("profiles").select("role, client_id").eq("id", userId).maybeSingle();
+        if (p?.client_id) return json({ error: "That email is a client login. Use a different email for staff." }, 400);
+      }
+      const { error: pe } = await db.from("profiles").upsert({ id: userId, client_id: null, full_name: name, role: "staff" });
+      if (pe) throw pe;
+      return json({ ok: true });
+    }
+
+    if (body.action === "remove_staff") {
+      const id = clean(body.user_id);
+      if (!id) return json({ error: "No user" }, 400);
+      if (id === me.id) return json({ error: "You can't remove yourself." }, 400);
+      // Remove the login entirely so the email can't sign in to the admin page any more.
+      const { error } = await db.auth.admin.deleteUser(id);
+      if (error) throw error;
+      await db.from("profiles").delete().eq("id", id);
+      return json({ ok: true });
     }
 
     return json({ error: "Unknown action" }, 400);

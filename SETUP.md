@@ -2,6 +2,7 @@
 
 This turns on the real client dashboard (`dashboard.html`) and your admin screen (`admin.html`).
 Until it's set up, `dashboard.html` shows the example project, which is what the sales site links to.
+To try the admin screen before any of this, open `admin.html?demo`: it runs on made-up example clients, and nothing you change there is saved or sent.
 
 **Time:** about 1–2 hours, once. **You need:** a domain name and a computer with a terminal.
 
@@ -151,7 +152,7 @@ After editing `index.html`, run `python3 tools/build-pages.py` to rebuild the ot
 
 3. Go to `https://yourstudio.com/admin.html` and sign in.
 
-Repeat this for anyone else on your team.
+For the rest of your team, use **Admin → Team → Add a team member** instead: they get an email with a sign-in link. Remove someone from the same page, and their login is deleted.
 
 ## 7. Test it end to end (in Stripe test mode)
 
@@ -169,6 +170,8 @@ When everything works, switch Stripe to **Live mode**: repeat steps 3.2–3.5 wi
 
 ## Day to day
 
+- **Start at Overview:** the admin page opens on it. Tiles show builds, live sites, open requests, unread messages, unpaid invoices and care plan income. **Needs attention** lists urgent requests, unread messages, overdue invoices, missed backups, low uptime, launches this week and anything late from the client, each with a button to open it. Below are recent activity and every client in one table: click a row to open that client.
+- **Each client:** the bar at the top changes their status (In build or Live), their build step and launch date in one click. The client sees it straight away. It also shows their plan, open requests, unpaid total, uptime and last backup, with **Visit site** and **View as client**.
 - **Appointment requests:** they appear in Admin → Appointment requests, with an email to you. Set status and notes, or press **Make a quote**.
 - **Quotes:** fill in line items, timeline, deposit % and valid until, press **Save**, then **Send to client**. They get a link to their quote page, accept it with their name, and pay the deposit on Stripe. The quote turns *paid* by itself. Then press **Create client**: it reuses the Stripe customer and adds the deposit to their billing as paid.
 - **Onboarding:** new clients see "Your onboarding form" on their dashboard during the build. Answers and uploads appear in the client's **Onboarding** tab, and you get a message when they send it.

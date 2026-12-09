@@ -1,0 +1,207 @@
+/* Demo mode for admin.html (open admin.html?demo). A stand-in for the Supabase client that keeps
+   fictional example data in memory, so the studio dashboard can be tried without any setup.
+   Nothing is saved or sent: reloading the page starts over. Every business and person here is made up. */
+(() => {
+  const now = Date.now(), DAY = 864e5;
+  const d = (n) => new Date(now + n * DAY).toISOString().slice(0, 10);       // date n days from today
+  const t = (h) => new Date(now + h * 36e5).toISOString();                    // timestamp n hours from now
+  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
+  let seq = 1000;
+  const C = { nw: "c-northwind", hp: "c-harbor", lu: "c-lumen", at: "c-atlas", ff: "c-fern" };
+
+  const DB = {
+    clients: [
+      { id: C.nw, name: "Northwind Botanicals", contact_name: "Sam", email: "sam@northwind.example", project: "Shopify store with control center", platform: "Shopify", site: "northwindbotanicals.com", phase: "live", started: d(-80), launch: d(-41), preview_url: "", plan_name: "Care Plus", plan_price: 650, plan_hours: 6, plan_since: d(-41), cycle_start: d(-8), renews: d(22), cancel_at: null, stripe_customer_id: "cus_demo1", created_at: t(-80 * 24) },
+      { id: C.hp, name: "Harbor & Pine Coffee", contact_name: "Maya", email: "maya@harborpine.example", project: "Online store", platform: "Shopify", site: "", phase: "build", started: d(-9), launch: d(6), preview_url: "https://preview.example/harbor", plan_name: null, plan_price: null, plan_hours: null, created_at: t(-9 * 24) },
+      { id: C.lu, name: "Lumen Skin Studio", contact_name: "Priya", email: "priya@lumenskin.example", project: "Custom build with subscriptions", platform: "Custom built", site: "", phase: "build", started: d(-2), launch: d(30), preview_url: "", plan_name: null, created_at: t(-2 * 24) },
+      { id: C.at, name: "Atlas Supply Co.", contact_name: "Derek", email: "derek@atlassupply.example", project: "Custom wholesale store", platform: "Custom built", site: "atlassupply.example", phase: "live", started: d(-140), launch: d(-95), plan_name: "Care", plan_price: 350, plan_hours: 3, plan_since: d(-95), cycle_start: d(-20), renews: d(10), created_at: t(-140 * 24) },
+      { id: C.ff, name: "Fern & Fable Kids", contact_name: "Jo", email: "jo@fernfable.example", project: "Launch site", platform: "Shopify", site: "fernandfable.example", phase: "live", started: d(-60), launch: d(-44), plan_name: null, created_at: t(-60 * 24) },
+    ],
+    profiles: [
+      { id: "staff-1", role: "staff", full_name: "You", client_id: null, created_at: t(-200 * 24), email: "you@yourstudio.example", last_sign_in_at: t(0) },
+      { id: "staff-2", role: "staff", full_name: "Jordan Lee", client_id: null, created_at: t(-90 * 24), email: "jordan@yourstudio.example", last_sign_in_at: t(-5) },
+    ],
+    stages: [], tasks: [], waiting: [], approvals: [], updates: [], messages: [], requests: [], worklog: [], invoices: [], services: [],
+    health: [], incidents: [], reports: [], access: [], links: [], monitoring: [], onboarding: [], bookings: [], quotes: [], reviews: [],
+  };
+  const add = (tbl, rows) => rows.forEach((r) => DB[tbl].push({ id: ++seq, ...r }));
+
+  // Build-stage clients
+  [[C.hp, 2], [C.lu, 0]].forEach(([c, cur]) => add("stages", ["Discover", "Design", "Build", "Launch and hand over"].map((name, i) => ({ client_id: c, name, position: i, when_text: "", status: i < cur ? "done" : i === cur ? "current" : "upcoming" }))));
+  add("tasks", [
+    { client_id: C.hp, grp: "Pages", title: "Homepage", status: "done", position: 0 },
+    { client_id: C.hp, grp: "Pages", title: "Shop and product pages", status: "in progress", position: 1 },
+    { client_id: C.hp, grp: "Store setup", title: "Shipping rates and taxes", status: "in progress", position: 2 },
+    { client_id: C.hp, grp: "Store setup", title: "Subscriptions for coffee beans", status: "not started", position: 3 },
+    { client_id: C.hp, grp: "Launch", title: "Connect domain", status: "waiting on you", position: 4 },
+  ]);
+  add("waiting", [{ client_id: C.hp, task: "Product photos for the 3 new blends", due: d(1), done: false }, { client_id: C.hp, task: "Domain login so we can connect it", due: d(3), done: false }, { client_id: C.lu, task: "Onboarding form", due: d(2), done: false }]);
+  add("approvals", [{ client_id: C.hp, title: "Product page design", status: "ready for review", date: d(-1), url: "" }, { client_id: C.hp, title: "Homepage design", status: "approved", date: d(-5), url: "" }]);
+  add("updates", [{ client_id: C.hp, date: d(-1), body: "Product page design is ready for you to review." }, { client_id: C.hp, date: d(-3), body: "All 24 products loaded with descriptions." }, { client_id: C.lu, date: d(-2), body: "Kickoff done. Quote signed and deposit paid." }]);
+
+  // Messages
+  add("messages", [
+    { client_id: C.nw, sender: null, sender_name: "Sam", from_role: "client", body: "Could we add a holiday shipping cut-off banner before the 15th?", read_at: t(-30), created_at: t(-31) },
+    { client_id: C.nw, sender: "staff-2", sender_name: "Jordan Lee", from_role: "staff", body: "Yes! We'll have it up tomorrow. It'll take about half an hour of your edit hours.", read_at: null, created_at: t(-29) },
+    { client_id: C.hp, sender: null, sender_name: "Maya", from_role: "client", body: "Love the homepage. Is there a way to show which beans are single origin on the shop page?", read_at: null, created_at: t(-3) },
+    { client_id: C.at, sender: null, sender_name: "Derek", from_role: "client", body: "Customers are saying checkout won't load on phones. Can you look ASAP?", read_at: null, created_at: t(-1) },
+  ]);
+  // Requests
+  add("requests", [
+    { client_id: C.nw, created_by: null, type: "edit", title: "Add a holiday shipping cut-off banner", detail: "Top of every page, until Dec 15.", urgency: "", status: "in progress", hours: null, file_path: null, created_at: t(-31) },
+    { client_id: C.nw, created_by: null, type: "glitch", title: "Discount code not applying to gift sets", detail: "", urgency: "broken", status: "done", hours: 0.5, file_path: null, created_at: t(-72) },
+    { client_id: C.at, created_by: null, type: "glitch", title: "Checkout button does nothing on iPhone", detail: "Several customers reported it this morning. Desktop works.", urgency: "orders", status: "new", hours: null, file_path: "demo/screenshot.jpg", created_at: t(-1) },
+    { client_id: C.ff, created_by: null, type: "edit", title: "Swap the homepage photo for winter", detail: "New photo attached in messages.", urgency: "", status: "new", hours: null, file_path: null, created_at: t(-50) },
+  ]);
+  add("worklog", [
+    { client_id: C.nw, date: d(-1), title: "Packing screen: customer notes in large text", kind: "edit", hours: 0.5, counted: true },
+    { client_id: C.nw, date: d(-3), title: "Fixed discount codes not applying to gift sets", kind: "fix", hours: 0.5, counted: false },
+    { client_id: C.nw, date: d(-5), title: "Theme and app updates installed and tested", kind: "care", hours: 1, counted: false },
+    { client_id: C.at, date: d(-12), title: "New wholesale price list page", kind: "edit", hours: 2, counted: true },
+  ]);
+  add("invoices", [
+    { client_id: C.nw, number: "INV-1027", label: "Extra work: wholesale price list page", amount: 150, status: "due", due: d(6), date: d(-1), stripe_invoice_id: null },
+    { client_id: C.nw, number: "INV-1019", label: "Care Plus, November", amount: 650, status: "paid", due: null, date: d(-31) },
+    { client_id: C.hp, number: "INV-1025", label: "Deposit (50%), Online store", amount: 5000, status: "paid", due: null, date: d(-9) },
+    { client_id: C.lu, number: "INV-1028", label: "Deposit (50%), Custom build", amount: 8500, status: "paid", due: null, date: d(-2) },
+    { client_id: C.ff, number: "INV-1022", label: "Balance (50%), Launch site", amount: 2250, status: "due", due: d(-4), date: d(-18) },
+  ]);
+  add("services", [{ client_id: C.nw, name: "Shopify Basic", provider: "Shopify", price: 39, cycle: "month", note: "" }]);
+  DB.health.push(
+    { client_id: C.nw, uptime: 99.97, speed_mobile: 84, speed_desktop: 97, last_backup: t(-6), checked_at: t(-6) },
+    { client_id: C.at, uptime: 99.21, speed_mobile: 61, speed_desktop: 88, last_backup: t(-50), checked_at: t(-6) },
+    { client_id: C.ff, uptime: 100, speed_mobile: 92, speed_desktop: 99, last_backup: null, checked_at: t(-6) });
+  add("incidents", [{ client_id: C.at, date: d(-2), body: "Site was unreachable (Connection Timeout). We were alerted automatically.", minutes: 42 }]);
+  DB.monitoring.push(
+    { client_id: C.nw, uptimerobot_id: 7781, backup_token: uid(), synced_at: t(-6), last_error: "" },
+    { client_id: C.at, uptimerobot_id: 7782, backup_token: uid(), synced_at: t(-6), last_error: "" },
+    { client_id: C.ff, uptimerobot_id: null, backup_token: uid(), synced_at: t(-6), last_error: "no UptimeRobot monitor matches fernandfable.example" });
+
+  add("bookings", [
+    { name: "Chris Alvarez", email: "chris@example.com", phone: "", meet: "Zoom", slot: t(26), slot_text: "Tomorrow, 2:00 PM", timezone: "America/New_York", site: "", package: "Online store", launch: "In 1–2 months", about: "Selling handmade candles, about 40 products.", status: "new", notes: "", created_at: t(-4) },
+    { name: "Dana Whitfield", email: "dana@example.com", phone: "", meet: "Phone", slot: null, slot_text: "", timezone: "", site: "oldsite.example", package: "Custom build", launch: "Not sure yet", about: "Wholesale supplements, need a portal.", status: "confirmed", notes: "Call booked Friday", created_at: t(-40) },
+  ]);
+  add("quotes", [{ token: "demo", business: "Golden Hour Candles", contact_name: "Chris Alvarez", email: "chris@example.com", title: "Online store", intro: "", items: [{ label: "Online store package", detail: "Custom storefront, 40 products", amount: 10000 }], total: 10000, deposit_pct: 50, timeline: "About 2 weeks", valid_until: d(12), status: "paid", accepted_at: t(-20), accepted_name: "Chris Alvarez", paid_at: t(-18), deposit_paid: 5000, client_id: null, created_at: t(-30) }]);
+  add("reviews", [{ name: "Sam", role: "Founder, Northwind Botanicals", project: "Shopify store", body: "They built exactly what we needed and the dashboard means I never have to chase anyone for updates.", rating: 5, email: "", approved: false, created_at: t(-26) }]);
+
+  // ---------- a tiny query builder with the parts of the Supabase API that admin.html uses ----------
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  function from(table) {
+    if (!DB[table]) DB[table] = [];
+    let op = "select", payload = null, opts = {}, filters = [], order = null, lim = null, single = 0, ret = false, countOpt = null;
+    const b = {
+      select(_c, o) { if (op === "select") countOpt = o || null; else ret = true; return b; },
+      eq(k, v) { filters.push((r) => String(r[k]) === String(v)); return b; },
+      neq(k, v) { filters.push((r) => String(r[k]) !== String(v)); return b; },
+      is(k, v) { filters.push((r) => (v === null ? r[k] == null : r[k] === v)); return b; },
+      in(k, vs) { filters.push((r) => vs.map(String).includes(String(r[k]))); return b; },
+      not(k, _o, v) { filters.push((r) => (v === null ? r[k] != null : r[k] !== v)); return b; },
+      gte(k, v) { filters.push((r) => r[k] >= v); return b; },
+      lte(k, v) { filters.push((r) => r[k] <= v); return b; },
+      order(k, o) { order = [k, !o || o.ascending !== false]; return b; },
+      limit(n) { lim = n; return b; },
+      single() { single = 1; return b; },
+      maybeSingle() { single = 2; return b; },
+      insert(p) { op = "insert"; payload = p; return b; },
+      update(p) { op = "update"; payload = p; return b; },
+      upsert(p, o) { op = "upsert"; payload = p; opts = o || {}; return b; },
+      delete() { op = "delete"; return b; },
+      then(res, rej) { return Promise.resolve().then(run).then(res, rej); },
+    };
+    const match = (r) => filters.every((f) => f(r));
+    const fill = (r) => {
+      const row = { ...r };
+      if (table === "monitoring") return { backup_token: uid(), uptimerobot_id: null, synced_at: null, last_error: "", ...row };
+      if (["clients", "profiles"].includes(table)) row.id = row.id || uid();
+      else if (!["health", "onboarding"].includes(table)) row.id = row.id || ++seq;
+      row.created_at = row.created_at || new Date().toISOString();
+      if (table === "quotes") { row.token = row.token || uid().replace(/-/g, ""); row.items = row.items || []; row.total = (row.items || []).reduce((a, i) => a + (+i.amount || 0), 0); row.status = row.status || "draft"; row.deposit_pct = row.deposit_pct ?? 50; ["business", "contact_name", "email", "intro", "timeline"].forEach((k) => { row[k] = row[k] ?? ""; }); row.title = row.title || "Website project"; }
+      if (table === "messages") row.read_at = row.read_at ?? null;
+      return row;
+    };
+    function out(rows) {
+      if (single === 1) return rows.length ? { data: clone(rows[0]), error: null } : { data: null, error: { message: "Not found" } };
+      if (single === 2) return { data: rows.length ? clone(rows[0]) : null, error: null };
+      return { data: clone(rows), error: null };
+    }
+    function run() {
+      const T = DB[table];
+      if (op === "select") {
+        let rows = T.filter(match);
+        if (order) rows = [...rows].sort((a, c) => ((a[order[0]] ?? "") > (c[order[0]] ?? "") ? 1 : (a[order[0]] ?? "") < (c[order[0]] ?? "") ? -1 : 0) * (order[1] ? 1 : -1));
+        if (lim) rows = rows.slice(0, lim);
+        if (countOpt && countOpt.head) return { data: null, count: rows.length, error: null };
+        return out(rows);
+      }
+      if (op === "insert") { const rows = (Array.isArray(payload) ? payload : [payload]).map(fill); T.push(...rows); return ret ? out(rows) : { data: null, error: null }; }
+      if (op === "update") {
+        const rows = T.filter(match); rows.forEach((r) => Object.assign(r, payload));
+        if (table === "quotes") rows.forEach((r) => { r.total = (r.items || []).reduce((a, i) => a + (+i.amount || 0), 0); });
+        return ret ? out(rows) : { data: null, error: null };
+      }
+      if (op === "upsert") {
+        const key = opts.onConflict || "id", rows = [];
+        (Array.isArray(payload) ? payload : [payload]).forEach((p) => { const ex = T.find((r) => String(r[key]) === String(p[key])); if (ex) { Object.assign(ex, p); rows.push(ex); } else { const n = fill(p); T.push(n); rows.push(n); } });
+        return ret ? out(rows) : { data: null, error: null };
+      }
+      if (op === "delete") { DB[table] = T.filter((r) => !match(r)); return { data: null, error: null }; }
+    }
+    return b;
+  }
+
+  // ---------- server functions, imitated ----------
+  async function invoke(name, { body } = {}) {
+    await new Promise((r) => setTimeout(r, 350));
+    const ok = (data) => ({ data, error: null });
+    if (name === "notify") return ok({ ok: true });
+    if (name === "site-health") {
+      const ids = body.client_id ? [body.client_id] : DB.clients.filter((c) => c.phase === "live").map((c) => c.id);
+      ids.forEach((id) => { const h = DB.health.find((x) => x.client_id === id); if (h) h.checked_at = new Date().toISOString(); const m = DB.monitoring.find((x) => x.client_id === id); if (m) m.synced_at = new Date().toISOString(); });
+      return ok({ ok: true, report: { demo: "ok (example data)" } });
+    }
+    if (name !== "admin") return ok({ ok: true });
+    switch (body.action) {
+      case "create_client": {
+        const c = { id: uid(), name: body.name, contact_name: body.contact_name || "", email: body.email, project: body.project || "", platform: body.platform || "Shopify", site: "", phase: "build", started: d(0), launch: null, preview_url: "", plan_name: null, created_at: new Date().toISOString() };
+        DB.clients.push(c);
+        add("stages", ["Discover", "Design", "Build", "Launch and hand over"].map((n, i) => ({ client_id: c.id, name: n, position: i, when_text: "", status: i === 0 ? "current" : "upcoming" })));
+        if (body.quote_id) { const q = DB.quotes.find((x) => String(x.id) === String(body.quote_id)); if (q) { q.client_id = c.id; if (q.status === "paid") add("invoices", [{ client_id: c.id, number: "", label: `Deposit (${q.deposit_pct}%), ${q.title}`, amount: q.deposit_paid, status: "paid", due: null, date: d(0) }]); } }
+        return ok({ id: c.id });
+      }
+      case "invite": return ok({ ok: true });
+      case "create_invoice": {
+        const amount = (body.items || []).reduce((a, i) => a + (+i.amount || 0), 0);
+        add("invoices", [{ client_id: body.client_id, number: "INV-" + (1030 + DB.invoices.length), label: (body.items || []).map((i) => i.description).join(", "), amount, status: "due", due: d(+body.days_until_due || 7), date: d(0) }]);
+        return ok({ ok: true });
+      }
+      case "send_quote": { const q = DB.quotes.find((x) => String(x.id) === String(body.quote_id)); if (q && q.status === "draft") q.status = "sent"; return ok({ ok: true }); }
+      case "list_staff": return ok({ staff: clone(DB.profiles.filter((p) => p.role === "staff")) });
+      case "invite_staff": {
+        if (DB.profiles.some((p) => p.email === body.email)) return ok({ error: "That email already has a login." });
+        DB.profiles.push({ id: uid(), role: "staff", full_name: body.name || "", client_id: null, email: body.email, created_at: new Date().toISOString(), last_sign_in_at: null });
+        return ok({ ok: true });
+      }
+      case "remove_staff": {
+        if (body.user_id === "staff-1") return ok({ error: "You can't remove yourself." });
+        DB.profiles = DB.profiles.filter((p) => p.id !== body.user_id); return ok({ ok: true });
+      }
+    }
+    return ok({ error: "Not available in the demo" });
+  }
+
+  const chan = { on() { return chan; }, subscribe() { return chan; } };
+  window.DEMO_SUPABASE = {
+    auth: {
+      getSession: async () => ({ data: { session: { user: { id: "staff-1", email: "you@yourstudio.example" } } } }),
+      signOut: () => { location.href = "index.html"; return new Promise(() => {}); },
+      signInWithOtp: async () => ({ error: null }),
+    },
+    from: (tbl) => {
+      // The staff profile list comes without emails from the real table; keep the demo the same.
+      return from(tbl);
+    },
+    functions: { invoke },
+    storage: { from: () => ({ createSignedUrl: async () => ({ data: { signedUrl: "img/dash-requests-d.jpg" }, error: null }) }) },
+    channel: () => chan,
+  };
+})();
