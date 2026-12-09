@@ -249,6 +249,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--green);margin:0}
 .infop{border-top:1px solid #2a2e34;padding-top:18px;font-size:14px;line-height:1.5;color:var(--on-deep-2)}
 .infop b{color:#fff;font-weight:600}
 .infop .ih{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+.infop ul,.fd ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.fd p{margin:0}
 .infop .ih span{white-space:nowrap;color:#3fd893;font-weight:600}
 @media(max-width:900px){.infop{display:none}.checks>label.open .fd{display:block}}
 .checks input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);flex:none}
@@ -603,6 +605,150 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     ["Analytics and tracking", "Google Analytics and ad pixels installed, so you can see where sales come from.", '<path d="M5 25V15M12 25V9M19 25v-7M26 25V5"/>']
   ];
   /* Estimator add-ons, grouped by section. */
+  const MORE = {
+    "f-brand": [
+    "Logo designed with you, in every format: website, social, print and browser icon",
+    "Colour palette and font pairing",
+    "One-page brand guide showing how to use them",
+    "All files handed over for you to keep"
+    ],
+    "f-img": [
+    "10 images included, more at $75 each",
+    "Backgrounds cleaned, lighting and colour matched across products",
+    "Sized for product pages, collections and ads",
+    "Web-ready files you keep"
+    ],
+    "f-copy": [
+    "Homepage, about and contact pages written for you",
+    "Product descriptions in one consistent voice",
+    "Headings, buttons and FAQs",
+    "Written to help you show up on Google"
+    ],
+    "f-blog": [
+    "Blog or guides section designed to match your site",
+    "Add and edit posts yourself, no code",
+    "Search-friendly links and share images",
+    "Posts can link straight to your products"
+    ],
+    "f-legal": [
+    "Terms, privacy, shipping and returns pages",
+    "Filled in with your business name, address and policies",
+    "Linked from the footer and checkout",
+    "Easy for you to update later"
+    ],
+    "f-mig": [
+    "Products, variants, pages and customers moved over",
+    "Old links redirected, so you keep Google rankings and bookmarks",
+    "Order history moved where the platform allows",
+    "Checked side by side before the switch"
+    ],
+    "f-sub": [
+    "Subscribe-and-save option on product pages",
+    "Billed and a new order created automatically on schedule",
+    "Customers can skip, pause, change or cancel from their account",
+    "Reminder email before each renewal"
+    ],
+    "f-whole": [
+    "Separate login for approved business buyers",
+    "Wholesale prices shown only to them",
+    "Bulk ordering and minimum order amounts",
+    "You approve each new account"
+    ],
+    "f-offer": [
+    "Buy X get Y free, bundles, tiered and spend-and-save deals",
+    "Applied automatically at checkout, no code to type",
+    "Free gifts added to the cart for them",
+    "Turn offers on and off yourself"
+    ],
+    "f-rev": [
+    "Email sent a few days after delivery asking for a review",
+    "Links to Google, Trustpilot or your own reviews",
+    "Timed from delivery, not purchase, and sent once per order",
+    "Branded to match your store"
+    ],
+    "f-mail": [
+    "Order, shipping and tracking emails sent from your own domain",
+    "DNS set up so they land in the inbox, not spam",
+    "Emails designed to match your brand",
+    "Doesn't change where your existing mail is delivered"
+    ],
+    "f-addr": [
+    "Full address suggested as customers type at checkout",
+    "Fewer typos and undeliverable parcels",
+    "Works for US and international addresses",
+    "We help you set up the Google Maps key it needs"
+    ],
+    "f-cc": [
+    "Orders queue with search by order number, email or tracking, and notes on orders",
+    "Customers, stock levels and a sales overview",
+    "Live shipping rates and one-press fulfil: buys the label, marks the order shipped and emails tracking",
+    "Reprint a label without paying for a second one",
+    "Label and packing slip printing",
+    "2 logins (1 admin, 1 staff), with every action recorded under a name",
+    "Unlocks every Operations add-on"
+    ],
+    "f-inv": [
+    "Lot or batch number recorded on every unit received",
+    "Stock counts, and adjustments that need a reason",
+    "Returns booked back in, damaged units written off",
+    "Full history of who changed what, and when"
+    ],
+    "f-3pl": [
+    "Several warehouses or 3PL partners in one place",
+    "Each order sent to the location that has every item",
+    "Each 3PL gets its own login and sees only its orders and stock",
+    "Transfers between locations: create, ship, receive"
+    ],
+    "f-in": [
+    "Log supplier shipments before they arrive",
+    "Count what arrived against each line",
+    "Record lot numbers as you receive",
+    "Stock goes on the shelf once, with no double counting"
+    ],
+    "f-late": [
+    "Ship-by cutoff you choose, like 2 PM",
+    "Orders turn orange when late and red when very late",
+    "Weekends and carrier holidays skipped automatically",
+    "Holiday list with a reminder 30 days ahead"
+    ],
+    "f-flag": [
+    "Send for review button on every order",
+    "Reasons like address, missing item, not enough stock, damaged or carrier problem, plus a note",
+    "Flagged orders highlighted and held from shipping",
+    "Back in the queue once you fix them"
+    ],
+    "f-ai": [
+    "Connects to your existing support inbox",
+    "Handles questions like where is my order, returns and product questions",
+    "Pulls in the customer's order, tracking and history, and writes in your tone",
+    "You review and send, nothing goes out without you"
+    ],
+    "f-low": [
+    "Reorder point set for each product",
+    "Email alert when stock falls below it",
+    "Everything running low listed in one place",
+    "Per location if you have several warehouses"
+    ],
+    "f-scan": [
+    "Scan each item while picking and packing",
+    "Warns on a wrong product, size or quantity before the box is sealed",
+    "Scan to receive stock too",
+    "Works with standard USB or Bluetooth scanners"
+    ],
+    "f-fraud": [
+    "Checks every order before it ships",
+    "Flags mismatched addresses, risky emails and past chargebacks",
+    "Risky orders held until you approve them",
+    "Fewer chargebacks and lost products"
+    ],
+    "f-custom": [
+    "Anything not on this list, built around how your business works",
+    "We talk it through at your appointment",
+    "Written quote with price and timeline before work starts",
+    "For example booking systems, custom calculators or links to your other tools"
+    ]
+    };
+  const descHtml = (f) => `<p>${esc(f.d)}</p><ul>${(MORE[f.id] || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
   const FEATS = [
     { g: "Design and content", id: "f-brand", d: "Logo in every format, colour palette, fonts and a one-page guide on using them.", label: "Logo and brand kit", cost: 1500, wk: 1 },
     { g: "Design and content", id: "f-img", d: "Clean, matching product photos edited and sized for your store and ads.", label: "Product images", cost: 1200, wk: 0, note: "10 included" },
@@ -616,7 +762,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     { g: "Selling", id: "f-rev", d: "An email asking for a review a few days after each order is delivered.", label: "Automatic review requests", cost: 400, wk: 0 },
     { g: "Selling", id: "f-mail", d: "Order and tracking emails sent from your own address, set up to avoid spam.", label: "Order emails from your domain", cost: 600, wk: 0 },
     { g: "Selling", id: "f-addr", d: "Suggests the full address as customers type at checkout, so fewer typos.", label: "Address autocomplete", cost: 300, wk: 0 },
-    { g: "Operations", id: "f-cc", d: "Your private dashboard: orders, customers, stock levels, sales overview, shipping rates and one-click labels, label and slip printing, and 2 logins (1 admin, 1 staff).", label: "Control center", cost: 7500, wk: 2, full: true },
+    { g: "Operations", id: "f-cc", d: "Your private back office for running orders, stock and shipping day to day.", label: "Control center", cost: 7500, wk: 2, full: true },
     { g: "Operations", id: "f-inv", d: "Lot numbers on every unit, stock counts, adjustments, returns and write-offs.", label: "Inventory and lot tracking", cost: 1500, wk: 1 },
     { g: "Operations", id: "f-3pl", d: "Several warehouses or 3PLs, orders sent to the one that has the stock, transfers between them.", label: "Warehouses and 3PL routing", cost: 2500, wk: 1 },
     { g: "Operations", id: "f-in", d: "Log supplier shipments coming in, count them on arrival and add them to stock.", label: "Inbound shipments and deliveries", cost: 1200, wk: 1 },
@@ -692,7 +838,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   const groups = [...new Set(FEATS.map((f) => f.g))];
   const imgBox = `<div class="staff" id="img-box"><div><b>How many product images?</b><small>${IMG.included} included, +${money(IMG.each)} for each extra image</small></div><div class="stepper"><button type="button" id="im-minus" aria-label="One fewer image">−</button><input id="im-n" type="number" inputmode="numeric" min="${IMG.included}" max="${IMG.max}" value="${IMG.included}" aria-label="Number of product images"><button type="button" id="im-plus" aria-label="One more image">+</button></div><small id="im-cost" class="imc">+$0</small></div>`;
   const staffBox = `<div class="staff" id="staff-box"><div><b>Extra staff logins</b><small>+${money(STAFF.each)} each, or unlimited</small></div><div class="stepper"><button type="button" id="st-minus" aria-label="Remove one staff login">−</button><output id="st-n" aria-live="polite">0</output><button type="button" id="st-plus" aria-label="Add one staff login">+</button></div><label for="st-unl" class="unl"><input type="checkbox" id="st-unl">Unlimited <small>+${money(STAFF.unlimited)}</small></label></div>`;
-  $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req">Select Control center to unlock the add-ons below.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"${f.full ? ' class="full"' : ""}><input type="checkbox" id="${f.id}"><span class="ft">${esc(f.label)}<button type="button" class="info" data-f="${f.id}" aria-expanded="false" aria-label="What ${esc(f.label)} adds">i</button></span><small>${f.quote ? "Quoted" : "+" + money(f.cost)}${f.note ? `<br>${f.note}` : ""}</small><span class="fd" id="${f.id}-d">${esc(f.d)}</span></label>${f.id === "f-cc" ? staffBox : ""}${f.id === "f-img" ? imgBox : ""}`).join("")}</div></div>`).join("");
+  $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req">Select Control center to unlock the add-ons below.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"${f.full ? ' class="full"' : ""}><input type="checkbox" id="${f.id}"><span class="ft">${esc(f.label)}<button type="button" class="info" data-f="${f.id}" aria-expanded="false" aria-label="What ${esc(f.label)} adds">i</button></span><small>${f.quote ? "Quoted" : "+" + money(f.cost)}${f.note ? `<br>${f.note}` : ""}</small><span class="fd" id="${f.id}-d">${descHtml(f)}</span></label>${f.id === "f-cc" ? staffBox : ""}${f.id === "f-img" ? imgBox : ""}`).join("")}</div></div>`).join("");
   document.querySelectorAll("#feats .checks").forEach((c) => {
     const plain = [...c.children].filter((el) => el.tagName === "LABEL" && !el.classList.contains("full"));
     if (plain.length % 2) plain[plain.length - 1].classList.add("wide");
@@ -703,7 +849,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     const open = lab.classList.toggle("open");
     document.querySelectorAll("#feats .info").forEach((o) => { if (o !== b) { o.setAttribute("aria-expanded", "false"); o.closest("label").classList.remove("open"); } });
     b.setAttribute("aria-expanded", String(open));
-    $("infop").innerHTML = open ? `<div class="ih"><b>${esc(f.label)}</b><span>${f.quote ? "Quoted" : "+" + money(f.cost)}</span></div><p>${esc(f.d)}</p>` : `<p>Tap the <b>i</b> next to any add-on to see what it adds.</p>`;
+    $("infop").innerHTML = open ? `<div class="ih"><b>${esc(f.label)}</b><span>${f.quote ? "Quoted" : "+" + money(f.cost)}</span></div>${descHtml(f)}` : `<p>Tap the <b>i</b> next to any add-on to see what it adds.</p>`;
   }));
   let est = {};
   function calc() {
