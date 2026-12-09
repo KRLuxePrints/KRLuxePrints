@@ -344,7 +344,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
 <nav class="top" aria-label="Main">
   <div class="wrap">
     <a class="logo" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand">Your Studio</span></a>
-    <div class="links"><a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
+    <div class="links"><a href="#work">Work</a><a href="#services">Services</a><a href="#estimate">Estimate</a><a href="#process">Process</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
     <a class="btn go" href="#quote" aria-label="Schedule appointment"><span>Schedule<span class="wide"> appointment</span></span></a>
   </div>
 </nav>
@@ -357,7 +357,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
           <h1>Websites, stores and complete setups, for any industry.</h1>
           <div class="cta">
             <a class="btn go" href="#quote">Start your project <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-            <a class="btn ghost" href="#work">View our work</a>
+            <a class="btn ghost" href="#estimate">Estimate your price</a>
           </div>
         </div>
         <div>
@@ -411,7 +411,32 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     </div>
   </section>
 
-  <section class="band" id="included">
+  <section class="band" id="estimate">
+    <div class="wrap">
+      <div class="head">
+        <h2>Estimate your project</h2>
+        <p class="lede">Choose Shopify or custom built, then add what you need, from basic features to a full control center, for a ballpark from our standard rates. Your written quote follows your discovery appointment.</p>
+      </div>
+      <div class="est">
+        <div class="ctrls">
+          <fieldset class="seg"><legend>Built on</legend>
+            <label for="p-shopify"><input type="radio" id="p-shopify" name="plat" value="shopify" checked><span><b>Shopify</b><small>Fastest launch, easy editing</small></span></label>
+            <label for="p-custom"><input type="radio" id="p-custom" name="plat" value="custom"><span><b>Custom built</b><small>Any feature, any industry, +$4,500. Includes a simple editor so you can change your own content.</small></span></label>
+          </fieldset>
+          <label for="pages"><span class="row">Custom-designed pages <output id="pages-o">6</output></span><input id="pages" type="range" min="1" max="30" value="6"></label>
+          <label for="prods"><span class="row">Products to sell <output id="prods-o">40</output></span><input id="prods" type="range" min="0" max="14" step="1" value="7" aria-describedby="prods-note"><small id="prods-note" class="muted" style="font-weight:500;font-size:13px">Up to 50 products included. Over 150 is quoted for you.</small></label>
+          <div id="feats"></div>
+        </div>
+        <div class="result" id="result" aria-live="polite">
+          <div><p class="sub">Estimated project price</p><div class="big" id="total">$0</div><p class="sub" id="qnote" hidden style="margin-top:8px">plus your custom feature, quoted by us after your appointment</p><p class="sub" style="margin-top:10px">Closest package: <span class="tier" id="tier"></span> · about <b id="weeks" style="color:#fff"></b> to launch</p></div>
+          <div class="lines" id="lines"></div>
+          <a class="btn go" href="#quote" id="est-cta" style="align-self:flex-start">Get a quote for this <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <div class="infop" id="infop" aria-live="polite"><p>Tap the <b>i</b> next to any add-on to see what it adds.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="band mist" id="included">
     <div class="wrap">
       <div class="head">
         <h2>Included in every build</h2>
@@ -481,33 +506,8 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     </div>
   </section>
 
-  <section class="band" id="estimate">
-    <div class="wrap">
-      <div class="head">
-        <h2>Estimate your project</h2>
-        <p class="lede">Choose Shopify or custom built, then add what you need, from basic features to a full control center, for a ballpark from our standard rates. Your written quote follows your discovery appointment.</p>
-      </div>
-      <div class="est">
-        <div class="ctrls">
-          <fieldset class="seg"><legend>Built on</legend>
-            <label for="p-shopify"><input type="radio" id="p-shopify" name="plat" value="shopify" checked><span><b>Shopify</b><small>Fastest launch, easy editing</small></span></label>
-            <label for="p-custom"><input type="radio" id="p-custom" name="plat" value="custom"><span><b>Custom built</b><small>Any feature, any industry, +$4,500. Includes a simple editor so you can change your own content.</small></span></label>
-          </fieldset>
-          <label for="pages"><span class="row">Custom-designed pages <output id="pages-o">6</output></span><input id="pages" type="range" min="1" max="30" value="6"></label>
-          <label for="prods"><span class="row">Products to sell <output id="prods-o">40</output></span><input id="prods" type="range" min="0" max="14" step="1" value="7" aria-describedby="prods-note"><small id="prods-note" class="muted" style="font-weight:500;font-size:13px">Up to 50 products included. Over 150 is quoted for you.</small></label>
-          <div id="feats"></div>
-        </div>
-        <div class="result" id="result" aria-live="polite">
-          <div><p class="sub">Estimated project price</p><div class="big" id="total">$0</div><p class="sub" id="qnote" hidden style="margin-top:8px">plus your custom feature, quoted by us after your appointment</p><p class="sub" style="margin-top:10px">Closest package: <span class="tier" id="tier"></span> · about <b id="weeks" style="color:#fff"></b> to launch</p></div>
-          <div class="lines" id="lines"></div>
-          <a class="btn go" href="#quote" id="est-cta" style="align-self:flex-start">Get a quote for this <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-          <div class="infop" id="infop" aria-live="polite"><p>Tap the <b>i</b> next to any add-on to see what it adds.</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <section class="band mist" id="compare">
+  <section class="band" id="compare">
     <div class="wrap">
       <div class="head">
         <h2>Why custom beats a template</h2>
@@ -528,7 +528,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     </div>
   </section>
 
-  <section class="band" id="faq">
+  <section class="band mist" id="faq">
     <div class="wrap faq">
       <div><h2>Questions before you start</h2><p class="lede" style="margin-top:16px">Don't see yours? Ask in the project form and we'll answer within one business day.</p></div>
       <div>
