@@ -218,6 +218,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--green);margin:0}
 .stepper{display:flex;flex-direction:row;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .stepper button{width:44px;height:42px;border:0;background:var(--panel);color:var(--ink);font:600 20px Inter,sans-serif;cursor:pointer}
 .stepper button:disabled{opacity:.35;cursor:not-allowed}
+.stepper input{flex:none;width:64px;padding:0;height:42px;border:0;border-inline:1px solid var(--line);text-align:center;font:600 17px "Space Grotesk",sans-serif;background:var(--bg);color:var(--ink);-moz-appearance:textfield;appearance:textfield}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.imc{font:600 15px Inter,sans-serif!important;color:var(--ink)!important;min-width:5em;text-align:right;white-space:nowrap}
 .stepper output{min-width:40px;text-align:center;font:600 17px "Space Grotesk",sans-serif}
 .ctrls .unl{flex-direction:row;display:flex;align-items:center;gap:8px;font-weight:500;font-size:14.5px;cursor:pointer;min-height:44px}
 .unl input{width:20px;height:20px;accent-color:var(--green)}
@@ -234,8 +237,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--green);margin:0}
 .checks>label{flex-direction:row;align-items:center;gap:10px;font-weight:500;font-size:14.5px;line-height:1.3;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .15s,background-color .15s}
 .checks>label:has(input:disabled){opacity:.45;cursor:not-allowed;background:var(--panel)}
 .checks>label:has(input:checked){border-color:var(--green);background:var(--mist)}
-.checks input{width:20px;height:20px;accent-color:var(--green);flex:none}
-.checks small{margin-left:auto;color:var(--muted);font-weight:500;white-space:nowrap}
+.checks input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);flex:none}
+.checks small{margin-left:auto;color:var(--muted);font-weight:500;white-space:nowrap;text-align:right;line-height:1.3}
 .result{background:var(--deep);color:var(--on-deep);border-radius:22px;padding:30px;display:flex;flex-direction:column;gap:22px}
 .result .big{font:600 clamp(44px,5.6vw,72px)/1 "Space Grotesk",sans-serif;letter-spacing:-.035em;white-space:nowrap;color:#fff}
 .result .sub{color:var(--on-deep-2)}
@@ -587,7 +590,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   /* Estimator add-ons, grouped by section. */
   const FEATS = [
     { g: "Design and content", id: "f-brand", label: "Logo and brand kit", cost: 1500, wk: 1 },
-    { g: "Design and content", id: "f-img", label: "Product images", cost: 1200, wk: 0 },
+    { g: "Design and content", id: "f-img", label: "Product images", cost: 1200, wk: 0, note: "10 included" },
     { g: "Design and content", id: "f-copy", label: "Copywriting", cost: 800, wk: 0 },
     { g: "Design and content", id: "f-blog", label: "Blog or content hub", cost: 600, wk: 0 },
     { g: "Design and content", id: "f-legal", label: "Terms, privacy, returns pages", cost: 500, wk: 0 },
@@ -612,7 +615,8 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   ];
   const PROD_STOPS = [0, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 151];
   const prodLabel = (n) => n === 0 ? "None" : n > 150 ? "150+" : String(n);
-  const STAFF = { each: 250, max: 20, unlimited: 2000 };
+  const IMG = { included: 10, each: 75, max: 500 };
+  const STAFF = { each: 65, max: 20, unlimited: 2000 };
   const PLAT = { shopify: { label: "Shopify", cost: 0, wk: 0 }, custom: { label: "Custom built", cost: 4000, wk: 2 } };
 
   const $ = (id) => document.getElementById(id);
@@ -671,8 +675,9 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
 
   /* estimator */
   const groups = [...new Set(FEATS.map((f) => f.g))];
+  const imgBox = `<div class="staff" id="img-box"><div><b>How many product images?</b><small>${IMG.included} included, +${money(IMG.each)} for each extra image</small></div><div class="stepper"><button type="button" id="im-minus" aria-label="Five fewer images">−</button><input id="im-n" type="number" inputmode="numeric" min="${IMG.included}" max="${IMG.max}" value="${IMG.included}" aria-label="Number of product images"><button type="button" id="im-plus" aria-label="Five more images">+</button></div><small id="im-cost" class="imc">+$0</small></div>`;
   const staffBox = `<div class="staff" id="staff-box"><div><b>Extra staff logins</b><small>+${money(STAFF.each)} each, or unlimited</small></div><div class="stepper"><button type="button" id="st-minus" aria-label="Remove one staff login">−</button><output id="st-n" aria-live="polite">0</output><button type="button" id="st-plus" aria-label="Add one staff login">+</button></div><label for="st-unl" class="unl"><input type="checkbox" id="st-unl">Unlimited <small>+${money(STAFF.unlimited)}</small></label></div>`;
-  $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req">Control center includes an orders dashboard, customers, stock levels, a sales overview, shipping rates and labels, label and slip printing, and 2 logins: 1 admin and 1 staff. Select it to unlock the add-ons below.</p>` : ""}${g === "Something else" ? `<p class="req">Need something not listed? Describe it in your request and we'll design it and quote it for you.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"${f.full ? ' class="full"' : ""}><input type="checkbox" id="${f.id}">${esc(f.label)}<small>${f.quote ? "Quoted" : "+" + money(f.cost)}</small></label>${f.id === "f-cc" ? staffBox : ""}`).join("")}</div></div>`).join("");
+  $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req">Control center includes an orders dashboard, customers, stock levels, a sales overview, shipping rates and labels, label and slip printing, and 2 logins: 1 admin and 1 staff. Select it to unlock the add-ons below.</p>` : ""}${g === "Something else" ? `<p class="req">Need something not listed? Describe it in your request and we'll design it and quote it for you.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"${f.full ? ' class="full"' : ""}><input type="checkbox" id="${f.id}">${esc(f.label)}<small>${f.quote ? "Quoted" : "+" + money(f.cost)}${f.note ? `<br>${f.note}` : ""}</small></label>${f.id === "f-cc" ? staffBox : ""}${f.id === "f-img" ? imgBox : ""}`).join("")}</div></div>`).join("");
   let est = {};
   function calc() {
     const pages = +$("pages").value, prods = PROD_STOPS[+$("prods").value], big = prods > 150, store = prods > 0, incl = store ? 6 : 3;
@@ -683,12 +688,14 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     const cc = $("f-cc").checked, unl = cc && $("st-unl").checked, extra = cc && !unl ? +$("st-n").value : 0;
     const staffCost = unl ? STAFF.unlimited : extra * STAFF.each;
     const custom = $("f-custom").checked;
+    const imgOn = $("f-img").checked, imgs = imgOn ? imgCount() : 0, imgExtra = imgOn ? (imgs - IMG.included) * IMG.each : 0;
+    $("im-cost").textContent = imgExtra ? "+" + money(imgExtra) : "Included";
     const parts = [
       { l: store ? "Store design and setup" : "Design and build", v: (store ? 8800 : 3900) + Math.min(pages, incl) * 200 },
       { l: "Extra pages", v: Math.max(0, pages - incl) * 250 },
       { l: "Products over 50", v: Math.max(0, Math.min(prods, 150) - 50) * 8 },
       { l: "Custom-built platform", v: plat.cost },
-      { l: "Design and content", v: sum("Design and content") },
+      { l: "Design and content", v: sum("Design and content") + imgExtra },
       { l: "Selling features", v: sum("Selling") },
       { l: "Operations", v: sum("Operations") + staffCost }
     ].filter((p, i) => i === 0 || p.v > 0);
@@ -700,7 +707,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     const tier = total >= 15000 || plat.cost > 0 || quoted || chosen.some((f) => f.id === "f-whole" || f.id === "f-sub" || f.id === "f-cc") ? "Custom build" : store ? "Online store" : "Launch site";
     $("total").textContent = money(total); $("tier").textContent = tier; $("mbar-total").textContent = money(total) + (quoted ? " + quote" : ""); $("qnote").hidden = !quoted; $("qnote").textContent = "plus " + [big && "your catalog over 150 products", custom && "your custom feature"].filter(Boolean).join(" and ") + ", quoted by us after your appointment"; $("mbar-tier").textContent = tier; $("weeks").textContent = weeks + " weeks";
     $("lines").innerHTML = parts.map((p) => `<div class="line"><span>${esc(p.l)}</span><div class="bar"><i style="width:${(p.v / max) * 100}%"></i></div><b>${p.txt || money(p.v)}</b></div>`).join("");
-    const feats = chosen.map((f) => f.quote ? f.label + " (to be quoted)" : f.label);
+    const feats = chosen.map((f) => f.quote ? f.label + " (to be quoted)" : f.id === "f-img" ? `Product images (${imgs})` : f.label);
     if (unl) feats.push("Unlimited staff logins"); else if (extra) feats.push(extra + " extra staff login" + (extra > 1 ? "s" : ""));
     est = { tier, total, pages, prods: prodLabel(prods), plat: plat.label, feats, quoted };
   }
@@ -722,6 +729,17 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     $("st-unl").disabled = !on;
     syncStaff();
   }
+  function imgCount() { const v = Math.round(+$("im-n").value); return Math.min(IMG.max, Math.max(IMG.included, isFinite(v) ? v : IMG.included)); }
+  function syncImg() {
+    const on = $("f-img").checked;
+    $("img-box").classList.toggle("off", !on); $("im-n").disabled = !on;
+    if (!on) $("im-n").value = IMG.included;
+    $("im-minus").disabled = !on || imgCount() <= IMG.included; $("im-plus").disabled = !on || imgCount() >= IMG.max;
+  }
+  $("im-minus").addEventListener("click", () => { $("im-n").value = Math.max(IMG.included, imgCount() - 5); syncImg(); calc(); });
+  $("im-plus").addEventListener("click", () => { $("im-n").value = Math.min(IMG.max, imgCount() + 5); syncImg(); calc(); });
+  $("im-n").addEventListener("input", () => { syncImg(); calc(); });
+  $("im-n").addEventListener("change", () => { $("im-n").value = imgCount(); syncImg(); calc(); });
   function syncStaff() {
     const on = $("f-cc").checked, unl = $("st-unl").checked, n = +$("st-n").value;
     $("st-minus").disabled = !on || unl || n <= 0; $("st-plus").disabled = !on || unl || n >= STAFF.max;
@@ -730,8 +748,8 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   $("st-minus").addEventListener("click", () => { $("st-n").value = Math.max(0, +$("st-n").value - 1); syncStaff(); calc(); });
   $("st-plus").addEventListener("click", () => { $("st-n").value = Math.min(STAFF.max, +$("st-n").value + 1); syncStaff(); calc(); });
   $("st-unl").addEventListener("change", () => { syncStaff(); calc(); });
-  FEATS.forEach((f) => $(f.id).addEventListener("change", () => { if (f.id === "f-cc") lockOps(); calc(); }));
-  lockOps(); calc();
+  FEATS.forEach((f) => $(f.id).addEventListener("change", () => { if (f.id === "f-cc") lockOps(); if (f.id === "f-img") syncImg(); calc(); }));
+  lockOps(); syncImg(); calc();
   document.querySelectorAll('input[name="plat"]').forEach((r) => r.addEventListener("change", calc));
   calc();
   $("est-cta").addEventListener("click", () => {
