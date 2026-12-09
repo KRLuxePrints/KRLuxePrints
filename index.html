@@ -258,6 +258,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--green);margin:0}
 .infop .ih{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
 .infop ul,.fd ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 .fd p{margin:0}
+.pp{font-size:13px;font-weight:600;margin:6px 0 0}
+.infop .pp{color:#fff}
 .infop .ih span{white-space:nowrap;color:#3fd893;font-weight:600}
 @media(max-width:900px){.infop{display:none}.checks>label.open .fd{display:block}}
 .checks input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);flex:none}
@@ -655,7 +657,6 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     "Checked side by side before the switch"
     ],
     "f-sub": [
-    "$650 on Shopify, $1,000 on custom builds",
     "Subscribe-and-save option on product pages",
     "Billed and a new order created automatically on schedule",
     "Customers can skip, pause, change or cancel from their account",
@@ -769,31 +770,44 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     "For example booking systems, custom calculators or links to your other tools"
     ]
     };
-  const descHtml = (f) => `<p>${esc(f.d)}</p><ul>${(MORE[f.id] || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  const SHOP = {"f-addr": ["Already built into Shopify checkout. We make sure it's on and working, at no extra charge.", ["Included with Shopify: we check it's switched on and test it at checkout", "Customers pick their correct address as they type", "Fewer wrong addresses, returned parcels and \"where's my order?\" emails"]], "f-mail": ["Included on Shopify: we connect your domain so order emails come from your own address.", ["Sender email set to your own domain, with DNS authenticated so it lands in the inbox", "Order, shipping and tracking emails restyled to match your brand", "Doesn't change where your existing mail is delivered"]], "f-legal": ["Included on Shopify: we set up Shopify's policy pages with your business details.", ["Refund, privacy, terms and shipping policies set up from your store settings", "Filled in with your business name, address and rules", "Linked from the footer and checkout"]], "f-repl": ["Included on Shopify: we set up refunds, exchanges and replacements in your Shopify admin.", ["Refunds limited to the staff you choose", "Replacement orders at no charge to the customer", "Exchanges and returns set up to match your policy"]], "f-offer": ["We set up Shopify's built-in discounts and bundles, plus free gifts added automatically.", ["Buy X get Y, bundles and spend-and-save deals set up for you", "Free gifts added to the cart automatically", "Applied at checkout, no code to type", "Turn offers on and off yourself"]], "f-low": ["We set up automatic low-stock emails using Shopify Flow.", ["Reorder point set for each product", "Email alert when stock falls below it", "Per location if you have several warehouses"]], "f-cc": ["Built on top of your Shopify admin, for the day-to-day fulfilment work Shopify doesn't do.", ["Uses your Shopify orders, customers and stock, nothing to re-enter", "One-press fulfil in batches: buys the label, marks the order shipped, emails tracking and prints label and slip", "Reprint a label without paying for a second one", "International orders in the same queue", "A simple packing-station screen for your team instead of the full Shopify admin", "2 logins (1 admin, 1 staff), with every action recorded under a name", "Unlocks every Operations add-on"]]};
+  const onShop = () => $("p-shopify").checked;
+  const priceTxt = (f) => f.quote ? "Quoted" : f.cost ? "+" + money(f.cost) : "Included";
+  const descHtml = (f) => {
+    const sh = onShop() && SHOP[f.id], d = sh ? sh[0] : f.d, list = sh ? sh[1] : MORE[f.id] || [];
+    const both = f.costCustom !== undefined ? `<p class="pp">Shopify: ${f.costShopify ? money(f.costShopify) : "included"} · Custom built: ${money(f.costCustom)}</p>` : "";
+    return `<p>${esc(d)}</p>${both}<ul>${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  };
+  function infoHtml(f) { return `<div class="ih"><b>${esc(f.label)}</b><span>${priceTxt(f)}</span></div>${descHtml(f)}`; }
+  function refreshInfo() {
+    FEATS.forEach((f) => { $(f.id + "-d").innerHTML = descHtml(f); });
+    const b = document.querySelector('#feats .info[aria-expanded="true"]');
+    if (b) $("infop").innerHTML = infoHtml(FEATS.find((x) => x.id === b.dataset.f));
+  }
   const FEATS = [
     { g: "Design and content", id: "f-brand", d: "New brand? No logo, or no idea where to start? We'll create the whole look for you, so you launch looking like you've been around for years.", label: "Logo and brand kit", hook: "New brand? No logo, or no idea where to start? We'll do it for you.", cost: 1600, wk: 1 },
     { g: "Design and content", id: "f-img", d: "Clean, matching product photos edited and sized for your store and ads.", label: "Product images", cost: 800, wk: 0, note: "10 included" },
     { g: "Design and content", id: "f-copy", d: "We write every word on your site: main pages, product descriptions, buttons and FAQs.", label: "Copywriting", cost: 800, wk: 0, note: '<span id="copy-note">20 products included</span>' },
     { g: "Design and content", id: "f-blog", d: "A blog or guides section that helps people find you on Google, launched with 3 posts written for you.", label: "Blog or content hub", cost: 750, wk: 0 },
-    { g: "Design and content", id: "f-legal", d: "Terms, privacy, shipping and returns pages filled in with your business details.", label: "Terms, privacy, returns pages", cost: 500, wk: 0 },
+    { g: "Design and content", id: "f-legal", d: "Terms, privacy, shipping and returns pages filled in with your business details.", label: "Terms, privacy, returns pages", cost: 0, costShopify: 0, costCustom: 500, wk: 0 },
     { g: "Design and content", id: "f-mig", d: "Products, pages and customers moved over, with redirects so you keep your rankings.", label: "Move from old site", cost: 1650, wk: 1, note: '<span id="mig-note">25 products included</span>' },
     { g: "Selling", id: "f-sub", d: "Customers subscribe and save, and are billed and shipped automatically on a schedule.", label: "Subscriptions", cost: 650, costShopify: 650, costCustom: 1000, wk: 1 },
     { g: "Selling", id: "f-whole", d: "A login for approved business buyers with wholesale prices and bulk ordering.", label: "Wholesale portal", cost: 1800, wk: 1 },
-    { g: "Selling", id: "f-offer", d: "Automatic deals at checkout: buy X get Y free, bundles, spend-and-save.", label: "Offers and free gifts", cost: 700, wk: 0 },
+    { g: "Selling", id: "f-offer", d: "Automatic deals at checkout: buy X get Y free, bundles, spend-and-save.", label: "Offers and free gifts", cost: 250, costShopify: 250, costCustom: 700, wk: 0 },
     { g: "Selling", id: "f-rev", d: "An email asking for a review a few days after each order is delivered.", label: "Automatic review requests", cost: 400, wk: 0 },
-    { g: "Selling", id: "f-mail", d: "Order and tracking emails sent from your own address, set up to avoid spam.", label: "Order emails from your domain", cost: 600, wk: 0 },
-    { g: "Selling", id: "f-addr", d: "Customers pick their correct address as they type, so fewer delivery mix-ups, fewer support emails and fewer frustrated customers.", label: "Address autocomplete", cost: 300, wk: 0 },
-    { g: "Operations", id: "f-cc", d: "Your private back office for running orders, stock and shipping day to day.", label: "Control center", cost: 7500, wk: 2, full: true },
-    { g: "Operations", id: "f-inv", d: "Know exactly what you have, where it is and where it came from.", label: "Inventory tracking", cost: 1500, wk: 1 },
-    { g: "Operations", id: "f-3pl", d: "Several warehouses or 3PLs, orders sent to the one that has the stock, transfers between them.", label: "Warehouses and 3PL routing", cost: 2500, wk: 1 },
-    { g: "Operations", id: "f-in", d: "Add incoming supplier shipments once, track them, and they go into stock automatically on arrival.", label: "Inbound shipments and deliveries", cost: 1200, wk: 1 },
+    { g: "Selling", id: "f-mail", d: "Order and tracking emails sent from your own address, set up to avoid spam.", label: "Order emails from your domain", cost: 0, costShopify: 0, costCustom: 600, wk: 0 },
+    { g: "Selling", id: "f-addr", d: "Customers pick their correct address as they type, so fewer delivery mix-ups, fewer support emails and fewer frustrated customers.", label: "Address autocomplete", cost: 0, costShopify: 0, costCustom: 300, wk: 0 },
+    { g: "Operations", id: "f-cc", d: "Your private back office for running orders, stock and shipping day to day.", label: "Control center", cost: 6000, costShopify: 6000, costCustom: 7500, wk: 2, full: true },
+    { g: "Operations", id: "f-inv", d: "Know exactly what you have, where it is and where it came from.", label: "Inventory tracking", cost: 1000, costShopify: 1000, costCustom: 1500, wk: 1 },
+    { g: "Operations", id: "f-3pl", d: "Several warehouses or 3PLs, orders sent to the one that has the stock, transfers between them.", label: "Warehouses and 3PL routing", cost: 1800, costShopify: 1800, costCustom: 2500, wk: 1 },
+    { g: "Operations", id: "f-in", d: "Add incoming supplier shipments once, track them, and they go into stock automatically on arrival.", label: "Inbound shipments and deliveries", cost: 900, costShopify: 900, costCustom: 1200, wk: 1 },
     { g: "Operations", id: "f-late", d: "Late orders highlighted by how overdue they are, with a ship-by cutoff and carrier holidays.", label: "Delayed orders and holidays", cost: 600, wk: 0 },
     { g: "Operations", id: "f-carrier", d: "Your shipping rules applied on every label automatically, so staff never have to remember them.", label: "Carrier and signature rules", cost: 500, wk: 0 },
     { g: "Operations", id: "f-pick", d: "One sheet with every product to pull for a batch of orders, so packing goes faster.", label: "Pick lists", cost: 300, wk: 0 },
-    { g: "Operations", id: "f-flag", d: "AI checks every order for shipping problems and fraud, and sends anything flagged to your staff to confirm or fix.", label: "AI order checks", cost: 1200, wk: 0 },
-    { g: "Operations", id: "f-repl", d: "Lost, damaged or wrong orders fixed from the control center, with refunds kept to the right people.", label: "Replacements and refunds", cost: 600, wk: 0 },
+    { g: "Operations", id: "f-flag", d: "AI checks every order for shipping problems and fraud, and sends anything flagged to your staff to confirm or fix.", label: "AI order checks", cost: 900, costShopify: 900, costCustom: 1200, wk: 0 },
+    { g: "Operations", id: "f-repl", d: "Lost, damaged or wrong orders fixed from the control center, with refunds kept to the right people.", label: "Replacements and refunds", cost: 0, costShopify: 0, costCustom: 600, wk: 0 },
     { g: "Operations", id: "f-ai", d: "AI answers customer emails with their order details, ready for you to send.", label: "AI customer service", cost: 2000, wk: 1 },
-    { g: "Operations", id: "f-low", d: "An alert when a product drops below its reorder point, so you never run out.", label: "Low-stock reorder alerts", cost: 600, wk: 0 },
+    { g: "Operations", id: "f-low", d: "An alert when a product drops below its reorder point, so you never run out.", label: "Low-stock reorder alerts", cost: 200, costShopify: 200, costCustom: 600, wk: 0 },
     { g: "Something else", id: "f-custom", d: "Need something not listed? Describe it in your request and we'll design and quote it for you.", label: "A custom feature built for your business", cost: 0, wk: 2, full: true, quote: true }
   ];
   const PROD_STOPS = [0, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 151];
@@ -862,7 +876,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   const whBox = `<div class="staff" id="wh-box" hidden><div><b>How many warehouses or 3PLs?</b><small>Includes your business location and 1 3PL, +${money(WH.each)} for each extra location</small></div><select id="wh-n" aria-label="Number of warehouses or 3PLs">${Array.from({ length: WH.max - 1 }, (_, i) => i + 2).map((n) => `<option value="${n}">Business + ${n - 1} 3PL${n > 2 ? "s" : ""}</option>`).join("")}<option value="99">Business + ${WH.max}+ 3PLs</option></select><small id="wh-cost" class="imc">Included</small></div>`;
   const imgBox = `<div class="staff" id="img-box" hidden><div><b>How many product images?</b><small>${IMG.included} included, +${money(IMG.each)} for each extra image</small></div><div class="stepper"><button type="button" id="im-minus" aria-label="One fewer image">−</button><input id="im-n" type="number" inputmode="numeric" min="${IMG.included}" max="${IMG.max}" value="${IMG.included}" aria-label="Number of product images"><button type="button" id="im-plus" aria-label="One more image">+</button></div><small id="im-cost" class="imc">+$0</small></div>`;
   const staffBox = `<div class="staff" id="staff-box"><div><b>Extra staff logins</b><small>+${money(STAFF.each)} each, or unlimited</small></div><div class="stepper"><button type="button" id="st-minus" aria-label="Remove one staff login">−</button><output id="st-n" aria-live="polite">0</output><button type="button" id="st-plus" aria-label="Add one staff login">+</button></div><label for="st-unl" class="unl"><input type="checkbox" id="st-unl">Unlimited <small>+${money(STAFF.unlimited)}</small></label></div>`;
-  $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req">Select Control center to unlock the add-ons below.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"${f.full ? ' class="full"' : ""}><input type="checkbox" id="${f.id}"><span class="ft">${esc(f.label)}${f.hook ? `<em class="hook">${esc(f.hook)}</em>` : ""}<button type="button" class="info" data-f="${f.id}" aria-expanded="false" aria-label="What ${esc(f.label)} adds">i</button></span><small><span id="${f.id}-price">${f.quote ? "Quoted" : "+" + money(f.cost)}</span>${f.note ? `<br>${f.note}` : ""}</small><span class="fd" id="${f.id}-d">${descHtml(f)}</span></label>${f.id === "f-cc" ? staffBox : ""}${f.id === "f-img" ? imgBox : ""}${f.id === "f-3pl" ? whBox : ""}`).join("")}</div></div>`).join("");
+  $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req">Select Control center to unlock the add-ons below.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"${f.full ? ' class="full"' : ""}><input type="checkbox" id="${f.id}"><span class="ft">${esc(f.label)}${f.hook ? `<em class="hook">${esc(f.hook)}</em>` : ""}<button type="button" class="info" data-f="${f.id}" aria-expanded="false" aria-label="What ${esc(f.label)} adds">i</button></span><small><span id="${f.id}-price">${priceTxt(f)}</span>${f.note ? `<br>${f.note}` : ""}</small><span class="fd" id="${f.id}-d">${descHtml(f)}</span></label>${f.id === "f-cc" ? staffBox : ""}${f.id === "f-img" ? imgBox : ""}${f.id === "f-3pl" ? whBox : ""}`).join("")}</div></div>`).join("");
   document.querySelectorAll("#feats .checks").forEach((c) => {
     const plain = [...c.children].filter((el) => el.tagName === "LABEL" && !el.classList.contains("full"));
     if (plain.length % 2) plain[plain.length - 1].classList.add("wide");
@@ -873,7 +887,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     const open = lab.classList.toggle("open");
     document.querySelectorAll("#feats .info").forEach((o) => { if (o !== b) { o.setAttribute("aria-expanded", "false"); o.closest("label").classList.remove("open"); } });
     b.setAttribute("aria-expanded", String(open));
-    $("infop").innerHTML = open ? `<div class="ih"><b>${esc(f.label)}</b><span>${f.quote ? "Quoted" : "+" + money(f.cost)}</span></div>${descHtml(f)}` : `<p>Tap the <b>i</b> next to any add-on to see what it adds.</p>`;
+    $("infop").innerHTML = open ? infoHtml(f) : `<p>Tap the <b>i</b> next to any add-on to see what it adds.</p>`;
   }));
   let est = {};
   function calc() {
@@ -881,7 +895,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     $("pages-o").textContent = pages; $("prods-o").textContent = prodLabel(prods); $("prods").setAttribute("aria-valuetext", prodLabel(prods) + " products");
     const chosen = FEATS.filter((f) => $(f.id).checked);
     const plat = PLAT[document.querySelector('input[name="plat"]:checked').value];
-    FEATS.filter((f) => f.costCustom).forEach((f) => { f.cost = plat.cost ? f.costCustom : f.costShopify; $(f.id + "-price").textContent = "+" + money(f.cost); });
+    FEATS.filter((f) => f.costCustom !== undefined).forEach((f) => { f.cost = plat.cost ? f.costCustom : f.costShopify; $(f.id + "-price").textContent = priceTxt(f); });
     const sum = (g) => chosen.filter((f) => f.g === g).reduce((s, f) => s + f.cost, 0);
     const cc = $("f-cc").checked, unl = cc && $("st-unl").checked, extra = cc && !unl ? +$("st-n").value : 0;
     const staffCost = unl ? STAFF.unlimited : extra * STAFF.each;
@@ -958,7 +972,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   $("wh-n").addEventListener("change", calc);
   FEATS.forEach((f) => $(f.id).addEventListener("change", () => { if (f.id === "f-cc") lockOps(); if (f.id === "f-img") syncImg(); calc(); }));
   lockOps(); syncImg(); calc();
-  document.querySelectorAll('input[name="plat"]').forEach((r) => r.addEventListener("change", calc));
+  document.querySelectorAll('input[name="plat"]').forEach((r) => r.addEventListener("change", () => { calc(); refreshInfo(); }));
   calc();
   $("est-cta").addEventListener("click", () => {
     $("q-plan").value = est.tier;
