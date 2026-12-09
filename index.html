@@ -220,6 +220,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--green);margin:0}
 .seg span{display:flex;flex-direction:column;line-height:1.3}
 .seg small{color:var(--muted);font-weight:500;font-size:13px}
 .checks label{flex-direction:row;align-items:center;gap:10px;font-weight:500;font-size:14.5px;line-height:1.3;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .15s,background-color .15s}
+.checks label:has(input:disabled){opacity:.45;cursor:not-allowed;background:var(--panel)}
 .checks label:has(input:checked){border-color:var(--green);background:var(--mist)}
 .checks input{width:20px;height:20px;accent-color:var(--green);flex:none}
 .checks small{margin-left:auto;color:var(--muted);font-weight:500;white-space:nowrap}
@@ -651,7 +652,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
 
   /* estimator */
   const groups = [...new Set(FEATS.map((f) => f.g))];
-  $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req">These run inside the control center, so choosing any of them adds it.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"><input type="checkbox" id="${f.id}">${esc(f.label)}<small>+${money(f.cost)}</small></label>`).join("")}</div></div>`).join("");
+  $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req">These run inside the control center. Select Control center to unlock them.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"><input type="checkbox" id="${f.id}">${esc(f.label)}<small>+${money(f.cost)}</small></label>`).join("")}</div></div>`).join("");
   let est = {};
   function calc() {
     const pages = +$("pages").value, prods = +$("prods").value, store = prods > 0, incl = store ? 6 : 3;
@@ -685,11 +686,12 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   mbarObs.observe(document.querySelector("#estimate .ctrls")); mbarObs.observe($("result"));
   ["pages", "prods"].forEach((id) => $(id).addEventListener("input", calc));
   const opsIds = FEATS.filter((f) => f.g === "Operations" && f.id !== "f-cc").map((f) => f.id);
-  FEATS.forEach((f) => $(f.id).addEventListener("change", () => {
-    if (opsIds.includes(f.id) && $(f.id).checked) $("f-cc").checked = true;
-    if (f.id === "f-cc" && !$("f-cc").checked) opsIds.forEach((id) => { $(id).checked = false; });
-    calc();
-  }));
+  function lockOps() {
+    const on = $("f-cc").checked;
+    opsIds.forEach((id) => { $(id).disabled = !on; if (!on) $(id).checked = false; });
+  }
+  FEATS.forEach((f) => $(f.id).addEventListener("change", () => { if (f.id === "f-cc") lockOps(); calc(); }));
+  lockOps(); calc();
   document.querySelectorAll('input[name="plat"]').forEach((r) => r.addEventListener("change", calc));
   calc();
   $("est-cta").addEventListener("click", () => {
