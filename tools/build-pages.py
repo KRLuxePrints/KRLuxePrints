@@ -151,6 +151,7 @@ services = (
         <a href="wholesale-b2b.html"><b>Wholesale and B2B</b><span>Sell to shops and distributors from one store.</span></a>
       </div>''', mist=True)
     + section("included", mist=False)
+    + section("compare", mist=True)
     + cta_band("Not sure which you need?", "Tell us what you sell and how you work. We'll recommend the right setup at your discovery appointment and explain why.", mist=True)
 )
 

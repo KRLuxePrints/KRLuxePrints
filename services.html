@@ -82,6 +82,8 @@ nav.top .btn,.logo{white-space:nowrap}
 .thumbs img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
 .thumbs span{display:block;padding:6px 8px}
 .thumbs-soon{font-size:13px;color:var(--muted);margin:4px 0 0}
+/* homepage: the full sections live on their own pages */
+main:has(#tabs)>#services,main:has(#tabs)>#estimate,main:has(#tabs)>#included,main:has(#tabs)>#compare{display:none}
 .lb{border:0;border-radius:18px;padding:0;width:min(1640px,97vw);max-width:97vw;max-height:96vh;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.55)}
 .lb::backdrop{background:rgba(8,9,11,.5);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 .lb-top{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line)}
@@ -680,6 +682,33 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
       <div class="inc" id="inc"></div>
       <p class="inc-note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span><b>Checked before launch.</b> Every site goes through our launch checklist: links, forms, test orders, speed, search setup and tracking, on desktop and real phones.</span></p>
     </div>
+  </section>  <section class="band mist" id="compare">
+    <div class="wrap">
+      <div class="head">
+        <h2>Why custom <em>beats a template</em></h2>
+        <p class="lede">A theme gives you a starting point that thousands of other stores share. A custom build starts from your brand, your products and how your customers buy, and is shaped around them at every step. Here's how the options compare.</p>
+      </div>
+      <div class="scroll" style="background:var(--bg)">
+        <table class="stack cmp">
+          <thead><tr><th></th><th class="us">Custom build with us</th><th>Premium theme</th><th>DIY page builder</th></tr></thead>
+          <tbody>
+            <tr><td>Brand and design</td><td class="us">Designed around your brand, products and customers</td><td>The same layout as every store using that theme</td><td>Limited to the builder's blocks and presets</td></tr>
+            <tr><td>Customer journey</td><td class="us">Pages planned around how your customers browse and buy</td><td>Built for a generic store, adapted to fit</td><td>Whatever you can assemble yourself</td></tr>
+            <tr><td>Performance</td><td class="us">Only the code your site uses, speed-checked before launch</td><td>Often carries features and apps you don't use</td><td>Extra scripts you can't remove</td></tr>
+            <tr><td>Search visibility</td><td class="us">Structure, page titles, redirects and sitemap set up for you</td><td>The basics are there, the setup is on you</td><td>Basic settings with limited control</td></tr>
+            <tr><td>Room to grow</td><td class="us">New features, integrations and a control center added as you scale</td><td>Limited to the theme's settings or extra paid apps</td><td>Often means rebuilding on another platform</td></tr>
+            <tr><td>Your time</td><td class="us">A few hours of feedback and approvals</td><td>Days of setup, content and tweaking</td><td>Weeks of evenings</td></tr>
+            <tr><td>Ownership</td><td class="us">Every account and design file in your name</td><td>Yours, within the theme's licence</td><td>Tied to the builder's platform</td></tr>
+            <tr><td>Support</td><td class="us">30 days of fixes included, then Care or Care Plus</td><td>The theme developer's support desk</td><td>Help articles and forums</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="fit">
+        <div><h3>When a theme is enough</h3><p>If you're testing a new idea on a tight budget, a well-chosen theme can get you selling. We'll tell you honestly at your discovery appointment if that's the better route for you.</p></div>
+        <div><h3>When custom pays off</h3><ul><li>Your brand needs to stand apart from competitors on the same theme</li><li>You need features or a layout no theme offers</li><li>You're growing and want a site that can grow with you</li><li>Your platform restricts your products and you need a custom build</li></ul></div>
+        <div><h3>Already on Shopify?</h3><p>Not happy with any of the stock themes? We design and build a custom theme on your existing store, keeping your products, customers and order history, and you still edit everything in the Shopify editor.</p></div>
+      </div>
+    </div>
   </section>  <section class="band mist" style="padding-block:clamp(40px,6vw,64px)">
     <div class="wrap">
       <div class="cta-band"><div><h3>Not sure which you need?</h3><p>Tell us what you sell and how you work. We'll recommend the right setup at your discovery appointment and explain why.</p></div><div class="cta"><a class="btn go" href="#quote">Schedule appointment <svg aria-hidden="true"><use href="#arrow"/></svg></a><a class="btn" href="build-your-own.html">Build your own package</a></div></div>
@@ -757,7 +786,7 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
   /* Past builds. Replace the text, colours and links with the real details; leave link empty to hide "Visit site". */
   const WORK = [
     { name: "Vyal", domain: "vyalcases.com", link: "https://vyalcases.com/", type: "Online store", img: "vyal", caseUrl: "case-vyal.html", pages: [["home", "Home"], ["shop", "Shop"], ["product", "Product page"], ["story", "Our story"], ["wholesale", "Wholesale"], ["faq", "FAQ"]], shape: "bottle", head: "Carry with confidence.", sub: "A premium black-and-white store for a slim travel case for vials and daily medication, with an ice pack and a built-in temperature display.", cta: "Shop Vyal Compact", a: "#000000", b: "#f0efeb", c: "#9a9a9a", k: "#d8d6cf", items: ["Compact", "Ice pack", "Strap", "Bundle"], tags: ["Shopify store", "Product launch", "Wholesale page"] },
-    { name: "AFA", domain: "afabiosciences.com", link: "https://afabiosciences.com/", type: "Online store", img: "afa", pages: [["home","Home"],["catalog","Research catalog"],["product","Product page"],["wholesale","Wholesale"],["about","About"]], shape: "vial", head: "Science you can trust, shipped fast", sub: "A research catalog with search by name, CAS or SKU, lot-specific COAs, pack pricing applied automatically at checkout, and a sitewide holiday sale with a live countdown.", cta: "Shop the catalog", a: "#0f2a4a", b: "#f4f7fb", c: "#6b6b6b", k: "#dde2e6", items: ["Starter kit", "Core series", "Lab pack", "Bundle"], tags: ["Online store", "Wholesale pricing", "Sale campaign"] },
+    { name: "AFA Biosciences", domain: "afabiosciences.com", link: "https://afabiosciences.com/", type: "Online store", img: "afa", pages: [["home","Home"],["catalog","Research catalog"],["product","Product page"],["wholesale","Wholesale"],["about","About"]], shape: "vial", head: "Science you can trust, shipped fast", sub: "A research catalog with search by name, CAS or SKU, lot-specific COAs, pack pricing applied automatically at checkout, and a sitewide holiday sale with a live countdown.", cta: "Shop the catalog", a: "#0f2a4a", b: "#f4f7fb", c: "#6b6b6b", k: "#dde2e6", items: ["Starter kit", "Core series", "Lab pack", "Bundle"], tags: ["Online store", "Wholesale pricing", "Sale campaign"] },
     { name: "StatPeptides", domain: "stat-peptides.com", link: "https://stat-peptides.com/", type: "Custom-built store", img: "stat", pages: [["home","Home"],["catalog","Catalog"],["product","Product page"],["wholesale","Wholesale"],["story","Our story"]], shape: "vial", head: "Research-grade, ready when you are", sub: "A fully custom store with a searchable catalog, build-a-bundle savings, quantity pricing on every product page and automatic wholesale tiers, run from its own control center.", cta: "Browse products", a: "#111418", b: "#f5f7f6", c: "#6b6b6b", k: "#dfe1e6", items: ["5 mg", "10 mg", "Twin pack", "Sampler"], tags: ["Custom build", "Wholesale tiers", "Control center"], cc: true },
     { name: "Riva", domain: "getrivanutrition.com", link: "https://getrivanutrition.com/", type: "Online store", img: "riva", pages: [["home","Home"],["shop","Shop"],["product","Product page"],["story","Our story"],["faq","FAQ"]], shape: "jar", head: "Supplements that taste like a treat", sub: "A store for sugar-free gummy supplements, with a build-your-own trio bundle, subscribe and save, a brand story and a help center.", cta: "Shop gummies", a: "#1d1d1f", b: "#f6f5f2", c: "#6b6b6b", k: "#e4e2dc", items: ["Creatine", "Pre-workout", "NAD+", "Sleep"], tags: ["Online store", "Build-a-bundle", "Subscribe and save"] }
   ];
