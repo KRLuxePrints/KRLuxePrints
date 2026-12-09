@@ -527,7 +527,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
         <details><summary>Do you offer marketing after launch?</summary><p>Yes. Email, SMS and paid ads are available as separate monthly services, so the team that built your store can help it sell.</p></details>
         <details><summary>Shopify won't allow my products. Can you still build my store?</summary><p>Often, yes. Some legal products are restricted by Shopify and similar platforms or by their payment providers. We build on a platform that accepts your category, connect a payment provider that supports it, and set the site up to meet their rules from day one.</p></details>
         <details><summary>What is a control center?</summary><p>A private dashboard on your own site where you run the business day to day: an orders dashboard, customers, stock levels and a sales overview, plus live shipping rates, one-click shipping labels including international orders, label and packing-slip printing, and 2 logins (1 admin, 1 staff). You can add more staff logins or unlimited logins, and add-ons such as inventory tracking, inbound shipments, warehouses and 3PLs, delayed-order alerts, AI that checks orders and answers customer emails, and an AI assistant for your team. Need something else? We design and quote custom features too. On Shopify most stores don't need one, because your Shopify admin already does this job. If you run several stores, warehouses or a packing team, we build one on top of Shopify for the same price.</p></details>
-        <details><summary>Can you make my product images?</summary><p>Yes. We prepare clean, consistent product images for your store: white-background shots, edited and resized for every page, plus lifestyle and mockup images for banners and ads.</p></details>
+        <details><summary>Can you make my product images?</summary><p>Yes. By default we create your product images with AI: clean white-background shots plus lifestyle and mockup images for banners and ads, all matched to your real products and sized for every page. If you'd rather have real photos, send us your products and we'll photograph them instead.</p></details>
         <details><summary>Are there products you won't build for?</summary><p>We build for legal businesses only, and we don't help hide products from a platform's or payment provider's rules. That protects your accounts and keeps your store online.</p></details>
       </div>
     </div>
@@ -603,7 +603,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     ["Fully custom sites", "Hand-coded sites and web apps for when a template or platform can't do what you need.", "For unusual features, bookings, portals", '<path d="M10 8l-6 6 6 6M18 8l6 6-6 6"/>'],
     ["Industries platforms won't host", "Legal products that Shopify and others restrict: we use platforms and payment providers that accept them.", "For regulated and restricted categories", '<path d="M14 3l9 4v6c0 6-4 10-9 12-5-2-9-6-9-12V7z"/><path d="M10 14l3 3 5-6"/>'],
     ["Control centers", "A private dashboard for orders, customers, stock, shipping labels, printing and staff logins in one place.", "For stores outgrowing spreadsheets", '<rect x="3" y="4" width="22" height="20" rx="3"/><path d="M8 18v-4M13 18V10M18 18v-6"/>'],
-    ["Product images", "Clean, consistent product photos and mockups, edited and sized for your store and ads.", "For catalogs that need to look premium", '<rect x="3" y="6" width="22" height="16" rx="3"/><circle cx="14" cy="14" r="4"/><path d="M9 6l2-3h6l2 3"/>']
+    ["Product images", "AI-generated product images and mockups, or real photos if you send us your products. Sized for your store and ads.", "For catalogs that need to look premium", '<rect x="3" y="6" width="22" height="16" rx="3"/><circle cx="14" cy="14" r="4"/><path d="M9 6l2-3h6l2 3"/>']
   ];
   const PRICES = ["$49", "$89", "$129", "$199"];
   const INC = [
@@ -624,8 +624,10 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     "All files handed over for you to keep and own"
     ],
     "f-img": [
+    "AI-generated product images by default, made to match your real products",
+    "Prefer real photos? Send us your products and we photograph them instead",
     "10 images included, more at $75 each",
-    "Backgrounds cleaned, lighting and colour matched across products",
+    "Backgrounds, lighting and colour matched across every product",
     "Sized for product pages, collections and ads",
     "Web-ready files you keep"
     ],
@@ -789,7 +791,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   }
   const FEATS = [
     { g: "Design and content", id: "f-brand", d: "New brand? No logo, or no idea where to start? We'll create the whole look for you, so you launch looking like you've been around for years.", label: "Logo and brand kit", hook: "New brand? No logo, or no idea where to start? We'll do it for you.", cost: 1600, wk: 1 },
-    { g: "Design and content", id: "f-img", d: "Clean, matching product photos edited and sized for your store and ads.", label: "Product images", cost: 800, wk: 0, note: "10 included" },
+    { g: "Design and content", id: "f-img", d: "Clean, matching product images for your store and ads. AI-generated, unless you send us your products to photograph.", label: "Product images", cost: 800, wk: 0, note: "10 included" },
     { g: "Design and content", id: "f-copy", d: "We write every word on your site: main pages, product descriptions, buttons and FAQs.", label: "Copywriting", cost: 800, wk: 0, note: '<span id="copy-note">20 products included</span>' },
     { g: "Design and content", id: "f-blog", d: "A blog or guides section that helps people find you on Google, launched with 3 posts written for you.", label: "Blog or content hub", cost: 750, wk: 0 },
     { g: "Design and content", id: "f-legal", d: "Terms, privacy, shipping and returns pages filled in with your business details.", label: "Terms, privacy, returns pages", cost: 0, costShopify: 0, costCustom: 500, wk: 0 },
