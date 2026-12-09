@@ -212,6 +212,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--green);margin:0}
 .grp h4{margin:0;font:600 15px Inter,sans-serif;color:var(--muted)}
 .req{font-size:14px;color:var(--muted);margin-top:-4px}
 .checks>label.wide{grid-column:1/-1}
+.checks>label[hidden],.staff[hidden]{display:none!important}
 .staff{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .staff>div:first-child{display:flex;flex-direction:column;line-height:1.3;margin-right:auto}
 .staff small{color:var(--muted);font-weight:500;font-size:13px}
@@ -525,7 +526,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
         <details><summary>Can you redesign my existing site?</summary><p>Yes. We move your products, pages and customer data across, set up redirects so you keep your search rankings, and switch over with little to no downtime.</p></details>
         <details><summary>Do you offer marketing after launch?</summary><p>Yes. Email, SMS and paid ads are available as separate monthly services, so the team that built your store can help it sell.</p></details>
         <details><summary>Shopify won't allow my products. Can you still build my store?</summary><p>Often, yes. Some legal products are restricted by Shopify and similar platforms or by their payment providers. We build on a platform that accepts your category, connect a payment provider that supports it, and set the site up to meet their rules from day one.</p></details>
-        <details><summary>What is a control center?</summary><p>A private dashboard on your own site where you run the business day to day: an orders dashboard, customers, stock levels and a sales overview, plus live shipping rates, one-click shipping labels including international orders, label and packing-slip printing, and 2 logins (1 admin, 1 staff). You can add more staff logins or unlimited logins, and add-ons such as inventory tracking, inbound shipments, warehouses and 3PLs, delayed-order alerts, AI order checks for shipping problems and fraud, and AI customer service. Need something else? We design and quote custom features too.</p></details>
+        <details><summary>What is a control center?</summary><p>A private dashboard on your own site where you run the business day to day: an orders dashboard, customers, stock levels and a sales overview, plus live shipping rates, one-click shipping labels including international orders, label and packing-slip printing, and 2 logins (1 admin, 1 staff). You can add more staff logins or unlimited logins, and add-ons such as inventory tracking, inbound shipments, warehouses and 3PLs, delayed-order alerts, AI order checks for shipping problems and fraud, and AI customer service. Need something else? We design and quote custom features too. On Shopify you don't need one: your Shopify admin already does this job, and the operations add-ons plug straight into it.</p></details>
         <details><summary>Can you make my product images?</summary><p>Yes. We prepare clean, consistent product images for your store: white-background shots, edited and resized for every page, plus lifestyle and mockup images for banners and ads.</p></details>
         <details><summary>Are there products you won't build for?</summary><p>We build for legal businesses only, and we don't help hide products from a platform's or payment provider's rules. That protects your accounts and keeps your store online.</p></details>
       </div>
@@ -770,7 +771,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     "For example booking systems, custom calculators or links to your other tools"
     ]
     };
-  const SHOP = {"f-addr": ["Already built into Shopify checkout. We make sure it's on and working, at no extra charge.", ["Included with Shopify: we check it's switched on and test it at checkout", "Customers pick their correct address as they type", "Fewer wrong addresses, returned parcels and \"where's my order?\" emails"]], "f-mail": ["Included on Shopify: we connect your domain so order emails come from your own address.", ["Sender email set to your own domain, with DNS authenticated so it lands in the inbox", "Order, shipping and tracking emails restyled to match your brand", "Doesn't change where your existing mail is delivered"]], "f-legal": ["Included on Shopify: we set up Shopify's policy pages with your business details.", ["Refund, privacy, terms and shipping policies set up from your store settings", "Filled in with your business name, address and rules", "Linked from the footer and checkout"]], "f-repl": ["Included on Shopify: we set up refunds, exchanges and replacements in your Shopify admin.", ["Refunds limited to the staff you choose", "Replacement orders at no charge to the customer", "Exchanges and returns set up to match your policy"]], "f-offer": ["We set up Shopify's built-in discounts and bundles, plus free gifts added automatically.", ["Buy X get Y, bundles and spend-and-save deals set up for you", "Free gifts added to the cart automatically", "Applied at checkout, no code to type", "Turn offers on and off yourself"]], "f-low": ["We set up automatic low-stock emails using Shopify Flow.", ["Reorder point set for each product", "Email alert when stock falls below it", "Per location if you have several warehouses"]], "f-cc": ["Built on top of your Shopify admin, for the day-to-day fulfilment work Shopify doesn't do.", ["Uses your Shopify orders, customers and stock, nothing to re-enter", "One-press fulfil in batches: buys the label, marks the order shipped, emails tracking and prints label and slip", "Reprint a label without paying for a second one", "International orders in the same queue", "A simple packing-station screen for your team instead of the full Shopify admin", "2 logins (1 admin, 1 staff), with every action recorded under a name", "Unlocks every Operations add-on"]]};
+  const SHOP = {"f-inv": ["Lot, batch or SKU tracking added to your Shopify inventory.", ["Lot, batch or SKU tracking on every unit you stock", "Works with Shopify's own stock counts per location", "Returns booked back in, damaged units written off", "History of who changed what, and when"]], "f-3pl": ["Each warehouse or 3PL set up as a Shopify location, with orders sent to the one that has the stock.", ["Includes 2 locations: your own business location and 1 3PL", "Add more from the dropdown at +$1,000 each", "Order routing rules so each order ships from the right place", "Stock transfers between locations"]], "f-addr": ["Already built into Shopify checkout. We make sure it's on and working, at no extra charge.", ["Included with Shopify: we check it's switched on and test it at checkout", "Customers pick their correct address as they type", "Fewer wrong addresses, returned parcels and \"where's my order?\" emails"]], "f-mail": ["Included on Shopify: we connect your domain so order emails come from your own address.", ["Sender email set to your own domain, with DNS authenticated so it lands in the inbox", "Order, shipping and tracking emails restyled to match your brand", "Doesn't change where your existing mail is delivered"]], "f-legal": ["Included on Shopify: we set up Shopify's policy pages with your business details.", ["Refund, privacy, terms and shipping policies set up from your store settings", "Filled in with your business name, address and rules", "Linked from the footer and checkout"]], "f-repl": ["Included on Shopify: we set up refunds, exchanges and replacements in your Shopify admin.", ["Refunds limited to the staff you choose", "Replacement orders at no charge to the customer", "Exchanges and returns set up to match your policy"]], "f-offer": ["We set up Shopify's built-in discounts and bundles, plus free gifts added automatically.", ["Buy X get Y, bundles and spend-and-save deals set up for you", "Free gifts added to the cart automatically", "Applied at checkout, no code to type", "Turn offers on and off yourself"]], "f-low": ["We set up automatic low-stock emails using Shopify Flow.", ["Reorder point set for each product", "Email alert when stock falls below it", "Per location if you have several warehouses"]], "f-cc": ["Built on top of your Shopify admin, for the day-to-day fulfilment work Shopify doesn't do.", ["Uses your Shopify orders, customers and stock, nothing to re-enter", "One-press fulfil in batches: buys the label, marks the order shipped, emails tracking and prints label and slip", "Reprint a label without paying for a second one", "International orders in the same queue", "A simple packing-station screen for your team instead of the full Shopify admin", "2 logins (1 admin, 1 staff), with every action recorded under a name", "Unlocks every Operations add-on"]]};
   const onShop = () => $("p-shopify").checked;
   const priceTxt = (f) => f.quote ? "Quoted" : f.cost ? "+" + money(f.cost) : "Included";
   const descHtml = (f) => {
@@ -876,11 +877,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   const whBox = `<div class="staff" id="wh-box" hidden><div><b>How many warehouses or 3PLs?</b><small>Includes your business location and 1 3PL, +${money(WH.each)} for each extra location</small></div><select id="wh-n" aria-label="Number of warehouses or 3PLs">${Array.from({ length: WH.max - 1 }, (_, i) => i + 2).map((n) => `<option value="${n}">Business + ${n - 1} 3PL${n > 2 ? "s" : ""}</option>`).join("")}<option value="99">Business + ${WH.max}+ 3PLs</option></select><small id="wh-cost" class="imc">Included</small></div>`;
   const imgBox = `<div class="staff" id="img-box" hidden><div><b>How many product images?</b><small>${IMG.included} included, +${money(IMG.each)} for each extra image</small></div><div class="stepper"><button type="button" id="im-minus" aria-label="One fewer image">−</button><input id="im-n" type="number" inputmode="numeric" min="${IMG.included}" max="${IMG.max}" value="${IMG.included}" aria-label="Number of product images"><button type="button" id="im-plus" aria-label="One more image">+</button></div><small id="im-cost" class="imc">+$0</small></div>`;
   const staffBox = `<div class="staff" id="staff-box"><div><b>Extra staff logins</b><small>+${money(STAFF.each)} each, or unlimited</small></div><div class="stepper"><button type="button" id="st-minus" aria-label="Remove one staff login">−</button><output id="st-n" aria-live="polite">0</output><button type="button" id="st-plus" aria-label="Add one staff login">+</button></div><label for="st-unl" class="unl"><input type="checkbox" id="st-unl">Unlimited <small>+${money(STAFF.unlimited)}</small></label></div>`;
-  $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req">Select Control center to unlock the add-ons below.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"${f.full ? ' class="full"' : ""}><input type="checkbox" id="${f.id}"><span class="ft">${esc(f.label)}${f.hook ? `<em class="hook">${esc(f.hook)}</em>` : ""}<button type="button" class="info" data-f="${f.id}" aria-expanded="false" aria-label="What ${esc(f.label)} adds">i</button></span><small><span id="${f.id}-price">${priceTxt(f)}</span>${f.note ? `<br>${f.note}` : ""}</small><span class="fd" id="${f.id}-d">${descHtml(f)}</span></label>${f.id === "f-cc" ? staffBox : ""}${f.id === "f-img" ? imgBox : ""}${f.id === "f-3pl" ? whBox : ""}`).join("")}</div></div>`).join("");
-  document.querySelectorAll("#feats .checks").forEach((c) => {
-    const plain = [...c.children].filter((el) => el.tagName === "LABEL" && !el.classList.contains("full"));
-    if (plain.length % 2) plain[plain.length - 1].classList.add("wide");
-  });
+  $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req" id="ops-req">Select Control center to unlock the add-ons below.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"${f.full ? ' class="full"' : ""}><input type="checkbox" id="${f.id}"><span class="ft">${esc(f.label)}${f.hook ? `<em class="hook">${esc(f.hook)}</em>` : ""}<button type="button" class="info" data-f="${f.id}" aria-expanded="false" aria-label="What ${esc(f.label)} adds">i</button></span><small><span id="${f.id}-price">${priceTxt(f)}</span>${f.note ? `<br>${f.note}` : ""}</small><span class="fd" id="${f.id}-d">${descHtml(f)}</span></label>${f.id === "f-cc" ? staffBox : ""}${f.id === "f-img" ? imgBox : ""}${f.id === "f-3pl" ? whBox : ""}`).join("")}</div></div>`).join("");
   document.querySelectorAll("#feats .info").forEach((b) => b.addEventListener("click", (e) => {
     e.preventDefault(); e.stopPropagation();
     const f = FEATS.find((x) => x.id === b.dataset.f), lab = b.closest("label");
@@ -942,14 +939,33 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   mbarObs.observe(document.querySelector("#estimate .ctrls")); mbarObs.observe($("result"));
   ["pages", "prods"].forEach((id) => $(id).addEventListener("input", calc));
   const opsIds = FEATS.filter((f) => f.g === "Operations" && f.id !== "f-cc").map((f) => f.id);
+  const CC_ONLY = ["f-late", "f-carrier", "f-pick"];
+  const lab = (id) => document.querySelector(`label[for="${id}"]`);
+  function layoutGrid() {
+    document.querySelectorAll("#feats .checks").forEach((c) => {
+      const plain = [...c.children].filter((el) => el.tagName === "LABEL" && !el.hidden && !el.classList.contains("full"));
+      plain.forEach((el) => el.classList.remove("wide"));
+      if (plain.length % 2) plain[plain.length - 1].classList.add("wide");
+    });
+  }
   function lockOps() {
-    const on = $("f-cc").checked;
-    opsIds.forEach((id) => { $(id).disabled = !on; if (!on) $(id).checked = false; });
-    if (!on) { $("st-n").value = 0; $("st-unl").checked = false; }
-    $("staff-box").classList.toggle("off", !on);
-    $("st-unl").disabled = !on;
+    const shop = onShop();
+    if (shop) $("f-cc").checked = false;
+    lab("f-cc").hidden = shop; $("staff-box").hidden = shop;
+    const cc = $("f-cc").checked, on = shop || cc;
+    opsIds.forEach((id) => {
+      const hide = shop && CC_ONLY.includes(id);
+      lab(id).hidden = hide;
+      $(id).disabled = !on || hide; if (!on || hide) $(id).checked = false;
+    });
+    if (!cc) { $("st-n").value = 0; $("st-unl").checked = false; }
+    $("staff-box").classList.toggle("off", !cc);
+    $("st-unl").disabled = !cc;
+    $("ops-req").textContent = shop ? "On Shopify, your Shopify admin already runs your orders, so there's no control center to buy. These add-ons plug straight into it." : "Select Control center to unlock the add-ons below.";
+    layoutGrid();
     syncStaff();
   }
+
   function imgCount() { const v = Math.round(+$("im-n").value); return Math.min(IMG.max, Math.max(IMG.included, isFinite(v) ? v : IMG.included)); }
   function syncImg() {
     const on = $("f-img").checked;
@@ -972,7 +988,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   $("wh-n").addEventListener("change", calc);
   FEATS.forEach((f) => $(f.id).addEventListener("change", () => { if (f.id === "f-cc") lockOps(); if (f.id === "f-img") syncImg(); calc(); }));
   lockOps(); syncImg(); calc();
-  document.querySelectorAll('input[name="plat"]').forEach((r) => r.addEventListener("change", () => { calc(); refreshInfo(); }));
+  document.querySelectorAll('input[name="plat"]').forEach((r) => r.addEventListener("change", () => { lockOps(); syncImg(); calc(); refreshInfo(); }));
   calc();
   $("est-cta").addEventListener("click", () => {
     $("q-plan").value = est.tier;
