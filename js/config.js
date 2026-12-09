@@ -1,7 +1,7 @@
 // Settings for the whole website, the client dashboard and the admin page. Everything here is safe to be public.
 // Steps for each setting are in SETUP.md.
 window.PORTAL = {
-  brand: "Your Studio",
+  brand: "KRWebWorks",
 
   // Supabase (Project settings → API). The anon key can only do what the database's row-level security allows.
   // While these are empty, the dashboard, quote, onboarding and review pages show examples, and forms don't save.

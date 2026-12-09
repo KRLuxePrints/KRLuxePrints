@@ -422,7 +422,7 @@ INDUSTRY = {
 
 # ---------------------------------------------------------------- privacy policy
 PRIV = [
-    ("Who we are", "<span class=\"brand\">Your Studio</span> designs and builds websites and online stores. This policy explains what personal information we collect through this website and our client tools, why, and your choices. If you have questions, contact us at <span data-email>the email address on our contact form</span>."),
+    ("Who we are", "<span class=\"brand\">KRWebWorks</span> designs and builds websites and online stores. This policy explains what personal information we collect through this website and our client tools, why, and your choices. If you have questions, contact us at <span data-email>the email address on our contact form</span>."),
     ("What we collect", "<ul><li><b>When you request an appointment:</b> your name, email, phone number (optional), how you'd like to meet, the time you picked, your current website, and what you tell us about your project.</li><li><b>When you accept a quote:</b> your name and email. Payments are handled by Stripe; we never see or store your full card number.</li><li><b>When you're a client:</b> your login email, messages, requests, files you upload, your onboarding answers, and billing records for your project.</li><li><b>When you leave a review:</b> your name, role, review and email. We only publish your name, role and review, and only with your permission.</li><li><b>Analytics:</b> if you accept cookies, Google Analytics and the Meta Pixel collect information about how you use the site, such as pages viewed and your approximate location. They don't load until you accept.</li></ul>"),
     ("How we use it", "<ul><li>To reply to you, book appointments and send quotes.</li><li>To build your project, run your client dashboard and provide support.</li><li>To send invoices and take payments.</li><li>To show approved reviews on our website.</li><li>With your consent, to understand which pages and adverts bring visitors, so we can improve them.</li></ul>We don't sell your personal information."),
     ("Who we share it with", "We use trusted providers to run our business, and they only process your information for us: Supabase (database, logins and file storage), Stripe (payments and invoices), Resend (email), our website host, and, if you accept cookies, Google and Meta (analytics). We may also share information if the law requires it."),
@@ -601,7 +601,7 @@ PAGES["onboarding.html"] = (None, "Onboarding form", part("onboarding.html"), {"
 PAGES["review.html"] = (None, "Leave a review", part("review.html"), {"quote": False, "noindex": True, "scripts": ["js/review.js"]})
 
 for fn, (label, title, body, opt) in PAGES.items():
-    h = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", head, count=1, flags=re.S)
+    h = re.sub(r"<title>.*?</title>", lambda _m: "<title>" + re.sub(r"</?em>", "", title) + " | KRWebWorks</title>", head, count=1, flags=re.S)
     if label:
         h = re.sub(r'(<div class="links">.*?FAQ</a></div>)', lambda m: m.group(1).replace(f'<a href="{fn}">', f'<a href="{fn}" aria-current="page">'), h, count=1, flags=re.S)
         h = re.sub(r'(<div class="mnav".*?</div>)', lambda m: m.group(1).replace(f'<a href="{fn}">', f'<a href="{fn}" aria-current="page">'), h, count=1, flags=re.S)

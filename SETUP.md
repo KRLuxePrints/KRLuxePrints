@@ -69,7 +69,7 @@ npx supabase link --project-ref YOUR-PROJECT-REF
 Fill in your own values, then run:
 
 ```bash
-npx supabase secrets set STRIPE_SECRET_KEY=sk_... STRIPE_WEBHOOK_SECRET=whsec_... STRIPE_PRICE_CARE=price_... STRIPE_PRICE_CARE_PLUS=price_... RESEND_API_KEY=re_... EMAIL_FROM="Your Studio <hello@yourstudio.com>" STUDIO_EMAIL=you@yourstudio.com SITE_URL=https://yourstudio.com
+npx supabase secrets set STRIPE_SECRET_KEY=sk_... STRIPE_WEBHOOK_SECRET=whsec_... STRIPE_PRICE_CARE=price_... STRIPE_PRICE_CARE_PLUS=price_... RESEND_API_KEY=re_... EMAIL_FROM="KRWebWorks <hello@yourstudio.com>" STUDIO_EMAIL=you@yourstudio.com SITE_URL=https://yourstudio.com
 ```
 
 ```bash
