@@ -653,6 +653,8 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
 .ctable tbody td:first-child{color:var(--ink);font-weight:600;text-align:left}
 .ctable thead th{font-size:15px;color:var(--ink);font-weight:700;padding-block:18px}
 .ctable thead th.us{color:var(--green-ink)}
+.ctable td.us,.ctable th.us{background:color-mix(in srgb,var(--green) 4%,transparent)!important}
+.ctable tbody tr:nth-child(odd) td.us{background:color-mix(in srgb,var(--green) 6%,rgba(255,255,255,.035))!important}
 .ctable .y{font-size:18px}
 /* ===== client dashboard page ===== */
 .frows{display:flex;flex-direction:column;gap:clamp(40px,6vw,72px)}
