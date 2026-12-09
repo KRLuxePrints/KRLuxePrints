@@ -452,7 +452,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
         <div class="ctrls">
           <fieldset class="seg"><legend>Built on</legend>
             <label for="p-shopify"><input type="radio" id="p-shopify" name="plat" value="shopify" checked><span><b>Shopify</b><small>Fastest launch, easy editing</small></span></label>
-            <label for="p-custom"><input type="radio" id="p-custom" name="plat" value="custom"><span><b>Custom built</b><small>Any feature, any industry, +$4,000</small></span></label>
+            <label for="p-custom"><input type="radio" id="p-custom" name="plat" value="custom"><span><b>Custom built</b><small>Any feature, any industry, +$4,500</small></span></label>
           </fieldset>
           <label for="pages"><span class="row">Custom-designed pages <output id="pages-o">6</output></span><input id="pages" type="range" min="1" max="30" value="6"></label>
           <label for="prods"><span class="row">Products to sell <output id="prods-o">40</output></span><input id="prods" type="range" min="0" max="14" step="1" value="7" aria-describedby="prods-note"><small id="prods-note" class="muted" style="font-weight:500;font-size:13px">Up to 50 products included. Over 150 is quoted for you.</small></label>
@@ -617,7 +617,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   const prodLabel = (n) => n === 0 ? "None" : n > 150 ? "150+" : String(n);
   const IMG = { included: 10, each: 75, max: 500 };
   const STAFF = { each: 65, max: 20, unlimited: 2000 };
-  const PLAT = { shopify: { label: "Shopify", cost: 0, wk: 0 }, custom: { label: "Custom built", cost: 4000, wk: 2 } };
+  const PLAT = { shopify: { label: "Shopify", cost: 0, wk: 0 }, custom: { label: "Custom built", cost: 4500, wk: 2 } };
 
   const $ = (id) => document.getElementById(id);
   const money = (v) => "$" + Math.round(v).toLocaleString("en-US");
