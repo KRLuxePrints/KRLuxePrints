@@ -618,6 +618,9 @@ nav.top .wrap{max-width:1340px;padding:0 clamp(16px,3.5vw,48px)}
 .mnav a[aria-current=page]{color:var(--green)}
 @media(max-width:860px){.menu-b{display:inline-flex}nav.top .acct{display:none}nav.top .menu-b{margin-left:auto}nav.top .menu-b+.btn{margin-left:0}}
 @media(min-width:861px){.mnav{display:none!important}}
+/* ===== one background for all homepage bands ===== */
+main>section.band.mist{background:var(--bg)}
+main>section.band+section.band.mist{border-top:1px solid var(--line)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
