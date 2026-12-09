@@ -520,7 +520,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
         <details><summary>Can you redesign my existing site?</summary><p>Yes. We move your products, pages and customer data across, set up redirects so you keep your search rankings, and switch over with no downtime.</p></details>
         <details><summary>Do you offer marketing after launch?</summary><p>Yes. Email, SMS and paid ads are available as separate monthly services, so the team that built your store can help it sell.</p></details>
         <details><summary>Shopify won't allow my products. Can you still build my store?</summary><p>Often, yes. Some legal products are restricted by Shopify and similar platforms or by their payment providers. We build on a platform that accepts your category, connect a payment provider that supports it, and set the site up to meet their rules from day one.</p></details>
-        <details><summary>What is a control center?</summary><p>A private dashboard on your own site where you run the business day to day: an orders dashboard, customers, stock levels and a sales overview, plus live shipping rates, one-click shipping labels, label and packing-slip printing, and 2 logins (1 admin, 1 staff). You can add more staff logins or unlimited logins, and add-ons such as inventory and lot tracking, inbound shipments, warehouses and 3PLs, delayed-order alerts, an AI customer inbox, barcode scanning and fraud screening. Need something else? We design and quote custom features too.</p></details>
+        <details><summary>What is a control center?</summary><p>A private dashboard on your own site where you run the business day to day: an orders dashboard, customers, stock levels and a sales overview, plus live shipping rates, one-click shipping labels including international orders, label and packing-slip printing, and 2 logins (1 admin, 1 staff). You can add more staff logins or unlimited logins, and add-ons such as inventory tracking, inbound shipments, warehouses and 3PLs, delayed-order alerts, AI problem-order review, AI customer service and fraud screening. Need something else? We design and quote custom features too.</p></details>
         <details><summary>Can you make my product images?</summary><p>Yes. We prepare clean, consistent product images for your store: white-background shots, edited and resized for every page, plus lifestyle and mockup images for banners and ads.</p></details>
         <details><summary>Are there products you won't build for?</summary><p>We build for legal businesses only, and we don't help hide products from a platform's or payment provider's rules. That protects your accounts and keeps your store online.</p></details>
       </div>
@@ -687,29 +687,30 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     "Customers, stock levels and a sales overview",
     "Live shipping rates and one-press fulfil: buys the label, marks the order shipped and emails tracking",
     "Reprint a label without paying for a second one",
+    "International shipping: overseas orders in the same queue, with tracking emailed to the customer",
     "Label and packing slip printing",
     "2 logins (1 admin, 1 staff), with every action recorded under a name",
     "Unlocks every Operations add-on"
     ],
     "f-inv": [
-    "Lot or batch number recorded on every unit received",
+    "Lot, batch or SKU tracking on every unit you stock",
     "Stock counts, and adjustments that need a reason",
     "Returns booked back in, damaged units written off",
     "Full history of who changed what, and when"
     ],
     "f-3pl": [
     "Includes 2 locations: your own business location and 1 3PL",
-    "Add more 3PLs or warehouses from the dropdown at +$750 each",
+    "Add more 3PLs or warehouses from the dropdown at +$1,000 each",
     "Several warehouses or 3PL partners in one place",
     "Each order sent to the location that has every item",
     "Each 3PL gets its own login and sees only its orders and stock",
     "Transfers between locations: create, ship, receive"
     ],
     "f-in": [
-    "Log supplier shipments before they arrive",
-    "Count what arrived against each line",
-    "Record lot numbers as you receive",
-    "Stock goes on the shelf once, with no double counting"
+    "Add a supplier shipment once, and track it from then on",
+    "See who it's coming from and exactly what's on it",
+    "Know what's on the way before it arrives",
+    "Added to your inventory automatically when it arrives, counted against each line"
     ],
     "f-late": [
     "Ship-by cutoff you choose, like 2 PM",
@@ -718,19 +719,15 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     "Holiday list with a reminder 30 days ahead"
     ],
     "f-flag": [
-    "Send for review button on every order",
-    "Reasons like address, missing item, not enough stock, damaged or carrier problem, plus a note",
-    "Flagged orders highlighted and held from shipping",
-    "Back in the queue once you fix them"
+    "AI checks every order and catches problems automatically",
+    "Catches things like bad addresses, missing phone numbers, not enough stock or carrier issues",
+    "Flagged orders are held and sent to your staff with the reason",
+    "Staff confirm the order is fine or fix the issue, then it goes back in the queue"
     ],
     "f-carrier": ["PO Box and military addresses sent by USPS automatically",
     "Signature on delivery above an order value you choose",
     "Your own rules, like a carrier per state or a minimum service on heavy boxes",
     "Applied when the label is bought, nothing to remember"],
-    "f-intl": ["International orders kept in the same queue as everything else",
-    "Labels bought through ShipStation or your carrier account",
-    "Tracking entered on the order with Mark shipped, and emailed to the customer",
-    "Customs details kept with the order"],
     "f-pick": ["Tick the orders you'll pack and print one pick list",
     "Every product and size totalled across those orders",
     "Sorted so you walk the shelf once",
@@ -741,7 +738,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     "Every replacement and refund noted on the original order"],
     "f-ai": [
     "Connects to your existing support inbox",
-    "Handles questions like where is my order, returns and product questions",
+    "Answers questions like where is my order, returns and product questions",
     "Pulls in the customer's order, tracking and history, and writes in your tone",
     "You review and send, nothing goes out without you"
     ],
@@ -750,12 +747,6 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     "Email alert when stock falls below it",
     "Everything running low listed in one place",
     "Per location if you have several warehouses"
-    ],
-    "f-scan": [
-    "Scan each item while picking and packing",
-    "Warns on a wrong product, size or quantity before the box is sealed",
-    "Scan to receive stock too",
-    "Works with standard USB or Bluetooth scanners"
     ],
     "f-fraud": [
     "Checks every order before it ships",
@@ -785,18 +776,16 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     { g: "Selling", id: "f-mail", d: "Order and tracking emails sent from your own address, set up to avoid spam.", label: "Order emails from your domain", cost: 600, wk: 0 },
     { g: "Selling", id: "f-addr", d: "Suggests the full address as customers type at checkout, so fewer typos.", label: "Address autocomplete", cost: 300, wk: 0 },
     { g: "Operations", id: "f-cc", d: "Your private back office for running orders, stock and shipping day to day.", label: "Control center", cost: 7500, wk: 2, full: true },
-    { g: "Operations", id: "f-inv", d: "Lot numbers on every unit, stock counts, adjustments, returns and write-offs.", label: "Inventory and lot tracking", cost: 1500, wk: 1 },
+    { g: "Operations", id: "f-inv", d: "Know exactly what you have, where it is and where it came from.", label: "Inventory tracking", cost: 1500, wk: 1 },
     { g: "Operations", id: "f-3pl", d: "Several warehouses or 3PLs, orders sent to the one that has the stock, transfers between them.", label: "Warehouses and 3PL routing", cost: 2500, wk: 1 },
-    { g: "Operations", id: "f-in", d: "Log supplier shipments coming in, count them on arrival and add them to stock.", label: "Inbound shipments and deliveries", cost: 1200, wk: 1 },
+    { g: "Operations", id: "f-in", d: "Add incoming supplier shipments once, track them, and they go into stock automatically on arrival.", label: "Inbound shipments and deliveries", cost: 1200, wk: 1 },
     { g: "Operations", id: "f-late", d: "Late orders highlighted by how overdue they are, with a ship-by cutoff and carrier holidays.", label: "Delayed orders and holidays", cost: 600, wk: 0 },
     { g: "Operations", id: "f-carrier", d: "Your shipping rules applied on every label automatically, so staff never have to remember them.", label: "Carrier and signature rules", cost: 500, wk: 0 },
-    { g: "Operations", id: "f-intl", d: "Ship abroad without leaving the control center's records behind.", label: "International shipping", cost: 800, wk: 0 },
     { g: "Operations", id: "f-pick", d: "One sheet with every product to pull for a batch of orders, so packing goes faster.", label: "Pick lists", cost: 300, wk: 0 },
-    { g: "Operations", id: "f-flag", d: "Staff flag orders that can't ship as ordered, with a reason, for you to sort out.", label: "Problem-order review", cost: 700, wk: 0 },
+    { g: "Operations", id: "f-flag", d: "AI catches orders that can't ship as ordered and sends them to your staff to confirm or fix.", label: "Problem-order review", cost: 700, wk: 0 },
     { g: "Operations", id: "f-repl", d: "Lost, damaged or wrong orders fixed from the control center, with refunds kept to the right people.", label: "Replacements and refunds", cost: 600, wk: 0 },
-    { g: "Operations", id: "f-ai", d: "AI reads customer emails, looks up their order and drafts a reply for you to send.", label: "AI customer inbox", cost: 2000, wk: 1 },
+    { g: "Operations", id: "f-ai", d: "AI answers customer emails with their order details, ready for you to send.", label: "AI customer service", cost: 2000, wk: 1 },
     { g: "Operations", id: "f-low", d: "An alert when a product drops below its reorder point, so you never run out.", label: "Low-stock reorder alerts", cost: 600, wk: 0 },
-    { g: "Operations", id: "f-scan", d: "Scan products while picking and packing to catch the wrong item before it ships.", label: "Barcode scanning", cost: 1200, wk: 1 },
     { g: "Operations", id: "f-fraud", d: "Flags risky orders, like mismatched addresses or past chargebacks, before they ship.", label: "Fraud screening", cost: 700, wk: 0 },
     { g: "Something else", id: "f-custom", d: "Need something not listed? Describe it in your request and we'll design and quote it for you.", label: "A custom feature built for your business", cost: 0, wk: 2, full: true, quote: true }
   ];
@@ -862,7 +851,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
 
   /* estimator */
   const groups = [...new Set(FEATS.map((f) => f.g))];
-  const WH = { included: 2, each: 750, max: 10 };
+  const WH = { included: 2, each: 1000, max: 10 };
   const whBox = `<div class="staff" id="wh-box" hidden><div><b>How many warehouses or 3PLs?</b><small>Includes your business location and 1 3PL, +${money(WH.each)} for each extra location</small></div><select id="wh-n" aria-label="Number of warehouses or 3PLs">${Array.from({ length: WH.max - 1 }, (_, i) => i + 2).map((n) => `<option value="${n}">Business + ${n - 1} 3PL${n > 2 ? "s" : ""}</option>`).join("")}<option value="99">Business + ${WH.max}+ 3PLs</option></select><small id="wh-cost" class="imc">Included</small></div>`;
   const imgBox = `<div class="staff" id="img-box"><div><b>How many product images?</b><small>${IMG.included} included, +${money(IMG.each)} for each extra image</small></div><div class="stepper"><button type="button" id="im-minus" aria-label="One fewer image">−</button><input id="im-n" type="number" inputmode="numeric" min="${IMG.included}" max="${IMG.max}" value="${IMG.included}" aria-label="Number of product images"><button type="button" id="im-plus" aria-label="One more image">+</button></div><small id="im-cost" class="imc">+$0</small></div>`;
   const staffBox = `<div class="staff" id="staff-box"><div><b>Extra staff logins</b><small>+${money(STAFF.each)} each, or unlimited</small></div><div class="stepper"><button type="button" id="st-minus" aria-label="Remove one staff login">−</button><output id="st-n" aria-live="polite">0</output><button type="button" id="st-plus" aria-label="Add one staff login">+</button></div><label for="st-unl" class="unl"><input type="checkbox" id="st-unl">Unlimited <small>+${money(STAFF.unlimited)}</small></label></div>`;
