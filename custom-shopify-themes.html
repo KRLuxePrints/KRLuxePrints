@@ -648,16 +648,12 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
 .acct-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
 .acct-d{position:fixed}
 /* ===== comparison table readability ===== */
-.ctable tbody tr:nth-child(odd) td{background:rgba(255,255,255,.028)}
-.ctable tbody tr:nth-child(odd) td.us{background:color-mix(in srgb,var(--green) 7%,#171a1e)}
-.ctable tbody tr:nth-child(even) td.us{background:color-mix(in srgb,var(--green) 4%,#121418)}
-.ctable tbody td:first-child{background:#15181c;color:var(--ink);font-weight:600;border-right:1px solid var(--line);text-align:left}
-.ctable tbody tr:nth-child(odd) td:first-child{background:#1a1d22}
-.ctable tbody tr:hover td{background:#1f2328}
-.ctable tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--green)}
-.ctable .y{font-size:18px}
+.ctable td,.ctable th,.ctable .us{background:transparent!important}
+.ctable tbody tr:nth-child(odd) td{background:rgba(255,255,255,.035)!important}
+.ctable tbody td:first-child{color:var(--ink);font-weight:600;text-align:left}
 .ctable thead th{font-size:15px;color:var(--ink);font-weight:700;padding-block:18px}
-@media(max-width:700px){.ctable tbody td:first-child{border-right:0;border-radius:10px;margin:0 8px 4px}.ctable tbody tr{padding-inline:0}}
+.ctable thead th.us{color:var(--green-ink)}
+.ctable .y{font-size:18px}
 /* ===== client dashboard page ===== */
 .frows{display:flex;flex-direction:column;gap:clamp(40px,6vw,72px)}
 .frow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
