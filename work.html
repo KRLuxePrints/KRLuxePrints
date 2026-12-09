@@ -545,6 +545,7 @@ h1 em,h2 em{font-style:normal;color:var(--green-ink)}
 .feat-shot:hover .browser{transform:translateY(-4px)}
 .feat-body{display:flex;flex-direction:column;gap:14px;padding:clamp(4px,1vw,12px)}
 .feat-body h3{font-size:clamp(36px,4vw,56px);font-weight:720;letter-spacing:-.025em;line-height:1}
+.cc-block{grid-column:1/-1;border-top:1px solid var(--line);padding-top:22px;margin-top:4px}.cc-block h4{font:700 22px/1.2 "Bricolage Grotesque",sans-serif;margin:4px 0 6px}.cc-block>.muted{max-width:62ch;margin:0 0 14px}.cc-thumbs{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0}@media(max-width:700px){.cc-thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}}.lb.desk .lb-body{grid-template-columns:1fr}
 .feat-thumbs{grid-column:1/-1;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:0}
 @media(max-width:700px){.feat-thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .feat-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
@@ -710,7 +711,7 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
   const WORK = [
     { name: "Vyal", domain: "vyalcases.com", link: "https://vyalcases.com/", type: "Online store", img: "vyal", caseUrl: "case-vyal.html", pages: [["home", "Home"], ["shop", "Shop"], ["product", "Product page"], ["story", "Our story"], ["wholesale", "Wholesale"], ["faq", "FAQ"]], shape: "bottle", head: "Carry with confidence.", sub: "A premium black-and-white store for a slim travel case for vials and daily medication, with an ice pack and a built-in temperature display.", cta: "Shop Vyal Compact", a: "#000000", b: "#f0efeb", c: "#9a9a9a", k: "#d8d6cf", items: ["Compact", "Ice pack", "Strap", "Bundle"], tags: ["Shopify store", "Product launch", "Wholesale page"] },
     { name: "AFA", domain: "afabiosciences.com", link: "https://afabiosciences.com/", type: "Online store", img: "afa", pages: [["home","Home"],["catalog","Research catalog"],["product","Product page"],["wholesale","Wholesale"],["about","About"]], shape: "vial", head: "Science you can trust, shipped fast", sub: "A research catalog with search by name, CAS or SKU, lot-specific COAs, pack pricing applied automatically at checkout, and a sitewide holiday sale with a live countdown.", cta: "Shop the catalog", a: "#0f2a4a", b: "#f4f7fb", c: "#6b6b6b", k: "#dde2e6", items: ["Starter kit", "Core series", "Lab pack", "Bundle"], tags: ["Online store", "Wholesale pricing", "Sale campaign"] },
-    { name: "StatPeptides", domain: "stat-peptides.com", link: "https://stat-peptides.com/", type: "Custom-built store", img: "stat", pages: [["home","Home"],["catalog","Catalog"],["product","Product page"],["wholesale","Wholesale"],["story","Our story"]], shape: "vial", head: "Research-grade, ready when you are", sub: "A fully custom store with a searchable catalog, build-a-bundle savings, quantity pricing on every product page and automatic wholesale tiers, run from its own control center.", cta: "Browse products", a: "#111418", b: "#f5f7f6", c: "#6b6b6b", k: "#dfe1e6", items: ["5 mg", "10 mg", "Twin pack", "Sampler"], tags: ["Custom build", "Wholesale tiers", "Control center"] },
+    { name: "StatPeptides", domain: "stat-peptides.com", link: "https://stat-peptides.com/", type: "Custom-built store", img: "stat", pages: [["home","Home"],["catalog","Catalog"],["product","Product page"],["wholesale","Wholesale"],["story","Our story"]], shape: "vial", head: "Research-grade, ready when you are", sub: "A fully custom store with a searchable catalog, build-a-bundle savings, quantity pricing on every product page and automatic wholesale tiers, run from its own control center.", cta: "Browse products", a: "#111418", b: "#f5f7f6", c: "#6b6b6b", k: "#dfe1e6", items: ["5 mg", "10 mg", "Twin pack", "Sampler"], tags: ["Custom build", "Wholesale tiers", "Control center"], cc: true },
     { name: "Riva", domain: "getrivanutrition.com", link: "https://getrivanutrition.com/", type: "Online store", img: "riva", pages: [["home","Home"],["shop","Shop"],["product","Product page"],["story","Our story"],["faq","FAQ"]], shape: "jar", head: "Supplements that taste like a treat", sub: "A store for sugar-free gummy supplements, with a build-your-own trio bundle, subscribe and save, a brand story and a help center.", cta: "Shop gummies", a: "#1d1d1f", b: "#f6f5f2", c: "#6b6b6b", k: "#e4e2dc", items: ["Creatine", "Pre-workout", "NAD+", "Sleep"], tags: ["Online store", "Build-a-bundle", "Subscribe and save"] }
   ];
   const SVC = [
@@ -960,6 +961,8 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
   }
 
   /* Real screenshots live in img/<img>-<page>-<d|m|t>.jpg: d desktop, m phone, t thumbnail. */
+  const CC = { name: "StatPeptides control center", img: "cc", desk: true, pages: [["overview","Overview"],["orders","Orders"],["customers","Customers"],["customer","Customer history"],["inventory","Inventory"],["inbound","Inbound stock"],["codes","Discount codes"],["sales","Sales by product"],["holidays","Carrier holidays"],["help","Help center"]] };
+  const GAL = WORK.concat([CC]);
   const shot = (w, pg, v) => `img/${w.img}-${pg}-${v}.jpg`;
   const view = (w, m, pg) => w.pages ? `<img class="real" src="${shot(w, pg || w.pages[0][0], m ? "m" : "d")}" alt="${esc(w.name)} ${esc((w.pages.find((x) => x[0] === (pg || w.pages[0][0])) || w.pages[0])[1])} page on ${m ? "a phone" : "desktop"}">` : mini(w, m);
 
@@ -1019,9 +1022,16 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
         <div class="tags">${w.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
         <div class="feat-cta">${w.caseUrl ? `<a class="btn go" href="${esc(w.caseUrl)}">Read the case study <svg aria-hidden="true"><use href="#arrow"/></svg></a>` : ""}${/^https:\/\//.test(w.link) ? `<a class="btn" href="${esc(w.link)}">Visit site <svg aria-hidden="true"><use href="#arrow"/></svg></a>` : ""}</div>
       </div>
-      <div class="thumbs feat-thumbs" aria-label="Pages we built for ${esc(w.name)}">${w.pages.map(([k, t]) => `<button type="button" data-w="${i}" data-p="${k}"><img src="${shot(w, k, "t")}" alt="" loading="lazy"><span>${esc(t)}</span></button>`).join("")}</div>
+      <div class="thumbs feat-thumbs" aria-label="Pages we built for ${esc(w.name)}">${w.pages.map(([k, t]) => `<button type="button" data-w="${i}" data-p="${k}"><img src="${shot(w, k, "t")}" alt="" loading="lazy"><span>${esc(t)}</span></button>`).join("")}</div>${w.cc ? ccBlock() : ""}
     </article>`;
   };
+  const ccBlock = () => `
+      <div class="cc-block">
+        <p class="kicker">Control center · Back office</p>
+        <h4>The system the team runs it from</h4>
+        <p class="muted">One sign-in for orders, stock, customers, discount codes and reports, with access set per person. Shown here with invented demo data.</p>
+        <div class="thumbs cc-thumbs" aria-label="Control center screens">${CC.pages.map(([k, t]) => `<button type="button" data-w="${WORK.length}" data-p="${k}"><img src="${shot(CC, k, "t")}" alt="" loading="lazy"><span>${esc(t)}</span></button>`).join("")}</div>
+      </div>`;
   const feats = WORK.filter((w) => w.pages), rest = WORK.filter((w) => !w.pages);
   $("work-grid").innerHTML = feats.map(feat).join("") + (rest.length ? `<h3 class="more-h">More recent builds</h3><div class="work more">${rest.map(card).join("")}</div>` : "");
 
@@ -1030,15 +1040,17 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
   if ($("lb")) {
   const lb = $("lb");
   function openLb(wi, pg) {
-    const w = WORK[wi], i = w.pages.findIndex((x) => x[0] === pg);
+    const w = GAL[wi], i = w.pages.findIndex((x) => x[0] === pg);
     lb.dataset.w = wi; lb.dataset.i = i;
     $("lb-t").textContent = `${w.name} · ${w.pages[i][1]}`;
     $("lb-d").src = shot(w, pg, "d"); $("lb-d").alt = `${w.name} ${w.pages[i][1]} page on desktop`;
-    $("lb-m").src = shot(w, pg, "m"); $("lb-m").alt = `${w.name} ${w.pages[i][1]} page on a phone`;
+    lb.classList.toggle("desk", !!w.desk); $("lb-m").hidden = !!w.desk;
+    if (!w.desk) { $("lb-m").src = shot(w, pg, "m"); $("lb-m").alt = `${w.name} ${w.pages[i][1]} page on a phone`; }
+    $("lb-d").alt = w.desk ? `${w.name}: ${w.pages[i][1]} screen` : $("lb-d").alt;
     $("lb-n").textContent = `${i + 1} of ${w.pages.length}`;
     if (!lb.open) lb.showModal();
   }
-  const stepLb = (d) => { const w = WORK[+lb.dataset.w], i = (+lb.dataset.i + d + w.pages.length) % w.pages.length; openLb(+lb.dataset.w, w.pages[i][0]); };
+  const stepLb = (d) => { const w = GAL[+lb.dataset.w], i = (+lb.dataset.i + d + w.pages.length) % w.pages.length; openLb(+lb.dataset.w, w.pages[i][0]); };
   document.addEventListener("click", (e) => { const b = e.target.closest(".thumbs button, .feat-shot"); if (b) openLb(+b.dataset.w, b.dataset.p); });
   $("lb-x").onclick = () => lb.close(); $("lb-p").onclick = () => stepLb(-1); $("lb-nx").onclick = () => stepLb(1);
   lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
