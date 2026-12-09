@@ -131,7 +131,7 @@ It's woken once per outage, not every minute while a site stays down. You also g
 What it **won't** do on its own: change DNS or domains, touch payments, change anything inside a client's Shopify admin, delete anything, or contact clients.
 
 **1. Get the agent's address and key.** At [claude.ai/code/routines](https://claude.ai/code/routines), open **KRWebWorks auto-fix: site down** (already created for you).
-- Under repositories, make sure **ShopNuraX/My** is selected, plus the repository of any client site whose code you'd like it to be able to fix.
+- Under repositories, make sure **KRLuxePrints/KRLuxePrints** is selected, plus the repository of any client site whose code you'd like it to be able to fix.
 - Under the trigger, choose **Add another trigger → API → Generate token**.
 - Copy the URL it shows (ends in `/fire`) and the token (starts with `sk-ant-oat01-`, shown only once).
 
@@ -164,7 +164,7 @@ Notes: your UptimeRobot monitors need a **60-second interval** (paid plans) for 
 
 **Netlify (hosting):**
 
-1. Sign up at netlify.com with your GitHub account → **Add new project → Import an existing project → GitHub**, and pick the **ShopNuraX/My** repository.
+1. Sign up at netlify.com with your GitHub account → **Add new project → Import an existing project → GitHub**, and pick the **KRLuxePrints/KRLuxePrints** repository.
 2. **Branch to deploy:** `claude/focused-ramanujan-6esyog` (the only branch with the site). Leave the build settings as Netlify reads them from `netlify.toml`: it publishes only the pages, `js` and `img`, so this guide and the server code stay private.
 3. Press **Deploy**. You get a temporary address like `something.netlify.app`. Open it and check the site.
 4. **Domain management → Add a domain** → type `krwebwork.com` → **Verify** → **Add domain**. Netlify then shows the DNS records to add. They're normally these two:
