@@ -655,10 +655,13 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     "Checked side by side before the switch"
     ],
     "f-sub": [
+    "$650 on Shopify, $1,000 on custom builds",
     "Subscribe-and-save option on product pages",
     "Billed and a new order created automatically on schedule",
     "Customers can skip, pause, change or cancel from their account",
-    "Reminder email before each renewal"
+    "Reminder email before each renewal",
+    "Failed payments retried automatically, with an email asking the customer to update their card",
+    "On Shopify, runs on a subscription app (some charge a monthly fee)"
     ],
     "f-whole": [
     "Separate login for approved business buyers",
@@ -774,7 +777,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     { g: "Design and content", id: "f-blog", d: "A blog or guides section that helps people find you on Google, launched with 3 posts written for you.", label: "Blog or content hub", cost: 750, wk: 0 },
     { g: "Design and content", id: "f-legal", d: "Terms, privacy, shipping and returns pages filled in with your business details.", label: "Terms, privacy, returns pages", cost: 500, wk: 0 },
     { g: "Design and content", id: "f-mig", d: "Products, pages and customers moved over, with redirects so you keep your rankings.", label: "Move from old site", cost: 1650, wk: 1, note: '<span id="mig-note">25 products included</span>' },
-    { g: "Selling", id: "f-sub", d: "Customers subscribe and save, and are billed and shipped automatically on a schedule.", label: "Subscriptions", cost: 1200, wk: 1 },
+    { g: "Selling", id: "f-sub", d: "Customers subscribe and save, and are billed and shipped automatically on a schedule.", label: "Subscriptions", cost: 650, costShopify: 650, costCustom: 1000, wk: 1 },
     { g: "Selling", id: "f-whole", d: "A login for approved business buyers with wholesale prices and bulk ordering.", label: "Wholesale portal", cost: 1800, wk: 1 },
     { g: "Selling", id: "f-offer", d: "Automatic deals at checkout: buy X get Y free, bundles, spend-and-save.", label: "Offers and free gifts", cost: 700, wk: 0 },
     { g: "Selling", id: "f-rev", d: "An email asking for a review a few days after each order is delivered.", label: "Automatic review requests", cost: 400, wk: 0 },
@@ -859,7 +862,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   const whBox = `<div class="staff" id="wh-box" hidden><div><b>How many warehouses or 3PLs?</b><small>Includes your business location and 1 3PL, +${money(WH.each)} for each extra location</small></div><select id="wh-n" aria-label="Number of warehouses or 3PLs">${Array.from({ length: WH.max - 1 }, (_, i) => i + 2).map((n) => `<option value="${n}">Business + ${n - 1} 3PL${n > 2 ? "s" : ""}</option>`).join("")}<option value="99">Business + ${WH.max}+ 3PLs</option></select><small id="wh-cost" class="imc">Included</small></div>`;
   const imgBox = `<div class="staff" id="img-box" hidden><div><b>How many product images?</b><small>${IMG.included} included, +${money(IMG.each)} for each extra image</small></div><div class="stepper"><button type="button" id="im-minus" aria-label="One fewer image">−</button><input id="im-n" type="number" inputmode="numeric" min="${IMG.included}" max="${IMG.max}" value="${IMG.included}" aria-label="Number of product images"><button type="button" id="im-plus" aria-label="One more image">+</button></div><small id="im-cost" class="imc">+$0</small></div>`;
   const staffBox = `<div class="staff" id="staff-box"><div><b>Extra staff logins</b><small>+${money(STAFF.each)} each, or unlimited</small></div><div class="stepper"><button type="button" id="st-minus" aria-label="Remove one staff login">−</button><output id="st-n" aria-live="polite">0</output><button type="button" id="st-plus" aria-label="Add one staff login">+</button></div><label for="st-unl" class="unl"><input type="checkbox" id="st-unl">Unlimited <small>+${money(STAFF.unlimited)}</small></label></div>`;
-  $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req">Select Control center to unlock the add-ons below.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"${f.full ? ' class="full"' : ""}><input type="checkbox" id="${f.id}"><span class="ft">${esc(f.label)}${f.hook ? `<em class="hook">${esc(f.hook)}</em>` : ""}<button type="button" class="info" data-f="${f.id}" aria-expanded="false" aria-label="What ${esc(f.label)} adds">i</button></span><small>${f.quote ? "Quoted" : "+" + money(f.cost)}${f.note ? `<br>${f.note}` : ""}</small><span class="fd" id="${f.id}-d">${descHtml(f)}</span></label>${f.id === "f-cc" ? staffBox : ""}${f.id === "f-img" ? imgBox : ""}${f.id === "f-3pl" ? whBox : ""}`).join("")}</div></div>`).join("");
+  $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req">Select Control center to unlock the add-ons below.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"${f.full ? ' class="full"' : ""}><input type="checkbox" id="${f.id}"><span class="ft">${esc(f.label)}${f.hook ? `<em class="hook">${esc(f.hook)}</em>` : ""}<button type="button" class="info" data-f="${f.id}" aria-expanded="false" aria-label="What ${esc(f.label)} adds">i</button></span><small><span id="${f.id}-price">${f.quote ? "Quoted" : "+" + money(f.cost)}</span>${f.note ? `<br>${f.note}` : ""}</small><span class="fd" id="${f.id}-d">${descHtml(f)}</span></label>${f.id === "f-cc" ? staffBox : ""}${f.id === "f-img" ? imgBox : ""}${f.id === "f-3pl" ? whBox : ""}`).join("")}</div></div>`).join("");
   document.querySelectorAll("#feats .checks").forEach((c) => {
     const plain = [...c.children].filter((el) => el.tagName === "LABEL" && !el.classList.contains("full"));
     if (plain.length % 2) plain[plain.length - 1].classList.add("wide");
@@ -878,6 +881,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     $("pages-o").textContent = pages; $("prods-o").textContent = prodLabel(prods); $("prods").setAttribute("aria-valuetext", prodLabel(prods) + " products");
     const chosen = FEATS.filter((f) => $(f.id).checked);
     const plat = PLAT[document.querySelector('input[name="plat"]:checked').value];
+    FEATS.filter((f) => f.costCustom).forEach((f) => { f.cost = plat.cost ? f.costCustom : f.costShopify; $(f.id + "-price").textContent = "+" + money(f.cost); });
     const sum = (g) => chosen.filter((f) => f.g === g).reduce((s, f) => s + f.cost, 0);
     const cc = $("f-cc").checked, unl = cc && $("st-unl").checked, extra = cc && !unl ? +$("st-n").value : 0;
     const staffCost = unl ? STAFF.unlimited : extra * STAFF.each;
