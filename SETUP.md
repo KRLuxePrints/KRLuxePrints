@@ -13,6 +13,8 @@ Until it's set up, `dashboard.html` shows the example project, which is what the
 | **Stripe** | Invoices, care plan subscriptions, upgrades and downgrades, card updates | 2.9% + 30¢ per card payment, plus 0.4% per paid invoice |
 | **Resend** | Emails: sign-in links, "new message" and "new request" alerts | Free up to 3,000 emails a month |
 | **Netlify** (or Vercel) | Hosts the website | Free |
+| **UptimeRobot** | Checks every client site around the clock and alerts you when one goes down. Uptime and outages show on each client's dashboard. | Paid plans from about $7/month. Its free plan's terms on business use have changed, so check uptimerobot.com/terms before using it for client sites. |
+| **Google PageSpeed** | Phone and desktop speed scores on each client's dashboard | Free |
 
 ---
 
@@ -75,6 +77,46 @@ npx supabase functions deploy
 
 `functions deploy` sends all of them, including `site-forms` (appointment requests and reviews) and `quote` (quote pages and deposits). `STUDIO_EMAIL` is where new appointment requests, accepted quotes, paid deposits, reviews, client messages and requests are sent. Your project ref is the part of the Supabase URL before `.supabase.co`.
 
+## 4b. Uptime, speed and backups (automatic site health)
+
+The `site-health` function runs every night. For each **Live** client with a website address it:
+
+- finds their UptimeRobot monitor by matching the domain, then saves the 30-day uptime and copies new outages into their Incidents list;
+- saves the phone and desktop speed scores from Google PageSpeed;
+- emails you (`STUDIO_EMAIL`) if a site's backup job hasn't reported a backup for over 26 hours.
+
+**1. UptimeRobot.** Sign up at [uptimerobot.com](https://uptimerobot.com). For each live client site, add an **HTTP(s)** monitor for its homepage, for example `https://clientstore.com`. Under alert contacts, add your email or phone so you're told the moment a site goes down. Then go to **Integrations & API → Main API key → Read-only API key**, create one and copy it.
+
+**2. Secrets.** Make up a long random password for the nightly scheduler, then run (with your own values):
+
+```bash
+npx supabase secrets set UPTIMEROBOT_API_KEY=ur... CRON_SECRET=your-long-random-password
+```
+
+Optional: a free [PageSpeed API key](https://developers.google.com/speed/docs/insights/v5/get-started) raises Google's rate limit. Add it as `PAGESPEED_API_KEY`.
+
+**3. Run it every night.** Deploy again (`npx supabase functions deploy`), then in Supabase go to **Database → Extensions** and turn on `pg_cron` and `pg_net`. Open the **SQL Editor** and run this, with your project ref and the same `CRON_SECRET`:
+
+```sql
+select cron.schedule('site-health-nightly', '17 7 * * *', $$
+  select net.http_post(
+    url := 'https://YOUR-PROJECT-REF.supabase.co/functions/v1/site-health',
+    headers := '{"Content-Type": "application/json", "x-cron-secret": "your-long-random-password"}'::jsonb,
+    body := '{"action": "sync"}'::jsonb,
+    timeout_milliseconds := 300000
+  );
+$$);
+```
+
+That runs at 7:17 UTC every day. Each check takes about 20 seconds per site, so a run with many sites takes a few minutes.
+
+**4. Backups.** Each live client has a **Backup ping** under Admin → client → Site. It's a one-line command with a secret token for that site.
+
+- **Custom builds:** add it to the end of the site's nightly backup job (for example after the database dump is copied to Backblaze B2 or S3), so it only runs when the backup worked.
+- **Shopify stores:** backup apps such as Rewind can't send it. Check the app's backup status and set **Last backup** by hand, or leave it empty: sites without any ping never trigger the overdue email.
+
+**Check it:** open a live client in Admin → Site and press **Refresh now**. Uptime, speed and the matched monitor appear within a minute. If it says no monitor matches, check that the website address under Settings matches the UptimeRobot monitor's URL, or type the monitor's id (shown in its UptimeRobot URL).
+
 ## 5. Put the site online
 
 1. Sign up at netlify.com → **Add new site → Import from GitHub**, and pick this repository. Leave the build command empty and set the publish directory to `/`.
@@ -136,8 +178,9 @@ When everything works, switch Stripe to **Live mode**: repeat steps 3.2–3.5 wi
 - **During the build:** fill in Build (waiting on the client, designs to approve, checklist, updates) and set dates under Client details.
 - **At launch:** in Client details, set Stage to **Live**. Send the balance invoice from Billing. The client picks their care plan from their dashboard.
 - **Requests:** open, set status, then **Mark done and log it**. Glitches log as free. Edits use the hours you enter. The client gets a message automatically.
-- **Hours over the plan:** Work log shows the overage. Invoice it from Billing at $100 an hour.
-- **Monthly (Care Plus):** update Site health, and add the month's report link under Site → Monthly reports.
+- **Hours over the plan:** Work log shows the overage. Invoice it from Billing at your hourly fee.
+- **Monthly (Care Plus):** Site health fills in by itself every night. Add the month's report link under Site → Monthly reports.
+- **When UptimeRobot alerts you:** fix it, then edit the incident it adds to the client's Incidents list if you want to explain what happened.
 
 ## How the security works
 

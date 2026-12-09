@@ -239,6 +239,10 @@ async function loadClient() {
     ...TABLES.map((t) => sb.from(t).select("*").eq("client_id", id).order(ORDER[t][0], { ascending: ORDER[t][1] !== false }))]);
   if (res[0].error) return fail(res[0].error);
   CUR = res[0].data; D = { health: res[1].data, onboarding: (await sb.from("onboarding").select("*").eq("client_id", id).maybeSingle()).data };
+  // Staff-only monitoring settings (backup ping token, UptimeRobot match). Created on first view.
+  let mon = (await sb.from("monitoring").select("*").eq("client_id", id).maybeSingle()).data;
+  if (!mon) mon = (await sb.from("monitoring").upsert({ client_id: id }, { onConflict: "client_id" }).select().single()).data;
+  D.monitoring = mon;
   TABLES.forEach((t, i) => { D[t] = res[i + 2].data || []; });
 }
 async function markRead() {
@@ -328,13 +332,25 @@ V.billing = () => `<div class="grid2"><div>
     </div>
   <section class="card"><h2>Invoices</h2><ul class="rows">${D.invoices.map((i) => `<li><span>${esc(i.label)}<small>${esc(i.number || "")} · ${day(i.date)}${i.due && i.status === "due" ? " · due " + day(i.due) : ""}</small></span><span style="display:flex;gap:8px;align-items:center"><b>${money(i.amount)}</b>${pill(i.status)}${i.stripe_invoice_id ? `<a class="btn sm" href="https://dashboard.stripe.com/invoices/${esc(i.stripe_invoice_id)}" target="_blank" rel="noopener">Stripe ↗</a>` : ""}</span></li>`).join("") || `<li class="empty">No invoices yet.</li>`}</ul></section></div>${editor("services")}`;
 const line = () => `<div class="row" style="grid-template-columns:minmax(0,1fr) 120px"><label>Description<input type="text" name="desc" required placeholder="e.g. Balance (50%), store build"></label><label>Amount ($)<input type="number" name="amt" min="0" step="0.01" required></label></div>`;
-V.site = () => { const H = D.health || {};
-  return `<div><div><section class="card"><h2>Site health</h2><form id="health" class="form">
+V.site = () => { const H = D.health || {}, M = D.monitoring || {};
+  const ping = PORTAL.supabaseUrl.replace(/\/$/, "") + "/functions/v1/site-health";
+  const curl = `curl -X POST ${ping} -H "Content-Type: application/json" -d '{"action":"backup","client_id":"${CUR.id}","token":"${M.backup_token || ""}"}'`;
+  const auto = `<section class="card"><h2>Automatic checks</h2>
+      <ul class="rows"><li><span>UptimeRobot monitor<small>Matched by the website address in Settings, or set an id below</small></span><b>${M.uptimerobot_id ? "#" + esc(M.uptimerobot_id) : "Not found yet"}</b></li>
+      <li><span>Last automatic check</span><b>${M.synced_at ? when(M.synced_at) : "Never"}</b></li>
+      ${M.last_error ? `<li><span>Problem</span><b style="color:var(--amber,#f2b04a)">${esc(M.last_error)}</b></li>` : ""}</ul>
+      <form id="monform" class="form" style="margin-top:12px"><label>UptimeRobot monitor id (optional)<input type="number" name="uptimerobot_id" value="${M.uptimerobot_id ?? ""}"></label><button class="btn">Save id</button><button class="btn go" type="button" id="hrefresh">Refresh now</button></form>
+      <p class="hint" style="margin-top:8px">Runs every night for live sites: uptime and outages from UptimeRobot, speed scores from Google. Refresh now takes up to a minute.</p>
+      <h3 style="margin-top:18px;font-size:16px">Backup ping</h3>
+      <p class="hint">Have this site's backup job run this when a backup finishes. "Last backup" updates, and you get an email if a day goes by without one. For Shopify backup apps that can't send it, set Last backup by hand.</p>
+      <pre class="code" style="white-space:pre-wrap;word-break:break-all;font-size:12px;background:var(--mist,#15181c);padding:12px;border-radius:10px;margin-top:8px">${esc(curl)}</pre>
+      <button class="btn sm" type="button" id="copyping">Copy</button></section>`;
+  return `<div><div>${CUR.phase === "live" ? auto : ""}<section class="card"><h2>Site health</h2><form id="health" class="form">
       <label>Uptime % (30 days)<input type="number" name="uptime" step="0.001" value="${H.uptime ?? ""}"></label>
       <label>Phone speed score<input type="number" name="speed_mobile" value="${H.speed_mobile ?? ""}"></label>
       <label>Desktop speed score<input type="number" name="speed_desktop" value="${H.speed_desktop ?? ""}"></label>
       <label>Last backup<input type="datetime-local" name="last_backup" value="${H.last_backup ? new Date(new Date(H.last_backup) - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : ""}"></label>
-      <button class="btn go">Save</button></form><p class="hint" style="margin-top:8px">${H.checked_at ? "Last updated " + when(H.checked_at) : "Not filled in yet: the client's Site health tab stays empty until you save this."}</p></section>
+      <button class="btn go">Save</button></form><p class="hint" style="margin-top:8px">${H.checked_at ? "Last updated " + when(H.checked_at) + ". Filled in automatically every night for live sites; saving here overrides until the next check." : "Not filled in yet. Live sites fill in automatically every night; you can also type values here."}</p></section>
     ${editor("incidents")}${editor("reports")}${editor("access")}${editor("links")}</div></div>`; };
 V.onboarding = () => {
   const O = D.onboarding, link = location.origin + location.pathname.replace(/admin\.html$/, "") + "onboarding.html";
@@ -395,6 +411,14 @@ function bind() {
   const hf = $("health"); if (hf) hf.onsubmit = async (e) => { e.preventDefault(); const n = (v) => v === "" ? null : +v;
     const { error } = await sb.from("health").upsert({ client_id: CUR.id, uptime: n(hf.uptime.value), speed_mobile: n(hf.speed_mobile.value), speed_desktop: n(hf.speed_desktop.value), last_backup: hf.last_backup.value ? new Date(hf.last_backup.value).toISOString() : null, checked_at: new Date().toISOString() });
     if (error) return fail(error); toast("Saved"); await loadClient(); draw(); };
+  const mf = $("monform"); if (mf) mf.onsubmit = async (e) => { e.preventDefault();
+    const { error } = await sb.from("monitoring").update({ uptimerobot_id: mf.uptimerobot_id.value ? +mf.uptimerobot_id.value : null }).eq("client_id", CUR.id);
+    if (error) return fail(error); toast("Saved"); await loadClient(); draw(); };
+  const hr = $("hrefresh"); if (hr) hr.onclick = async () => { hr.disabled = true; hr.textContent = "Checking…";
+    const { data, error } = await sb.functions.invoke("site-health", { body: { action: "sync", client_id: CUR.id } });
+    if (error || data?.error) { let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} hr.disabled = false; hr.textContent = "Refresh now"; return fail({ message: m }); }
+    toast("Updated: " + (Object.values(data.report || {})[0] || "ok")); await loadClient(); draw(); };
+  const cp = $("copyping"); if (cp) cp.onclick = () => { navigator.clipboard.writeText(cp.previousElementSibling.textContent).then(() => toast("Copied")); };
   const cf = $("cform"); if (cf) cf.onsubmit = async (e) => { e.preventDefault(); const v = Object.fromEntries(new FormData(cf)); ["started", "launch"].forEach((k) => { if (!v[k]) v[k] = null; });
     const { error } = await sb.from("clients").update(v).eq("id", CUR.id); if (error) return fail(error); toast("Saved"); await loadClient(); draw(); loadClients(); };
   const iv = $("invite"); if (iv) iv.onsubmit = async (e) => { e.preventDefault();

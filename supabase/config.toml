@@ -9,3 +9,7 @@ verify_jwt = false
 verify_jwt = false
 [functions.quote]
 verify_jwt = false
+
+# Nightly health checks (called by the scheduler with CRON_SECRET) and backup pings (checked by token).
+[functions.site-health]
+verify_jwt = false

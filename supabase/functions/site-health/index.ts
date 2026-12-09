@@ -1,0 +1,142 @@
+// Automatic site health for live client sites.
+//
+//   { action: "sync" }                       nightly run (from the scheduler, with the CRON_SECRET header), or by staff
+//   { action: "sync", client_id }            staff "Refresh now" for one client
+//   { action: "backup", client_id, token }   a site's backup job saying "backup done" (token from the admin page)
+//
+// For each live client it:
+//   1. finds the client's UptimeRobot monitor (by matching the site's domain, or a monitor id set on the admin page),
+//      saves the 30-day uptime, and copies new outages into Incidents;
+//   2. asks Google PageSpeed for the phone and desktop performance scores;
+//   3. emails the studio if a client's last backup is more than 26 hours old.
+import { admin, caller, cors, env, json, sendEmail } from "../_shared/util.ts";
+
+type Client = { id: string; name: string; site: string };
+type Monitor = { id: number; friendly_name: string; url: string; custom_uptime_ratio?: string; logs?: { id: number; type: number; datetime: number; duration: number; reason?: { detail?: string } }[] };
+
+const host = (u: string) => u.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[/?#].*$/, "");
+const BACKUP_LATE_HOURS = 26;
+
+async function uptimeMonitors(): Promise<Monitor[]> {
+  const key = Deno.env.get("UPTIMEROBOT_API_KEY");
+  if (!key) return [];
+  const out: Monitor[] = [];
+  for (let offset = 0; offset < 5000; offset += 50) {
+    const body = new URLSearchParams({ api_key: key, format: "json", custom_uptime_ratios: "30", logs: "1", logs_limit: "20", offset: String(offset), limit: "50" });
+    const r = await fetch("https://api.uptimerobot.com/v2/getMonitors", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "Cache-Control": "no-cache" }, body });
+    const d = await r.json();
+    if (d.stat !== "ok") throw new Error("UptimeRobot: " + JSON.stringify(d.error ?? d));
+    out.push(...d.monitors);
+    if (out.length >= d.pagination.total || !d.monitors.length) break;
+  }
+  return out;
+}
+
+async function speed(site: string, strategy: "mobile" | "desktop"): Promise<number | null> {
+  const q = new URLSearchParams({ url: "https://" + host(site), strategy, category: "performance" });
+  const key = Deno.env.get("PAGESPEED_API_KEY");
+  if (key) q.set("key", key);
+  try {
+    const r = await fetch("https://www.googleapis.com/pagespeedonline/v5/runPagespeed?" + q);
+    if (!r.ok) return null;
+    const s = (await r.json())?.lighthouseResult?.categories?.performance?.score;
+    return typeof s === "number" ? Math.round(s * 100) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Runs fn over items, a few at a time (PageSpeed takes ~10-20 s per check). */
+async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
+  const q = [...items];
+  await Promise.all(Array.from({ length: Math.min(n, q.length) }, async () => { while (q.length) await fn(q.shift()!); }));
+}
+
+async function sync(onlyClient?: string) {
+  const db = admin();
+  let qc = db.from("clients").select("id, name, site").eq("phase", "live").neq("site", "");
+  if (onlyClient) qc = qc.eq("id", onlyClient);
+  const { data: clients } = await qc;
+  const list = (clients ?? []) as Client[];
+  const { data: mons } = await db.from("monitoring").select("*").in("client_id", list.map((c) => c.id));
+  const M = new Map((mons ?? []).map((m) => [m.client_id, m]));
+
+  let monitors: Monitor[] = [], urErr = "";
+  try { monitors = await uptimeMonitors(); } catch (e) { urErr = String((e as Error).message ?? e); }
+  const report: Record<string, string> = {};
+
+  await pool(list, 3, async (c) => {
+    const m = M.get(c.id) ?? {};
+    const notes: string[] = [];
+    const mon = monitors.find((x) => m.uptimerobot_id ? x.id === m.uptimerobot_id : host(x.url) === host(c.site));
+    const row: Record<string, unknown> = { client_id: c.id, checked_at: new Date().toISOString() };
+    if (mon) {
+      const up = parseFloat(mon.custom_uptime_ratio ?? "");
+      if (!Number.isNaN(up)) row.uptime = up;
+      // UptimeRobot log type 1 = down. Copy each outage once.
+      const downs = (mon.logs ?? []).filter((l) => l.type === 1);
+      if (downs.length) {
+        await db.from("incidents").upsert(downs.map((l) => ({
+          client_id: c.id,
+          source: `uptimerobot:${l.id}`,
+          date: new Date(l.datetime * 1000).toISOString().slice(0, 10),
+          body: "Site was unreachable" + (l.reason?.detail ? ` (${l.reason.detail})` : "") + ". We were alerted automatically.",
+          minutes: Math.max(1, Math.round(l.duration / 60)),
+        })), { onConflict: "source", ignoreDuplicates: true });
+      }
+    } else notes.push(urErr || "no UptimeRobot monitor matches " + host(c.site));
+
+    const [mobile, desktop] = await Promise.all([speed(c.site, "mobile"), speed(c.site, "desktop")]);
+    if (mobile != null) row.speed_mobile = mobile;
+    if (desktop != null) row.speed_desktop = desktop;
+    if (mobile == null && desktop == null) notes.push("PageSpeed check failed");
+
+    await db.from("health").upsert(row, { onConflict: "client_id" });
+    await db.from("monitoring").upsert({ client_id: c.id, uptimerobot_id: mon?.id ?? m.uptimerobot_id ?? null, synced_at: new Date().toISOString(), last_error: notes.join("; ") }, { onConflict: "client_id" });
+    report[c.name] = notes.length ? notes.join("; ") : "ok";
+  });
+
+  // Late backups: only for clients whose backup job has pinged at least once.
+  if (!onlyClient) {
+    const { data: hs } = await db.from("health").select("client_id, last_backup").in("client_id", list.map((c) => c.id)).not("last_backup", "is", null);
+    const late = (hs ?? []).filter((h) => Date.now() - new Date(h.last_backup).getTime() > BACKUP_LATE_HOURS * 3600e3)
+      .filter((h) => { const a = M.get(h.client_id)?.backup_alerted_at; return !a || Date.now() - new Date(a).getTime() > 20 * 3600e3; });
+    if (late.length) {
+      const names = late.map((h) => `${list.find((c) => c.id === h.client_id)!.name}: last backup ${new Date(h.last_backup).toUTCString()}`);
+      await sendEmail(env("STUDIO_EMAIL"), `Backup overdue for ${late.length} site${late.length > 1 ? "s" : ""}`, ["These sites haven't reported a backup in over a day:", names.join("\n"), "Check each site's backup job."]);
+      await db.from("monitoring").upsert(late.map((h) => ({ client_id: h.client_id, backup_alerted_at: new Date().toISOString() })), { onConflict: "client_id" });
+    }
+  }
+  return report;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  try {
+    const body = await req.json().catch(() => ({}));
+
+    if (body.action === "backup") {
+      const db = admin();
+      const { data: m } = await db.from("monitoring").select("client_id, backup_token").eq("client_id", body.client_id ?? "").maybeSingle();
+      if (!m || !body.token || m.backup_token !== body.token) return json({ error: "Not allowed" }, 403);
+      await db.from("health").upsert({ client_id: m.client_id, last_backup: new Date().toISOString() }, { onConflict: "client_id" });
+      await db.from("monitoring").update({ backup_alerted_at: null }).eq("client_id", m.client_id);
+      return json({ ok: true });
+    }
+
+    if (body.action === "sync") {
+      const cron = req.headers.get("x-cron-secret");
+      const fromCron = !!cron && cron === env("CRON_SECRET");
+      if (!fromCron) {
+        const me = await caller(req);
+        if (!me || me.role !== "staff") return json({ error: "Not allowed" }, 403);
+      }
+      return json({ ok: true, report: await sync(body.client_id) });
+    }
+
+    return json({ error: "Bad action" }, 400);
+  } catch (e) {
+    console.error(e);
+    return json({ error: "Health check failed" }, 500);
+  }
+});
