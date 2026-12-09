@@ -30,7 +30,7 @@ def dialog():
 
 
 def faq_items():
-    a = home.index('<section class="band mist" id="faq">')
+    a = re.search(r'<section class="band[^"]*" id="faq">', home).start()
     block = home[a:home.index("</section>", a)]
     return {re.sub(r"<.*?>", "", m.group(1)): m.group(0) for m in re.finditer(r"<details[^>]*><summary>(.*?)</summary>.*?</details>", block, re.S)}
 
