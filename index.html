@@ -452,7 +452,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
             <label for="p-custom"><input type="radio" id="p-custom" name="plat" value="custom"><span><b>Custom built</b><small>Any feature, any industry, +$4,000</small></span></label>
           </fieldset>
           <label for="pages"><span class="row">Custom-designed pages <output id="pages-o">6</output></span><input id="pages" type="range" min="1" max="30" value="6"></label>
-          <label for="prods"><span class="row">Products to sell <output id="prods-o">40</output></span><input id="prods" type="range" min="0" max="500" step="10" value="40"></label>
+          <label for="prods"><span class="row">Products to sell <output id="prods-o">40</output></span><input id="prods" type="range" min="0" max="14" step="1" value="7" aria-describedby="prods-note"><small id="prods-note" class="muted" style="font-weight:500;font-size:13px">Up to 50 products included. Over 150 is quoted for you.</small></label>
           <div id="feats"></div>
         </div>
         <div class="result" id="result" aria-live="polite">
@@ -610,6 +610,8 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     { g: "Operations", id: "f-fraud", label: "Fraud screening", cost: 700, wk: 0 },
     { g: "Something else", id: "f-custom", label: "A custom feature built for your business", cost: 0, wk: 2, full: true, quote: true }
   ];
+  const PROD_STOPS = [0, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 151];
+  const prodLabel = (n) => n === 0 ? "None" : n > 150 ? "150+" : String(n);
   const STAFF = { each: 250, max: 20, unlimited: 2000 };
   const PLAT = { shopify: { label: "Shopify", cost: 0, wk: 0 }, custom: { label: "Custom built", cost: 4000, wk: 2 } };
 
@@ -673,8 +675,8 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req">Control center includes an orders dashboard, customers, stock levels, a sales overview, shipping rates and labels, label and slip printing, and 2 logins: 1 admin and 1 staff. Select it to unlock the add-ons below.</p>` : ""}${g === "Something else" ? `<p class="req">Need something not listed? Describe it in your request and we'll design it and quote it for you.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"${f.full ? ' class="full"' : ""}><input type="checkbox" id="${f.id}">${esc(f.label)}<small>${f.quote ? "Quoted" : "+" + money(f.cost)}</small></label>${f.id === "f-cc" ? staffBox : ""}`).join("")}</div></div>`).join("");
   let est = {};
   function calc() {
-    const pages = +$("pages").value, prods = +$("prods").value, store = prods > 0, incl = store ? 6 : 3;
-    $("pages-o").textContent = pages; $("prods-o").textContent = prods;
+    const pages = +$("pages").value, prods = PROD_STOPS[+$("prods").value], big = prods > 150, store = prods > 0, incl = store ? 6 : 3;
+    $("pages-o").textContent = pages; $("prods-o").textContent = prodLabel(prods); $("prods").setAttribute("aria-valuetext", prodLabel(prods) + " products");
     const chosen = FEATS.filter((f) => $(f.id).checked);
     const plat = PLAT[document.querySelector('input[name="plat"]:checked').value];
     const sum = (g) => chosen.filter((f) => f.g === g).reduce((s, f) => s + f.cost, 0);
@@ -684,21 +686,23 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     const parts = [
       { l: store ? "Store design and setup" : "Design and build", v: (store ? 8800 : 3900) + Math.min(pages, incl) * 200 },
       { l: "Extra pages", v: Math.max(0, pages - incl) * 250 },
-      { l: "Products over 50", v: Math.max(0, prods - 50) * 8 },
+      { l: "Products over 50", v: Math.max(0, Math.min(prods, 150) - 50) * 8 },
       { l: "Custom-built platform", v: plat.cost },
       { l: "Design and content", v: sum("Design and content") },
       { l: "Selling features", v: sum("Selling") },
       { l: "Operations", v: sum("Operations") + staffCost }
     ].filter((p, i) => i === 0 || p.v > 0);
+    if (big) parts.push({ l: "Over 150 products", v: 0, txt: "Quoted" });
     if (custom) parts.push({ l: "Custom feature", v: 0, txt: "Quoted" });
+    const quoted = big || custom;
     const total = parts.reduce((s, p) => s + p.v, 0), max = Math.max(...parts.map((p) => p.v), 1);
-    const weeks = Math.min(14, Math.ceil((store ? 4 : 2) + plat.wk + Math.floor(pages / 10) + Math.floor(prods / 200) + chosen.reduce((s, f) => s + f.wk, 0) / 2));
-    const tier = total >= 15000 || plat.cost > 0 || custom || chosen.some((f) => f.id === "f-whole" || f.id === "f-sub" || f.id === "f-cc") ? "Custom build" : store ? "Online store" : "Launch site";
-    $("total").textContent = money(total); $("tier").textContent = tier; $("mbar-total").textContent = money(total) + (custom ? " + quote" : ""); $("qnote").hidden = !custom; $("mbar-tier").textContent = tier; $("weeks").textContent = weeks + " weeks";
+    const weeks = Math.min(14, Math.ceil((store ? 4 : 2) + plat.wk + Math.floor(pages / 10) + Math.floor(prods / 100) + (big ? 2 : 0) + chosen.reduce((s, f) => s + f.wk, 0) / 2));
+    const tier = total >= 15000 || plat.cost > 0 || quoted || chosen.some((f) => f.id === "f-whole" || f.id === "f-sub" || f.id === "f-cc") ? "Custom build" : store ? "Online store" : "Launch site";
+    $("total").textContent = money(total); $("tier").textContent = tier; $("mbar-total").textContent = money(total) + (quoted ? " + quote" : ""); $("qnote").hidden = !quoted; $("qnote").textContent = "plus " + [big && "your catalog over 150 products", custom && "your custom feature"].filter(Boolean).join(" and ") + ", quoted by us after your appointment"; $("mbar-tier").textContent = tier; $("weeks").textContent = weeks + " weeks";
     $("lines").innerHTML = parts.map((p) => `<div class="line"><span>${esc(p.l)}</span><div class="bar"><i style="width:${(p.v / max) * 100}%"></i></div><b>${p.txt || money(p.v)}</b></div>`).join("");
     const feats = chosen.map((f) => f.quote ? f.label + " (to be quoted)" : f.label);
     if (unl) feats.push("Unlimited staff logins"); else if (extra) feats.push(extra + " extra staff login" + (extra > 1 ? "s" : ""));
-    est = { tier, total, pages, prods, plat: plat.label, feats };
+    est = { tier, total, pages, prods: prodLabel(prods), plat: plat.label, feats, quoted };
   }
   const mbarObs = new IntersectionObserver((es) => {
     const ctrlsIn = es.find((e) => e.target.classList.contains("ctrls"));
@@ -732,7 +736,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   calc();
   $("est-cta").addEventListener("click", () => {
     $("q-plan").value = est.tier;
-    $("q-about").value = `Estimate: ${money(est.total)} · ${est.plat} · ${est.pages} pages · ${est.prods} products` + (est.feats.length ? ` · ${est.feats.join(", ")}` : "") + "\n\n";
+    $("q-about").value = `Estimate: ${money(est.total)}${est.quoted ? " + quote" : ""} · ${est.plat} · ${est.pages} pages · ${est.prods} products` + (est.feats.length ? ` · ${est.feats.join(", ")}` : "") + "\n\n";
   });
   document.querySelectorAll("[data-plan]").forEach((a) => a.addEventListener("click", () => { $("q-plan").value = a.dataset.plan; }));
 
