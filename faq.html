@@ -668,6 +668,9 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
 .fshot:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--green) 50%,var(--line))}
 .fshot img{display:block;width:100%;height:auto}
 @media(max-width:860px){.frow{grid-template-columns:1fr}.frow.flip .ftext{order:0}}
+/* package cards: keep the middle card's padding in line with the others */
+.plans .plan.pick{padding:29px;border-radius:22px;margin:0;gap:16px}
+.plans .plan .tt{min-height:32px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
