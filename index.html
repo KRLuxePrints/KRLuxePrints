@@ -211,6 +211,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--green);margin:0}
 .grp+.grp{margin-top:18px}
 .grp h4{margin:0;font:600 15px Inter,sans-serif;color:var(--muted)}
 .req{font-size:14px;color:var(--muted);margin-top:-4px}
+.checks label.full{grid-column:1/-1;font-weight:600}
 .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .seg{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .seg legend{font-weight:600;margin-bottom:8px;padding:0}
@@ -483,7 +484,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
         <details><summary>Can you redesign my existing site?</summary><p>Yes. We move your products, pages and customer data across, set up redirects so you keep your search rankings, and switch over with no downtime.</p></details>
         <details><summary>Do you offer marketing after launch?</summary><p>Yes. Email, SMS and paid ads are available as separate monthly services, so the team that built your store can help it sell.</p></details>
         <details><summary>Shopify won't allow my products. Can you still build my store?</summary><p>Often, yes. Some legal products are restricted by Shopify and similar platforms or by their payment providers. We build on a platform that accepts your category, connect a payment provider that supports it, and set the site up to meet their rules from day one.</p></details>
-        <details><summary>What is a control center?</summary><p>A private dashboard built for your business, where you manage orders, stock, fulfilment and customers in one place instead of jumping between apps. It's included in Custom builds and available as an add-on.</p></details>
+        <details><summary>What is a control center?</summary><p>A private dashboard on your own site where you run the business day to day: an orders dashboard, customers, stock levels and a sales overview, plus live shipping rates, one-click shipping labels, label and packing-slip printing, and a login for each staff member. Inventory and lot tracking, multiple warehouses and 3PLs, ship-by alerts and problem-order review can be added on.</p></details>
         <details><summary>Can you make my product images?</summary><p>Yes. We prepare clean, consistent product images for your store: white-background shots, edited and resized for every page, plus lifestyle and mockup images for banners and ads.</p></details>
         <details><summary>Are there products you won't build for?</summary><p>We build for legal businesses only, and we don't help hide products from a platform's or payment provider's rules. That protects your accounts and keeps your store online.</p></details>
       </div>
@@ -559,7 +560,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     ["Shopify stores", "Custom-designed Shopify stores with checkout, shipping, taxes and apps set up.", "For product brands of any size", '<path d="M6 9h16l-1.5 14h-13z"/><path d="M10 9a4 4 0 0 1 8 0"/>'],
     ["Fully custom sites", "Hand-coded sites and web apps for when a template or platform can't do what you need.", "For unusual features, bookings, portals", '<path d="M10 8l-6 6 6 6M18 8l6 6-6 6"/>'],
     ["Industries platforms won't host", "Legal products that Shopify and others restrict: we use platforms and payment providers that accept them.", "For regulated and restricted categories", '<path d="M14 3l9 4v6c0 6-4 10-9 12-5-2-9-6-9-12V7z"/><path d="M10 14l3 3 5-6"/>'],
-    ["Control centers", "A private dashboard to run orders, stock, fulfilment and customers in one place.", "For stores outgrowing spreadsheets", '<rect x="3" y="4" width="22" height="20" rx="3"/><path d="M8 18v-4M13 18V10M18 18v-6"/>'],
+    ["Control centers", "A private dashboard for orders, customers, stock, shipping labels, printing and staff logins in one place.", "For stores outgrowing spreadsheets", '<rect x="3" y="4" width="22" height="20" rx="3"/><path d="M8 18v-4M13 18V10M18 18v-6"/>'],
     ["Product images", "Clean, consistent product photos and mockups, edited and sized for your store and ads.", "For catalogs that need to look premium", '<rect x="3" y="6" width="22" height="16" rx="3"/><circle cx="14" cy="14" r="4"/><path d="M9 6l2-3h6l2 3"/>']
   ];
   const PRICES = ["$49", "$89", "$129", "$199"];
@@ -585,12 +586,9 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     { g: "Selling", id: "f-rev", label: "Automatic review requests", cost: 400, wk: 0 },
     { g: "Selling", id: "f-mail", label: "Order emails from your domain", cost: 600, wk: 0 },
     { g: "Selling", id: "f-addr", label: "Address autocomplete", cost: 300, wk: 0 },
-    { g: "Operations", id: "f-cc", label: "Control center", cost: 5500, wk: 2 },
-    { g: "Operations", id: "f-ship", label: "Shipping rates and labels", cost: 1500, wk: 1 },
-    { g: "Operations", id: "f-print", label: "Label and slip printing", cost: 800, wk: 0 },
+    { g: "Operations", id: "f-cc", label: "Control center", cost: 5500, wk: 2, full: true },
     { g: "Operations", id: "f-inv", label: "Inventory and lot tracking", cost: 1500, wk: 1 },
     { g: "Operations", id: "f-3pl", label: "Warehouses and 3PL routing", cost: 2500, wk: 1 },
-    { g: "Operations", id: "f-staff", label: "Staff logins and roles", cost: 900, wk: 0 },
     { g: "Operations", id: "f-late", label: "Ship-by alerts and holidays", cost: 600, wk: 0 },
     { g: "Operations", id: "f-flag", label: "Problem-order review", cost: 700, wk: 0 }
   ];
@@ -652,7 +650,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
 
   /* estimator */
   const groups = [...new Set(FEATS.map((f) => f.g))];
-  $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req">These run inside the control center. Select Control center to unlock them.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"><input type="checkbox" id="${f.id}">${esc(f.label)}<small>+${money(f.cost)}</small></label>`).join("")}</div></div>`).join("");
+  $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req">Control center includes an orders dashboard, customers, stock levels, a sales overview, shipping rates and labels, label and slip printing, and staff logins. Select it to unlock the add-ons below.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"${f.full ? ' class="full"' : ""}><input type="checkbox" id="${f.id}">${esc(f.label)}<small>+${money(f.cost)}</small></label>`).join("")}</div></div>`).join("");
   let est = {};
   function calc() {
     const pages = +$("pages").value, prods = +$("prods").value, store = prods > 0, incl = store ? 6 : 3;
