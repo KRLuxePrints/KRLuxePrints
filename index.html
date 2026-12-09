@@ -363,7 +363,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #16302a;disp
         </div>
         <div class="plan">
           <div class="tt"><h3>Custom build</h3></div>
-          <div class="price">$18,000<small> and up</small></div>
+          <div class="price">$25,000<small> and up</small></div>
           <p class="muted">For larger catalogs and features no template offers.</p>
           <ul><li>Unlimited pages and a full design system</li><li>Subscriptions, wholesale, bundles or memberships</li><li>Custom integrations and product filtering</li><li>Migration from your current site</li><li>Live in about 6 weeks</li></ul>
           <a class="btn" href="#quote" data-plan="Custom build">Choose Custom build</a>
@@ -485,10 +485,10 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #16302a;disp
   const CONFIG = { brand: "Your Studio", email: "" };
   /* Past builds. Replace the text, colours and links with the real details; leave link empty to hide "Visit site". */
   const WORK = [
-    { name: "AFA", domain: "afa.com", link: "", type: "Online store", shape: "vial", head: "Science you can trust, shipped fast", sub: "Product catalog, clear documentation pages and a checkout built for repeat orders.", cta: "Shop the catalog", a: "#0f2a4a", b: "#f4f7fb", c: "#1f7ae0", k: "#dde8f6", items: ["Starter kit", "Core series", "Lab pack", "Bundle"], tags: ["Custom storefront", "Product catalog", "Checkout"] },
-    { name: "StatPeptides", domain: "statpeptides.com", link: "", type: "Online store", shape: "vial", head: "Research-grade, ready when you are", sub: "A clinical, fast catalog with product data up front and fulfilment built in.", cta: "Browse products", a: "#111418", b: "#f5f7f6", c: "#00a862", k: "#dcefe5", items: ["5 mg", "10 mg", "Twin pack", "Sampler"], tags: ["Online store", "Fulfilment setup", "Mobile-first"] },
-    { name: "Vitalixa", domain: "vitalixa.com", link: "", type: "Brand site and store", shape: "jar", head: "Daily wellness, made simple", sub: "A warm brand story leading into a focused product range and subscribe-and-save.", cta: "Find your routine", a: "#3b2a1e", b: "#fcf7f1", c: "#e2763a", k: "#f6e3d3", items: ["Morning", "Focus", "Calm", "Daily set"], tags: ["Brand design", "Online store", "Subscriptions"] },
-    { name: "Vyal", domain: "vyal.com", link: "", type: "Brand site and store", shape: "bottle", head: "Less noise. Better formulas.", sub: "A minimal, editorial storefront where the product photography does the talking.", cta: "Explore Vyal", a: "#1c1b2e", b: "#f6f5fa", c: "#6a5cff", k: "#e3e0f8", items: ["No. 1", "No. 2", "No. 3", "The set"], tags: ["Minimal design", "Storefront", "Fast loading"] }
+    { name: "AFA", domain: "afabiosciences.com", link: "https://afabiosciences.com/", type: "Online store", shape: "vial", head: "Science you can trust, shipped fast", sub: "Product catalog, clear documentation pages and a checkout built for repeat orders.", cta: "Shop the catalog", a: "#0f2a4a", b: "#f4f7fb", c: "#1f7ae0", k: "#dde8f6", items: ["Starter kit", "Core series", "Lab pack", "Bundle"], tags: ["Custom storefront", "Product catalog", "Checkout"] },
+    { name: "StatPeptides", domain: "stat-peptides.com", link: "https://stat-peptides.com/", type: "Online store", shape: "vial", head: "Research-grade, ready when you are", sub: "A clinical, fast catalog with product data up front and fulfilment built in.", cta: "Browse products", a: "#111418", b: "#f5f7f6", c: "#00a862", k: "#dcefe5", items: ["5 mg", "10 mg", "Twin pack", "Sampler"], tags: ["Online store", "Fulfilment setup", "Mobile-first"] },
+    { name: "Vitalixa", domain: "vitalixa.ma", link: "https://vitalixa.ma/", type: "Brand site and store", shape: "jar", head: "Daily wellness, made simple", sub: "A warm brand story leading into a focused product range and subscribe-and-save.", cta: "Find your routine", a: "#3b2a1e", b: "#fcf7f1", c: "#e2763a", k: "#f6e3d3", items: ["Morning", "Focus", "Calm", "Daily set"], tags: ["Brand design", "Online store", "Subscriptions"] },
+    { name: "Vyal", domain: "vyalcases.com", link: "https://vyalcases.com/", type: "Brand site and store", shape: "bottle", head: "Less noise. Better formulas.", sub: "A minimal, editorial storefront where the product photography does the talking.", cta: "Explore Vyal", a: "#1c1b2e", b: "#f6f5fa", c: "#6a5cff", k: "#e3e0f8", items: ["No. 1", "No. 2", "No. 3", "The set"], tags: ["Minimal design", "Storefront", "Fast loading"] }
   ];
   const PRICES = ["$49", "$89", "$129", "$199"];
   const INC = [
@@ -572,7 +572,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #16302a;disp
     ];
     const total = parts.reduce((s, p) => s + p.v, 0), max = Math.max(...parts.map((p) => p.v), 1);
     const weeks = Math.min(10, Math.ceil((store ? 4 : 2) + Math.floor(pages / 10) + Math.floor(prods / 200) + chosen.reduce((s, f) => s + f.wk, 0) / 2));
-    const tier = total >= 18000 || chosen.some((f) => f.id === "f-whole" || f.id === "f-sub") ? "Custom build" : store ? "Online store" : "Launch site";
+    const tier = total >= 25000 || chosen.some((f) => f.id === "f-whole" || f.id === "f-sub") ? "Custom build" : store ? "Online store" : "Launch site";
     $("total").textContent = money(total); $("tier").textContent = tier; $("weeks").textContent = weeks + " weeks";
     $("lines").innerHTML = parts.map((p) => `<div class="line"><span>${esc(p.l)}</span><div class="bar"><i style="width:${(p.v / max) * 100}%"></i></div><b>${money(p.v)}</b></div>`).join("");
     est = { tier, total, pages, prods, feats: chosen.map((f) => f.label) };
