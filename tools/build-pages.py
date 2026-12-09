@@ -107,7 +107,7 @@ SVCD = [
      "Product brands of any size that want Shopify's reliable checkout with a design of their own."),
     ("Fully custom sites", ["From $15,000", "About 3–4 weeks*"],
      "Hand-coded sites and web apps for when a template or platform can't do what you need.",
-     ["Unlimited pages and a full design system", "Any feature: bookings, portals, calculators, custom product builders", "Connections to the tools you already use", "A simple content editor for your pages, products and blog"],
+     ["Unlimited pages and a full design system", "Any feature: bookings, portals, calculators, custom product builders", "Connections to the tools you already use", "A simple content editor for your pages, products and blog", "A free order inbox: new-order emails, an order list and a Mark shipped button"],
      "Businesses with unusual features, larger catalogs or plans a platform can't support."),
     ("Industries platforms won't host", ["Quoted with a custom build"],
      "Some legal products are restricted by Shopify and similar platforms, or by their payment providers. We build on a platform that accepts your category.",
