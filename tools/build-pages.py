@@ -462,6 +462,7 @@ for fn, (label, title, body, opt) in PAGES.items():
     h = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", head, count=1, flags=re.S)
     if label:
         h = re.sub(r'(<div class="links">.*?FAQ</a></div>)', lambda m: m.group(1).replace(f'<a href="{fn}">', f'<a href="{fn}" aria-current="page">'), h, count=1, flags=re.S)
+        h = re.sub(r'(<div class="mnav".*?</div>)', lambda m: m.group(1).replace(f'<a href="{fn}">', f'<a href="{fn}" aria-current="page">'), h, count=1, flags=re.S)
     if opt.get("noindex"):
         h = h.replace("</title>", '</title>\n<meta name="robots" content="noindex">', 1)
     t = tail if fn == "build-your-own.html" else re.sub(r'<a class="mbar".*?</a>\n', "", tail, count=1, flags=re.S)

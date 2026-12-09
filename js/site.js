@@ -181,3 +181,14 @@ document.addEventListener("click", (e) => {
   const opt = [...sel.options].find((o) => o.text === a.dataset.plan);
   if (opt) sel.value = opt.value;
 });
+
+/* Phone menu: the button in the header opens and closes the link panel. */
+(() => {
+  const b = document.querySelector(".menu-b"), m = document.getElementById("mnav");
+  if (!b || !m) return;
+  const set = (open) => { b.setAttribute("aria-expanded", open); m.hidden = !open; };
+  b.addEventListener("click", () => set(m.hidden));
+  m.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !m.hidden) { set(false); b.focus(); } });
+  matchMedia("(min-width:861px)").addEventListener("change", (e) => { if (e.matches) set(false); });
+})();
