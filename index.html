@@ -195,9 +195,14 @@ nav.top .btn,.logo{white-space:nowrap}
 .plan li::before{content:"";width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%2303140b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
 .plan .btn{margin-top:auto}
 .badge{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--green);color:#0e1013;white-space:nowrap}
-.care{margin-top:20px;border:1px solid var(--line);border-radius:20px;padding:22px 28px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;background:var(--panel)}
+.cares{margin-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.care{border:1px solid var(--line);border-radius:20px;padding:22px 28px;background:var(--panel);display:flex;flex-direction:column;gap:8px}
+.care .ch{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .care h3{white-space:nowrap}
 .care .price{font-size:28px}
+.care ul{margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:15px}
+.care-note{grid-column:1/-1;font-size:14px;margin:0}
+@media(max-width:700px){.cares{grid-template-columns:1fr}.care{padding:20px}}
 @media(max-width:960px){.plans{grid-template-columns:1fr}}
 /* estimator */
 .est{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
@@ -460,10 +465,18 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
           <a class="btn" href="#quote" data-plan="Custom build">Choose Custom build</a>
         </div>
       </div>
-      <div class="care">
-        <h3>Care plan</h3>
-        <div class="price">$350<small> / month</small></div>
-        <p class="muted" style="flex:1 1 340px">Optional after launch: updates, backups, uptime monitoring and up to 3 hours of edits each month. Cancel any time.</p>
+      <div class="cares">
+        <div class="care">
+          <div class="ch"><h3>Care</h3><div class="price">$350<small> / month</small></div></div>
+          <p class="muted">For websites and online stores, after launch.</p>
+          <ul><li>Updates to your theme, apps and code</li><li>Daily backups</li><li>Uptime monitoring of your site and checkout</li><li>Up to 3 hours of edits each month</li><li>Replies within 1 business day, same day for anything stopping orders</li></ul>
+        </div>
+        <div class="care">
+          <div class="ch"><h3>Care Plus</h3><div class="price">$550<small> / month</small></div></div>
+          <p class="muted">For stores with a control center, warehouses or AI add-ons.</p>
+          <ul><li>Everything in Care</li><li>Monitoring of fulfilment, label printing and AI add-ons</li><li>Up to 6 hours of edits each month</li><li>Same-day replies on business days</li></ul>
+        </div>
+        <p class="care-note muted">Optional, cancel any time. Unused hours don't roll over. Extra work is $100 an hour. Hosting, apps and AI usage are billed to your own accounts.</p>
       </div>
     </div>
   </section>
@@ -508,7 +521,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
             <tr><td>Speed</td><td class="us">Only the code your site needs</td><td>Often slowed by unused features</td><td>Varies, and hard to fix</td></tr>
             <tr><td>Your time</td><td class="us">A few hours of approvals</td><td>Days of setup and tweaking</td><td>Weeks of evenings</td></tr>
             <tr><td>Ownership</td><td class="us">Every account in your name</td><td>Yours, within license limits</td><td>Tied to the platform</td></tr>
-            <tr><td>Support</td><td class="us">30 days included, care plan after</td><td>Theme author's forum</td><td>Help articles</td></tr>
+            <tr><td>Support</td><td class="us">30 days included, Care or Care Plus after</td><td>Theme author's forum</td><td>Help articles</td></tr>
           </tbody>
         </table>
       </div>
