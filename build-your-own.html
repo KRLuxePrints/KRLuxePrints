@@ -620,6 +620,18 @@ nav.top .wrap{max-width:1340px;padding:0 clamp(16px,3.5vw,48px)}
 /* ===== one background for all homepage bands ===== */
 main>section.band.mist{background:var(--bg)}
 main>section.band+section.band.mist{border-top:1px solid var(--line)}
+/* ===== industries and timelines pages ===== */
+.dcard .more{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--green);text-decoration:none;margin-top:4px}
+.dcard .more svg{width:16px;height:16px}
+.dcard .more:hover{text-decoration:underline}
+.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.chips li{border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:15px;background:var(--mist)}
+.dgrid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:980px){.dgrid-3{grid-template-columns:1fr}}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.steps li{display:flex;flex-direction:column;gap:2px;padding-left:16px;border-left:2px solid color-mix(in srgb,var(--green) 55%,transparent);color:var(--muted);font-size:15px}
+.steps b{color:var(--ink);font-size:14px}
+.dcard .steps li::before{content:none;display:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -632,14 +644,14 @@ main>section.band+section.band.mist{border-top:1px solid var(--line)}
 <nav class="top" aria-label="Main">
   <div class="wrap">
     <a class="logo" href="index.html"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand">Your Studio</span></a>
-    <div class="links"><div class="dd"><a href="work.html">Work &amp; services<svg class="car" aria-hidden="true" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="dd-m"><a href="work.html">Previous builds</a><a href="services.html">Services</a><a href="custom-shopify-themes.html">Shopify themes</a><a href="services.html#industries">Industries we serve</a></div></div><div class="dd"><a href="pricing.html">Pricing &amp; process<svg class="car" aria-hidden="true" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="dd-m"><a href="pricing.html">Packages</a><a href="build-your-own.html" aria-current="page">Build your own</a><a href="process.html">Process</a><a href="process.html#timelines">Timelines</a></div></div><a href="faq.html">FAQ</a></div>
+    <div class="links"><div class="dd"><a href="work.html">Work &amp; services<svg class="car" aria-hidden="true" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="dd-m"><a href="work.html">Previous builds</a><a href="services.html">Services</a><a href="custom-shopify-themes.html">Shopify themes</a><a href="industries.html">Industries we serve</a></div></div><div class="dd"><a href="pricing.html">Pricing &amp; process<svg class="car" aria-hidden="true" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="dd-m"><a href="pricing.html">Packages</a><a href="build-your-own.html" aria-current="page">Build your own</a><a href="process.html">Process</a><a href="timelines.html">Timelines</a></div></div><a href="faq.html">FAQ</a></div>
     <a class="btn acct" href="dashboard.html" aria-label="Client account sign in"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="acct-t">Account</span></a>
     <button class="menu-b" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="m1" d="M4 7h16"/><path class="m2" d="M4 12h16"/><path class="m3" d="M4 17h16"/></svg></button>
     <a class="btn go" href="#quote" aria-label="Schedule appointment"><span>Schedule<span class="wide"> appointment</span></span></a>
   </div>
   <div class="mnav" id="mnav" hidden>
-    <p>Work &amp; services</p><a href="work.html">Previous builds</a><a href="services.html">Services</a><a href="custom-shopify-themes.html">Shopify themes</a><a href="services.html#industries">Industries we serve</a>
-    <p>Pricing &amp; process</p><a href="pricing.html">Packages</a><a href="build-your-own.html" aria-current="page">Build your own</a><a href="process.html">Process</a><a href="process.html#timelines">Timelines</a>
+    <p>Work &amp; services</p><a href="work.html">Previous builds</a><a href="services.html">Services</a><a href="custom-shopify-themes.html">Shopify themes</a><a href="industries.html">Industries we serve</a>
+    <p>Pricing &amp; process</p><a href="pricing.html">Packages</a><a href="build-your-own.html" aria-current="page">Build your own</a><a href="process.html">Process</a><a href="timelines.html">Timelines</a>
     <p>Help</p><a href="faq.html">FAQ</a><a href="dashboard.html">Client account</a>
   </div>
 </nav>

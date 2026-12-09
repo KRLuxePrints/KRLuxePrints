@@ -133,6 +133,14 @@ LEVELS = '''      <div class="levels">
       </div>
       <p class="callout"><b>Good to know:</b> Shopify controls its checkout. We brand it with your logo, colours and fonts and set up payments, shipping and taxes, but deeper checkout changes need a Shopify Plus plan. If your products aren't allowed on Shopify at all, we build a custom site instead.</p>'''
 
+IND_BAND = band("industries", "Built for your industry", "Pick yours for what we build, what usually goes wrong elsewhere, and how we handle it.",
+           '''      <div class="ind-links">
+        <a href="custom-shopify-themes.html"><b>Custom Shopify themes</b><span>For brands that don't like any stock theme.</span></a>
+        <a href="restricted-products.html"><b>Restricted products</b><span>Legal products the big platforms won't host.</span></a>
+        <a href="health-wellness-brands.html"><b>Health and wellness</b><span>Supplements, skincare and wellness brands.</span></a>
+        <a href="wholesale-b2b.html"><b>Wholesale and B2B</b><span>Sell to shops and distributors from one store.</span></a>
+      </div>''', mist=True)
+
 services = (
     phero("Services", "Everything your business needs online, built properly",
           "Start with one piece or have us set up the whole business: the site, the store, a control center to run it and the images to sell it. Every build is designed for your brand and handed over working.",
@@ -143,13 +151,6 @@ services = (
     + band("shopify-themes", "Don't like any of the Shopify templates?",
            "You don't have to settle for a stock theme. Here's how far we can take a Shopify store, from a restyle to a completely custom front end, and what each option means for cost and flexibility.",
            LEVELS)
-    + band("industries", "Built for your industry", "A closer look at the stores we build most often.",
-           '''      <div class="ind-links">
-        <a href="custom-shopify-themes.html"><b>Custom Shopify themes</b><span>For brands that don't like any stock theme.</span></a>
-        <a href="restricted-products.html"><b>Restricted products</b><span>Legal products the big platforms won't host.</span></a>
-        <a href="health-wellness-brands.html"><b>Health and wellness</b><span>Supplements, skincare and wellness brands.</span></a>
-        <a href="wholesale-b2b.html"><b>Wholesale and B2B</b><span>Sell to shops and distributors from one store.</span></a>
-      </div>''', mist=True)
     + section("included", mist=False)
     + section("compare", mist=True)
     + cta_band("Not sure which you need?", "Tell us what you sell and how you work. We'll recommend the right setup at your discovery appointment and explain why.", mist=True)
@@ -236,14 +237,7 @@ stages = "\n".join(
     f'''        <div class="stage"><div><span class="when">{w}</span><h3>{t}</h3></div><div><h4>What we do</h4><ul>{"".join(f"<li>{x}</li>" for x in a)}</ul></div><div><h4>What we need from you</h4><ul>{"".join(f"<li>{x}</li>" for x in b)}</ul></div><div><h4>What you get</h4><ul>{"".join(f"<li>{x}</li>" for x in c)}</ul></div></div>'''
     for w, t, a, b, c in STAGES)
 tl_rows = [("Shopify store", "About 2 weeks"), ("Shopify store with a control center", "About 4–5 weeks"), ("Custom-built site", "About 3–4 weeks"), ("Custom-built site with a control center", "Up to about 6 weeks")]
-process = (
-    phero("Process", "From first appointment to launch, step by step",
-          "The same four stages on every project, each with a date, and every step tracked on your own client dashboard so you always know what's happening and what we need from you.",
-          ("Fixed quote within 48 hours", "Two rounds of design changes", "30 days of fixes after launch"))
-    + section("process", mist=False)
-    + band("stages", "What happens at each stage", "What we do, what we need from you, and what you get at the end of each stage.",
-           f'      <div>\n{stages}\n      </div>', mist=True)
-    + band("timelines", "How long will it take?", "Most builds finish within 5–6 weeks. As a guide:",
+TL_BAND = band("timelines", "How long will it take?", "Most builds finish within 5–6 weeks. As a guide:",
            '''      <div class="scroll" style="background:var(--bg);max-width:760px">
         <table class="stack">
           <thead><tr><th>Build</th><th>Estimated timeline</th></tr></thead>
@@ -253,6 +247,14 @@ process = (
         </table>
       </div>
       <p class="tl-note muted">{TL_NOTE} Timing also depends on how quickly we receive your content and approvals.</p>''')
+
+process = (
+    phero("Process", "From first appointment to launch, step by step",
+          "The same four stages on every project, each with a date, and every step tracked on your own client dashboard so you always know what's happening and what we need from you.",
+          ("Fixed quote within 48 hours", "Two rounds of design changes", "30 days of fixes after launch"))
+    + section("process", mist=False)
+    + band("stages", "What happens at each stage", "What we do, what we need from you, and what you get at the end of each stage.",
+           f'      <div>\n{stages}\n      </div>', mist=True)
     + band("after-launch", "After launch", "Your site is handed over working, and you're never left on your own.",
            '''      <div class="cols3">
         <div><h3>30 days of fixes</h3><p>Anything in the work we built that isn't working as agreed is fixed free for 30 days after launch.</p></div>
@@ -437,6 +439,102 @@ privacy = (
 
 # ---------------------------------------------------------------- app pages (quote, onboarding, review)
 PARTS = ROOT / "tools" / "parts"
+IND_CARDS = [
+    ("Restricted products", "restricted-products.html", ["Platforms that accept you", "Payments that stay on"],
+     "Shopify and many payment providers refuse some legal products, and a store on the wrong setup can be shut down overnight. We build yours on a platform and payment setup that accept your category from day one.",
+     ["WooCommerce or a fully custom store on hosting that permits your products", "A payment provider that supports your category, with backups where possible", "Age checks, disclaimers and shipping limits where your category needs them"],
+     "Legal products the big platforms won't host or that card processors flag."),
+    ("Health and wellness", "health-wellness-brands.html", ["Subscriptions", "Trust-building pages"],
+     "Wellness shoppers read everything before they buy, and the best customers buy again every month. We build stores that answer their questions up front and make the second order automatic.",
+     ["Product pages with ingredients, usage, FAQs and space for lab results", "Subscribe-and-save, bundles and routines for repeat orders", "Product-finder quizzes and education pages to guide new customers"],
+     "Supplements, skincare, wellness products and accessories."),
+    ("Wholesale and B2B", "wholesale-b2b.html", ["Wholesale portal", "One stock count"],
+     "Wholesale orders by email and spreadsheet get missed, mispriced and slow to ship. We put your trade customers on the same store as retail, with their own prices, minimums and invoices.",
+     ["An application form, with approved buyers logging in to see their prices", "Price lists per account, minimum orders and payment on invoice", "Retail and wholesale drawing from the same stock numbers"],
+     "Brands selling to shops, clinics, gyms and distributors."),
+    ("Custom Shopify themes", "custom-shopify-themes.html", ["Designed from scratch", "Editable in Shopify"],
+     "Thousands of stores share the same stock themes. We design your store around your brand and code it as your own Shopify theme, so it looks like no one else's and stays easy to edit.",
+     ["Homepage, collection and product pages designed for your products", "Custom sections you can add, move and edit in the Shopify editor", "Only the code your store needs, so pages stay fast"],
+     "Brands on Shopify who don't like any of the templates."),
+]
+ARROW = '<svg aria-hidden="true"><use href="#arrow"/></svg>'
+
+
+def _card(t, meta, d, inner):
+    tags = "".join(f"<span>{m}</span>" for m in meta)
+    return f'        <article class="dcard"><h3>{t}</h3><div class="meta">{tags}</div><p>{d}</p>{inner}</article>'
+
+
+ind_cards = "\n".join(
+    _card(t, meta, d,
+          "<ul>" + "".join(f"<li>{x}</li>" for x in pts) + "</ul>"
+          + f'<p class="for"><b>Best for:</b> {fit}</p><a class="more" href="{href}">See how we build it {ARROW}</a>')
+    for t, href, meta, d, pts, fit in IND_CARDS)
+ALSO = ["Apparel and accessories", "Beauty and cosmetics", "Food and drink", "Home and lifestyle", "Fitness and sports", "Pet products", "Jewelry", "Art and prints", "Professional services", "Local businesses"]
+
+
+def cols3(items):
+    return '      <div class="cols3">\n' + "\n".join(f"        <div><h3>{t}</h3><p>{d}</p></div>" for t, d in items) + "\n      </div>"
+
+
+industries = (
+    phero("Industries we serve", "Stores built for how your industry sells",
+          "A store that sells supplements, a store that sells to distributors and a store for products the big platforms won't host all need different things. We build around the rules, customers and buying habits of your industry, so your store works from the first order.",
+          ("Restricted products", "Health and wellness", "Wholesale and B2B", "Custom Shopify themes"))
+    + band("industries", "The stores we build most often", "Each one has its own page with exactly what we build and why. Here's the short version.",
+           f'      <div class="dgrid">\n{ind_cards}\n      </div>')
+    + band("approach", "Why an industry-aware build sells more", "A generic template treats every store the same. Your customers don't buy the same way, so your store shouldn't either.",
+           cols3([("Built around how your customers buy", "Repeat buyers need subscriptions. Trade buyers need price lists and invoices. Careful buyers need detail and proof. We design each page around the decision your customer is making."),
+                  ("Set up for your category from day one", "The right platform, payment provider and policy pages chosen before we build, so you aren't rebuilding later because a platform or processor said no."),
+                  ("Room to grow without starting over", "Add wholesale, subscriptions, more products or an all-in-one control center as you scale. Your store is built to take them, not replaced to fit them.")]), mist=True)
+    + band("also", "We also build for", "Any legal business that sells online or needs a professional site. If your industry isn't listed, tell us about it at your appointment.",
+           '      <ul class="chips">' + "".join(f"<li>{x}</li>" for x in ALSO) + "</ul>")
+    + band("every-build", "Included in every industry build", "Whatever you sell, you get the same professional standard.",
+           cols3([("A custom design", "Designed for your brand on desktop and phone, with two rounds of changes before anything is built."),
+                  ("Your own client dashboard", "Follow every stage, review designs, see progress on each page and message us in one place."),
+                  ("Handed over working", "Every account in your name, a recorded walkthrough of editing your site, and 30 days of fixes after launch.")]), mist=True)
+    + cta_band("Don't see your industry?", "We build for any legal business. Tell us what you sell at a free 30-minute appointment and we'll tell you honestly what we'd build and what it would cost.", mist=True)
+)
+
+TL_PLANS = [
+    ("Shopify store", ["About 2 weeks*"],
+     "The fastest way to a professional, custom-designed store.",
+     [("Days 1–3", "Discovery appointment, fixed quote and your dashboard set up"), ("Week 1", "Homepage and key pages designed for desktop and phone, with two rounds of changes"), ("Week 2", "Your theme coded, products loaded, checkout, shipping and taxes set up, tested and launched")]),
+    ("Custom-built site", ["About 3–4 weeks*"],
+     "Any feature, any industry, on a site built only for you.",
+     [("Week 1", "Discovery, quote, and your pages and features designed"), ("Weeks 2–3", "Site coded with your custom features and content editor, products and content loaded"), ("Week 4", "Payments, email and analytics connected, every page tested, launched and handed over")]),
+    ("Adding a control center", ["Adds about 2–3 weeks*"],
+     "Your all-in-one back office for orders, payments, financials and stock.",
+     [("Week 1", "We map how your team handles orders, payments, shipping and stock"), ("Week 2", "Orders, cancellations, payments, financials and stock screens built"), ("Week 3", "Tested with real orders, staff logins set up and your team walked through it")]),
+]
+tl_cards = "\n".join(
+    _card(t, meta, d, '<ol class="steps">' + "".join(f"<li><b>{w}</b>{x}</li>" for w, x in st) + "</ol>")
+    for t, meta, d, st in TL_PLANS)
+
+timelines = (
+    phero("Timelines", "Launch in weeks, not months",
+          "Most builds finish within 5–6 weeks, with every stage dated in writing before you pay anything. Here's how long each type of build takes, what happens each week, and what can move your dates.",
+          ("Shopify store: about 2 weeks", "Custom build: 3–4 weeks", "Control center: adds 2–3 weeks"))
+    + TL_BAND
+    + band("week-by-week", "What happens each week", "A typical schedule for each type of build. Your own dates are set in your written quote.",
+           f'      <div class="dgrid dgrid-3">\n{tl_cards}\n      </div>\n      <p class="tl-note muted">*{TL_NOTE}</p>', mist=True)
+    + band("on-schedule", "You always know where things stand", "No chasing for updates. Everything about your timeline lives in one place.",
+           cols3([("Dates in writing", "Your quote lists the date for each stage, from design to launch. If anything changes, we tell you first and explain why."),
+                  ("Live progress on your dashboard", "See every page and feature move from planned to built to tested, review designs and open your private preview link."),
+                  ("One place for messages", "Questions, approvals and files stay on your dashboard, so nothing gets lost in email and decisions don't hold up the build.")]))
+    + band("timing", "What can move your dates", "Three things decide how quickly your build goes live.",
+           cols3([("Our project queue", "How many projects we have in progress when you start. We tell you your start date before you pay anything."),
+                  ("How complex your build is", "Custom features, a control center, wholesale tiers or a large catalog add time. Your quote lists what's included."),
+                  ("Your content and approvals", "We need your products, images, text and sign-offs at each stage. Quick replies keep your build on schedule.")]), mist=True)
+    + band("sooner", "How to launch sooner", "The fastest builds have one thing in common: nothing waits on a decision.",
+           cols3([("Have your products ready", "A product list with prices, descriptions and images saves days. No images yet? We can make them for you as part of your build."),
+                  ("Pick one decision-maker", "One person who signs off designs and answers questions keeps every stage moving."),
+                  ("Reply within a day", "Most delays come from waiting on feedback. Quick answers on your dashboard keep your launch date where it is.")])
+           + '\n      <p class="callout"><b>Have a deadline?</b> A product launch, a trade show or a season? Tell us at your appointment. We\'ll tell you honestly whether it\'s realistic before you commit, and plan your build around it.</p>', mist=True)
+    + cta_band("Ready to get your dates?", "Schedule your discovery appointment and get a fixed quote and timeline in writing within 48 hours.", second=("See our process", "process.html"))
+)
+
+
 def part(name):
     return (PARTS / name).read_text()
 
@@ -447,6 +545,8 @@ PAGES = {
     "build-your-own.html": ("Build your own", "Build your own package: estimate your price and timeline", byo),
     "process.html": ("Process", "Our process: from first appointment to launch", process),
     "faq.html": ("FAQ", "Frequently asked questions", faq),
+    "industries.html": ("Industries we serve", "Industries we serve: stores built for your industry", industries),
+    "timelines.html": ("Timelines", "Timelines: how long your build will take", timelines),
 }
 for fn, (label, title, body) in PAGES.items():
     PAGES[fn] = (label, title, body, {})
