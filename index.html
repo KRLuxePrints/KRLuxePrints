@@ -520,7 +520,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
         <details><summary>Can you redesign my existing site?</summary><p>Yes. We move your products, pages and customer data across, set up redirects so you keep your search rankings, and switch over with no downtime.</p></details>
         <details><summary>Do you offer marketing after launch?</summary><p>Yes. Email, SMS and paid ads are available as separate monthly services, so the team that built your store can help it sell.</p></details>
         <details><summary>Shopify won't allow my products. Can you still build my store?</summary><p>Often, yes. Some legal products are restricted by Shopify and similar platforms or by their payment providers. We build on a platform that accepts your category, connect a payment provider that supports it, and set the site up to meet their rules from day one.</p></details>
-        <details><summary>What is a control center?</summary><p>A private dashboard on your own site where you run the business day to day: an orders dashboard, customers, stock levels and a sales overview, plus live shipping rates, one-click shipping labels including international orders, label and packing-slip printing, and 2 logins (1 admin, 1 staff). You can add more staff logins or unlimited logins, and add-ons such as inventory tracking, inbound shipments, warehouses and 3PLs, delayed-order alerts, AI problem-order review, AI customer service and fraud screening. Need something else? We design and quote custom features too.</p></details>
+        <details><summary>What is a control center?</summary><p>A private dashboard on your own site where you run the business day to day: an orders dashboard, customers, stock levels and a sales overview, plus live shipping rates, one-click shipping labels including international orders, label and packing-slip printing, and 2 logins (1 admin, 1 staff). You can add more staff logins or unlimited logins, and add-ons such as inventory tracking, inbound shipments, warehouses and 3PLs, delayed-order alerts, AI order checks for shipping problems and fraud, and AI customer service. Need something else? We design and quote custom features too.</p></details>
         <details><summary>Can you make my product images?</summary><p>Yes. We prepare clean, consistent product images for your store: white-background shots, edited and resized for every page, plus lifestyle and mockup images for banners and ads.</p></details>
         <details><summary>Are there products you won't build for?</summary><p>We build for legal businesses only, and we don't help hide products from a platform's or payment provider's rules. That protects your accounts and keeps your store online.</p></details>
       </div>
@@ -719,8 +719,9 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     "Holiday list with a reminder 30 days ahead"
     ],
     "f-flag": [
-    "AI checks every order and catches problems automatically",
-    "Catches things like bad addresses, missing phone numbers, not enough stock or carrier issues",
+    "AI checks every order before it ships",
+    "Shipping problems: bad addresses, missing phone numbers, not enough stock or carrier issues",
+    "Fraud risks: mismatched billing and shipping addresses, risky emails and past chargebacks",
     "Flagged orders are held and sent to your staff with the reason",
     "Staff confirm the order is fine or fix the issue, then it goes back in the queue"
     ],
@@ -747,12 +748,6 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     "Email alert when stock falls below it",
     "Everything running low listed in one place",
     "Per location if you have several warehouses"
-    ],
-    "f-fraud": [
-    "Checks every order before it ships",
-    "Flags mismatched addresses, risky emails and past chargebacks",
-    "Risky orders held until you approve them",
-    "Fewer chargebacks and lost products"
     ],
     "f-custom": [
     "Anything not on this list, built around how your business works",
@@ -782,11 +777,10 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     { g: "Operations", id: "f-late", d: "Late orders highlighted by how overdue they are, with a ship-by cutoff and carrier holidays.", label: "Delayed orders and holidays", cost: 600, wk: 0 },
     { g: "Operations", id: "f-carrier", d: "Your shipping rules applied on every label automatically, so staff never have to remember them.", label: "Carrier and signature rules", cost: 500, wk: 0 },
     { g: "Operations", id: "f-pick", d: "One sheet with every product to pull for a batch of orders, so packing goes faster.", label: "Pick lists", cost: 300, wk: 0 },
-    { g: "Operations", id: "f-flag", d: "AI catches orders that can't ship as ordered and sends them to your staff to confirm or fix.", label: "Problem-order review", cost: 700, wk: 0 },
+    { g: "Operations", id: "f-flag", d: "AI checks every order for shipping problems and fraud, and sends anything flagged to your staff to confirm or fix.", label: "AI order checks", cost: 1200, wk: 0 },
     { g: "Operations", id: "f-repl", d: "Lost, damaged or wrong orders fixed from the control center, with refunds kept to the right people.", label: "Replacements and refunds", cost: 600, wk: 0 },
     { g: "Operations", id: "f-ai", d: "AI answers customer emails with their order details, ready for you to send.", label: "AI customer service", cost: 2000, wk: 1 },
     { g: "Operations", id: "f-low", d: "An alert when a product drops below its reorder point, so you never run out.", label: "Low-stock reorder alerts", cost: 600, wk: 0 },
-    { g: "Operations", id: "f-fraud", d: "Flags risky orders, like mismatched addresses or past chargebacks, before they ship.", label: "Fraud screening", cost: 700, wk: 0 },
     { g: "Something else", id: "f-custom", d: "Need something not listed? Describe it in your request and we'll design and quote it for you.", label: "A custom feature built for your business", cost: 0, wk: 2, full: true, quote: true }
   ];
   const PROD_STOPS = [0, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 151];
