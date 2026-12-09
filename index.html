@@ -70,6 +70,25 @@ nav.top .btn,.logo{white-space:nowrap}
 .tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #33383f;background:transparent;color:var(--on-deep-2);font:600 15px Inter,sans-serif;cursor:pointer;display:flex;align-items:center;gap:10px}
 .tabs button i{width:10px;height:10px;border-radius:50%}
 .tabs button[aria-pressed=true]{background:#fff;color:#0e1013;border-color:#fff}
+.hpages{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;font-size:14px;color:var(--on-deep-2)}
+.hpages span{margin-right:4px}
+.hpages button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #33383f;background:transparent;color:var(--on-deep-2);font:500 14px Inter,sans-serif;cursor:pointer}
+.hpages button[aria-pressed=true]{border-color:var(--green);color:#fff;background:color-mix(in srgb,var(--green) 22%,transparent)}
+@media(max-width:600px){.hpages{flex-wrap:nowrap;overflow-x:auto}.hpages button,.hpages span{flex:none}}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.thumbs button{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);cursor:pointer;text-align:left;font:500 12px Inter,sans-serif;color:var(--muted)}
+.thumbs button:hover{border-color:var(--green)}
+.thumbs img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.thumbs span{display:block;padding:6px 8px}
+.thumbs-soon{font-size:13px;color:var(--muted);margin:4px 0 0}
+.lb{border:0;border-radius:18px;padding:0;width:min(1180px,94vw);max-height:92vh;background:var(--bg);color:var(--ink)}
+.lb::backdrop{background:rgba(14,16,19,.72)}
+.lb-top{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.lb-top b{font:600 18px "Space Grotesk",sans-serif;margin-right:auto}
+.lb-top button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:18px;cursor:pointer;color:var(--ink)}
+.lb-body{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px;padding:18px;overflow:auto;max-height:calc(92vh - 70px);background:var(--mist)}
+.lb-body img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+@media(max-width:700px){.lb-body{grid-template-columns:1fr}.lb-body #lb-m{max-width:260px;margin:0 auto}.lb-top #lb-n{display:none}}
 .tabs .note{margin-left:auto;align-self:center;font-size:14px;color:var(--on-deep-2)}
 @media(max-width:600px){.tabs{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:36px}.tabs button{flex:none;scroll-snap-align:start}.tabs .note{display:none}}
 .devices{position:relative;padding-right:clamp(0px,9vw,130px)}
@@ -352,6 +371,54 @@ footer a{text-decoration:none}
 footer a:hover{color:var(--on-deep)}
 footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;font-size:13px}
 @media(max-width:700px){footer .cols{grid-template-columns:1fr 1fr}footer .cols>div:first-child{grid-column:1/-1}}
+.links a[aria-current=page]{color:#fff;box-shadow:inset 0 -2px 0 var(--green)}
+/* inner pages */
+.phero{background:var(--deep);color:var(--on-deep);padding:clamp(56px,8vw,96px) max(5vw,16px) clamp(48px,6vw,72px)}
+.phero .crumb{font-size:14px;color:var(--on-deep-2);margin:0 0 18px}
+.phero .crumb a{color:var(--on-deep-2)}
+.phero h1{font-size:clamp(38px,5.4vw,64px);max-width:18ch}
+.phero .lede{color:var(--on-deep-2);max-width:62ch;margin-top:20px}
+.phero .cta{margin-top:28px}
+.phero .facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;padding:0;list-style:none}
+.phero .facts li{border:1px solid #33383f;border-radius:999px;padding:8px 14px;font-size:14px;color:var(--on-deep)}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.dcard{border:1px solid var(--line);border-radius:18px;padding:28px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+.dcard .meta{display:flex;flex-wrap:wrap;gap:8px}
+.dcard .meta span{font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--mist);color:var(--ink)}
+.dcard .meta span:first-child{background:color-mix(in srgb,var(--green) 14%,var(--bg));color:var(--green-ink)}
+.dcard p{color:var(--muted);font-size:15px;margin:0}
+.dcard ul{margin:0;padding-left:18px;color:var(--ink);font-size:15px;display:flex;flex-direction:column;gap:6px}
+.dcard .for{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px;margin-top:auto}
+.dcard .for b{color:var(--ink)}
+.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:lv}
+.levels>div{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.levels>div::before{counter-increment:lv;content:"Option " counter(lv);font-size:13px;font-weight:600;color:var(--green-ink)}
+.levels>div.rec{border:2px solid var(--green);box-shadow:0 10px 30px -18px var(--green)}
+.levels p{color:var(--muted);font-size:14.5px;margin:0}
+.levels .lv-f{font-size:13.5px;color:var(--ink);border-top:1px dashed var(--line);padding-top:10px;margin-top:auto}
+.callout{margin-top:22px;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:12px;padding:16px 20px;background:var(--bg);color:var(--muted);font-size:15px}
+.callout b{color:var(--ink)}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.cols3>div{border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.cols3 p,.cols3 li{color:var(--muted);font-size:15px}
+.cols3 ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.stage{display:grid;grid-template-columns:200px repeat(3,minmax(0,1fr));gap:20px;padding:28px 0;border-top:1px solid var(--line)}
+.stage:last-child{border-bottom:1px solid var(--line)}
+.stage h3{font-size:24px}
+.stage .when{font-size:14px;font-weight:600;color:var(--green-ink);display:block;margin-bottom:6px}
+.stage h4{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+.stage ul{margin:0;padding-left:18px;font-size:15px;display:flex;flex-direction:column;gap:5px}
+.ctable td:not(:first-child),.ctable th:not(:first-child){text-align:center}
+.ctable .y{color:var(--green-ink);font-weight:700}
+.ctable .n{color:var(--muted)}
+.fgroups{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:20px 48px}
+.fgroups h3{font-size:22px;position:sticky;top:96px;padding-top:18px}
+.cta-band{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;border:1px solid var(--line);border-radius:20px;padding:28px 32px;background:linear-gradient(120deg,color-mix(in srgb,var(--green) 10%,var(--bg)),var(--bg))}
+.cta-band h3{font-size:26px}
+.cta-band p{color:var(--muted);margin:6px 0 0}
+.cta-band .cta{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:1000px){.levels{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{grid-template-columns:1fr 1fr}.stage>div:first-child{grid-column:1/-1}}
+@media(max-width:760px){.dgrid,.cols3,.levels,.fgroups{grid-template-columns:1fr}.stage{grid-template-columns:1fr}.fgroups h3{position:static}.cta-band{padding:22px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -363,8 +430,8 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
 
 <nav class="top" aria-label="Main">
   <div class="wrap">
-    <a class="logo" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand">Your Studio</span></a>
-    <div class="links"><a href="#work">Work</a><a href="#services">Services</a><a href="#pricing">Pricing</a><a href="#estimate">Build your own</a><a href="#process">Process</a><a href="#faq">FAQ</a></div>
+    <a class="logo" href="index.html"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand">Your Studio</span></a>
+    <div class="links"><a href="work.html">Work</a><a href="services.html">Services</a><a href="pricing.html">Pricing</a><a href="build-your-own.html">Build your own</a><a href="process.html">Process</a><a href="faq.html">FAQ</a></div>
     <a class="btn go" href="#quote" aria-label="Schedule appointment"><span>Schedule<span class="wide"> appointment</span></span></a>
   </div>
 </nav>
@@ -397,6 +464,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
         </div>
         <div class="phone" aria-hidden="true"><div class="screen" id="mob"></div></div>
       </div>
+      <div class="hpages" id="hpages" role="group" aria-label="Choose a page to preview"></div>
     </div>
   </section>
 
@@ -430,6 +498,10 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
       <div class="work" id="work-grid"></div>
     </div>
   </section>
+  <dialog class="lb" id="lb" aria-labelledby="lb-t">
+    <div class="lb-top"><b id="lb-t"></b><span id="lb-n" class="muted"></span><button type="button" id="lb-p" aria-label="Previous page">&larr;</button><button type="button" id="lb-nx" aria-label="Next page">&rarr;</button><button type="button" id="lb-x" aria-label="Close">&times;</button></div>
+    <div class="lb-body"><img id="lb-d" alt=""><img id="lb-m" alt=""></div>
+  </dialog>
 
   <section class="band" id="pricing">
     <div class="wrap">
@@ -623,11 +695,11 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   <div class="wrap">
     <div class="cols">
       <div>
-        <a class="logo" href="#top" style="color:var(--on-deep)"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand">Your Studio</span></a>
+        <a class="logo" href="index.html" style="color:var(--on-deep)"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand">Your Studio</span></a>
         <p style="margin-top:14px;max-width:38ch;font-size:15px">Websites, online stores and complete business setups for any industry, from Shopify to fully custom.</p>
       </div>
-      <div><h4>Studio</h4><ul><li><a href="#work">Work</a></li><li><a href="#services">Services</a></li><li><a href="#process">Process</a></li><li><a href="#pricing">Pricing</a></li></ul></div>
-      <div><h4>Contact</h4><ul><li><a href="#quote">Start a project</a></li><li><a href="#faq">FAQ</a></li><li id="foot-mail"></li></ul></div>
+      <div><h4>Studio</h4><ul><li><a href="work.html">Work</a></li><li><a href="services.html">Services</a></li><li><a href="process.html">Process</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="build-your-own.html">Build your own</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li><a href="#quote">Start a project</a></li><li><a href="faq.html">FAQ</a></li><li id="foot-mail"></li></ul></div>
     </div>
     <div class="legal"><span>© <span id="yr"></span> <span class="brand">Your Studio</span>. All rights reserved. · <a href="https://claude.ai/artifact/MBj3ZtZirV5qPVAcCxwDmQ" target="_blank" rel="noopener">Terms of Service</a></span><span>Previews of AFA, StatPeptides and Vitalixa are illustrations; Vyal is a screenshot of the live site.</span></div>
   </div>
@@ -639,7 +711,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   const CONFIG = { brand: "Your Studio", email: "" };
   /* Past builds. Replace the text, colours and links with the real details; leave link empty to hide "Visit site". */
   const WORK = [
-    { name: "Vyal", domain: "vyalcases.com", link: "https://vyalcases.com/", type: "Online store", shotD: "img/vyal-d.jpg", shotM: "img/vyal-m.jpg", shotAlt: "Vyal homepage: a black travel case with a built-in temperature display, under the line Carry with confidence", shape: "bottle", head: "Carry with confidence.", sub: "A premium black-and-white store for a slim travel case for vials and daily medication, with an ice pack and a built-in temperature display.", cta: "Shop Vyal Compact", a: "#000000", b: "#f0efeb", c: "#9a9a9a", k: "#d8d6cf", items: ["Compact", "Ice pack", "Strap", "Bundle"], tags: ["Shopify store", "Product launch", "Wholesale page"] },
+    { name: "Vyal", domain: "vyalcases.com", link: "https://vyalcases.com/", type: "Online store", img: "vyal", pages: [["home", "Home"], ["shop", "Shop"], ["product", "Product page"], ["story", "Our story"], ["wholesale", "Wholesale"], ["faq", "FAQ"]], shape: "bottle", head: "Carry with confidence.", sub: "A premium black-and-white store for a slim travel case for vials and daily medication, with an ice pack and a built-in temperature display.", cta: "Shop Vyal Compact", a: "#000000", b: "#f0efeb", c: "#9a9a9a", k: "#d8d6cf", items: ["Compact", "Ice pack", "Strap", "Bundle"], tags: ["Shopify store", "Product launch", "Wholesale page"] },
     { name: "AFA", domain: "afabiosciences.com", link: "https://afabiosciences.com/", type: "Online store", shape: "vial", head: "Science you can trust, shipped fast", sub: "Product catalog, clear documentation pages and a checkout built for repeat orders.", cta: "Shop the catalog", a: "#0f2a4a", b: "#f4f7fb", c: "#1f7ae0", k: "#dde8f6", items: ["Starter kit", "Core series", "Lab pack", "Bundle"], tags: ["Custom storefront", "Product catalog", "Checkout"] },
     { name: "StatPeptides", domain: "stat-peptides.com", link: "https://stat-peptides.com/", type: "Online store", shape: "vial", head: "Research-grade, ready when you are", sub: "A clinical, fast catalog with product data up front and fulfilment built in.", cta: "Browse products", a: "#111418", b: "#f5f7f6", c: "#00a862", k: "#dcefe5", items: ["5 mg", "10 mg", "Twin pack", "Sampler"], tags: ["Online store", "Fulfilment setup", "Mobile-first"] },
     { name: "Vitalixa", domain: "vitalixa.ma", link: "https://vitalixa.ma/", type: "Brand site and store", shape: "jar", head: "Daily wellness, made simple", sub: "A warm brand story leading into a focused product range and subscribe-and-save.", cta: "Find your routine", a: "#3b2a1e", b: "#fcf7f1", c: "#e2763a", k: "#f6e3d3", items: ["Morning", "Focus", "Calm", "Daily set"], tags: ["Brand design", "Online store", "Subscriptions"] }
@@ -890,24 +962,38 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     </div>`;
   }
 
-  const view = (w, m) => (m ? w.shotM : w.shotD) ? `<img class="real" src="${m ? w.shotM : w.shotD}" alt="${esc(w.shotAlt)}">` : mini(w, m);
+  /* Real screenshots live in img/<img>-<page>-<d|m|t>.jpg: d desktop, m phone, t thumbnail. */
+  const shot = (w, pg, v) => `img/${w.img}-${pg}-${v}.jpg`;
+  const view = (w, m, pg) => w.pages ? `<img class="real" src="${shot(w, pg || w.pages[0][0], m ? "m" : "d")}" alt="${esc(w.name)} ${esc((w.pages.find((x) => x[0] === (pg || w.pages[0][0])) || w.pages[0])[1])} page on ${m ? "a phone" : "desktop"}">` : mini(w, m);
 
   /* hero devices */
+  if ($("tabs")) {
   let cur = 0, timer = null;
   $("tabs").insertAdjacentHTML("afterbegin", WORK.map((w, i) => `<button type="button" data-i="${i}" aria-pressed="false"><i style="background:${w.c}"></i>${esc(w.name)}</button>`).join(""));
   const btns = [...document.querySelectorAll("#tabs button")];
   function show(i) {
     cur = i; const w = WORK[i];
     $("url").textContent = w.domain;
-    $("desk").innerHTML = view(w, false); $("mob").innerHTML = view(w, true);
-    if (!reduce) { $("desk").firstElementChild.classList.add("build"); $("mob").firstElementChild.classList.add("build"); }
+    showPage(w, w.pages ? w.pages[0][0] : null);
+    $("hpages").innerHTML = w.pages ? `<span>Pages we built:</span>${w.pages.map(([k, t], j) => `<button type="button" data-p="${k}" aria-pressed="${j ? "false" : "true"}">${esc(t)}</button>`).join("")}` : `<span>Live screenshots coming soon. Preview shown is a concept of the build.</span>`;
     btns.forEach((b, k) => b.setAttribute("aria-pressed", k === i ? "true" : "false"));
   }
+  function showPage(w, pg) {
+    $("desk").innerHTML = view(w, false, pg); $("mob").innerHTML = view(w, true, pg);
+    if (!reduce) { $("desk").firstElementChild.classList.add("build"); $("mob").firstElementChild.classList.add("build"); }
+  }
+  $("hpages").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-p]"); if (!b) return;
+    clearInterval(timer); showPage(WORK[cur], b.dataset.p);
+    $("hpages").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  });
   btns.forEach((b) => b.addEventListener("click", () => { clearInterval(timer); show(+b.dataset.i); }));
   show(0);
   if (!reduce) timer = setInterval(() => show((cur + 1) % WORK.length), 5000);
 
+  }
   /* work cards */
+  if ($("work-grid")) {
   $("work-grid").innerHTML = WORK.map((w) => `
     <article class="card">
       <div class="frame" style="--k:${w.k}" aria-hidden="true"><div class="browser"><div class="chrome"><i></i><i></i><i></i><div class="url">${esc(w.domain)}</div></div>${view(w, false)}</div></div>
@@ -915,17 +1001,43 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
         <div class="top"><h3 style="font-size:24px">${esc(w.name)}</h3><span>${esc(w.type)}</span></div>
         <p class="muted">${esc(w.sub)}</p>
         <div class="tags">${w.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
+        ${w.pages ? `<div class="thumbs" aria-label="Pages we built for ${esc(w.name)}">${w.pages.map(([k, t]) => `<button type="button" data-w="${WORK.indexOf(w)}" data-p="${k}"><img src="${shot(w, k, "t")}" alt="" loading="lazy"><span>${esc(t)}</span></button>`).join("")}</div>` : `<p class="thumbs-soon">Page screenshots coming soon.</p>`}
         ${/^https:\/\//.test(w.link) ? `<a class="btn" style="align-self:flex-start;margin-top:8px" href="${esc(w.link)}">Visit site <svg aria-hidden="true"><use href="#arrow"/></svg></a>` : ""}
       </div>
     </article>`).join("");
 
+  }
+  /* page viewer */
+  if ($("lb")) {
+  const lb = $("lb");
+  function openLb(wi, pg) {
+    const w = WORK[wi], i = w.pages.findIndex((x) => x[0] === pg);
+    lb.dataset.w = wi; lb.dataset.i = i;
+    $("lb-t").textContent = `${w.name} · ${w.pages[i][1]}`;
+    $("lb-d").src = shot(w, pg, "d"); $("lb-d").alt = `${w.name} ${w.pages[i][1]} page on desktop`;
+    $("lb-m").src = shot(w, pg, "m"); $("lb-m").alt = `${w.name} ${w.pages[i][1]} page on a phone`;
+    $("lb-n").textContent = `${i + 1} of ${w.pages.length}`;
+    if (!lb.open) lb.showModal();
+  }
+  const stepLb = (d) => { const w = WORK[+lb.dataset.w], i = (+lb.dataset.i + d + w.pages.length) % w.pages.length; openLb(+lb.dataset.w, w.pages[i][0]); };
+  document.addEventListener("click", (e) => { const b = e.target.closest(".thumbs button"); if (b) openLb(+b.dataset.w, b.dataset.p); });
+  $("lb-x").onclick = () => lb.close(); $("lb-p").onclick = () => stepLb(-1); $("lb-nx").onclick = () => stepLb(1);
+  lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
+  lb.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") stepLb(-1); if (e.key === "ArrowRight") stepLb(1); });
+
+  }
   /* services */
+  if ($("svc")) {
   $("svc").innerHTML = SVC.map(([t, d, e, ic]) => `<article><div class="ic"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg></div><h3>${t}</h3><p>${d}</p><span class="eg">${e}</span></article>`).join("");
 
+  }
   /* included */
+  if ($("inc")) {
   $("inc").innerHTML = INC.map(([t, d, pts, ic]) => `<div><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><h3>${t}</h3><p>${d}</p><ul>${pts.map((x) => `<li>${x}</li>`).join("")}</ul></div>`).join("");
 
+  }
   /* estimator */
+  if ($("feats")) {
   const groups = [...new Set(FEATS.map((f) => f.g))];
   const WH = { included: 2, each: 1000, max: 10 };
   const whBox = `<div class="staff" id="wh-box" hidden><div><b>How many warehouses or 3PLs?</b><small>Includes your business location and 1 3PL, +${money(WH.each)} for each extra location</small></div><select id="wh-n" aria-label="Number of warehouses or 3PLs">${Array.from({ length: WH.max - 1 }, (_, i) => i + 2).map((n) => `<option value="${n}">Business + ${n - 1} 3PL${n > 2 ? "s" : ""}</option>`).join("")}<option value="99">Business + ${WH.max}+ 3PLs</option></select><small id="wh-cost" class="imc">Included</small></div>`;
@@ -1054,6 +1166,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     $("q-plan").value = est.tier;
     $("q-about").value = `Estimate: ${money(est.total)}${est.quoted ? " + quote" : ""} · ${est.plat} · ${est.pages} pages · ${est.prods} products` + (est.feats.length ? ` · ${est.feats.join(", ")}` : "") + "\n\n";
   });
+  }
   document.querySelectorAll("[data-plan]").forEach((a) => a.addEventListener("click", () => { $("q-plan").value = a.dataset.plan; }));
 
   /* project form */
