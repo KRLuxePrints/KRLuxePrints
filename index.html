@@ -225,6 +225,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--green);margin:0}
 .ctrls .unl{flex-direction:row;display:flex;align-items:center;gap:8px;font-weight:500;font-size:14.5px;cursor:pointer;min-height:44px}
 .unl input{width:20px;height:20px;accent-color:var(--green)}
 .staff[hidden]{display:none}
+#wh-box>div:first-child small{white-space:normal;text-align:left}
+.staff select{max-width:100%}
 .staff select{font:inherit;font-size:15px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg,#fff);color:inherit;min-width:150px}
 .staff.off{opacity:.45;background:var(--panel);pointer-events:none}
 .checks>label.full{grid-column:1/-1;font-weight:600}
@@ -696,7 +698,8 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     "Full history of who changed what, and when"
     ],
     "f-3pl": [
-    "2 locations included, choose more from the dropdown at +$750 each",
+    "Includes 2 locations: your own business location and 1 3PL",
+    "Add more 3PLs or warehouses from the dropdown at +$750 each",
     "Several warehouses or 3PL partners in one place",
     "Each order sent to the location that has every item",
     "Each 3PL gets its own login and sees only its orders and stock",
@@ -860,7 +863,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   /* estimator */
   const groups = [...new Set(FEATS.map((f) => f.g))];
   const WH = { included: 2, each: 750, max: 10 };
-  const whBox = `<div class="staff" id="wh-box" hidden><div><b>How many warehouses or 3PLs?</b><small>${WH.included} included, +${money(WH.each)} for each extra location</small></div><select id="wh-n" aria-label="Number of warehouses or 3PLs">${Array.from({ length: WH.max - 1 }, (_, i) => i + 2).map((n) => `<option value="${n}">${n} locations</option>`).join("")}<option value="99">More than ${WH.max}</option></select><small id="wh-cost" class="imc">Included</small></div>`;
+  const whBox = `<div class="staff" id="wh-box" hidden><div><b>How many warehouses or 3PLs?</b><small>Includes your business location and 1 3PL, +${money(WH.each)} for each extra location</small></div><select id="wh-n" aria-label="Number of warehouses or 3PLs">${Array.from({ length: WH.max - 1 }, (_, i) => i + 2).map((n) => `<option value="${n}">Business + ${n - 1} 3PL${n > 2 ? "s" : ""}</option>`).join("")}<option value="99">Business + ${WH.max}+ 3PLs</option></select><small id="wh-cost" class="imc">Included</small></div>`;
   const imgBox = `<div class="staff" id="img-box"><div><b>How many product images?</b><small>${IMG.included} included, +${money(IMG.each)} for each extra image</small></div><div class="stepper"><button type="button" id="im-minus" aria-label="One fewer image">−</button><input id="im-n" type="number" inputmode="numeric" min="${IMG.included}" max="${IMG.max}" value="${IMG.included}" aria-label="Number of product images"><button type="button" id="im-plus" aria-label="One more image">+</button></div><small id="im-cost" class="imc">+$0</small></div>`;
   const staffBox = `<div class="staff" id="staff-box"><div><b>Extra staff logins</b><small>+${money(STAFF.each)} each, or unlimited</small></div><div class="stepper"><button type="button" id="st-minus" aria-label="Remove one staff login">−</button><output id="st-n" aria-live="polite">0</output><button type="button" id="st-plus" aria-label="Add one staff login">+</button></div><label for="st-unl" class="unl"><input type="checkbox" id="st-unl">Unlimited <small>+${money(STAFF.unlimited)}</small></label></div>`;
   $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req">Select Control center to unlock the add-ons below.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"${f.full ? ' class="full"' : ""}><input type="checkbox" id="${f.id}"><span class="ft">${esc(f.label)}<button type="button" class="info" data-f="${f.id}" aria-expanded="false" aria-label="What ${esc(f.label)} adds">i</button></span><small>${f.quote ? "Quoted" : "+" + money(f.cost)}${f.note ? `<br>${f.note}` : ""}</small><span class="fd" id="${f.id}-d">${descHtml(f)}</span></label>${f.id === "f-cc" ? staffBox : ""}${f.id === "f-img" ? imgBox : ""}${f.id === "f-3pl" ? whBox : ""}`).join("")}</div></div>`).join("");
@@ -908,7 +911,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     const tier = total >= 15000 || plat.cost > 0 || quoted || chosen.some((f) => f.id === "f-whole" || f.id === "f-sub" || f.id === "f-cc") ? "Custom build" : store ? "Online store" : "Launch site";
     $("total").textContent = money(total); $("tier").textContent = tier; $("mbar-total").textContent = money(total) + (quoted ? " + quote" : ""); $("qnote").hidden = !quoted; $("qnote").textContent = "plus " + [big && "your catalog over 150 products", custom && "your custom feature", whBig && "locations over 10"].filter(Boolean).join(" and ") + ", quoted by us after your appointment"; $("mbar-tier").textContent = tier; $("weeks").textContent = weeks + " weeks";
     $("lines").innerHTML = parts.map((p) => `<div class="line"><span>${esc(p.l)}</span><div class="bar"><i style="width:${(p.v / max) * 100}%"></i></div><b>${p.txt || money(p.v)}</b></div>`).join("");
-    const feats = chosen.map((f) => f.quote ? f.label + " (to be quoted)" : f.id === "f-img" ? `Product images (${imgs})` : f.id === "f-3pl" ? `Warehouses and 3PL routing (${whBig ? "more than " + WH.max : whN} locations)` : f.label);
+    const feats = chosen.map((f) => f.quote ? f.label + " (to be quoted)" : f.id === "f-img" ? `Product images (${imgs})` : f.id === "f-3pl" ? `Warehouses and 3PL routing (${whBig ? "more than " + WH.max + " locations" : whN + " locations: business + " + (whN - 1) + " 3PL" + (whN > 2 ? "s" : "")})` : f.label);
     if (unl) feats.push("Unlimited staff logins"); else if (extra) feats.push(extra + " extra staff login" + (extra > 1 ? "s" : ""));
     est = { tier, total, pages, prods: prodLabel(prods), plat: plat.label, feats, quoted };
   }
