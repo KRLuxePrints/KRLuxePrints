@@ -1022,7 +1022,7 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
   }
 
   /* Real screenshots live in img/<img>-<page>-<d|m|t>.jpg: d desktop, m phone, t thumbnail. */
-  const CC = { name: "StatPeptides control center", img: "cc", desk: true, pages: [["overview","Overview"],["orders","Orders"],["customers","Customers"],["customer","Customer history"],["inventory","Inventory"],["inbound","Inbound stock"],["codes","Discount codes"],["sales","Sales by product"],["holidays","Carrier holidays"],["help","Help center"]] };
+  const CC = { name: "StatPeptides control center", img: "cc", desk: true, pages: [["overview","Overview"],["orders","Orders"],["customers","Customers"],["customer","Customer history"],["inventory","Inventory"],["inbound","Inbound stock"],["transfers","Stock transfers"],["codes","Discount codes"],["financials","Financials"],["stock","Stock report"],["sales","Sales by product"],["sds","Safety data sheets"],["holidays","Carrier holidays"],["settings","Settings"],["help","Help center"]] };
   const GAL = WORK.concat([CC]);
   const shot = (w, pg, v) => `img/${w.img}-${pg}-${v}.jpg`;
   const view = (w, m, pg) => w.pages ? `<img class="real" src="${shot(w, pg || w.pages[0][0], m ? "m" : "d")}" alt="${esc(w.name)} ${esc((w.pages.find((x) => x[0] === (pg || w.pages[0][0])) || w.pages[0])[1])} page on ${m ? "a phone" : "desktop"}">` : mini(w, m);
