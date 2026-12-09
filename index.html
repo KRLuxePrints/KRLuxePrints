@@ -617,7 +617,7 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
           </div>
         </div>
       </div>
-      <div class="tabs" id="tabs" role="group" aria-label="Choose a project to preview"><span class="note">Recent builds</span></div>
+      <div class="tabs" id="tabs" role="group" aria-label="Choose a project to preview"><span class="note">Previous builds</span></div>
       <div class="devices" aria-live="polite">
         <div class="browser">
           <div class="chrome"><i></i><i></i><i></i><div class="url" id="url"></div></div>
@@ -658,7 +658,7 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
   <section class="band mist" id="work">
     <div class="wrap">
       <div class="head">
-        <h2>Selected <em>work</em></h2>
+        <h2>Previous <em>builds</em></h2>
         <p class="lede">Every project starts from the client's own products, customers and goals, then gets a design no other store has.</p>
       </div>
       <div id="work-grid"></div>
@@ -1204,7 +1204,7 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
         </button>
       </div>
       <div class="feat-body">
-        <p class="kicker">${w.caseUrl ? "Case study" : "Recent build"} · ${esc(w.type)}</p>
+        <p class="kicker">${w.caseUrl ? "Case study" : "Previous build"} · ${esc(w.type)}</p>
         <h3>${esc(w.name)}</h3>
         <p class="muted">${esc(w.sub)}</p>
         <div class="tags">${w.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
