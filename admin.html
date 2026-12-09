@@ -124,10 +124,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .ans h3:first-child{margin-top:0}
 .demob{background:var(--amber-bg);color:var(--amber);font-size:13px;padding:8px 20px;border-bottom:1px solid color-mix(in srgb,var(--amber) 30%,transparent)}
 .demob b{margin-right:6px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-bottom:16px}
 .tile{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:inherit}
 .tile .k{color:var(--muted);font-size:12px;font-weight:600}
-.tile .v{display:block;font-size:26px;font-weight:700;margin-top:2px;letter-spacing:-.01em}
+.tile .v{display:block;font-size:24px;font-weight:700;margin-top:2px;letter-spacing:-.01em}
 .tile .s{color:var(--muted);font-size:12px}
 .tile.warn .v{color:var(--amber)}
 .ov{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
@@ -181,11 +181,12 @@ function toast(t) { const n = document.createElement("div"); n.className = "toas
 const fail = (e) => { console.error(e); toast((e && e.message) || "Something went wrong"); };
 
 // admin.html?demo runs on made-up example data kept in memory (js/admin-demo.js). Nothing is saved.
-const DEMO = new URLSearchParams(location.search).has("demo");
+// It also runs the demo until the database is connected in js/config.js.
+const DEMO = new URLSearchParams(location.search).has("demo") || !PORTAL.supabaseUrl || !PORTAL.supabaseAnonKey;
 const qs = (s) => (DEMO ? "?demo&" : "?") + s;
 if (DEMO) {
   await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "js/admin-demo.js"; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
-  $("demobar").innerHTML = `<div class="demob"><b>Demo</b>Example clients and made-up data. Click around and change anything: nothing is saved or sent, and reloading starts over.</div>`;
+  $("demobar").innerHTML = `<div class="demob"><b>Demo</b>Example clients and made-up data. Click around and change anything: nothing is saved or sent, and reloading starts over. Your real clients show here once the database is connected (see SETUP.md).</div>`;
 } else if (!PORTAL.supabaseUrl || !PORTAL.supabaseAnonKey) {
   $("app").innerHTML = `<div class="center card"><h1 style="font-size:22px;margin-bottom:8px">Not connected yet</h1><p class="hint">Add your Supabase URL and anon key to <b>js/config.js</b>. The steps are in SETUP.md.</p></div>`;
   throw new Error("no config");
@@ -602,9 +603,9 @@ async function drawOverview(M) {
       ${tile("In build", build.length, build.filter((x) => x.launch).length + " with a launch date")}
       ${tile("Live sites", live.length, live.filter((x) => x.plan_name).length + " on a care plan")}
       ${tile("Open requests", (rq.data || []).length, urgent.length ? urgent.length + " urgent" : "none urgent", urgent.length)}
-      ${tile("Unread messages", (ms.data || []).length, "from clients", false)}
-      ${tile("Unpaid invoices", money(owed), late.length ? late.length + " overdue" : (inv.data || []).length + " waiting", late.length)}
-      ${tile("Care plans", money(mrr) + "/mo", "monthly plan income")}
+      ${tile("Unread", (ms.data || []).length, "client messages", false)}
+      ${tile("Unpaid", money(owed), late.length ? late.length + " overdue" : (inv.data || []).length + " waiting", late.length)}
+      ${tile("Care plans", money(mrr), "a month in plan fees")}
     </div>
     <div class="ov">
       <div><section class="card"><h2>Needs attention${A.length ? ` <span class="n warn">${A.length}</span>` : ""}</h2>${A.length ? `<ul class="att">${A.map(([sev, id, t, s, tab]) => `<li><span class="sev${sev === 2 ? " hi" : ""}"></span><span class="why"><b>${nm(id)}</b> · ${t}<small>${s}</small></span><a class="btn sm" href="${qs("client=" + id)}${tab}" data-go="${id}" data-tab="${tab}">Open</a></li>`).join("")}</ul>` : `<p class="empty">All caught up. Nothing needs you right now.</p>`}</section></div>

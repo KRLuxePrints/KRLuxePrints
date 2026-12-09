@@ -2,7 +2,7 @@
 
 This turns on the real client dashboard (`dashboard.html`) and your admin screen (`admin.html`).
 Until it's set up, `dashboard.html` shows the example project, which is what the sales site links to.
-To try the admin screen before any of this, open `admin.html?demo`: it runs on made-up example clients, and nothing you change there is saved or sent.
+Until then, `admin.html` runs a demo on made-up example clients (open it from the example dashboard's **Team view** link, or as `admin.html?demo`). Nothing you change there is saved or sent.
 
 **Time:** about 1–2 hours, once. **You need:** a domain name and a computer with a terminal.
 

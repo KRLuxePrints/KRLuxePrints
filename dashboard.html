@@ -428,7 +428,7 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex
   addEventListener("hashchange", () => { if (P) { draw(); scrollTo(0, 0); } });
 
   function demoBar() {
-    $("demo").innerHTML = `<div class="demo"><div class="wrap"><b>Example dashboard</b><span>See it</span><span class="seg" role="group" aria-label="Example stage"><button data-demo="build" aria-pressed="${demoKey === "build"}">During the build</button><button data-demo="live" aria-pressed="${demoKey === "live"}">After launch</button></span></div></div>`;
+    $("demo").innerHTML = `<div class="demo"><div class="wrap"><b>Example dashboard</b><span>See it</span><span class="seg" role="group" aria-label="Example stage"><button data-demo="build" aria-pressed="${demoKey === "build"}">During the build</button><button data-demo="live" aria-pressed="${demoKey === "live"}">After launch</button></span><a href="admin.html" style="margin-left:auto;color:inherit;font-weight:600">Team view: see every client ↗</a></div></div>`;
     $("demo").onclick = (e) => { const b = e.target.closest("[data-demo]"); if (!b) return; demoKey = b.dataset.demo; P = structuredClone(DEMOS[demoKey]); demoBar(); draw(); };
   }
 
