@@ -175,11 +175,11 @@ nav.top .btn,.logo{white-space:nowrap}
 .mist{background:var(--mist)}
 /* process */
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
-.step{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:8px}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:8px;align-content:start}
 .step .n{width:36px;height:36px;border-radius:10px;background:var(--deep);color:#fff;display:grid;place-items:center;font:600 15px "Space Grotesk",sans-serif;margin-bottom:8px}
 .step .when{font-size:14px;color:var(--green-ink);font-weight:600}
 .step p{color:var(--muted);font-size:15px}
-.step .dash{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--ink)}
+.step .dash{align-self:start;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--ink)}
 .step .dash b{color:var(--green-ink);font-weight:600}
 .dash-link{margin-top:28px}
 @media(max-width:960px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
