@@ -158,11 +158,11 @@ nav.top .btn,.logo{white-space:nowrap}
 .svc .ic svg{width:24px;height:24px}
 .svc p{color:var(--muted);font-size:15px}
 .svc .eg{margin-top:auto;padding-top:8px;font-size:14px;color:var(--ink);font-weight:500}
-.turnkey{margin-top:20px;background:var(--deep);color:var(--on-deep);border-radius:22px;padding:clamp(24px,3vw,36px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px;align-items:center}
+.turnkey{margin-top:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--green) 9%,var(--bg)),var(--bg) 60%);border:1px solid color-mix(in srgb,var(--green) 30%,var(--line));color:var(--ink);border-radius:22px;padding:clamp(24px,3vw,36px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px;align-items:center}
 .flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.flow span{padding:10px 16px;border-radius:12px;background:#1c2025;font-weight:600;font-size:15px;white-space:nowrap}
-.flow i{font-style:normal;color:#3fd893;font-weight:700}
-.flow .end{background:var(--green);color:#0e1013}
+.flow span{padding:10px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--line);box-shadow:0 1px 2px rgba(14,16,19,.05);font-weight:600;font-size:15px;white-space:nowrap}
+.flow i{font-style:normal;color:var(--green-ink);font-weight:700}
+.flow .end{background:var(--green);border-color:var(--green);color:#0e1013}
 @media(max-width:960px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}.turnkey{grid-template-columns:1fr}}
 @media(max-width:560px){.svc{grid-template-columns:1fr}.svc article{padding:22px}}
 /* included */
@@ -170,30 +170,44 @@ nav.top .btn,.logo{white-space:nowrap}
 .inc div{padding:28px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .inc svg{width:30px;height:30px;color:var(--green-ink)}
 .inc p{color:var(--muted);font-size:15px}
+.inc ul{list-style:none;padding:12px 0 0;margin:auto 0 0;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:6px;font-size:14px}
+.inc li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px}
+.inc li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);margin:7px 0 0 3px}
+.inc-note{display:flex;gap:12px;align-items:flex-start;margin:24px 0 0;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--mist);color:var(--muted);font-size:15px}
+.inc-note svg{width:22px;height:22px;flex:none;color:var(--green-ink);margin-top:1px}
+.inc-note b{color:var(--ink)}
+.fit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
+.fit>div{border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.fit>div:nth-child(2){border-color:color-mix(in srgb,var(--green) 45%,var(--line));box-shadow:inset 0 4px 0 var(--green)}
+.fit p,.fit ul{color:var(--muted);font-size:15px;margin:0}
+.fit ul{padding-left:18px;display:flex;flex-direction:column;gap:6px}
+@media(max-width:900px){.fit{grid-template-columns:1fr}}
+.cmp tbody td:first-child{white-space:nowrap}
 @media(max-width:900px){.inc{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.inc{grid-template-columns:1fr}.inc div{padding:22px 18px}}
 .mist{background:var(--mist)}
 /* process */
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .step{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:8px;align-content:start}
-.step .n{width:36px;height:36px;border-radius:10px;background:var(--deep);color:#fff;display:grid;place-items:center;font:600 15px "Space Grotesk",sans-serif;margin-bottom:8px}
+.step .n{width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--green) 14%,var(--bg));color:var(--green-ink);display:grid;place-items:center;font:600 15px "Space Grotesk",sans-serif;margin-bottom:8px}
 .step .when{font-size:14px;color:var(--green-ink);font-weight:600}
 .step p{color:var(--muted);font-size:15px}
 .step .dash{align-self:start;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--ink)}
 .step .dash b{color:var(--green-ink);font-weight:600}
-.dash-link{margin-top:28px}
+.dash-link{margin-top:16px}
+.tl-note{font-size:14px;max-width:90ch;margin:18px 0 0}
+.est-note{font-size:13px!important;margin-top:8px;opacity:.85}
 @media(max-width:960px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.steps{grid-template-columns:1fr}}
 /* pricing */
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
 .plan{border:1px solid var(--line);border-radius:22px;padding:30px;display:flex;flex-direction:column;gap:16px;background:var(--bg)}
-.plan.pick{background:var(--deep);color:var(--on-deep);border-color:var(--deep);box-shadow:0 30px 60px -30px rgba(14,16,19,.6)}
-.plan.pick .muted{color:var(--on-deep-2)}
+.plan.pick{border:2px solid var(--green);box-shadow:0 30px 60px -34px color-mix(in srgb,var(--green) 55%,transparent);position:relative}
+.plan.pick::before{content:"";position:absolute;inset:0 0 auto;height:6px;border-radius:20px 20px 0 0;background:var(--green)}
 .plan .tt{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .price{font:600 clamp(38px,4vw,48px)/1 "Space Grotesk",sans-serif;letter-spacing:-.03em;white-space:nowrap}
 .price small{font:500 15px Inter,sans-serif;letter-spacing:0;color:var(--muted)}
 .plan ul{margin:0;padding:16px 0 0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:15px;border-top:1px solid var(--line)}
-.plan.pick ul{border-color:#2a2e34}
 .plan li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px}
 .plan li::before{content:"";width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%2303140b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
 .plan .btn{margin-top:auto}
@@ -262,26 +276,27 @@ input[type=range]{width:100%;height:44px;accent-color:var(--green);margin:0}
 .info:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .checks>label:has(input:disabled) .info{cursor:pointer}
 .fd{display:none;grid-column:2/-1;margin:6px 0 2px;font-size:13px;line-height:1.45;color:var(--muted);font-weight:400}
-.infop{border-top:1px solid #2a2e34;padding-top:18px;font-size:14px;line-height:1.5;color:var(--on-deep-2)}
-.infop b{color:#fff;font-weight:600}
+.infop{border-top:1px solid var(--line);padding-top:18px;font-size:14px;line-height:1.5;color:var(--muted)}
+.infop b{color:var(--ink);font-weight:600}
 .infop .ih{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
 .infop ul,.fd ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 .fd p{margin:0}
 
 
-.infop .ih span{white-space:nowrap;color:#3fd893;font-weight:600}
+.infop .ih span{white-space:nowrap;color:var(--green-ink);font-weight:600}
 @media(max-width:900px){.infop{display:none}.checks>label.open .fd{display:block}}
 .checks input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);flex:none}
 .checks small{margin-left:auto;color:var(--muted);font-weight:500;white-space:nowrap;text-align:right;line-height:1.3}
-.result{background:var(--deep);color:var(--on-deep);border-radius:22px;padding:30px;display:flex;flex-direction:column;gap:22px}
-.result .big{font:600 clamp(44px,5.6vw,72px)/1 "Space Grotesk",sans-serif;letter-spacing:-.035em;white-space:nowrap;color:#fff}
-.result .sub{color:var(--on-deep-2)}
-.lines{display:flex;flex-direction:column;gap:12px;border-top:1px solid #2a2e34;padding-top:20px}
+.result{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-top:6px solid var(--green);box-shadow:0 30px 60px -40px rgba(14,16,19,.35);border-radius:22px;padding:30px;display:flex;flex-direction:column;gap:22px}
+.result .big{font:600 clamp(44px,5.6vw,72px)/1 "Space Grotesk",sans-serif;letter-spacing:-.035em;white-space:nowrap;color:var(--ink)}
+.result .sub{color:var(--muted)}
+.result #weeks{color:var(--ink)}
+.lines{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:20px}
 .line{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) auto;gap:14px;align-items:center;font-size:14px}
-.line .bar{height:10px;border-radius:5px;background:#22262b;overflow:hidden}
+.line .bar{height:10px;border-radius:5px;background:var(--mist);overflow:hidden}
 .line .bar i{display:block;height:100%;background:var(--green);border-radius:5px;transition:width .3s}
 .line b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
-.tier{font-weight:600;color:#3fd893}
+.tier{font-weight:600;color:var(--green-ink)}
 @media(max-width:900px){.est{grid-template-columns:1fr}}
 @media(max-width:600px){.checks,.seg{grid-template-columns:1fr}.line{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto}.ctrls,.result{padding:22px}}
 .mbar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:12px;padding:12px 18px;border-radius:16px;background:var(--deep);color:var(--on-deep);text-decoration:none;box-shadow:0 16px 40px -12px rgba(0,0,0,.5);font-size:14px}
@@ -400,7 +415,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
       </div>
       <div class="svc" id="svc"></div>
       <div class="turnkey">
-        <div><h3 style="font-size:28px">Or the whole setup, done for you</h3><p style="color:var(--on-deep-2);margin-top:10px">We build every part, connect them, and hand it over working, with a walkthrough so you know how to run it.</p></div>
+        <div><h3 style="font-size:28px">Or the whole setup, done for you</h3><p class="muted" style="margin-top:10px">We build every part, connect them, and hand it over working, with a walkthrough so you know how to run it.</p></div>
         <div class="flow" aria-label="Complete setup: website, control center, product images, payments and email, then ready to sell"><span>Website or store</span><i aria-hidden="true">→</i><span>Control center</span><i aria-hidden="true">→</i><span>Product images</span><i aria-hidden="true">→</i><span>Payments and email</span><i aria-hidden="true">→</i><span class="end">Ready to sell</span></div>
       </div>
     </div>
@@ -427,24 +442,25 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
           <div class="tt"><h3>Launch site</h3></div>
           <div class="price">$4,500</div>
           <p class="muted">For a new brand that needs a sharp, credible presence fast.</p>
-          <ul><li>Up to 5 custom-designed pages</li><li>Mobile-first, fast-loading build</li><li>Contact form and email sign-up</li><li>SEO basics and Google Analytics</li><li>Live in about 2 weeks</li></ul>
+          <ul><li>Up to 5 custom-designed pages</li><li>Mobile-first, fast-loading build</li><li>Contact form and email sign-up</li><li>SEO basics and Google Analytics</li><li>Live in about 2 weeks*</li></ul>
           <a class="btn" href="#quote" data-plan="Launch site">Choose Launch site</a>
         </div>
         <div class="plan pick">
           <div class="tt"><h3>Online store</h3><span class="badge">Most popular</span></div>
           <div class="price">$10,000</div>
           <p class="muted">For brands selling products online, built to convert.</p>
-          <ul><li>Custom storefront design</li><li>Up to 50 products loaded and organised</li><li>Checkout, payments, shipping and taxes</li><li>Reviews, email capture, abandoned-cart email</li><li>Live in about 4 weeks</li></ul>
+          <ul><li>Custom storefront design</li><li>Up to 50 products loaded and organised</li><li>Checkout, payments, shipping and taxes</li><li>Reviews, email capture, abandoned-cart email</li><li>Live in about 2 weeks on Shopify*</li></ul>
           <a class="btn go" href="#quote" data-plan="Online store">Choose Online store</a>
         </div>
         <div class="plan">
           <div class="tt"><h3>Custom build</h3></div>
           <div class="price">$15,000<small> and up</small></div>
           <p class="muted">For larger catalogs and features no template offers.</p>
-          <ul><li>Unlimited pages and a full design system</li><li>Fully custom code, or a platform that supports your industry</li><li>Control center for orders, stock and customers</li><li>Subscriptions, wholesale or memberships</li><li>Migration from your current site</li><li>Live in about 6 weeks</li></ul>
+          <ul><li>Unlimited pages and a full design system</li><li>Fully custom code, or a platform that supports your industry</li><li>Control center for orders, stock and customers</li><li>Subscriptions, wholesale or memberships</li><li>Migration from your current site</li><li>Live in about 3–6 weeks*</li></ul>
           <a class="btn" href="#quote" data-plan="Custom build">Choose Custom build</a>
         </div>
       </div>
+      <p class="tl-note muted">*Timelines are estimates. A Shopify store takes about 2 weeks, a custom-built site 3–4 weeks, and a control center adds 2–3 weeks, so most builds finish within 5–6 weeks. Dates can move with how many projects are in our queue and how complex your site is. Your exact dates are confirmed in your written quote.</p>
       <div class="byo"><p><b>None of these quite fit?</b> Build your own package below: pick your platform and add only what you need.</p><a class="btn go" href="#estimate">Build your own package <svg aria-hidden="true" style="transform:rotate(90deg)"><use href="#arrow"/></svg></a></div>
       <div class="cares">
         <div class="care">
@@ -479,7 +495,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
           <div id="feats"></div>
         </div>
         <div class="result" id="result" aria-live="polite">
-          <div><p class="sub">Estimated project price</p><div class="big" id="total">$0</div><p class="sub" id="qnote" hidden style="margin-top:8px">plus your custom feature, quoted by us after your appointment</p><p class="sub" style="margin-top:10px">Closest package: <span class="tier" id="tier"></span> · about <b id="weeks" style="color:#fff"></b> to launch</p></div>
+          <div><p class="sub">Estimated project price</p><div class="big" id="total">$0</div><p class="sub" id="qnote" hidden style="margin-top:8px">plus your custom feature, quoted by us after your appointment</p><p class="sub" style="margin-top:10px">Closest package: <span class="tier" id="tier"></span> · about <b id="weeks"></b> to launch</p><p class="sub est-note">Timelines are estimates and depend on our current queue and how complex your build is. Your dates are confirmed in your written quote.</p></div>
           <div class="lines" id="lines"></div>
           <a class="btn go" href="#quote" id="est-cta" style="align-self:flex-start">Get a quote for this <svg aria-hidden="true"><use href="#arrow"/></svg></a>
           <div class="infop" id="infop" aria-live="polite"><p>Tap the <b>i</b> next to any add-on to see what it adds.</p></div>
@@ -491,9 +507,10 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     <div class="wrap">
       <div class="head">
         <h2>Included in every build</h2>
-        <p class="lede">The details that separate a professional store from a template, done properly from day one and checked before launch.</p>
+        <p class="lede">Every package, from a launch site to a full custom build, comes with the same professional standard. These are the details that separate a serious business from a template, done properly from day one.</p>
       </div>
       <div class="inc" id="inc"></div>
+      <p class="inc-note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span><b>Checked before launch.</b> Every site goes through our launch checklist: links, forms, test orders, speed, search setup and tracking, on desktop and real phones.</span></p>
     </div>
   </section>
 
@@ -501,14 +518,15 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     <div class="wrap">
       <div class="head">
         <h2>From first appointment to launch in weeks, not months</h2>
-        <p class="lede">The same four stages on every project, each with a date. The whole build is tracked on your own client dashboard, so you always know what's happening and what we need from you.</p>
+        <p class="lede">The same four stages on every project, each with a date. A Shopify store usually takes about 2 weeks and most builds finish within 5–6. The whole build is tracked on your own client dashboard, so you always know what's happening and what we need from you.</p>
       </div>
       <div class="steps">
-        <div class="step"><div class="n">1</div><span class="when">Week 1</span><h3>Discover</h3><p>A kickoff appointment on your brand, customers and goals. We map every page and feature, then send a fixed quote and timeline.</p><p class="dash"><b>On your dashboard:</b> your quote, timeline and a checklist of what we need from you</p></div>
-        <div class="step"><div class="n">2</div><span class="when">Weeks 1–2</span><h3>Design</h3><p>Homepage and key pages designed for desktop and phone. Two rounds of changes are included before anything is built.</p><p class="dash"><b>On your dashboard:</b> designs to review, and what you've approved</p></div>
-        <div class="step"><div class="n">3</div><span class="when">Weeks 2–5</span><h3>Build</h3><p>We code the approved design, load your products and content, connect payments, email and analytics, and test on real devices.</p><p class="dash"><b>On your dashboard:</b> progress on every page and feature, plus a preview link</p></div>
-        <div class="step"><div class="n">4</div><span class="when">Launch week</span><h3>Launch and hand over</h3><p>Domain connected, speed and SEO checks done, a recorded walkthrough of editing your site, and 30 days of fixes included.</p><p class="dash"><b>On your dashboard:</b> launch checklist, walkthrough video and account handover</p></div>
+        <div class="step"><div class="n">1</div><span class="when">Days 1–3</span><h3>Discover</h3><p>A kickoff appointment on your brand, customers and goals. We map every page and feature, then send a fixed quote and timeline.</p><p class="dash"><b>On your dashboard:</b> your quote, timeline and a checklist of what we need from you</p></div>
+        <div class="step"><div class="n">2</div><span class="when">Week 1</span><h3>Design</h3><p>Homepage and key pages designed for desktop and phone. Two rounds of changes are included before anything is built.</p><p class="dash"><b>On your dashboard:</b> designs to review, and what you've approved</p></div>
+        <div class="step"><div class="n">3</div><span class="when">1–5 weeks</span><h3>Build</h3><p>We code the approved design, load your products and content, connect payments, email and analytics, and test on real devices.</p><p class="dash"><b>On your dashboard:</b> progress on every page and feature, plus a preview link</p></div>
+        <div class="step"><div class="n">4</div><span class="when">Final days</span><h3>Launch and hand over</h3><p>Domain connected, speed and SEO checks done, a recorded walkthrough of editing your site, and 30 days of fixes included.</p><p class="dash"><b>On your dashboard:</b> launch checklist, walkthrough video and account handover</p></div>
       </div>
+      <p class="tl-note muted" style="margin-top:20px">Timelines are estimates. They depend on how many projects are in our queue and how complex your build is, and your dates are confirmed in your written quote.</p>
       <p class="dash-link"><a class="btn" href="dashboard.html?demo" target="_blank" rel="noopener">See an example client dashboard <svg aria-hidden="true"><use href="#arrow"/></svg></a></p>
     </div>
   </section>
@@ -518,19 +536,27 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     <div class="wrap">
       <div class="head">
         <h2>Why custom beats a template</h2>
-        <p class="lede">Templates and DIY builders suit some businesses. Here's what changes when the site is built for yours.</p>
+        <p class="lede">A theme gives you a starting point that thousands of other stores share. A custom build starts from your brand, your products and how your customers buy, and is shaped around them at every step. Here's how the options compare.</p>
       </div>
       <div class="scroll" style="background:var(--bg)">
-        <table class="stack">
-          <thead><tr><th></th><th class="us">Custom build with us</th><th>Template or theme</th><th>DIY page builder</th></tr></thead>
+        <table class="stack cmp">
+          <thead><tr><th></th><th class="us">Custom build with us</th><th>Premium theme</th><th>DIY page builder</th></tr></thead>
           <tbody>
-            <tr><td>Design</td><td class="us">Made for your brand and customers</td><td>Shared with thousands of stores</td><td>Limited to the builder's blocks</td></tr>
-            <tr><td>Speed</td><td class="us">Only the code your site needs</td><td>Often slowed by unused features</td><td>Varies, and hard to fix</td></tr>
-            <tr><td>Your time</td><td class="us">A few hours of approvals</td><td>Days of setup and tweaking</td><td>Weeks of evenings</td></tr>
-            <tr><td>Ownership</td><td class="us">Every account in your name</td><td>Yours, within license limits</td><td>Tied to the platform</td></tr>
-            <tr><td>Support</td><td class="us">30 days included, Care or Care Plus after</td><td>Theme author's forum</td><td>Help articles</td></tr>
+            <tr><td>Brand and design</td><td class="us">Designed around your brand, products and customers</td><td>The same layout as every store using that theme</td><td>Limited to the builder's blocks and presets</td></tr>
+            <tr><td>Customer journey</td><td class="us">Pages planned around how your customers browse and buy</td><td>Built for a generic store, adapted to fit</td><td>Whatever you can assemble yourself</td></tr>
+            <tr><td>Performance</td><td class="us">Only the code your site uses, speed-checked before launch</td><td>Often carries features and apps you don't use</td><td>Extra scripts you can't remove</td></tr>
+            <tr><td>Search visibility</td><td class="us">Structure, page titles, redirects and sitemap set up for you</td><td>The basics are there, the setup is on you</td><td>Basic settings with limited control</td></tr>
+            <tr><td>Room to grow</td><td class="us">New features, integrations and a control center added as you scale</td><td>Limited to the theme's settings or extra paid apps</td><td>Often means rebuilding on another platform</td></tr>
+            <tr><td>Your time</td><td class="us">A few hours of feedback and approvals</td><td>Days of setup, content and tweaking</td><td>Weeks of evenings</td></tr>
+            <tr><td>Ownership</td><td class="us">Every account and design file in your name</td><td>Yours, within the theme's licence</td><td>Tied to the builder's platform</td></tr>
+            <tr><td>Support</td><td class="us">30 days of fixes included, then Care or Care Plus</td><td>The theme developer's support desk</td><td>Help articles and forums</td></tr>
           </tbody>
         </table>
+      </div>
+      <div class="fit">
+        <div><h3>When a theme is enough</h3><p>If you're testing a new idea on a tight budget, a well-chosen theme can get you selling. We'll tell you honestly at your discovery appointment if that's the better route for you.</p></div>
+        <div><h3>When custom pays off</h3><ul><li>Your brand needs to stand apart from competitors on the same theme</li><li>You need features or a layout no theme offers</li><li>You're growing and want a site that can grow with you</li><li>Your platform restricts your products and you need a custom build</li></ul></div>
+        <div><h3>Already on Shopify?</h3><p>Not happy with any of the stock themes? We design and build a custom theme on your existing store, keeping your products, customers and order history, and you still edit everything in the Shopify editor.</p></div>
       </div>
     </div>
   </section>
@@ -542,7 +568,8 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
         <details open><summary>What platform do you build on?</summary><p>Whatever fits the business. Many stores go on Shopify with a custom theme for a reliable checkout and easy editing. When Shopify isn't the right fit, or doesn't allow your products, we use WooCommerce or build a fully custom site. Custom sites come with a simple content editor, so you can still update your pages, products and blog yourself. We recommend one at your discovery appointment and explain why.</p></details>
         <details><summary>Will I be able to edit the site myself?</summary><p>Yes. Products, prices, text, images and blog posts are all editable without code, and you get a recorded walkthrough at launch.</p></details>
         <details><summary>Who owns the site and the accounts?</summary><p>You do. Domain, hosting, store and analytics accounts are set up in your name from day one, and the design files are handed over at launch.</p></details>
-        <details><summary>What do you need from me?</summary><p>Your logo and brand colours (or we can create them), product photos and details, and quick feedback at each stage. We send a checklist after the kickoff call.</p></details>
+        <details><summary>How long will my build take?</summary><p>As a guide: a Shopify store takes about 2 weeks and a custom-built site 3–4 weeks. Adding a control center adds 2–3 weeks, so a custom site with a control center takes up to about 6 weeks. These are estimates: timing depends on how many projects are in our queue, how complex your site is, and how quickly we get your content and approvals. Your exact dates are in your written quote, and you can follow every stage on your client dashboard.</p></details>
+        <details><summary>What do you need from me?</summary><p>Your logo and brand colours (or we can create them), product photos and details, and quick feedback at each stage. We send a checklist after the kickoff appointment.</p></details>
         <details><summary>Can you redesign my existing site?</summary><p>Yes. We move your products, pages and customer data across, set up redirects so you keep your search rankings, and switch over with little to no downtime.</p></details>
         <details><summary>Do you offer marketing after launch?</summary><p>Yes. Email, SMS and paid ads are available as separate monthly services, so the team that built your store can help it sell.</p></details>
         <details><summary>Shopify won't allow my products. Can you still build my store?</summary><p>Often, yes. Some legal products are restricted by Shopify and similar platforms or by their payment providers. We build on a platform that accepts your category, connect a payment provider that supports it, and set the site up to meet their rules from day one.</p></details>
@@ -627,12 +654,15 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   ];
   const PRICES = ["$49", "$89", "$129", "$199"];
   const INC = [
-    ["Custom design", "Layouts, type and colour made for your brand, never a reskinned theme.", '<rect x="4" y="5" width="22" height="20" rx="3"/><path d="M4 11h22M10 11v14"/>'],
-    ["Built for phones first", "Most shoppers arrive on a phone, so every page is designed and tested there first.", '<rect x="9" y="3" width="12" height="24" rx="3"/><path d="M13 23h4"/>'],
-    ["Fast loading", "Optimised images and lean code, checked with Google's PageSpeed tools before launch.", '<path d="M15 26a11 11 0 1 1 11-11"/><path d="M15 15l6-5"/>'],
-    ["Search-ready", "Clean page structure, titles, descriptions and a sitemap so Google can find you.", '<circle cx="13" cy="13" r="8"/><path d="M19 19l7 7"/>'],
-    ["Checkout and payments", "Cards, wallets, shipping rates and taxes set up and tested with real orders.", '<rect x="3" y="7" width="24" height="16" rx="3"/><path d="M3 12h24M8 18h5"/>'],
-    ["Analytics and tracking", "Google Analytics and ad pixels installed, so you can see where sales come from.", '<path d="M5 25V15M12 25V9M19 25v-7M26 25V5"/>']
+    ["Custom design", "Layouts, type and colour made for your brand, never a reskinned theme.", ["Desktop and phone designs", "Two rounds of changes included", "Design files handed over"], '<rect x="4" y="5" width="22" height="20" rx="3"/><path d="M4 11h22M10 11v14"/>'],
+    ["Built for phones first", "Most shoppers arrive on a phone, so every page is designed for it first.", ["Tested on real iPhone and Android devices", "Thumb-friendly menus and checkout", "Images sized for every screen"], '<rect x="9" y="3" width="12" height="24" rx="3"/><path d="M13 23h4"/>'],
+    ["Fast loading", "Lean code and optimised images, so pages open quickly.", ["Compressed, modern image formats", "No unused apps or scripts", "Checked with Google PageSpeed"], '<path d="M15 26a11 11 0 1 1 11-11"/><path d="M15 15l6-5"/>'],
+    ["Search-ready", "A clean structure that helps Google understand and list your pages.", ["Page titles and descriptions", "Sitemap and Google Search Console", "Redirects from your old site"], '<circle cx="13" cy="13" r="8"/><path d="M19 19l7 7"/>'],
+    ["Checkout and payments", "Payments, shipping and taxes set up and tested before you open.", ["Cards and digital wallets your provider supports", "Shipping rates and tax settings", "Test orders placed before launch"], '<rect x="3" y="7" width="24" height="16" rx="3"/><path d="M3 12h24M8 18h5"/>'],
+    ["Analytics and tracking", "See where visitors come from and which channels bring sales.", ["Google Analytics 4", "Meta and Google ad pixels", "Purchase and sign-up events"], '<path d="M5 25V15M12 25V9M19 25v-7M26 25V5"/>'],
+    ["Accessibility basics", "Easier to use for every customer, including those using assistive tools.", ["Readable contrast and text sizes", "Image descriptions (alt text)", "Keyboard-friendly menus and forms"], '<circle cx="15" cy="6" r="2.5"/><path d="M6 11l9 2 9-2M15 13v5l-4 8M15 18l4 8"/>'],
+    ["Security and accounts", "Set up safely from the start, with you in control.", ["SSL certificate (the padlock)", "Spam protection on forms", "Every account in your name"], '<rect x="6" y="13" width="18" height="13" rx="3"/><path d="M10 13V9a5 5 0 0 1 10 0v4"/>'],
+    ["Policies and handover", "Everything you need to run the site with confidence.", ["Terms, privacy and returns pages", "Recorded walkthrough of your site", "30 days of fixes after launch"], '<path d="M8 3h10l6 6v18H8z"/><path d="M18 3v6h6M12 17l3 3 5-6"/>']
   ];
   /* Estimator add-ons, grouped by section. */
   const MORE = {
@@ -893,7 +923,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   $("svc").innerHTML = SVC.map(([t, d, e, ic]) => `<article><div class="ic"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg></div><h3>${t}</h3><p>${d}</p><span class="eg">${e}</span></article>`).join("");
 
   /* included */
-  $("inc").innerHTML = INC.map(([t, d, ic]) => `<div><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><h3>${t}</h3><p>${d}</p></div>`).join("");
+  $("inc").innerHTML = INC.map(([t, d, pts, ic]) => `<div><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><h3>${t}</h3><p>${d}</p><ul>${pts.map((x) => `<li>${x}</li>`).join("")}</ul></div>`).join("");
 
   /* estimator */
   const groups = [...new Set(FEATS.map((f) => f.g))];
@@ -948,7 +978,13 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     if (ccQuote) parts.push({ l: "Control center", v: 0, txt: "Quoted" });
     const quoted = big || custom || whBig || ccQuote;
     const total = parts.reduce((s, p) => s + p.v, 0), max = Math.max(...parts.map((p) => p.v), 1);
-    const weeks = Math.min(14, Math.ceil((store ? 4 : 2) + plat.wk + Math.floor(pages / 10) + Math.floor(prods / 100) + (big ? 2 : 0) + chosen.reduce((s, f) => s + f.wk, 0) / 2));
+    // Estimated timeline: Shopify about 2 weeks, custom built 3–4, a control center adds 2–3 (most builds finish within 5–6 weeks).
+    const extraWk = chosen.filter((f) => f.id !== "f-cc" && f.id !== "f-custom").reduce((s, f) => s + f.wk, 0);
+    let wLo = plat.cost > 0 ? 3 : 2, wHi = plat.cost > 0 ? 4 : 2;
+    if (cc) { wLo += 2; wHi += 3; }
+    wHi = Math.min(6, wHi + Math.floor(extraWk / 3) + (pages > 15 ? 1 : 0));
+    const wMore = big || custom || whBig;
+    const weeks = wMore ? `${wHi}+` : wLo === wHi ? String(wLo) : `${wLo}–${wHi}`;
     const tier = total >= 15000 || plat.cost > 0 || quoted || chosen.some((f) => f.id === "f-whole" || f.id === "f-sub" || f.id === "f-cc") ? "Custom build" : store ? "Online store" : "Launch site";
     $("total").textContent = money(total); $("tier").textContent = tier; $("mbar-total").textContent = money(total) + (quoted ? " + quote" : ""); $("qnote").hidden = !quoted; $("qnote").textContent = "plus " + [big && "your catalog over 150 products", custom && "your custom feature", whBig && "locations over 10", ccQuote && "your control center"].filter(Boolean).join(" and ") + ", quoted by us after your appointment"; $("mbar-tier").textContent = tier; $("weeks").textContent = weeks + " weeks";
     $("lines").innerHTML = parts.map((p) => `<div class="line"><span>${esc(p.l)}</span><div class="bar"><i style="width:${(p.v / max) * 100}%"></i></div><b>${p.txt || money(p.v)}</b></div>`).join("");
