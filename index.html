@@ -200,14 +200,25 @@ nav.top .btn,.logo{white-space:nowrap}
 .care .price{font-size:28px}
 @media(max-width:960px){.plans{grid-template-columns:1fr}}
 /* estimator */
-.est{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.est{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(min-width:901px){.result{position:sticky;top:88px}}
 .ctrls{border:1px solid var(--line);border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:22px;background:var(--bg)}
 .ctrls label{display:flex;flex-direction:column;gap:6px;font-weight:600}
 .ctrls .row{display:flex;justify-content:space-between;gap:12px}
 .ctrls output{font:600 18px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 input[type=range]{width:100%;height:44px;accent-color:var(--green);margin:0}
+.grp{display:flex;flex-direction:column;gap:10px}
+.grp+.grp{margin-top:18px}
+.grp h4{margin:0;font:600 15px Inter,sans-serif;color:var(--muted)}
 .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.checks label{flex-direction:row;align-items:center;gap:10px;font-weight:500;min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .15s,background-color .15s}
+.seg{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.seg legend{font-weight:600;margin-bottom:8px;padding:0}
+.seg label{flex-direction:row;cursor:pointer;border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:64px;align-items:center;gap:10px;transition:border-color .15s,background-color .15s}
+.seg label:has(input:checked){border-color:var(--ink);background:var(--mist);box-shadow:inset 0 0 0 1px var(--ink)}
+.seg input{width:20px;height:20px;accent-color:var(--green);flex:none;margin:0}
+.seg span{display:flex;flex-direction:column;line-height:1.3}
+.seg small{color:var(--muted);font-weight:500;font-size:13px}
+.checks label{flex-direction:row;align-items:center;gap:10px;font-weight:500;font-size:14.5px;line-height:1.3;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .15s,background-color .15s}
 .checks label:has(input:checked){border-color:var(--green);background:var(--mist)}
 .checks input{width:20px;height:20px;accent-color:var(--green);flex:none}
 .checks small{margin-left:auto;color:var(--muted);font-weight:500;white-space:nowrap}
@@ -215,13 +226,18 @@ input[type=range]{width:100%;height:44px;accent-color:var(--green);margin:0}
 .result .big{font:600 clamp(44px,5.6vw,72px)/1 "Space Grotesk",sans-serif;letter-spacing:-.035em;white-space:nowrap;color:#fff}
 .result .sub{color:var(--on-deep-2)}
 .lines{display:flex;flex-direction:column;gap:12px;border-top:1px solid #2a2e34;padding-top:20px}
-.line{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:14px;align-items:center;font-size:14px}
+.line{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) auto;gap:14px;align-items:center;font-size:14px}
 .line .bar{height:10px;border-radius:5px;background:#22262b;overflow:hidden}
 .line .bar i{display:block;height:100%;background:var(--green);border-radius:5px;transition:width .3s}
 .line b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
 .tier{font-weight:600;color:#3fd893}
 @media(max-width:900px){.est{grid-template-columns:1fr}}
-@media(max-width:600px){.checks{grid-template-columns:1fr}.line{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto}.ctrls,.result{padding:22px}}
+@media(max-width:600px){.checks,.seg{grid-template-columns:1fr}.line{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto}.ctrls,.result{padding:22px}}
+.mbar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:12px;padding:12px 18px;border-radius:16px;background:var(--deep);color:var(--on-deep);text-decoration:none;box-shadow:0 16px 40px -12px rgba(0,0,0,.5);font-size:14px}
+.mbar b{font:600 22px "Space Grotesk",sans-serif;color:#fff;white-space:nowrap}
+.mbar span:last-child{margin-left:auto;color:#3fd893;font-weight:600;white-space:nowrap}
+.mbar[hidden]{display:none}
+@media(min-width:901px){.mbar{display:none!important}}
 /* compare */
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:18px}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -412,15 +428,19 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     <div class="wrap">
       <div class="head">
         <h2>Estimate your project</h2>
-        <p class="lede">Set the sliders to what you need for a ballpark from our standard rates. Your written quote follows your discovery appointment.</p>
+        <p class="lede">Choose Shopify or custom built, then add what you need, including the systems we built for StatPeptides, for a ballpark from our standard rates. Your written quote follows your discovery appointment.</p>
       </div>
       <div class="est">
         <div class="ctrls">
+          <fieldset class="seg"><legend>Built on</legend>
+            <label for="p-shopify"><input type="radio" id="p-shopify" name="plat" value="shopify" checked><span><b>Shopify</b><small>Fastest launch, easy editing</small></span></label>
+            <label for="p-custom"><input type="radio" id="p-custom" name="plat" value="custom"><span><b>Custom built</b><small>Any feature, any industry, +$4,000</small></span></label>
+          </fieldset>
           <label for="pages"><span class="row">Custom-designed pages <output id="pages-o">6</output></span><input id="pages" type="range" min="1" max="30" value="6"></label>
           <label for="prods"><span class="row">Products to sell <output id="prods-o">40</output></span><input id="prods" type="range" min="0" max="500" step="10" value="40"></label>
-          <div class="checks" id="feats"></div>
+          <div id="feats"></div>
         </div>
-        <div class="result" aria-live="polite">
+        <div class="result" id="result" aria-live="polite">
           <div><p class="sub">Estimated project price</p><div class="big" id="total">$0</div><p class="sub" style="margin-top:10px">Closest package: <span class="tier" id="tier"></span> · about <b id="weeks" style="color:#fff"></b> to launch</p></div>
           <div class="lines" id="lines"></div>
           <a class="btn go" href="#quote" id="est-cta" style="align-self:flex-start">Get a quote for this <svg aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -505,6 +525,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     </div>
   </section>
 </main>
+<a class="mbar" id="mbar" href="#result" hidden><span>Estimate</span><b id="mbar-total">$0</b><span id="mbar-tier"></span></a>
 
 <footer>
   <div class="wrap">
@@ -548,16 +569,30 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     ["Checkout and payments", "Cards, wallets, shipping rates and taxes set up and tested with real orders.", '<rect x="3" y="7" width="24" height="16" rx="3"/><path d="M3 12h24M8 18h5"/>'],
     ["Analytics and tracking", "Google Analytics and ad pixels installed, so you can see where sales come from.", '<path d="M5 25V15M12 25V9M19 25v-7M26 25V5"/>']
   ];
+  /* Estimator add-ons. Operations items are the systems built for StatPeptides' control center. */
   const FEATS = [
-    { id: "f-sub", label: "Subscriptions", cost: 1200, wk: 1 },
-    { id: "f-mig", label: "Move from old site", cost: 900, wk: 1 },
-    { id: "f-brand", label: "Logo and brand kit", cost: 1500, wk: 1 },
-    { id: "f-blog", label: "Blog or content hub", cost: 600, wk: 0 },
-    { id: "f-whole", label: "Wholesale portal", cost: 1800, wk: 1 },
-    { id: "f-copy", label: "Copywriting", cost: 800, wk: 0 },
-    { id: "f-cc", label: "Control center", cost: 4000, wk: 2 },
-    { id: "f-img", label: "Product images", cost: 1200, wk: 0 }
+    { g: "Design and content", id: "f-brand", label: "Logo and brand kit", cost: 1500, wk: 1 },
+    { g: "Design and content", id: "f-img", label: "Product images", cost: 1200, wk: 0 },
+    { g: "Design and content", id: "f-copy", label: "Copywriting", cost: 800, wk: 0 },
+    { g: "Design and content", id: "f-blog", label: "Blog or content hub", cost: 600, wk: 0 },
+    { g: "Design and content", id: "f-legal", label: "Terms, privacy, returns pages", cost: 500, wk: 0 },
+    { g: "Design and content", id: "f-mig", label: "Move from old site", cost: 900, wk: 1 },
+    { g: "Selling", id: "f-sub", label: "Subscriptions", cost: 1200, wk: 1 },
+    { g: "Selling", id: "f-whole", label: "Wholesale portal", cost: 1800, wk: 1 },
+    { g: "Selling", id: "f-offer", label: "Offers and free gifts", cost: 700, wk: 0 },
+    { g: "Selling", id: "f-rev", label: "Automatic review requests", cost: 400, wk: 0 },
+    { g: "Selling", id: "f-mail", label: "Order emails from your domain", cost: 600, wk: 0 },
+    { g: "Selling", id: "f-addr", label: "Address autocomplete", cost: 300, wk: 0 },
+    { g: "Operations", id: "f-cc", label: "Control center", cost: 5500, wk: 2 },
+    { g: "Operations", id: "f-ship", label: "Shipping rates and labels", cost: 1500, wk: 1 },
+    { g: "Operations", id: "f-print", label: "Label and slip printing", cost: 800, wk: 0 },
+    { g: "Operations", id: "f-inv", label: "Inventory and lot tracking", cost: 1500, wk: 1 },
+    { g: "Operations", id: "f-3pl", label: "Warehouses and 3PL routing", cost: 2500, wk: 1 },
+    { g: "Operations", id: "f-staff", label: "Staff logins and roles", cost: 900, wk: 0 },
+    { g: "Operations", id: "f-late", label: "Ship-by alerts and holidays", cost: 600, wk: 0 },
+    { g: "Operations", id: "f-flag", label: "Problem-order review", cost: 700, wk: 0 }
   ];
+  const PLAT = { shopify: { label: "Shopify", cost: 0, wk: 0 }, custom: { label: "Custom built", cost: 4000, wk: 2 } };
 
   const $ = (id) => document.getElementById(id);
   const money = (v) => "$" + Math.round(v).toLocaleString("en-US");
@@ -614,31 +649,46 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   $("inc").innerHTML = INC.map(([t, d, ic]) => `<div><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><h3>${t}</h3><p>${d}</p></div>`).join("");
 
   /* estimator */
-  $("feats").innerHTML = FEATS.map((f) => `<label for="${f.id}"><input type="checkbox" id="${f.id}">${esc(f.label)}<small>+${money(f.cost)}</small></label>`).join("");
+  const groups = [...new Set(FEATS.map((f) => f.g))];
+  $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4><div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"><input type="checkbox" id="${f.id}">${esc(f.label)}<small>+${money(f.cost)}</small></label>`).join("")}</div></div>`).join("");
   let est = {};
   function calc() {
     const pages = +$("pages").value, prods = +$("prods").value, store = prods > 0, incl = store ? 6 : 3;
     $("pages-o").textContent = pages; $("prods-o").textContent = prods;
     const chosen = FEATS.filter((f) => $(f.id).checked);
+    const plat = PLAT[document.querySelector('input[name="plat"]:checked').value];
+    const sum = (g) => chosen.filter((f) => f.g === g).reduce((s, f) => s + f.cost, 0);
     const parts = [
       { l: store ? "Store design and setup" : "Design and build", v: (store ? 8800 : 3900) + Math.min(pages, incl) * 200 },
       { l: "Extra pages", v: Math.max(0, pages - incl) * 250 },
       { l: "Products over 50", v: Math.max(0, prods - 50) * 8 },
-      { l: "Features", v: chosen.reduce((s, f) => s + f.cost, 0) }
-    ];
+      { l: "Custom-built platform", v: plat.cost },
+      { l: "Design and content", v: sum("Design and content") },
+      { l: "Selling features", v: sum("Selling") },
+      { l: "Operations", v: sum("Operations") }
+    ].filter((p, i) => i === 0 || p.v > 0);
     const total = parts.reduce((s, p) => s + p.v, 0), max = Math.max(...parts.map((p) => p.v), 1);
-    const weeks = Math.min(10, Math.ceil((store ? 4 : 2) + Math.floor(pages / 10) + Math.floor(prods / 200) + chosen.reduce((s, f) => s + f.wk, 0) / 2));
-    const tier = total >= 15000 || chosen.some((f) => f.id === "f-whole" || f.id === "f-sub" || f.id === "f-cc") ? "Custom build" : store ? "Online store" : "Launch site";
-    $("total").textContent = money(total); $("tier").textContent = tier; $("weeks").textContent = weeks + " weeks";
+    const weeks = Math.min(14, Math.ceil((store ? 4 : 2) + plat.wk + Math.floor(pages / 10) + Math.floor(prods / 200) + chosen.reduce((s, f) => s + f.wk, 0) / 2));
+    const tier = total >= 15000 || plat.cost > 0 || chosen.some((f) => f.id === "f-whole" || f.id === "f-sub" || f.id === "f-cc") ? "Custom build" : store ? "Online store" : "Launch site";
+    $("total").textContent = money(total); $("tier").textContent = tier; $("mbar-total").textContent = money(total); $("mbar-tier").textContent = tier; $("weeks").textContent = weeks + " weeks";
     $("lines").innerHTML = parts.map((p) => `<div class="line"><span>${esc(p.l)}</span><div class="bar"><i style="width:${(p.v / max) * 100}%"></i></div><b>${money(p.v)}</b></div>`).join("");
-    est = { tier, total, pages, prods, feats: chosen.map((f) => f.label) };
+    est = { tier, total, pages, prods, plat: plat.label, feats: chosen.map((f) => f.label) };
   }
+  const mbarObs = new IntersectionObserver((es) => {
+    const ctrlsIn = es.find((e) => e.target.classList.contains("ctrls"));
+    if (ctrlsIn) mbarObs.ctrls = ctrlsIn.isIntersecting;
+    const resIn = es.find((e) => e.target.id === "result");
+    if (resIn) mbarObs.res = resIn.isIntersecting;
+    $("mbar").hidden = !(mbarObs.ctrls && !mbarObs.res);
+  });
+  mbarObs.observe(document.querySelector("#estimate .ctrls")); mbarObs.observe($("result"));
   ["pages", "prods"].forEach((id) => $(id).addEventListener("input", calc));
   FEATS.forEach((f) => $(f.id).addEventListener("change", calc));
+  document.querySelectorAll('input[name="plat"]').forEach((r) => r.addEventListener("change", calc));
   calc();
   $("est-cta").addEventListener("click", () => {
     $("q-plan").value = est.tier;
-    $("q-about").value = `Estimate: ${money(est.total)} · ${est.pages} pages · ${est.prods} products` + (est.feats.length ? ` · ${est.feats.join(", ")}` : "") + "\n\n";
+    $("q-about").value = `Estimate: ${money(est.total)} · ${est.plat} · ${est.pages} pages · ${est.prods} products` + (est.feats.length ? ` · ${est.feats.join(", ")}` : "") + "\n\n";
   });
   document.querySelectorAll("[data-plan]").forEach((a) => a.addEventListener("click", () => { $("q-plan").value = a.dataset.plan; }));
 
