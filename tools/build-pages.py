@@ -191,7 +191,7 @@ pricing = (
       <p class="tl-note muted">*{TL_NOTE} “Add-on” means it can be added to that package; see prices in <a href="build-your-own.html" style="text-decoration:underline">Build your own</a>.</p>''', mist=True)
     + band("how-pricing-works", "How pricing works", "No surprises: here's what you pay, when, and what sits outside our price.",
            '''      <div class="cols3">
-        <div><h3>How you pay</h3><ul><li>50% to start, 50% at launch</li><li>Invoices sent and paid through your client dashboard</li><li>Care plans billed monthly, cancel any time</li><li>Extra work after launch is $100 an hour, agreed before we start</li></ul></div>
+        <div><h3>How you pay</h3><ul><li>50% to start, 50% at launch</li><li>Every invoice sent, paid and tracked on your <a href="client-dashboard.html" style="text-decoration:underline">client dashboard</a></li><li>Care plans billed monthly, cancel any time</li><li>Without a Care plan, work after launch is charged at an hourly fee, agreed before we start</li></ul></div>
         <div><h3>What affects your price</h3><ul><li>Number of pages and products</li><li>Shopify or a custom-built site</li><li>Features such as subscriptions, wholesale or a control center</li><li>Content: copywriting, product images, branding</li><li>Moving products and customers from an old site</li></ul></div>
         <div><h3>Paid directly by you</h3><ul><li>Your domain name</li><li>Your Shopify plan or hosting</li><li>Paid apps and third-party tools</li><li>Payment processing fees</li><li>AI usage for AI add-ons</li></ul><p>We list what to expect in your quote, and every account is in your name.</p></div>
       </div>''')
@@ -259,7 +259,7 @@ process = (
            '''      <div class="cols3">
         <div><h3>30 days of fixes</h3><p>Anything in the work we built that isn't working as agreed is fixed free for 30 days after launch.</p></div>
         <div><h3>Care and Care Plus</h3><p>Optional monthly plans for updates, backups, monitoring, fixes and edit hours, from $350 a month. Cancel any time. <a href="pricing.html" style="text-decoration:underline">See plans</a>.</p></div>
-        <div><h3>Your client dashboard</h3><p>Report glitches, request edits, see your hours left, follow fixes and pay invoices in one place. <a href="dashboard.html?demo" target="_blank" rel="noopener" style="text-decoration:underline">See an example</a>.</p></div>
+        <div><h3>Your client dashboard</h3><p>Report bugs and glitches, request edits, see everything we work on or fix, and pay invoices in one place. <a href="client-dashboard.html" style="text-decoration:underline">How it works</a>.</p></div>
       </div>''', mist=True)
     + cta_band("Ready to start?", "Schedule your discovery appointment and get a fixed quote and timeline within 48 hours.")
 )
@@ -271,7 +271,7 @@ NEW = {
     "What isn't included in the price?": "Costs paid directly to other companies: your domain, your Shopify plan or hosting, paid apps and tools, payment processing fees and AI usage for AI add-ons. We list what to expect in your quote.",
     "What if I want changes after the quote?": "Your quote is fixed for the scope we agree. If you want to add something, we quote it in writing first, and nothing extra is billed without your approval.",
     "Can I follow progress during the build?": "Yes. Every project has a client dashboard with your timeline, designs to review, progress on every page and feature, a preview link and messages with our team. <a href=\"dashboard.html?demo\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration:underline\">See an example</a>.",
-    "What happens if something breaks after launch?": "For 30 days after launch we fix anything in the work we built for free. After that, Care and Care Plus include fixes for glitches or bugs in our work, or we fix them at $100 an hour. We can't predict glitches or downtime, but we fix problems as quickly as we can. See our <a href=\"https://claude.ai/artifact/MBj3ZtZirV5qPVAcCxwDmQ\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration:underline\">Terms of Service</a>.",
+    "What happens if something breaks after launch?": "For 30 days after launch we fix anything in the work we built for free. After that, Care and Care Plus include fixes for glitches or bugs in our work, or we fix them for an hourly fee. We can't predict glitches or downtime, but we fix problems as quickly as we can. See our <a href=\"https://claude.ai/artifact/MBj3ZtZirV5qPVAcCxwDmQ\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration:underline\">Terms of Service</a>.",
     "Do I need a Care plan?": "No, Care plans are optional and you can cancel any time. They're useful if you want updates, backups, monitoring and a few hours of edits each month without thinking about it.",
 }
 def q(k):
@@ -520,7 +520,7 @@ timelines = (
            f'      <div class="dgrid dgrid-3">\n{tl_cards}\n      </div>\n      <p class="tl-note muted">*{TL_NOTE}</p>', mist=True)
     + band("on-schedule", "You always know where things stand", "No chasing for updates. Everything about your timeline lives in one place.",
            cols3([("Dates in writing", "Your quote lists the date for each stage, from design to launch. If anything changes, we tell you first and explain why."),
-                  ("Live progress on your dashboard", "See every page and feature move from planned to built to tested, review designs and open your private preview link."),
+                  ("Live progress on your dashboard", "See every page and feature move from planned to built to tested, review designs and open your private preview link. <a href=\"client-dashboard.html\" style=\"text-decoration:underline\">See the dashboard</a>."),
                   ("One place for messages", "Questions, approvals and files stay on your dashboard, so nothing gets lost in email and decisions don't hold up the build.")]))
     + band("timing", "What can move your dates", "Three things decide how quickly your build goes live.",
            cols3([("Our project queue", "How many projects we have in progress when you start. We tell you your start date before you pay anything."),
@@ -532,6 +532,47 @@ timelines = (
                   ("Reply within a day", "Most delays come from waiting on feedback. Quick answers on your dashboard keep your launch date where it is.")])
            + '\n      <p class="callout"><b>Have a deadline?</b> A product launch, a trade show or a season? Tell us at your appointment. We\'ll tell you honestly whether it\'s realistic before you commit, and plan your build around it.</p>', mist=True)
     + cta_band("Ready to get your dates?", "Schedule your discovery appointment and get a fixed quote and timeline in writing within 48 hours.", second=("See our process", "process.html"))
+)
+
+
+DASH_ROWS = [
+    ("build", "During the build", "Watch your project come together",
+     "No chasing for updates. From the day you sign, your dashboard shows exactly where your build is and what happens next.",
+     ["Your timeline with a date for every stage", "What we're waiting on from you, with due dates", "Designs to review and approve", "Progress on every page and feature, plus a private preview link"]),
+    ("requests", "Bugs, glitches and edits", "Report a problem in under a minute",
+     "Something not working? Report it from your dashboard with a screenshot and how urgent it is, then follow it until it's fixed. Want a change? Request an edit and get a time estimate before we start.",
+     ["Report bugs and glitches any time, with screenshots", "Mark how urgent it is, from minor to stopping orders", "Follow every request from received to done", "Fixes for glitches in our work never use your Care plan hours"]),
+    ("work", "Work log", "See everything we work on or fix",
+     "Every fix, edit and update we make after launch is listed with its date and the time it took, so you always know what you're paying for.",
+     ["Every fix, edit and update, month by month", "Which work was free, included or used your hours", "A running total of hours used each month"]),
+    ("billing", "Invoices and billing", "Every invoice in one place",
+     "See and pay every invoice securely through Stripe, manage your Care plan, and see what every tool your site runs on costs.",
+     ["Pay invoices securely online", "Your full invoice history", "Upgrade, downgrade or cancel your Care plan", "Everything your site costs to run, in one list"]),
+    ("live", "After launch", "Your site's health at a glance",
+     "Once you're live, your overview shows how your site is doing and how many edit hours you have left this month.",
+     ["Uptime, backups and phone speed score", "Edit hours left this month", "Recent work and updates", "Messages with our team"]),
+]
+
+
+def _drow(i, img, kicker, h, p, pts):
+    lis = "".join(f"<li>{x}</li>" for x in pts)
+    return (f'      <div class="frow{" flip" if i % 2 else ""}">'
+            f'<div class="ftext"><p class="kicker">{kicker}</p><h3>{h}</h3><p>{p}</p><ul>{lis}</ul></div>'
+            f'<a class="fshot" href="img/dash-{img}-d.jpg" target="_blank" rel="noopener"><img src="img/dash-{img}-d.jpg" alt="Example client dashboard: {kicker.lower()}" loading="lazy" width="1440" height="900"></a></div>')
+
+
+client_dash = (
+    phero("Client dashboard", "Your whole project in one dashboard",
+          "Every client gets a private dashboard. Follow your build as it happens, review designs, see every invoice and everything we work on or fix, and report bugs or glitches any time.",
+          ("Included with every build", "Live progress during your build", "Report bugs and glitches any time"))
+    + band("features", "What you can do on your dashboard", "Shown with an example project. Your dashboard shows your own build, invoices and requests.",
+           '      <div class="frows">\n' + "\n".join(_drow(i, *r) for i, r in enumerate(DASH_ROWS)) + "\n      </div>")
+    + band("why-dash", "Why clients love it", "Building a site shouldn't mean digging through email threads to find out what's going on.",
+           cols3([("No chasing for updates", "Your timeline, progress and next steps are always one click away, day or night."),
+                  ("Nothing lost in email", "Messages, files, approvals and requests live in one place, so nothing slips through the cracks."),
+                  ("Full transparency", "Every invoice, every fix and every hour of work is listed, so you always know what you're paying for.")]), mist=True)
+    + cta_band("See it for yourself", "Open the example dashboard and click around, or schedule an appointment to start your own project.", mist=True,
+               second=("Open the example dashboard", "dashboard.html?demo"))
 )
 
 
@@ -547,6 +588,7 @@ PAGES = {
     "faq.html": ("FAQ", "Frequently asked questions", faq),
     "industries.html": ("Industries we serve", "Industries we serve: stores built for your industry", industries),
     "timelines.html": ("Timelines", "Timelines: how long your build will take", timelines),
+    "client-dashboard.html": ("Client dashboard", "Client dashboard: follow your build, invoices, fixes and requests", client_dash),
 }
 for fn, (label, title, body) in PAGES.items():
     PAGES[fn] = (label, title, body, {})

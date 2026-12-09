@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client dashboard: follow your build, invoices, fixes and requests</title>
+<meta name="claude:search" content="A sales website for a studio that designs and builds custom websites and online stores. Visitors see past builds as desktop and phone mockups, read the services offered (basic sites, Shopify stores, fully custom sites, sites for restricted industries, control centers and product images), compare fixed-price packages, estimate a project's price and timeline with sliders, read the process and FAQ, and schedule an appointment by phone, Zoom or another way. A dark charcoal hero over clean white sections, like a premium design agency or freelancer studio landing page.">
+<meta name="description" content="Websites, Shopify stores, fully custom sites and complete business setups for any industry, including control centers and product images.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>/* theme: saved choice, else the device setting; set before paint so there is no flash */
+document.documentElement.dataset.theme="dark";</script>
+<style>
+/* VOICE occasion: a studio's own site; calm, exact and premium, the work does the selling
+   IDEA a studio's showroom: finished client sites presented on devices, then the spec sheet a client signs
+   PICTURE a desktop browser and a phone showing the same client build, switching between past projects
+   COLOUR charcoal #0e1013 hero and closing bands, white body, light grey #f4f5f7 alternate bands, signal green #00a862 only on buttons and highlights
+   TYPE Bricolage Grotesque 650-750 display + Inter text
+   LAYOUT laptop: title and intro across the top, devices full width below with project tabs; phone: title, devices, tabs, buttons */
+:root{color-scheme:dark;--bg:light-dark(#ffffff,#0c0d10);--ink:light-dark(#0e1013,#eef0f3);--muted:light-dark(#474d55,#b3b9c1);--line:light-dark(#e3e6ea,#2a2e34);--mist:light-dark(#f4f5f7,#15181c);--panel:light-dark(#f9fafb,#131519);--card:light-dark(#ffffff,#16191d);--field:light-dark(#ffffff,#0f1114);--field-line:light-dark(#cfd6d2,#343940);--green:#00a862;--green-ink:light-dark(#00804b,#3fd893);--deep:#0e1013;--deep-2:#16191d;--on-deep:#eef0f3;--on-deep-2:#a3a8b0}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+h1,h2,h3{font-family:"Bricolage Grotesque",Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.025em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5vw,64px);font-weight:700}
+h2{font-size:clamp(30px,3.6vw,46px)}
+h3{font-size:20px;letter-spacing:-.01em}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(56px,7vw,112px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.muted{color:var(--muted)}
+.lede{font-size:18px;color:var(--muted);max-width:58ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;border:1px solid var(--line);font:600 15px Inter,sans-serif;text-decoration:none;cursor:pointer;background:var(--bg);color:var(--ink);transition:transform .15s,background-color .15s,border-color .15s}
+.btn:hover{transform:translateY(-1px);border-color:var(--ink)}
+.btn.go{background:var(--green);border-color:var(--green);color:#0e1013}
+.btn.go:hover{background:#00bd6e}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;border-color:#3a3f46;color:var(--on-deep)}
+.btn.ghost:hover{border-color:var(--on-deep)}
+.btn svg{width:16px;height:16px}
+/* nav */
+nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--deep) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid #22262b;color:var(--on-deep)}
+nav.top .wrap{display:flex;align-items:center;gap:28px;height:68px;padding:0 max(5vw,16px)}
+.logo{font:700 19px "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo svg{width:26px;height:26px}
+.links{display:flex;gap:26px;margin-left:auto}
+.links a{text-decoration:none;color:var(--on-deep-2);font-size:15px;font-weight:500}
+.links a:hover{color:var(--on-deep)}
+nav.top .btn{min-height:42px;padding:0 18px}
+@media(max-width:860px){.links{display:none}nav.top .btn{margin-left:auto}}
+nav.top .btn,.logo{white-space:nowrap}
+@media(max-width:600px){nav.top .wide{display:none}}
+/* hero */
+.hero{background:var(--deep);color:var(--on-deep);padding-bottom:0;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 75% 100%,rgba(255,255,255,.07),transparent 70%),linear-gradient(transparent 0 calc(100% - 1px),rgba(255,255,255,.04) 0) 0 0/100% 64px,linear-gradient(90deg,transparent 0 calc(100% - 1px),rgba(255,255,255,.04) 0) 0 0/64px 100%;pointer-events:none}
+.hero .wrap{position:relative}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 64px;align-items:end}
+.hero .lede{color:var(--on-deep-2)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:28px;border-top:1px solid #2a2e34}
+.stats div{padding:16px 12px 0 0}
+.stats b{display:block;font:600 clamp(24px,2.6vw,30px)/1.1 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;white-space:nowrap;color:#fff}
+.stats span{font-size:14px;color:var(--on-deep-2)}
+@media(max-width:900px){.hero-top{grid-template-columns:1fr}}
+@media(max-width:600px){.stats b{font-size:19px}.stats span{font-size:13px}.cta .btn{flex:1 1 auto}}
+.tabs{display:flex;gap:8px;margin:40px 0 22px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #33383f;background:transparent;color:var(--on-deep-2);font:600 15px Inter,sans-serif;cursor:pointer;display:flex;align-items:center;gap:10px}
+.tabs button i{width:10px;height:10px;border-radius:50%}
+.tabs button[aria-pressed=true]{background:#fff;color:#0e1013;border-color:#fff}
+.hpages{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;font-size:14px;color:var(--on-deep-2)}
+.hpages span{margin-right:4px}
+.hpages button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #33383f;background:transparent;color:var(--on-deep-2);font:500 14px Inter,sans-serif;cursor:pointer}
+.hpages button[aria-pressed=true]{border-color:var(--green);color:#fff;background:color-mix(in srgb,var(--green) 22%,transparent)}
+@media(max-width:600px){.hpages{flex-wrap:nowrap;overflow-x:auto}.hpages button,.hpages span{flex:none}}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.thumbs button{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);cursor:pointer;text-align:left;font:500 12px Inter,sans-serif;color:var(--muted)}
+.thumbs button:hover{border-color:var(--green)}
+.thumbs img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.thumbs span{display:block;padding:6px 8px}
+.thumbs-soon{font-size:13px;color:var(--muted);margin:4px 0 0}
+/* homepage: the full sections live on their own pages */
+main:has(#tabs)>#services,main:has(#tabs)>#included,main:has(#tabs)>#compare{display:none}
+.lb{border:0;border-radius:18px;padding:0;width:min(1640px,97vw);max-width:97vw;max-height:96vh;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.lb::backdrop{background:rgba(8,9,11,.5);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.lb-top{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.lb-top b{font:600 18px "Bricolage Grotesque",sans-serif;margin-right:auto}
+.lb-top button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:18px;cursor:pointer;color:var(--ink)}
+.lb-body{display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,19vw,330px);align-items:start;gap:16px;padding:16px;overflow:auto;max-height:calc(96vh - 66px);background:var(--mist)}
+.lb-body img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block}
+.lb.desk .lb-body{grid-template-columns:minmax(0,1fr)}.lb.desk #lb-d{width:auto;max-width:100%;max-height:calc(96vh - 100px);margin:0 auto}
+@media(max-width:700px){.lb{width:100vw;max-width:100vw;max-height:100vh;border-radius:0}.lb-body{grid-template-columns:1fr;max-height:calc(100vh - 66px)}.lb-body #lb-m{max-width:280px;margin:0 auto}.lb-top #lb-n{display:none}}
+.tabs .note{margin-left:auto;align-self:center;font-size:14px;color:var(--on-deep-2)}
+@media(max-width:600px){.tabs{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:36px}.tabs button{flex:none;scroll-snap-align:start}.tabs .note{display:none}}
+.devices{position:relative;padding-right:clamp(0px,9vw,130px)}
+.browser{border-radius:14px 14px 0 0;overflow:hidden;background:#fff;box-shadow:0 -1px 0 rgba(255,255,255,.12),0 40px 80px -30px rgba(0,0,0,.7);color:#111}
+.chrome{display:flex;align-items:center;gap:7px;padding:11px 14px;background:#f1f3f2;border-bottom:1px solid #e0e4e2}
+.chrome i{width:11px;height:11px;border-radius:50%;background:#d3d8d5}
+.chrome .url{flex:0 1 360px;margin:0 auto;background:#fff;border:1px solid #e0e4e2;border-radius:7px;padding:4px 12px;font-size:12.5px;color:#5c6461;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone{position:absolute;right:0;bottom:-40px;width:clamp(150px,19vw,232px);aspect-ratio:9/18.5;border-radius:34px;background:#0b0f0d;padding:9px;box-shadow:0 30px 60px -20px rgba(0,0,0,.75),inset 0 0 0 2px #2a322e}
+.phone .screen{height:100%;border-radius:26px;overflow:hidden;position:relative}
+.phone .screen::before{content:"";position:absolute;top:7px;left:50%;width:34%;height:16px;transform:translateX(-50%);background:#0b0f0d;border-radius:10px;z-index:2}
+@media(max-width:700px){.devices{padding-right:0}.phone{display:none}}
+/* mini site, used in hero and cards */
+.ms{--a:#123;--b:#eee;--c:#f60;background:var(--b);color:var(--a);display:flex;flex-direction:column;height:100%;font-family:Inter,sans-serif}
+.ms-nav{display:flex;align-items:center;gap:18px;padding:12px 20px;border-bottom:1px solid color-mix(in srgb,var(--a) 10%,var(--b))}
+.ms-nav b{font:700 16px "Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
+.ms-nav span{font-size:11.5px;opacity:.7}
+.ms-nav .sp{margin-left:auto}
+.ms-nav .cart{width:26px;height:26px;border-radius:50%;background:var(--a);display:grid;place-items:center}
+.ms-nav .cart::after{content:"";width:9px;height:8px;border:2px solid var(--b);border-top:0;border-radius:0 0 3px 3px}
+.ms-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:24px 20px;align-items:center}
+.ms-hero h4{margin:0;font:700 clamp(18px,2.4vw,32px)/1.05 "Bricolage Grotesque",sans-serif;letter-spacing:-.025em}
+.ms-hero p{font-size:13px;opacity:.75;margin:10px 0 14px;max-width:34ch;line-height:1.5}
+.ms-hero em{display:inline-block;font-style:normal;font-weight:600;font-size:12px;padding:8px 14px;border-radius:8px;background:var(--a);color:var(--b)}
+.ms-art{height:clamp(150px,17vw,220px);border-radius:12px;background:radial-gradient(80% 70% at 70% 30%,color-mix(in srgb,var(--c) 35%,var(--b)),color-mix(in srgb,var(--c) 12%,var(--b)));display:flex;align-items:flex-end;justify-content:center;gap:6%;padding-bottom:8%;position:relative;overflow:hidden}
+.ms-art::after{content:"";position:absolute;left:12%;right:12%;bottom:6%;height:7%;border-radius:50%;background:color-mix(in srgb,var(--a) 18%,transparent);filter:blur(4px)}
+.ms-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0 20px 20px}
+.ms-row .tile{border-radius:10px;background:color-mix(in srgb,var(--a) 5%,var(--b));border:1px solid color-mix(in srgb,var(--a) 8%,var(--b));padding:10px 10px 9px;display:flex;flex-direction:column;gap:6px}
+.ms-row .shot{height:62px;border-radius:7px;background:color-mix(in srgb,var(--c) 14%,var(--b));display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}
+.ms-row .t1{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-row .t2{font-size:11px;opacity:.65}
+/* products drawn in CSS */
+.pr{position:relative;z-index:1;flex:none;border-radius:6px 6px 5px 5px;background:linear-gradient(90deg,color-mix(in srgb,var(--a) 85%,#000) 0 18%,var(--a) 18% 64%,color-mix(in srgb,var(--a) 65%,#fff) 64% 72%,var(--a) 72%)}
+.pr::before{content:"";position:absolute;left:18%;right:18%;top:-16%;height:16%;border-radius:3px 3px 0 0;background:var(--c)}
+.pr::after{content:"";position:absolute;left:10%;right:10%;top:36%;height:32%;border-radius:3px;background:var(--b);opacity:.95}
+.pr.vial{width:13%;height:62%;border-radius:4px 4px 6px 6px}
+.pr.vial::before{left:8%;right:8%;top:-12%;height:12%}
+.pr.jar{width:24%;height:44%;border-radius:10px}
+.pr.jar::before{left:4%;right:4%;top:-14%;height:14%;border-radius:5px 5px 0 0}
+.pr.bottle{width:15%;height:70%;border-radius:12px 12px 6px 6px}
+.pr.big.vial{height:74%}
+.pr.big.jar{height:56%}
+.pr.big.bottle{height:82%}
+.shot .pr{height:44px}
+.shot .pr.vial{width:14px}.shot .pr.jar{width:30px;height:30px}.shot .pr.bottle{width:16px;height:46px}
+.ms.mobile .ms-nav{padding:30px 14px 10px}
+.ms.mobile .ms-nav span{display:none}
+.ms.mobile .ms-hero{grid-template-columns:1fr;padding:14px;gap:12px}
+.ms.mobile .ms-hero h4{font-size:19px}
+.ms.mobile .ms-hero p{font-size:11px;margin:6px 0 10px}
+.ms.mobile .ms-art{height:130px}
+.ms.mobile .ms-row{grid-template-columns:1fr 1fr;padding:0 14px;gap:8px}
+.build .ms-hero>*,.build .ms-row .tile{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.build .ms-hero>*:nth-child(2){animation-delay:.08s}
+.build .ms-row .tile:nth-child(2){animation-delay:.12s}.build .ms-row .tile:nth-child(3){animation-delay:.18s}.build .ms-row .tile:nth-child(4){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){.ms-hero{grid-template-columns:1fr}.ms-art{display:none}.ms-row{grid-template-columns:repeat(2,minmax(0,1fr))}.ms-nav span{display:none}}
+/* trust strip */
+.strip{border-bottom:1px solid var(--line);padding:28px max(5vw,16px)}
+.strip .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 40px}
+.strip p{font-size:14px;color:var(--muted);font-weight:500}
+.strip ul{display:flex;flex-wrap:wrap;gap:10px 36px;margin:0;padding:0;list-style:none}
+.strip li{font:600 18px "Bricolage Grotesque",sans-serif;letter-spacing:-.01em;color:color-mix(in srgb,var(--ink) 55%,var(--bg))}
+/* section heads */
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 64px;align-items:end;margin-bottom:48px}
+@media(max-width:860px){.head{grid-template-columns:1fr;margin-bottom:32px}}
+/* work */
+.work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.card{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 24px 48px -28px rgba(14,16,19,.35)}
+.frame{padding:22px 22px 0;background:var(--k);height:290px;overflow:hidden}
+.real{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.frame .browser{box-shadow:0 18px 40px -18px rgba(0,0,0,.35);pointer-events:none}
+.frame .ms-hero{padding:18px 16px}.frame .ms-hero h4{font-size:20px}.frame .ms-art{height:130px}.frame .ms-row{padding:0 16px 16px}
+.card .body{padding:22px 24px 24px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.card .top span{font-size:14px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tags span{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-weight:500}
+@media(max-width:820px){.work{grid-template-columns:1fr}}
+@media(max-width:600px){.frame{height:230px;padding:14px 14px 0}}
+/* services */
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.svc article{border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.svc .ic{width:46px;height:46px;border-radius:12px;background:var(--mist);color:var(--green-ink);display:grid;place-items:center;margin-bottom:6px}
+.svc .ic svg{width:24px;height:24px}
+.svc p{color:var(--muted);font-size:15px}
+.svc .eg{margin-top:auto;padding-top:8px;font-size:14px;color:var(--ink);font-weight:500}
+.turnkey{margin-top:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--green) 9%,var(--bg)),var(--bg) 60%);border:1px solid color-mix(in srgb,var(--green) 30%,var(--line));color:var(--ink);border-radius:22px;padding:clamp(24px,3vw,36px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px;align-items:center}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.flow span{padding:10px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--line);box-shadow:0 1px 2px rgba(14,16,19,.05);font-weight:600;font-size:15px;white-space:nowrap}
+.flow i{font-style:normal;color:var(--green-ink);font-weight:700}
+.flow .end{background:var(--green);border-color:var(--green);color:#0e1013}
+@media(max-width:960px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}.turnkey{grid-template-columns:1fr}}
+@media(max-width:560px){.svc{grid-template-columns:1fr}.svc article{padding:22px}}
+/* included */
+.inc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.inc div{padding:28px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.inc svg{width:30px;height:30px;color:var(--green-ink)}
+.inc p{color:var(--muted);font-size:15px}
+.inc ul{list-style:none;padding:12px 0 0;margin:auto 0 0;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:7px;font-size:15px}
+.inc li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px}
+.inc li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);margin:7px 0 0 3px}
+.inc-note{display:flex;gap:12px;align-items:flex-start;margin:24px 0 0;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--mist);color:var(--muted);font-size:15px}
+.inc-note svg{width:22px;height:22px;flex:none;color:var(--green-ink);margin-top:1px}
+.inc-note b{color:var(--ink)}
+.fit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
+.fit>div{border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.fit>div:nth-child(2){border-color:color-mix(in srgb,var(--green) 45%,var(--line));box-shadow:inset 0 4px 0 var(--green)}
+.fit p,.fit ul{color:var(--muted);font-size:15px;margin:0}
+.fit ul{padding-left:18px;display:flex;flex-direction:column;gap:6px}
+@media(max-width:900px){.fit{grid-template-columns:1fr}}
+.cmp tbody td:first-child{white-space:nowrap}
+@media(max-width:900px){.inc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.inc{grid-template-columns:1fr}.inc div{padding:22px 18px}}
+.mist{background:var(--mist)}
+/* process */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:8px;align-content:start}
+.step .n{width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--green) 14%,var(--bg));color:var(--green-ink);display:grid;place-items:center;font:600 15px "Bricolage Grotesque",sans-serif;margin-bottom:8px}
+.step .when{font-size:14px;color:var(--green-ink);font-weight:600}
+.step p{color:var(--muted);font-size:15px}
+.step .dash{align-self:start;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--ink)}
+.step .dash b{color:var(--green-ink);font-weight:600}
+.dash-link{margin-top:16px}
+.tl-note{font-size:14px;max-width:90ch;margin:18px 0 0}
+.est-note{font-size:13px!important;margin-top:8px;opacity:.85}
+@media(max-width:960px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}}
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+.plan{border:1px solid var(--line);border-radius:22px;padding:30px;display:flex;flex-direction:column;gap:16px;background:var(--bg)}
+.plan.pick{border:2px solid var(--green);box-shadow:0 30px 60px -34px color-mix(in srgb,var(--green) 55%,transparent);position:relative}
+.plan.pick::before{content:"";position:absolute;inset:0 0 auto;height:6px;border-radius:20px 20px 0 0;background:var(--green)}
+.plan .tt{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.price{font:600 clamp(38px,4vw,48px)/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;white-space:nowrap}
+.price small{font:500 15px Inter,sans-serif;letter-spacing:0;color:var(--muted)}
+.plan ul{margin:0;padding:16px 0 0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:15px;border-top:1px solid var(--line)}
+.plan li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px}
+.plan li::before{content:"";width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%2303140b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.plan .btn{margin-top:auto}
+.badge{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--green);color:#0e1013;white-space:nowrap}
+.cares{margin-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.care{border:1px solid var(--line);border-radius:20px;padding:22px 28px;background:var(--panel);display:flex;flex-direction:column;gap:8px}
+.care .ch{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.care h3{white-space:nowrap}
+.care .price{font-size:28px}
+.care ul{margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:15px}
+.care-note{grid-column:1/-1;font-size:14px;margin:0}
+@media(max-width:700px){.cares{grid-template-columns:1fr}.care{padding:20px}}
+@media(max-width:960px){.plans{grid-template-columns:1fr}}
+/* estimator */
+.est{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(min-width:901px){.result{position:sticky;top:88px}}
+.ctrls{border:1px solid var(--line);border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:22px;background:var(--bg)}
+.ctrls label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+.ctrls .row{display:flex;justify-content:space-between;gap:12px}
+.ctrls output{font:600 18px "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--green);margin:0}
+.grp{display:flex;flex-direction:column;gap:10px}
+.grp+.grp{margin-top:18px}
+.grp h4{margin:0;font:600 15px Inter,sans-serif;color:var(--muted)}
+.req{font-size:14px;color:var(--muted);margin-top:-4px}
+.checks>label.wide{grid-column:1/-1}
+.checks>label[hidden],.staff[hidden],.ft .hook[hidden]{display:none!important}
+.staff{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.staff>div:first-child{display:flex;flex-direction:column;line-height:1.3;margin-right:auto}
+.staff small{color:var(--muted);font-weight:500;font-size:13px}
+.stepper{display:flex;flex-direction:row;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stepper button{width:44px;height:42px;border:0;background:var(--panel);color:var(--ink);font:600 20px Inter,sans-serif;cursor:pointer}
+.stepper button:disabled{opacity:.35;cursor:not-allowed}
+.stepper input{flex:none;width:64px;padding:0;height:42px;border:0;border-inline:1px solid var(--line);text-align:center;font:600 17px "Bricolage Grotesque",sans-serif;background:var(--bg);color:var(--ink);-moz-appearance:textfield;appearance:textfield}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.imc{font:600 15px Inter,sans-serif!important;color:var(--ink)!important;min-width:5em;text-align:right;white-space:nowrap}
+.stepper output{min-width:40px;text-align:center;font:600 17px "Bricolage Grotesque",sans-serif}
+.ctrls .unl{flex-direction:row;display:flex;align-items:center;gap:8px;font-weight:500;font-size:14.5px;cursor:pointer;min-height:44px}
+.unl input{width:20px;height:20px;accent-color:var(--green)}
+.staff[hidden]{display:none}
+#wh-box>div:first-child small{white-space:normal;text-align:left}
+.staff select{max-width:100%}
+.staff select{font:inherit;font-size:15px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg,#fff);color:inherit;min-width:150px}
+.staff.off{opacity:.45;background:var(--panel);pointer-events:none}
+.checks>label.full{grid-column:1/-1;font-weight:600}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.seg{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.seg legend{font-weight:600;margin-bottom:8px;padding:0}
+.seg label{flex-direction:row;cursor:pointer;border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:64px;align-items:center;gap:10px;transition:border-color .15s,background-color .15s}
+.seg label:has(input:checked){border-color:var(--ink);background:var(--mist);box-shadow:inset 0 0 0 1px var(--ink)}
+.seg input{width:20px;height:20px;accent-color:var(--green);flex:none;margin:0}
+.seg span{display:flex;flex-direction:column;line-height:1.3}
+.seg small{color:var(--muted);font-weight:500;font-size:13px}
+.checks>label{flex-direction:row;align-items:center;gap:10px;font-weight:500;font-size:14.5px;line-height:1.3;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .15s,background-color .15s}
+.checks>label:has(input:disabled){opacity:.45;cursor:not-allowed;background:var(--panel)}
+.checks>label:has(input:checked){border-color:var(--green);background:var(--mist)}
+.checks>label:not(.unl){display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px}
+.ft{min-width:0}
+.ft .hook{display:block;order:2;font-style:normal;font-size:13px;font-weight:500;color:var(--green-ink);margin-top:3px;line-height:1.35}
+.ft:has(.hook){display:flex;flex-wrap:wrap;align-items:center}
+.ft:has(.hook) .hook{flex-basis:100%}
+.ft .info{margin:-2px 0 0 6px;vertical-align:middle}
+.checks small{flex:none}
+.info{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--muted);background:transparent;color:var(--muted);font:700 12px/1 Georgia,serif;font-style:italic;display:inline-grid;place-items:center;cursor:pointer;padding:0;opacity:1}
+.info:hover,.info[aria-expanded=true]{border-color:var(--ink);color:var(--ink)}
+.info:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.checks>label:has(input:disabled) .info{cursor:pointer}
+.fd{display:none;grid-column:2/-1;margin:6px 0 2px;font-size:13px;line-height:1.45;color:var(--muted);font-weight:400}
+.infop{border-top:1px solid var(--line);padding-top:18px;font-size:14px;line-height:1.5;color:var(--muted)}
+.infop b{color:var(--ink);font-weight:600}
+.infop .ih{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+.infop ul,.fd ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.fd p{margin:0}
+
+
+.infop .ih span{white-space:nowrap;color:var(--green-ink);font-weight:600}
+@media(max-width:900px){.infop{display:none}.checks>label.open .fd{display:block}}
+.checks input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);flex:none}
+.checks small{margin-left:auto;color:var(--muted);font-weight:500;white-space:nowrap;text-align:right;line-height:1.3}
+.result{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-top:6px solid var(--green);box-shadow:0 30px 60px -40px rgba(14,16,19,.35);border-radius:22px;padding:30px;display:flex;flex-direction:column;gap:22px}
+.result .big{font:600 clamp(44px,5.6vw,72px)/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.035em;white-space:nowrap;color:var(--ink)}
+.result .sub{color:var(--muted)}
+.result #weeks{color:var(--ink)}
+.lines{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:20px}
+.line{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) auto;gap:14px;align-items:center;font-size:14px}
+.line .bar{height:10px;border-radius:5px;background:var(--mist);overflow:hidden}
+.line .bar i{display:block;height:100%;background:var(--green);border-radius:5px;transition:width .3s}
+.line b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.tier{font-weight:600;color:var(--green-ink)}
+@media(max-width:900px){.est{grid-template-columns:1fr}}
+@media(max-width:600px){.checks,.seg{grid-template-columns:1fr}.line{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto}.ctrls,.result{padding:22px}}
+.mbar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:12px;padding:12px 18px;border-radius:16px;background:var(--deep);color:var(--on-deep);text-decoration:none;box-shadow:0 16px 40px -12px rgba(0,0,0,.5);font-size:14px}
+.mbar b{font:600 21px "Bricolage Grotesque",sans-serif;color:#fff;white-space:nowrap}
+@media(max-width:440px){.mbar>span:first-child{display:none}.mbar{padding:12px 16px}}
+.mbar span:last-child{margin-left:auto;color:#3fd893;font-weight:600;white-space:nowrap}
+.mbar[hidden]{display:none}
+@media(min-width:901px){.mbar{display:none!important}}
+/* compare */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:18px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:16px 18px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+thead th{font-size:14px;color:var(--muted);font-weight:600}
+tbody td:first-child{font-weight:600}
+.us{background:var(--mist);color:var(--ink)}
+thead .us{color:var(--green-ink)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack tbody tr:last-child{border-bottom:0}.stack td{display:flex;justify-content:space-between;gap:14px;border:0;padding:5px 14px;text-align:right}.stack td::before{content:attr(data-l);font-weight:600;text-align:left;color:var(--muted)}.stack td:first-child{font-size:16px}.stack td:first-child::before{content:none}}
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px}
+details{border-bottom:1px solid var(--line);padding:18px 0}
+details:first-child{border-top:1px solid var(--line)}
+summary{cursor:pointer;font:600 18px "Bricolage Grotesque",sans-serif;letter-spacing:-.01em;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:28px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:400 24px/1 Inter,sans-serif;color:var(--muted);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin-top:10px;color:var(--muted);max-width:64ch}
+@media(max-width:860px){.faq{grid-template-columns:1fr;gap:28px}}
+/* contact */
+.contact{background:var(--deep);color:var(--on-deep)}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:start}
+.contact .lede{color:var(--on-deep-2)}
+.promise{list-style:none;padding:0;margin:28px 0 0;display:flex;flex-direction:column;gap:14px}
+.promise li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;color:var(--on-deep)}
+.promise li b{width:28px;height:28px;border-radius:8px;background:#1c2025;color:#3fd893;display:grid;place-items:center;font:600 14px "Bricolage Grotesque",sans-serif}
+form{display:flex;flex-direction:column;gap:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:0 40px 80px -40px rgba(0,0,0,.6)}
+form label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+input[type=text],input[type=email],input[type=url],input[type=tel],select,textarea{font:16px Inter,sans-serif;padding:12px 14px;border-radius:10px;border:1px solid var(--field-line);background:var(--field);color:var(--ink);min-height:48px;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:#00a862;outline:3px solid rgba(0,168,98,.2);outline-offset:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+#msg{font-size:14px;min-height:1.4em;color:var(--green-ink)}
+form .fine{font-size:13px;color:var(--muted)}
+@media(max-width:900px){.contact .wrap{grid-template-columns:1fr;gap:36px}}
+@media(max-width:600px){.two{grid-template-columns:1fr}form{padding:22px}}
+.byo{margin:28px 0 8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;padding:20px 24px;border:1px solid var(--line,#e3e5e8);border-radius:14px}
+.byo p{margin:0;max-width:60ch}
+/* footer */
+footer{background:var(--deep);color:var(--on-deep-2);border-top:1px solid #22262b;padding:48px max(5vw,16px) 36px}
+footer .cols{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:32px}
+@media(max-width:900px){footer .cols{grid-template-columns:1fr 1fr}footer .cols>div:first-child{grid-column:1/-1}}
+footer h4{margin:0 0 12px;color:var(--on-deep);font:600 15px Inter,sans-serif}
+footer ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:15px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--on-deep)}
+footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;font-size:13px}
+@media(max-width:700px){footer .cols{grid-template-columns:1fr 1fr}footer .cols>div:first-child{grid-column:1/-1}}
+.links a[aria-current=page]{color:#fff;box-shadow:inset 0 -2px 0 var(--green)}
+/* time picker, honeypot, reviews, cookie banner */
+[hidden]{display:none!important}
+.pick{border:1px solid var(--field-line);border-radius:14px;padding:14px 16px 16px;margin:0;display:flex;flex-direction:column;gap:10px}
+.pick legend{font-weight:600;padding:0 6px;font-size:14px}
+.pick legend small{color:var(--muted);font-weight:400}
+.pick-tz,.pick-note{margin:0;font-size:13px;color:var(--muted)}
+.pick-note b{color:var(--ink)}
+.days,.times{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.times{flex-wrap:wrap;max-height:132px;overflow-y:auto}
+.days button,.times button{flex:none;min-height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--field-line);background:var(--field);color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.days button[aria-pressed=true],.times button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#0e1013}
+.linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+#msg.ok{color:var(--green-ink)}
+.rvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.rv{margin:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:24px;display:flex;flex-direction:column;gap:12px}
+.rv blockquote{margin:0;font-size:16px;line-height:1.55}
+.rv figcaption{display:flex;flex-direction:column;font-size:14px;color:var(--muted);margin-top:auto}
+.rv figcaption b{color:var(--ink)}
+.stars{color:#f2b04a;letter-spacing:2px}.stars span{color:var(--line)}
+.consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:60;max-width:680px;margin:0 auto;background:var(--deep);color:var(--on-deep);border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:0 18px 40px rgba(0,0,0,.3);font-size:14px}
+.consent a{color:var(--on-deep)}
+.consent div{display:flex;gap:8px}
+.consent .btn{min-height:40px}
+.case-thumbs{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.case-thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.legal-text{max-width:760px}
+.legal-text h2{font-size:24px;margin:36px 0 10px}
+.legal-text h2:first-child{margin-top:0}
+.legal-text div,.legal-text li{color:var(--muted);font-size:16px;line-height:1.65}
+.legal-text ul{padding-left:20px;display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+.legal-text b{color:var(--ink)}
+.ind-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ind-links a{border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.ind-links a:hover{border-color:var(--green)}
+.ind-links b{font:600 17px "Bricolage Grotesque",sans-serif}
+.ind-links span{color:var(--muted);font-size:14px}
+@media(max-width:900px){.ind-links{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.ind-links{grid-template-columns:1fr}}
+/* inner pages */
+.phero{background:var(--deep);color:var(--on-deep);padding:clamp(56px,8vw,96px) max(5vw,16px) clamp(48px,6vw,72px)}
+.phero .crumb{font-size:14px;color:var(--on-deep-2);margin:0 0 18px}
+.phero .crumb a{color:var(--on-deep-2)}
+.phero h1{font-size:clamp(38px,5.4vw,64px);max-width:18ch}
+.phero .lede{color:var(--on-deep-2);max-width:62ch;margin-top:20px}
+.phero .cta{margin-top:28px}
+.phero .facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;padding:0;list-style:none}
+.phero .facts li{border:1px solid #33383f;border-radius:999px;padding:8px 14px;font-size:14px;color:var(--on-deep)}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.dcard{border:1px solid var(--line);border-radius:18px;padding:28px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+.dcard .meta{display:flex;flex-wrap:wrap;gap:8px}
+.dcard .meta span{font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--mist);color:var(--ink)}
+.dcard .meta span:first-child{background:color-mix(in srgb,var(--green) 14%,var(--bg));color:var(--green-ink)}
+.dcard p{color:var(--muted);font-size:15px;margin:0}
+.dcard ul{margin:0;padding-left:18px;color:var(--ink);font-size:15px;display:flex;flex-direction:column;gap:6px}
+.dcard .for{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px;margin-top:auto}
+.dcard .for b{color:var(--ink)}
+.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:lv}
+.levels>div{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.levels>div::before{counter-increment:lv;content:"Option " counter(lv);font-size:13px;font-weight:600;color:var(--green-ink)}
+.levels>div.rec{border:2px solid var(--green);box-shadow:0 10px 30px -18px var(--green)}
+.levels p{color:var(--muted);font-size:14.5px;margin:0}
+.levels .lv-f{font-size:13.5px;color:var(--ink);border-top:1px dashed var(--line);padding-top:10px;margin-top:auto}
+.callout{margin-top:22px;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:12px;padding:16px 20px;background:var(--bg);color:var(--muted);font-size:15px}
+.callout b{color:var(--ink)}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.cols3>div{border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.cols3 p,.cols3 li{color:var(--muted);font-size:15px}
+.cols3 ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.stage{display:grid;grid-template-columns:200px repeat(3,minmax(0,1fr));gap:20px;padding:28px 0;border-top:1px solid var(--line)}
+.stage:last-child{border-bottom:1px solid var(--line)}
+.stage h3{font-size:24px}
+.stage .when{font-size:14px;font-weight:600;color:var(--green-ink);display:block;margin-bottom:6px}
+.stage h4{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+.stage ul{margin:0;padding-left:18px;font-size:15px;display:flex;flex-direction:column;gap:5px}
+.ctable td:not(:first-child),.ctable th:not(:first-child){text-align:center}
+.ctable .y{color:var(--green-ink);font-weight:700}
+.ctable .n{color:var(--muted)}
+.fgroups{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:20px 48px}
+.fgroups h3{font-size:22px;position:sticky;top:96px;padding-top:18px}
+.cta-band{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;border:1px solid var(--line);border-radius:20px;padding:28px 32px;background:linear-gradient(120deg,color-mix(in srgb,var(--green) 10%,var(--bg)),var(--bg))}
+.cta-band h3{font-size:26px}
+.cta-band p{color:var(--muted);margin:6px 0 0}
+.cta-band .cta{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:1000px){.levels{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{grid-template-columns:1fr 1fr}.stage>div:first-child{grid-column:1/-1}}
+@media(max-width:760px){.dgrid,.cols3,.levels,.fgroups{grid-template-columns:1fr}.stage{grid-template-columns:1fr}.fgroups h3{position:static}.cta-band{padding:22px}}
+
+/* ===== theme toggle ===== */
+.theme{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid #33383f;background:transparent;color:var(--on-deep);display:grid;place-items:center;cursor:pointer;margin-left:auto;transition:border-color .15s,background-color .15s}
+.theme:hover{border-color:var(--on-deep);background:rgba(255,255,255,.06)}
+.theme svg{width:20px;height:20px}
+.links+.theme{margin-left:0}
+:root[data-theme=dark] .theme .moon,:root:not([data-theme=dark]) .theme .sun{display:none}
+@media(max-width:860px){nav.top .theme+.btn{margin-left:0}.links+.theme{margin-left:auto}}
+nav.top .wrap{gap:clamp(12px,2vw,28px)}
+/* ===== easier reading ===== */
+body{font-size:17px;line-height:1.7}
+.lede{font-size:19px;line-height:1.6}
+h3{font-size:21px;line-height:1.25}
+.dcard p,.cols3 p,.cols3 li,.svc p,.inc p,.step p,.fit p,.fit ul,.callout,.cta-band p,details p,.care ul,.plan ul,.stage ul,.dcard ul{font-size:16.5px;line-height:1.7}
+.levels p{font-size:15.5px;line-height:1.65}
+.dcard .for,.levels .lv-f{font-size:15px;line-height:1.6}
+.dcard p,.cols3 p,details p{max-width:68ch}
+.dcard{padding:32px;gap:16px;border-radius:20px}
+.dcard ul,.cols3 ul,.stage ul{list-style:none;padding-left:0;gap:10px}
+.dcard li,.cols3 li,.stage li{position:relative;padding-left:28px}
+.dcard li::before,.cols3 li::before,.stage li::before{content:"";position:absolute;left:0;top:.42em;width:17px;height:17px;border-radius:50%;background:color-mix(in srgb,var(--green) 16%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.2 2.2 4.8-5' fill='none' stroke='%2300a862' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat}
+.head .lede{max-width:52ch}
+/* ===== section labels ===== */
+main{counter-reset:sec}
+main>section.band:not(.contact) .head{counter-increment:sec}
+main>section.band:not(.contact) .head h2::before{content:counter(sec,decimal-leading-zero);display:flex;align-items:center;gap:12px;width:max-content;font:600 13px/1 Inter,sans-serif;letter-spacing:.14em;color:var(--green-ink);margin-bottom:18px}
+main>section.band:not(.contact) .head h2::after{content:"";display:block;width:56px;height:3px;border-radius:2px;margin-top:20px;background:linear-gradient(90deg,var(--green),transparent)}
+/* ===== band backgrounds ===== */
+main>section.band{position:relative;isolation:isolate}
+main>section.band.mist::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(color-mix(in srgb,var(--ink) 13%,transparent) 1px,transparent 1.6px) 0 0/24px 24px;-webkit-mask-image:radial-gradient(70% 60% at 100% 0,#000,transparent 75%);mask-image:radial-gradient(70% 60% at 100% 0,#000,transparent 75%)}
+main>section.band:not(.mist):not(.contact)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(45% 55% at 0 0,color-mix(in srgb,var(--green) 7%,transparent),transparent 70%)}
+main>section.band+section.band:not(.mist):not(.contact){border-top:1px solid var(--line)}
+/* ===== cards ===== */
+.dcard,.cols3>div,.levels>div,.svc article,.step,.rv,.ind-links a,.plan,.care{box-shadow:0 1px 2px rgba(14,16,19,.04),0 16px 36px -28px rgba(14,16,19,.28);transition:transform .2s,box-shadow .2s,border-color .2s}
+.dcard:hover,.cols3>div:hover,.svc article:hover,.ind-links a:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--green) 40%,var(--line));box-shadow:0 1px 2px rgba(14,16,19,.04),0 26px 48px -30px rgba(14,16,19,.4)}
+:root[data-theme=dark] .dcard,:root[data-theme=dark] .cols3>div,:root[data-theme=dark] .levels>div,:root[data-theme=dark] .svc article,:root[data-theme=dark] .step,:root[data-theme=dark] .rv,:root[data-theme=dark] .ind-links a,:root[data-theme=dark] .plan,:root[data-theme=dark] .care,:root[data-theme=dark] .ctrls,:root[data-theme=dark] .result{background:var(--card);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 20px 40px -30px #000}
+.dcard{position:relative;overflow:hidden}
+.dcard::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--green),color-mix(in srgb,var(--green) 0%,transparent) 75%)}
+.cols3{counter-reset:c3}
+.cols3>div{padding:28px;border-radius:20px}
+.cols3>div::before{counter-increment:c3;content:counter(c3,decimal-leading-zero);font:600 14px "Bricolage Grotesque",sans-serif;color:var(--green-ink);width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--green) 14%,var(--card));display:grid;place-items:center;margin-bottom:6px}
+.callout{background:var(--card);border-radius:14px;padding:20px 24px}
+.cta-band{position:relative;overflow:hidden;background:var(--deep);color:var(--on-deep);border-color:#262a30;padding:36px 40px}
+.cta-band::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(50% 120% at 100% 0,color-mix(in srgb,var(--green) 22%,transparent),transparent 70%),radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.6px) 0 0/22px 22px;-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000);mask-image:linear-gradient(90deg,transparent 30%,#000)}
+.cta-band>*{position:relative}
+.cta-band p{color:var(--on-deep-2)}
+.cta-band .btn:not(.go){background:transparent;color:var(--on-deep);border-color:#3a3f46}
+/* ===== inner page header ===== */
+.phero{position:relative;overflow:hidden;isolation:isolate;border-bottom:1px solid #22262b}
+.phero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(40% 70% at 88% 20%,color-mix(in srgb,var(--green) 20%,transparent),transparent 70%),linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px) 0 0/56px 56px;-webkit-mask-image:linear-gradient(90deg,transparent 15%,#000 75%);mask-image:linear-gradient(90deg,transparent 15%,#000 75%)}
+.phero::after{content:"";position:absolute;z-index:-1;right:max(5vw,16px);top:50%;width:min(34vw,440px);aspect-ratio:16/11;transform:translateY(-46%) rotate(-4deg);border-radius:18px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(rgba(255,255,255,.07) 0 30px,transparent 30px),linear-gradient(90deg,transparent 0 8%,rgba(255,255,255,.06) 8% 52%,transparent 52%) 0 62px/100% 20px no-repeat,linear-gradient(90deg,transparent 0 8%,rgba(255,255,255,.035) 8% 80%,transparent 80%) 0 96px/100% 10px no-repeat,linear-gradient(90deg,transparent 0 8%,rgba(255,255,255,.035) 8% 70%,transparent 70%) 0 116px/100% 10px no-repeat,linear-gradient(90deg,transparent 0 8%,color-mix(in srgb,var(--green) 70%,transparent) 8% 30%,transparent 30%) 0 146px/100% 26px no-repeat,linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.01));box-shadow:-40px 40px 0 -1px var(--deep),-40px 40px 0 0 rgba(255,255,255,.07),0 40px 80px -30px rgba(0,0,0,.8)}
+.phero .wrap>*{position:relative}
+.phero h1,.phero .lede,.phero .crumb{max-width:min(62ch,58vw)}
+.phero h1{max-width:min(18ch,60vw)}
+@media(max-width:1000px){.phero::after{display:none}.phero h1,.phero .lede,.phero .crumb{max-width:none}}
+.phero .facts li{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04)}
+.phero .facts li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+/* ===== dark theme touch-ups ===== */
+:root[data-theme=dark] .contact,:root[data-theme=dark] footer,:root[data-theme=dark] .hero,:root[data-theme=dark] .phero{background:#08090b}
+:root[data-theme=dark] .contact{border-top:1px solid var(--line)}
+:root[data-theme=dark] .lb-top button,:root[data-theme=dark] .btn:not(.go):not(.ghost):not(.dark){background:var(--card)}
+:root[data-theme=dark] .cta-band{background:#08090b}
+
+/* ===== display type + signature green ===== */
+h1,h2{font-family:"Bricolage Grotesque",Inter,sans-serif;font-weight:720;letter-spacing:-.022em;font-optical-sizing:auto}
+h1{font-size:clamp(42px,6vw,88px);line-height:.98}
+h2{font-size:clamp(34px,4.4vw,60px);line-height:1.02}
+.phero h1{font-size:clamp(44px,6.2vw,88px);line-height:.95}
+h3{font-family:"Bricolage Grotesque",Inter,sans-serif;font-weight:650;letter-spacing:-.02em}
+h1 em,h2 em{font-style:normal;color:var(--green-ink)}
+.hero h1 em,.phero h1 em,.contact h2 em,.cta-band em{color:#2fe08f}
+.kicker{font:600 13px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--green-ink);margin:0}
+/* ===== featured work ===== */
+.feat{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;row-gap:20px;border:1px solid var(--line);border-radius:28px;background:var(--card,var(--bg));padding:clamp(16px,2vw,24px);box-shadow:0 30px 60px -44px rgba(14,16,19,.45)}
+.feat+.feat{margin-top:24px}
+.feat-media{position:relative;border-radius:20px;background:radial-gradient(70% 80% at 30% 20%,color-mix(in srgb,var(--k) 85%,#fff),var(--k));padding:clamp(18px,3vw,40px) clamp(18px,3vw,40px) 0;overflow:hidden;min-height:100%}
+.feat-shot{all:unset;display:block;cursor:zoom-in;position:relative;padding-right:clamp(0px,8%,90px)}
+.feat-shot:focus-visible{outline:3px solid var(--green);outline-offset:4px;border-radius:14px}
+.feat-shot .browser{box-shadow:0 30px 60px -24px rgba(0,0,0,.45);transition:transform .3s}
+.feat-shot img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.feat-shot .phone{position:absolute;right:0;bottom:-30px;width:clamp(110px,24%,190px)}
+.feat-shot .phone .screen img{height:100%;aspect-ratio:auto;object-fit:cover}
+.feat-shot:hover .browser{transform:translateY(-4px)}
+.feat-body{display:flex;flex-direction:column;gap:14px;padding:clamp(4px,1vw,12px)}
+.feat-body h3{font-size:clamp(36px,4vw,56px);font-weight:720;letter-spacing:-.025em;line-height:1}
+.cc-block{grid-column:1/-1;border-top:1px solid var(--line);padding-top:22px;margin-top:4px}.cc-block h4{font:700 22px/1.2 "Bricolage Grotesque",sans-serif;margin:4px 0 6px}.cc-block>.muted{max-width:62ch;margin:0 0 14px}.cc-thumbs{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0}@media(max-width:700px){.cc-thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.feat-thumbs{grid-column:1/-1;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:0}
+@media(max-width:700px){.feat-thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.feat-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.more-h{margin:48px 0 18px;font-size:22px}
+.work.more{grid-template-columns:repeat(3,minmax(0,1fr))}
+.work.more .frame{height:220px}
+.work.more .card h3{font-size:22px!important}
+@media(max-width:1000px){.feat{grid-template-columns:1fr}.work.more{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.work.more{grid-template-columns:1fr}.feat-shot{padding-right:0}.feat-shot .phone{display:block;width:30%;bottom:-20px}}
+/* ===== compact homepage lists ===== */
+.more-link{margin:22px 0 0}
+.more-link a{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--green-ink);text-decoration:none}
+.more-link a:hover{text-decoration:underline}
+.more-link svg{width:16px;height:16px}
+/* ===== redesign offer ===== */
+.redo{margin-top:20px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px 24px;align-items:center;border:1px dashed color-mix(in srgb,var(--ink) 25%,var(--line));border-radius:22px;padding:24px 28px;background:var(--mist)}
+.redo-ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--card,var(--bg));color:var(--green-ink);border:1px solid var(--line)}
+.redo-ic svg{width:26px;height:26px}
+.redo h3{font-size:24px}
+.redo p{color:var(--muted);margin-top:6px;max-width:64ch}
+@media(max-width:760px){.redo{grid-template-columns:1fr;padding:22px}}
+/* ===== closing section ===== */
+.contact{position:relative;overflow:hidden;isolation:isolate}
+.contact::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(45% 60% at 100% 0,color-mix(in srgb,var(--green) 18%,transparent),transparent 70%),linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px) 0 0/64px 64px,linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px) 0 0/64px 64px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 55%);mask-image:linear-gradient(180deg,#000,transparent 55%)}
+.close-head{grid-column:1/-1;padding-bottom:clamp(8px,2vw,24px);border-bottom:1px solid #262a30;margin-bottom:clamp(8px,2vw,20px)}
+.close-head .kicker{color:#2fe08f;margin-bottom:22px}
+h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;max-width:13ch}
+.next-h{margin:34px 0 16px;font-size:20px;color:var(--on-deep)}
+.next{list-style:none;margin:0;padding:0;counter-reset:nx;display:flex;flex-direction:column}
+.next li{counter-increment:nx;position:relative;padding:0 0 22px 52px;display:flex;flex-direction:column;gap:3px;color:var(--on-deep-2);font-size:16px;line-height:1.55}
+.next li::before{content:counter(nx);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:10px;background:#1c2025;color:#2fe08f;display:grid;place-items:center;font:700 15px "Bricolage Grotesque",sans-serif;border:1px solid #2a2f35}
+.next li:not(:last-child)::after{content:"";position:absolute;left:17px;top:40px;bottom:6px;width:1px;background:linear-gradient(#2fe08f55,#2a2f35)}
+.next li b{color:var(--on-deep);font-weight:600}
+.next li:last-child b{color:#2fe08f}
+/* ===== account button ===== */
+nav.top .acct{margin-left:auto;background:transparent;border-color:#3a3f46;color:var(--on-deep);gap:8px}
+nav.top .acct:hover{border-color:var(--on-deep)}
+nav.top .acct svg{width:18px;height:18px;flex:none}
+nav.top .acct+.btn{margin-left:0}
+@media(max-width:480px){nav.top .acct{padding:0 12px}nav.top .acct-t{display:none}}
+/* ===== compact header ===== */
+nav.top .wrap{max-width:1340px;padding:0 clamp(16px,3.5vw,48px)}
+.links{align-items:center}
+.links .car{width:10px;height:6px;margin-left:6px;vertical-align:middle;opacity:.7}
+.links>a,.dd>a{white-space:nowrap}
+@media(max-width:1060px){nav.top .wide{display:none}}
+.dd{position:relative}
+.dd::after{content:"";position:absolute;left:-12px;right:-12px;top:100%;height:16px}
+.dd-m{display:none;position:absolute;top:calc(100% + 14px);left:-14px;min-width:190px;padding:6px;flex-direction:column;background:var(--deep);border:1px solid #2a2f35;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.dd:hover .dd-m,.dd:focus-within .dd-m{display:flex}
+.links .dd-m a{padding:9px 12px;border-radius:8px;box-shadow:none}
+.links .dd-m a:hover{background:#1b1f24;color:var(--on-deep)}
+.links .dd-m a[aria-current=page]{color:#fff;background:#1b1f24;box-shadow:none}
+.links .dd>a[aria-current=page],.links .dd:has(.dd-m [aria-current])>a{color:#fff;box-shadow:inset 0 -2px 0 var(--green)}
+/* ===== phone menu ===== */
+.menu-b{display:none;width:42px;height:42px;border-radius:12px;border:1px solid #3a3f46;background:transparent;color:var(--on-deep);cursor:pointer;align-items:center;justify-content:center;padding:0;flex:none}
+.menu-b svg{width:20px;height:20px}
+.menu-b path{transition:transform .2s,opacity .2s;transform-origin:12px 12px}
+.menu-b[aria-expanded=true] .m1{transform:translateY(5px) rotate(45deg)}
+.menu-b[aria-expanded=true] .m2{opacity:0}
+.menu-b[aria-expanded=true] .m3{transform:translateY(-5px) rotate(-45deg)}
+.mnav{border-top:1px solid #22262b;padding:8px clamp(16px,3.5vw,48px) 18px;max-height:calc(100vh - 68px);overflow:auto}
+.mnav[hidden]{display:none}
+.mnav p{margin:14px 0 4px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--on-deep-2)}
+.mnav a{display:block;padding:10px 0;font-size:17px;font-weight:500;color:var(--on-deep);text-decoration:none;border-bottom:1px solid #1d2126}
+.mnav a[aria-current=page]{color:var(--green)}
+@media(max-width:860px){.menu-b{display:inline-flex}nav.top .acct{display:none}nav.top .menu-b{margin-left:auto}nav.top .menu-b+.btn{margin-left:0}}
+@media(min-width:861px){.mnav{display:none!important}}
+/* ===== one background for all homepage bands ===== */
+main>section.band.mist{background:var(--bg)}
+main>section.band+section.band.mist{border-top:1px solid var(--line)}
+/* ===== industries and timelines pages ===== */
+.dcard .more{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--green);text-decoration:none;margin-top:4px}
+.dcard .more svg{width:16px;height:16px}
+.dcard .more:hover{text-decoration:underline}
+.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.chips li{border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:15px;background:var(--mist)}
+.dgrid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:980px){.dgrid-3{grid-template-columns:1fr}}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.steps li{display:flex;flex-direction:column;gap:2px;padding-left:16px;border-left:2px solid color-mix(in srgb,var(--green) 55%,transparent);color:var(--muted);font-size:15px}
+.steps b{color:var(--ink);font-size:14px}
+.dcard .steps li::before{content:none;display:none}
+/* ===== green glow flows across section seams ===== */
+main>section.band:not(.mist):not(.contact)::before{inset:-360px 0 0 0;background:radial-gradient(60% 520px at 0 360px,color-mix(in srgb,var(--green) 9%,transparent),transparent 72%)}
+main>section.band+section.band:not(.mist):not(.contact){border-top-color:transparent}
+/* ===== account popup ===== */
+.acct-d{border:1px solid var(--line);border-radius:18px;padding:32px;width:min(480px,92vw);background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.acct-d::backdrop{background:rgba(8,9,11,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.acct-d h2{font-size:28px;margin:6px 0 12px}
+.acct-d>p:not(.kicker):not(.acct-s){color:var(--muted);font-size:16px;margin:0 0 22px}
+.acct-a{display:flex;flex-direction:column;gap:10px}
+.acct-a .btn{width:100%}
+.acct-s{display:flex;align-items:center;gap:12px;margin:22px 0 12px;font-size:14px;color:var(--muted)}.acct-s::before,.acct-s::after{content:"";flex:1;height:1px;background:var(--line)}
+.acct-d .btn.acct-in{width:100%;background:#f4f5f7!important;border-color:#f4f5f7;color:#0e1013}.acct-d .btn.acct-in:hover{background:#fff!important;border-color:#fff}.acct-in svg{width:18px;height:18px}
+.acct-s a{color:var(--ink)}
+.acct-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.acct-d{position:fixed}
+/* ===== comparison table readability ===== */
+.ctable tbody tr:nth-child(odd) td{background:rgba(255,255,255,.028)}
+.ctable tbody tr:nth-child(odd) td.us{background:color-mix(in srgb,var(--green) 7%,#171a1e)}
+.ctable tbody tr:nth-child(even) td.us{background:color-mix(in srgb,var(--green) 4%,#121418)}
+.ctable tbody td:first-child{background:#15181c;color:var(--ink);font-weight:600;border-right:1px solid var(--line);text-align:left}
+.ctable tbody tr:nth-child(odd) td:first-child{background:#1a1d22}
+.ctable tbody tr:hover td{background:#1f2328}
+.ctable tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--green)}
+.ctable .y{font-size:18px}
+.ctable thead th{font-size:15px;color:var(--ink);font-weight:700;padding-block:18px}
+@media(max-width:700px){.ctable tbody td:first-child{border-right:0;border-radius:10px;margin:0 8px 4px}.ctable tbody tr{padding-inline:0}}
+/* ===== client dashboard page ===== */
+.frows{display:flex;flex-direction:column;gap:clamp(40px,6vw,72px)}
+.frow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.frow.flip .ftext{order:2}
+.ftext h3{font-size:clamp(24px,2.6vw,32px);margin:10px 0 12px}
+.ftext>p:not(.kicker){color:var(--muted);margin:0 0 16px}
+.ftext ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;color:var(--ink);font-size:16px}
+.fshot{display:block;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45);transition:transform .2s,border-color .2s}
+.fshot:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--green) 50%,var(--line))}
+.fshot img{display:block;width:100%;height:auto}
+@media(max-width:860px){.frow{grid-template-columns:1fr}.frow.flip .ftext{order:0}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 26 26"><rect width="26" height="26" rx="7" fill="#00a862"/><path d="M7 9h12M7 13h8M7 17h5" stroke="#03140b" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="arrow" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="index.html"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand">Your Studio</span></a>
+    <div class="links"><div class="dd"><a href="work.html">Work &amp; services<svg class="car" aria-hidden="true" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="dd-m"><a href="work.html">Previous builds</a><a href="services.html">Services</a><a href="custom-shopify-themes.html">Shopify themes</a><a href="industries.html">Industries we serve</a><a href="client-dashboard.html" aria-current="page">Client dashboard</a></div></div><div class="dd"><a href="pricing.html">Pricing &amp; process<svg class="car" aria-hidden="true" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="dd-m"><a href="pricing.html">Packages</a><a href="build-your-own.html">Build your own</a><a href="process.html">Process</a><a href="timelines.html">Timelines</a></div></div><a href="faq.html">FAQ</a></div>
+    <a class="btn acct" href="dashboard.html" data-acct aria-label="Client account sign in"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="acct-t">Account</span></a>
+    <button class="menu-b" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="m1" d="M4 7h16"/><path class="m2" d="M4 12h16"/><path class="m3" d="M4 17h16"/></svg></button>
+    <a class="btn go" href="#quote" aria-label="Schedule appointment"><span>Schedule<span class="wide"> appointment</span></span></a>
+  </div>
+  <div class="mnav" id="mnav" hidden>
+    <p>Work &amp; services</p><a href="work.html">Previous builds</a><a href="services.html">Services</a><a href="custom-shopify-themes.html">Shopify themes</a><a href="industries.html">Industries we serve</a><a href="client-dashboard.html" aria-current="page">Client dashboard</a>
+    <p>Pricing &amp; process</p><a href="pricing.html">Packages</a><a href="build-your-own.html">Build your own</a><a href="process.html">Process</a><a href="timelines.html">Timelines</a>
+    <p>Help</p><a href="faq.html">FAQ</a><a href="dashboard.html" data-acct>Client account</a>
+  </div>
+</nav>
+<dialog class="acct-d" id="acct-d" aria-labelledby="acct-t">
+  <button class="acct-x" type="button" aria-label="Close" data-close>&times;</button>
+  <p class="kicker">Client dashboard</p>
+  <h2 id="acct-t">For active clients only</h2>
+  <p>Your dashboard is where you follow your build, review designs, request edits and pay invoices. We set up your account and email you an invite once you've agreed to work with us.</p>
+  <div class="acct-a">
+    <a class="btn go" href="#quote" data-close>Schedule appointment <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a class="btn" href="dashboard.html?demo">See an example dashboard</a>
+  </div>
+  <p class="acct-s">Already a client?</p>
+  <a class="btn acct-in" href="dashboard.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Sign in to your dashboard</a>
+</dialog>
+
+<main id="top">
+  <section class="phero">
+    <div class="wrap">
+      <p class="crumb"><a href="index.html">Home</a> / Client dashboard</p>
+      <h1>Your whole project in <em>one dashboard</em></h1>
+      <p class="lede">Every client gets a private dashboard. Follow your build as it happens, review designs, see every invoice and everything we work on or fix, and report bugs or glitches any time.</p>
+      <div class="cta"><a class="btn go" href="#quote">Schedule appointment <svg aria-hidden="true"><use href="#arrow"/></svg></a><a class="btn ghost" href="build-your-own.html">Build your own package</a></div>
+      <ul class='facts'><li>Included with every build</li><li>Live progress during your build</li><li>Report bugs and glitches any time</li></ul>
+    </div>
+  </section>
+  <section class="band" id="features">
+    <div class="wrap">
+      <div class="head">
+        <h2>What you can do on your dashboard</h2>
+        <p class="lede">Shown with an example project. Your dashboard shows your own build, invoices and requests.</p>
+      </div>
+      <div class="frows">
+      <div class="frow"><div class="ftext"><p class="kicker">During the build</p><h3>Watch your project come together</h3><p>No chasing for updates. From the day you sign, your dashboard shows exactly where your build is and what happens next.</p><ul><li>Your timeline with a date for every stage</li><li>What we're waiting on from you, with due dates</li><li>Designs to review and approve</li><li>Progress on every page and feature, plus a private preview link</li></ul></div><a class="fshot" href="img/dash-build-d.jpg" target="_blank" rel="noopener"><img src="img/dash-build-d.jpg" alt="Example client dashboard: during the build" loading="lazy" width="1440" height="900"></a></div>
+      <div class="frow flip"><div class="ftext"><p class="kicker">Bugs, glitches and edits</p><h3>Report a problem in under a minute</h3><p>Something not working? Report it from your dashboard with a screenshot and how urgent it is, then follow it until it's fixed. Want a change? Request an edit and get a time estimate before we start.</p><ul><li>Report bugs and glitches any time, with screenshots</li><li>Mark how urgent it is, from minor to stopping orders</li><li>Follow every request from received to done</li><li>Fixes for glitches in our work never use your Care plan hours</li></ul></div><a class="fshot" href="img/dash-requests-d.jpg" target="_blank" rel="noopener"><img src="img/dash-requests-d.jpg" alt="Example client dashboard: bugs, glitches and edits" loading="lazy" width="1440" height="900"></a></div>
+      <div class="frow"><div class="ftext"><p class="kicker">Work log</p><h3>See everything we work on or fix</h3><p>Every fix, edit and update we make after launch is listed with its date and the time it took, so you always know what you're paying for.</p><ul><li>Every fix, edit and update, month by month</li><li>Which work was free, included or used your hours</li><li>A running total of hours used each month</li></ul></div><a class="fshot" href="img/dash-work-d.jpg" target="_blank" rel="noopener"><img src="img/dash-work-d.jpg" alt="Example client dashboard: work log" loading="lazy" width="1440" height="900"></a></div>
+      <div class="frow flip"><div class="ftext"><p class="kicker">Invoices and billing</p><h3>Every invoice in one place</h3><p>See and pay every invoice securely through Stripe, manage your Care plan, and see what every tool your site runs on costs.</p><ul><li>Pay invoices securely online</li><li>Your full invoice history</li><li>Upgrade, downgrade or cancel your Care plan</li><li>Everything your site costs to run, in one list</li></ul></div><a class="fshot" href="img/dash-billing-d.jpg" target="_blank" rel="noopener"><img src="img/dash-billing-d.jpg" alt="Example client dashboard: invoices and billing" loading="lazy" width="1440" height="900"></a></div>
+      <div class="frow"><div class="ftext"><p class="kicker">After launch</p><h3>Your site's health at a glance</h3><p>Once you're live, your overview shows how your site is doing and how many edit hours you have left this month.</p><ul><li>Uptime, backups and phone speed score</li><li>Edit hours left this month</li><li>Recent work and updates</li><li>Messages with our team</li></ul></div><a class="fshot" href="img/dash-live-d.jpg" target="_blank" rel="noopener"><img src="img/dash-live-d.jpg" alt="Example client dashboard: after launch" loading="lazy" width="1440" height="900"></a></div>
+      </div>
+    </div>
+  </section>
+  <section class="band mist" id="why-dash">
+    <div class="wrap">
+      <div class="head">
+        <h2>Why clients love it</h2>
+        <p class="lede">Building a site shouldn't mean digging through email threads to find out what's going on.</p>
+      </div>
+      <div class="cols3">
+        <div><h3>No chasing for updates</h3><p>Your timeline, progress and next steps are always one click away, day or night.</p></div>
+        <div><h3>Nothing lost in email</h3><p>Messages, files, approvals and requests live in one place, so nothing slips through the cracks.</p></div>
+        <div><h3>Full transparency</h3><p>Every invoice, every fix and every hour of work is listed, so you always know what you're paying for.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="band mist" style="padding-block:clamp(40px,6vw,64px)">
+    <div class="wrap">
+      <div class="cta-band"><div><h3>See it for yourself</h3><p>Open the example dashboard and click around, or schedule an appointment to start your own project.</p></div><div class="cta"><a class="btn go" href="#quote">Schedule appointment <svg aria-hidden="true"><use href="#arrow"/></svg></a><a class="btn" href="dashboard.html?demo">Open the example dashboard</a></div></div>
+    </div>
+  </section>
+  <section class="band contact" id="quote">
+    <div class="wrap">
+      <div class="close-head">
+        <p class="kicker">Schedule an appointment</p>
+        <h2 class="mega">Let's build your <em>next launch.</em></h2>
+      </div>
+      <div>
+        <p class="lede">Tell us about your project and how you'd like to meet. The first appointment is free, and there's no commitment until you accept a quote.</p>
+        <h3 class="next-h">What happens next</h3>
+        <ol class="next">
+          <li><b>We reply within one business day</b><span>to confirm your appointment time, or suggest one.</span></li>
+          <li><b>A free 30-minute appointment</b><span>by phone, Zoom or whatever suits you. We talk through your products, customers and goals.</span></li>
+          <li><b>A written quote and timeline</b><span>usually within 48 hours, with every page and feature listed.</span></li>
+          <li><b>You decide</b><span>Accept and pay the deposit online only when you're ready. Until then, nothing is booked or charged.</span></li>
+        </ol>
+        <p id="alt" style="margin-top:28px;font-weight:600"></p>
+      </div>
+      <form id="qf" novalidate>
+        <div class="two">
+          <label for="q-name">Your name<input id="q-name" type="text" autocomplete="name" required></label>
+          <label for="q-email">Email<input id="q-email" type="email" autocomplete="email" required></label>
+        </div>
+        <div class="two">
+          <label for="q-meet">How would you like to meet?<select id="q-meet"><option>Phone call</option><option>Zoom</option><option>Google Meet</option><option>Microsoft Teams</option><option>WhatsApp</option><option>Other (tell us below)</option></select></label>
+          <label for="q-phone">Phone, for phone or WhatsApp<input id="q-phone" type="tel" autocomplete="tel"></label>
+        </div>
+        <fieldset class="pick">
+          <legend>Pick a time <small>(optional)</small></legend>
+          <p class="pick-tz" id="tzl"></p>
+          <div class="days" id="days" role="group" aria-label="Day"></div>
+          <div class="times" id="times" role="group" aria-label="Time"></div>
+          <p class="pick-note" id="picked" aria-live="polite"></p>
+          <button type="button" class="btn" id="cal-open" hidden>Or book straight into our calendar</button>
+        </fieldset>
+        <div class="two">
+          <label for="q-plan">Package<select id="q-plan"><option>Not sure yet</option><option>Launch site</option><option>Online store</option><option>Custom build</option><option>Redesign of my current site</option></select></label>
+          <label for="q-when">Ideal launch<select id="q-when"><option>As soon as possible</option><option>In 1–2 months</option><option>In 3+ months</option></select></label>
+        </div>
+        <label for="q-site">Current website, if any<input id="q-site" type="url" placeholder="https://"></label>
+        <label class="hp" for="q-company" aria-hidden="true">Company<input id="q-company" type="text" tabindex="-1" autocomplete="off"></label>
+        <label for="q-about">What are you building?<textarea id="q-about" rows="4" placeholder="Your products, who buys them, and anything you'd like the site to do"></textarea></label>
+        <button class="btn dark" type="submit" style="width:100%">Request appointment</button>
+        <p class="fine">No obligation. We never share your details.</p>
+        <div id="msg" role="status"></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="logo" href="index.html" style="color:var(--on-deep)"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand">Your Studio</span></a>
+        <p style="margin-top:14px;max-width:38ch;font-size:15px">Websites, online stores and complete business setups for any industry, from Shopify to fully custom.</p>
+      </div>
+      <div><h4>Studio</h4><ul><li><a href="work.html">Work</a></li><li><a href="services.html">Services</a></li><li><a href="process.html">Process</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="build-your-own.html">Build your own</a></li></ul></div>
+      <div><h4>Industries</h4><ul><li><a href="custom-shopify-themes.html">Custom Shopify themes</a></li><li><a href="restricted-products.html">Restricted products</a></li><li><a href="health-wellness-brands.html">Health and wellness brands</a></li><li><a href="wholesale-b2b.html">Wholesale and B2B</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li><a href="#quote">Start a project</a></li><li><a href="faq.html">FAQ</a></li><li><a href="review.html">Leave a review</a></li><li id="foot-mail"></li></ul></div>
+    </div>
+    <div class="legal"><span>© <span id="yr"></span> <span class="brand">Your Studio</span>. All rights reserved. · <a href="https://claude.ai/artifact/MBj3ZtZirV5qPVAcCxwDmQ" target="_blank" rel="noopener">Terms of Service</a> · <a href="privacy.html">Privacy policy</a><span> · <a href="#" data-cookies>Cookie settings</a></span></span><span>All previews are screenshots of the live sites.</span></div>
+  </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script>
+{
+  /* ===== Edit before going live ===== */
+  const CONFIG = { brand: (window.PORTAL && window.PORTAL.brand) || "Your Studio" };
+  /* Past builds. Replace the text, colours and links with the real details; leave link empty to hide "Visit site". */
+  const WORK = [
+    { name: "Vyal", domain: "vyalcases.com", link: "https://vyalcases.com/", type: "Online store", img: "vyal", caseUrl: "case-vyal.html", pages: [["home", "Home"], ["shop", "Shop"], ["product", "Product page"], ["story", "Our story"], ["wholesale", "Wholesale"], ["faq", "FAQ"]], shape: "bottle", head: "Carry with confidence.", sub: "A premium black-and-white store for a slim travel case for vials and daily medication, with an ice pack and a built-in temperature display.", cta: "Shop Vyal Compact", a: "#000000", b: "#f0efeb", c: "#9a9a9a", k: "#d8d6cf", items: ["Compact", "Ice pack", "Strap", "Bundle"], tags: ["Shopify store", "Product launch", "Wholesale page"] },
+    { name: "AFA Biosciences", domain: "afabiosciences.com", link: "https://afabiosciences.com/", type: "Online store", img: "afa", pages: [["home","Home"],["catalog","Research catalog"],["product","Product page"],["wholesale","Wholesale"],["about","About"]], shape: "vial", head: "Science you can trust, shipped fast", sub: "A research catalog with search by name, CAS or SKU, lot-specific COAs, pack pricing applied automatically at checkout, and a sitewide holiday sale with a live countdown.", cta: "Shop the catalog", a: "#0f2a4a", b: "#f4f7fb", c: "#6b6b6b", k: "#dde2e6", items: ["Starter kit", "Core series", "Lab pack", "Bundle"], tags: ["Online store", "Wholesale pricing", "Sale campaign"] },
+    { name: "StatPeptides", domain: "stat-peptides.com", link: "https://stat-peptides.com/", type: "Custom-built store", img: "stat", pages: [["home","Home"],["catalog","Catalog"],["product","Product page"],["wholesale","Wholesale"],["story","Our story"]], shape: "vial", head: "Research-grade, ready when you are", sub: "A fully custom store with a searchable catalog, build-a-bundle savings, quantity pricing on every product page and automatic wholesale tiers, run from its own control center.", cta: "Browse products", a: "#111418", b: "#f5f7f6", c: "#6b6b6b", k: "#dfe1e6", items: ["5 mg", "10 mg", "Twin pack", "Sampler"], tags: ["Custom build", "Wholesale tiers", "Control center"], cc: true },
+    { name: "Riva", domain: "getrivanutrition.com", link: "https://getrivanutrition.com/", type: "Online store", img: "riva", pages: [["home","Home"],["shop","Shop"],["product","Product page"],["story","Our story"],["faq","FAQ"]], shape: "jar", head: "Supplements that taste like a treat", sub: "A store for sugar-free gummy supplements, with a build-your-own trio bundle, subscribe and save, a brand story and a help center.", cta: "Shop gummies", a: "#1d1d1f", b: "#f6f5f2", c: "#6b6b6b", k: "#e4e2dc", items: ["Creatine", "Pre-workout", "NAD+", "Sleep"], tags: ["Online store", "Build-a-bundle", "Subscribe and save"] }
+  ];
+  const SVC = [
+    ["Basic websites", "Landing pages, portfolios and company sites that look sharp and load fast.", "For new brands, local businesses, personal brands", '<rect x="3" y="5" width="22" height="18" rx="3"/><path d="M3 10h22"/>'],
+    ["Shopify stores", "Custom-designed Shopify stores with checkout, shipping, taxes and apps set up.", "For product brands of any size", '<path d="M6 9h16l-1.5 14h-13z"/><path d="M10 9a4 4 0 0 1 8 0"/>'],
+    ["Fully custom sites", "Hand-coded sites and web apps for when a template or platform can't do what you need.", "For unusual features, bookings, portals", '<path d="M10 8l-6 6 6 6M18 8l6 6-6 6"/>'],
+    ["Industries platforms won't host", "Legal products that Shopify and others restrict: we use platforms and payment providers that accept them.", "For regulated and restricted categories", '<path d="M14 3l9 4v6c0 6-4 10-9 12-5-2-9-6-9-12V7z"/><path d="M10 14l3 3 5-6"/>'],
+    ["Control centers", "An all-in-one dashboard for orders, cancellations, payments, financials, stock, shipping labels and staff logins.", "For stores outgrowing spreadsheets", '<rect x="3" y="4" width="22" height="20" rx="3"/><path d="M8 18v-4M13 18V10M18 18v-6"/>'],
+    ["Product images", "AI-generated product images and mockups, or real photos if you send us your products. Sized for your store and ads.", "For catalogs that need to look premium", '<rect x="3" y="6" width="22" height="16" rx="3"/><circle cx="14" cy="14" r="4"/><path d="M9 6l2-3h6l2 3"/>']
+  ];
+  const PRICES = ["$49", "$89", "$129", "$199"];
+  const INC = [
+    ["Custom design", "Layouts, type and colour made for your brand, never a reskinned theme.", ["Desktop and phone designs", "Two rounds of changes included", "Design files handed over"], '<rect x="4" y="5" width="22" height="20" rx="3"/><path d="M4 11h22M10 11v14"/>'],
+    ["Built for phones first", "Most shoppers arrive on a phone, so every page is designed for it first.", ["Tested on real iPhone and Android devices", "Thumb-friendly menus and checkout", "Images sized for every screen"], '<rect x="9" y="3" width="12" height="24" rx="3"/><path d="M13 23h4"/>'],
+    ["Fast loading", "Lean code and optimised images, so pages open quickly.", ["Compressed, modern image formats", "No unused apps or scripts", "Checked with Google PageSpeed"], '<path d="M15 26a11 11 0 1 1 11-11"/><path d="M15 15l6-5"/>'],
+    ["Search-ready", "A clean structure that helps Google understand and list your pages.", ["Page titles and descriptions", "Sitemap and Google Search Console", "Redirects from your old site"], '<circle cx="13" cy="13" r="8"/><path d="M19 19l7 7"/>'],
+    ["Checkout and payments", "Payments, shipping and taxes set up and tested before you open.", ["Cards and digital wallets your provider supports", "Shipping rates and tax settings", "Test orders placed before launch"], '<rect x="3" y="7" width="24" height="16" rx="3"/><path d="M3 12h24M8 18h5"/>'],
+    ["Analytics and tracking", "See where visitors come from and which channels bring sales.", ["Google Analytics 4", "Meta and Google ad pixels", "Purchase and sign-up events"], '<path d="M5 25V15M12 25V9M19 25v-7M26 25V5"/>'],
+    ["Accessibility basics", "Easier to use for every customer, including those using assistive tools.", ["Readable contrast and text sizes", "Image descriptions (alt text)", "Keyboard-friendly menus and forms"], '<circle cx="15" cy="6" r="2.5"/><path d="M6 11l9 2 9-2M15 13v5l-4 8M15 18l4 8"/>'],
+    ["Security and accounts", "Set up safely from the start, with you in control.", ["SSL certificate (the padlock)", "Spam protection on forms", "Every account in your name"], '<rect x="6" y="13" width="18" height="13" rx="3"/><path d="M10 13V9a5 5 0 0 1 10 0v4"/>'],
+    ["Policies and handover", "Everything you need to run the site with confidence.", ["Terms, privacy and returns pages", "Recorded walkthrough of your site", "30 days of fixes after launch"], '<path d="M8 3h10l6 6v18H8z"/><path d="M18 3v6h6M12 17l3 3 5-6"/>']
+  ];
+  /* Estimator add-ons, grouped by section. */
+  const MORE = {
+    "f-brand": [
+    "We design your logo with you, from first ideas to the final version",
+    "Logo in every format: website, social, packaging, print and browser icon",
+    "Colour palette and font pairing that make you look established from day one",
+    "One-page brand guide, so everything you make after looks consistent",
+    "All files handed over for you to keep and own"
+    ],
+    "f-img": [
+    "AI-generated product images by default, made to match your real products",
+    "Prefer real photos? Send us your products and we photograph them instead",
+    "10 images included, more at $75 each",
+    "Backgrounds, lighting and colour matched across every product",
+    "Sized for product pages, collections and ads",
+    "Web-ready files you keep"
+    ],
+    "f-copy": [
+    "Homepage, about and contact pages written for you",
+    "Product descriptions for up to 20 products, +$15 for each extra product",
+    "One consistent voice across every page and product",
+    "Headings, buttons and FAQs",
+    "Written to help you show up on Google"
+    ],
+    "f-blog": [
+    "Blog or guides section designed to match your site",
+    "3 starter posts written for you, so it launches with content",
+    "Edit and publish posts yourself: in your Shopify admin, or in the content editor that comes with custom builds",
+    "Search-friendly links and share images",
+    "Posts can link straight to your products"
+    ],
+    "f-legal": [
+    "Terms, privacy, shipping and returns pages",
+    "Filled in with your business name, address and policies",
+    "Linked from the footer and checkout",
+    "Easy for you to update later"
+    ],
+    "f-mig": [
+    "Up to 25 products fully transferred, +$10 for each extra product",
+    "Products, variants, pages and customers moved over",
+    "Customers get an email to set a new password (no platform can move passwords)",
+    "Old links redirected, so you keep Google rankings and bookmarks",
+    "Order history moved where the platform allows",
+    "Checked side by side before the switch"
+    ],
+    "f-sub": [
+    "Subscribe-and-save option on product pages",
+    "Billed and a new order created automatically on schedule",
+    "Customers can skip, pause, change or cancel from their account",
+    "Reminder email before each renewal",
+    "Failed payments retried automatically, with an email asking the customer to update their card",
+    "On Shopify, runs on a subscription app (some charge a monthly fee)"
+    ],
+    "f-whole": [
+    "Separate login for approved business buyers",
+    "Wholesale prices shown only to them",
+    "Bulk ordering and minimum order amounts",
+    "You approve each new account"
+    ],
+    "f-offer": [
+    "Buy X get Y free, bundles, tiered and spend-and-save deals",
+    "Applied automatically at checkout, no code to type",
+    "Free gifts added to the cart for them",
+    "Turn offers on and off yourself"
+    ],
+    "f-rev": [
+    "Email sent a few days after delivery asking for a review",
+    "Links to Google, Trustpilot or your own reviews",
+    "Timed from delivery, not purchase, and sent once per order",
+    "Branded to match your store"
+    ],
+    "f-mail": [
+    "Order, shipping and tracking emails sent from your own domain",
+    "DNS set up so they land in the inbox, not spam",
+    "Emails designed to match your brand",
+    "Doesn't change where your existing mail is delivered"
+    ],
+    "f-addr": [
+    "Full address suggested as customers type at checkout",
+    "Fewer typos, wrong addresses and parcels sent back",
+    "Fewer \"where's my order?\" emails for your team to answer",
+    "Fewer upset customers over delivery mix-ups caused by their own typos",
+    "Works for US and international addresses",
+    "We help you set up the Google Maps key it needs"
+    ],
+    "f-cc": [
+    "Orders queue with search by order number, email or tracking, and notes on orders",
+    "Customers, stock levels and a sales overview",
+    "Live shipping rates and one-press fulfil: buys the label, marks the order shipped and emails tracking",
+    "Reprint a label without paying for a second one",
+    "International shipping: overseas orders in the same queue, with tracking emailed to the customer",
+    "Label and packing slip printing",
+    "2 logins (1 admin, 1 staff), with every action recorded under a name",
+    "Unlocks every Operations add-on"
+    ],
+    "f-inv": [
+    "Lot, batch or SKU tracking on every unit you stock",
+    "Stock counts, and adjustments that need a reason",
+    "Returns booked back in, damaged units written off",
+    "Full history of who changed what, and when"
+    ],
+    "f-3pl": [
+    "Includes 2 locations: your own business location and 1 3PL",
+    "Add more 3PLs or warehouses from the dropdown at +$1,000 each",
+    "Several warehouses or 3PL partners in one place",
+    "Each order sent to the location that has every item",
+    "Each 3PL gets its own login and sees only its orders and stock",
+    "Transfers between locations: create, ship, receive"
+    ],
+    "f-in": [
+    "Add a supplier shipment once, and track it from then on",
+    "See who it's coming from and exactly what's on it",
+    "Know what's on the way before it arrives",
+    "Added to your inventory automatically when it arrives, counted against each line"
+    ],
+    "f-late": [
+    "Ship-by cutoff you choose, like 2 PM",
+    "Orders turn orange when late and red when very late",
+    "Weekends and carrier holidays skipped automatically",
+    "Holiday list with a reminder 30 days ahead"
+    ],
+    "f-carrier": ["PO Box and military addresses sent by USPS automatically",
+    "Signature on delivery above an order value you choose",
+    "Your own rules, like a carrier per state or a minimum service on heavy boxes",
+    "Applied when the label is bought, nothing to remember"],
+    "f-pick": ["Tick the orders you'll pack and print one pick list",
+    "Every product and size totalled across those orders",
+    "Sorted so you walk the shelf once",
+    "Prints alongside the packing slips"],
+    "f-repl": ["Replacement orders created in one click, at no charge to the customer",
+    "Replacements ship from the queue like any other order",
+    "Refunds limited to admins, never 3PL or staff logins",
+    "Every replacement and refund noted on the original order"],
+    "f-ai": [
+    "Checks every order before it ships for shipping problems: bad addresses, missing phone numbers, not enough stock, carrier issues",
+    "Flags fraud risks: mismatched billing and shipping addresses, risky emails, past chargebacks",
+    "Flagged orders held and sent to your staff to confirm or fix",
+    "Answers customer emails with each customer's order, tracking and history",
+    "Handles where-is-my-order, returns, order changes and product questions, in your brand's voice",
+    "You review and send, nothing goes out without you"
+    ],
+    "f-team": [
+    "Staff ask in plain English: \"Which orders are late?\", \"Where is order 1234?\", \"How many of this are left at the 3PL?\"",
+    "Answers from your live orders, stock and shipping data",
+    "Walks new staff through your own procedures step by step",
+    "Drafts order notes and messages for staff to send",
+    "Daily summary of what shipped, what's late and what's stuck",
+    "Only sees what each staff login is allowed to see"
+    ],
+    "f-low": [
+    "Reorder point set for each product",
+    "Email alert when stock falls below it",
+    "Everything running low listed in one place",
+    "Per location if you have several warehouses"
+    ],
+    "f-custom": [
+    "Anything not on this list, built around how your business works",
+    "We talk it through at your appointment",
+    "Written quote with price and timeline before work starts",
+    "For example booking systems, custom calculators or links to your other tools"
+    ]
+    };
+  const SHOP = {"f-ai": ["Shopify flags risky payments and its free AI only answers website chat. Ours checks every order for shipping problems too, and answers your customer emails with their real order details.", ["Checks every order for shipping problems Shopify doesn't catch: bad addresses, missing phone numbers, not enough stock, carrier issues", "Adds to Shopify's fraud score: mismatched addresses, risky emails, past chargebacks", "Problem orders put on hold in your Shopify admin with the reason, for staff to confirm or fix", "Answers customer emails, not just website chat, using each customer's order, tracking and history", "Written in your brand's voice, in the language your customer writes in; you review and send", "Shopify's free assistant only covers website chat, and its suggested replies work in English only", "We also set up Shopify's free chat assistant for you, so chat and email are both covered"]], "f-inv": ["Lot, batch or SKU tracking added to your Shopify inventory.", ["Lot, batch or SKU tracking on every unit you stock", "Works with Shopify's own stock counts per location", "Returns booked back in, damaged units written off", "History of who changed what, and when"]], "f-3pl": ["Each warehouse or 3PL set up as a Shopify location, with orders sent to the one that has the stock.", ["Includes 2 locations: your own business location and 1 3PL", "Add more from the dropdown at +$1,000 each", "Order routing rules so each order ships from the right place", "Stock transfers between locations"]], "f-addr": ["Already built into Shopify checkout. We make sure it's on and working, at no extra charge.", ["Included with Shopify: we check it's switched on and test it at checkout", "Customers pick their correct address as they type", "Fewer wrong addresses, returned parcels and \"where's my order?\" emails"]], "f-mail": ["Included on Shopify: we connect your domain so order emails come from your own address.", ["Sender email set to your own domain, with DNS authenticated so it lands in the inbox", "Order, shipping and tracking emails restyled to match your brand", "Doesn't change where your existing mail is delivered"]], "f-legal": ["Included on Shopify: we set up Shopify's policy pages with your business details.", ["Refund, privacy, terms and shipping policies set up from your store settings", "Filled in with your business name, address and rules", "Linked from the footer and checkout"]], "f-repl": ["Included on Shopify: we set up refunds, exchanges and replacements in your Shopify admin.", ["Refunds limited to the staff you choose", "Replacement orders at no charge to the customer", "Exchanges and returns set up to match your policy"]], "f-offer": ["We set up Shopify's built-in discounts and bundles, plus free gifts added automatically.", ["Buy X get Y, bundles and spend-and-save deals set up for you", "Free gifts added to the cart automatically", "Applied at checkout, no code to type", "Turn offers on and off yourself"]], "f-low": ["We set up automatic low-stock emails using Shopify Flow.", ["Reorder point set for each product", "Email alert when stock falls below it", "Per location if you have several warehouses"]], "f-cc": ["Only needed if you run several stores, warehouses or a packing team. We build it on top of your Shopify admin.", ["All your stores and sales channels in one order queue and dashboard", "Logins for each warehouse or 3PL that only see their own orders and stock", "A simple packing-station screen: one-press fulfil, auto-print and free label reprints", "Carriers and shipping rules Shopify Shipping doesn't support", "Rules Shopify doesn't enforce: lot numbers on receiving, late-order alerts, review before shipping", "Profit per order after product cost, shipping, fees and ad spend", "Unlocks delayed orders, carrier rules, pick lists and the AI team assistant"]]};
+  const onShop = () => $("p-shopify").checked;
+  const priceTxt = (f) => f.quote ? "Quoted" : f.cost ? "+" + money(f.cost) : "Included";
+  const descHtml = (f) => {
+    const sh = onShop() && SHOP[f.id], d = sh ? sh[0] : f.d, list = sh ? sh[1] : MORE[f.id] || [];
+    return `<p>${esc(d)}</p><ul>${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  };
+  function infoHtml(f) { return `<div class="ih"><b>${esc(f.label)}</b><span>${priceTxt(f)}</span></div>${descHtml(f)}`; }
+  function refreshInfo() {
+    FEATS.forEach((f) => { $(f.id + "-d").innerHTML = descHtml(f); });
+    const b = document.querySelector('#feats .info[aria-expanded="true"]');
+    if (b) $("infop").innerHTML = infoHtml(FEATS.find((x) => x.id === b.dataset.f));
+  }
+  const FEATS = [
+    { g: "Design and content", id: "f-brand", d: "New brand? No logo, or no idea where to start? We'll create the whole look for you, so you launch looking like you've been around for years.", label: "Logo and brand kit", hook: "New brand? No logo, or no idea where to start? We'll do it for you.", cost: 1600, wk: 1 },
+    { g: "Design and content", id: "f-img", d: "Clean, matching product images for your store and ads. AI-generated, unless you send us your products to photograph.", label: "Product images", cost: 800, wk: 0, note: "10 included" },
+    { g: "Design and content", id: "f-copy", d: "We write every word on your site: main pages, product descriptions, buttons and FAQs.", label: "Copywriting", cost: 800, wk: 0, note: '<span id="copy-note">20 products included</span>' },
+    { g: "Design and content", id: "f-blog", d: "A blog or guides section that helps people find you on Google, launched with 3 posts written for you.", label: "Blog or content hub", cost: 750, wk: 0 },
+    { g: "Design and content", id: "f-legal", d: "Terms, privacy, shipping and returns pages filled in with your business details.", label: "Terms, privacy, returns pages", cost: 0, costShopify: 0, costCustom: 500, wk: 0 },
+    { g: "Design and content", id: "f-mig", d: "Products, pages and customers moved over, with redirects so you keep your rankings.", label: "Move from old site", cost: 1650, wk: 1, note: '<span id="mig-note">25 products included</span>' },
+    { g: "Selling", id: "f-sub", d: "Customers subscribe and save, and are billed and shipped automatically on a schedule.", label: "Subscriptions", cost: 650, costShopify: 650, costCustom: 1000, wk: 1 },
+    { g: "Selling", id: "f-whole", d: "A login for approved business buyers with wholesale prices and bulk ordering.", label: "Wholesale portal", cost: 1800, wk: 1 },
+    { g: "Selling", id: "f-offer", d: "Automatic deals at checkout: buy X get Y free, bundles, spend-and-save.", label: "Offers and free gifts", cost: 250, costShopify: 250, costCustom: 700, wk: 0 },
+    { g: "Selling", id: "f-rev", d: "An email asking for a review a few days after each order is delivered.", label: "Automatic review requests", cost: 400, wk: 0 },
+    { g: "Selling", id: "f-mail", d: "Order and tracking emails sent from your own address, set up to avoid spam.", label: "Order emails from your domain", cost: 0, costShopify: 0, costCustom: 600, wk: 0 },
+    { g: "Selling", id: "f-addr", d: "Customers pick their correct address as they type, so fewer delivery mix-ups, fewer support emails and fewer frustrated customers.", label: "Address autocomplete", cost: 0, costShopify: 0, costCustom: 300, wk: 0 },
+    { g: "Operations", id: "f-cc", d: "Your all-in-one back office: orders, cancellations, payments, financials, stock and shipping in one place.", label: "Control center", hookShop: "For multiple stores, warehouses or packing teams", cost: 7500, costShopify: 7500, costCustom: 7500, wk: 2, full: true },
+    { g: "Operations", id: "f-inv", d: "Know exactly what you have, where it is and where it came from.", label: "Inventory tracking", cost: 1000, costShopify: 1000, costCustom: 1500, wk: 1 },
+    { g: "Operations", id: "f-3pl", d: "Several warehouses or 3PLs, orders sent to the one that has the stock, transfers between them.", label: "Warehouses and 3PL routing", cost: 1800, costShopify: 1800, costCustom: 2500, wk: 1 },
+    { g: "Operations", id: "f-in", d: "Add incoming supplier shipments once, track them, and they go into stock automatically on arrival.", label: "Inbound shipments and deliveries", cost: 900, costShopify: 900, costCustom: 1200, wk: 1 },
+    { g: "Operations", id: "f-late", d: "Late orders highlighted by how overdue they are, with a ship-by cutoff and carrier holidays.", label: "Delayed orders and holidays", cost: 600, wk: 0 },
+    { g: "Operations", id: "f-carrier", d: "Your shipping rules applied on every label automatically, so staff never have to remember them.", label: "Carrier and signature rules", cost: 500, wk: 0 },
+    { g: "Operations", id: "f-pick", d: "One sheet with every product to pull for a batch of orders, so packing goes faster.", label: "Pick lists", cost: 300, wk: 0 },
+    { g: "Operations", id: "f-repl", d: "Lost, damaged or wrong orders fixed from the control center, with refunds kept to the right people.", label: "Replacements and refunds", cost: 0, costShopify: 0, costCustom: 600, wk: 0 },
+    { g: "Operations", id: "f-ai", d: "AI that checks every order before it ships and answers your customer emails with their real order details.", label: "AI order checks and customer service", cost: 1850, wk: 1 },
+    { g: "Operations", id: "f-team", d: "An AI assistant inside your control center that your staff can ask anything about orders, stock and how you do things.", label: "AI team assistant", cost: 1000, wk: 1 },
+    { g: "Operations", id: "f-low", d: "An alert when a product drops below its reorder point, so you never run out.", label: "Low-stock reorder alerts", cost: 200, costShopify: 200, costCustom: 600, wk: 0 },
+    { g: "Something else", id: "f-custom", d: "Need something not listed? Describe it in your request and we'll design and quote it for you.", label: "A custom feature built for your business", cost: 0, wk: 2, full: true, quote: true }
+  ];
+  const PROD_STOPS = [0, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 151];
+  const prodLabel = (n) => n === 0 ? "None" : n > 150 ? "150+" : String(n);
+  const IMG = { included: 10, each: 75, max: 500 };
+  const STAFF = { each: 65, max: 20, unlimited: 2000 };
+  const PLAT = { shopify: { label: "Shopify", cost: 0, wk: 0 }, custom: { label: "Custom built (with content editor)", cost: 4500, wk: 2 } };
+
+  const $ = (id) => document.getElementById(id);
+  const money = (v) => "$" + Math.round(v).toLocaleString("en-US");
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const vars = (w) => `--a:${w.a};--b:${w.b};--c:${w.c}`;
+
+  document.querySelectorAll(".brand").forEach((n) => { n.textContent = CONFIG.brand; });
+  $("yr").textContent = new Date().getFullYear();
+
+  function mini(w, mobile) {
+    const n = mobile ? 2 : 4;
+    const hero = [0, 1, 0].map((b) => `<div class="pr ${w.shape}${b ? " big" : ""}"></div>`).join("");
+    return `<div class="ms${mobile ? " mobile" : ""}" style="${vars(w)}">
+      <div class="ms-nav"><b>${esc(w.name)}</b><span class="sp">Shop</span><span>About</span><span>Science</span><span>Contact</span><i class="cart"></i></div>
+      <div class="ms-hero"><div><h4>${esc(w.head)}</h4><p>${esc(w.sub)}</p><em>${esc(w.cta)}</em></div><div class="ms-art">${hero}</div></div>
+      <div class="ms-row">${w.items.slice(0, n).map((t, i) => `<div class="tile"><div class="shot"><div class="pr ${w.shape}"></div></div><div class="t1">${esc(t)}</div><div class="t2">${PRICES[i]}</div></div>`).join("")}</div>
+    </div>`;
+  }
+
+  /* Real screenshots live in img/<img>-<page>-<d|m|t>.jpg: d desktop, m phone, t thumbnail. */
+  const CC = { name: "StatPeptides control center", img: "cc", desk: true, pages: [["overview","Overview"],["orders","Orders"],["financials","Financials"],["stock","Stock report"]] };
+  const GAL = WORK.concat([CC]);
+  const shot = (w, pg, v) => `img/${w.img}-${pg}-${v}.jpg`;
+  const view = (w, m, pg) => w.pages ? `<img class="real" src="${shot(w, pg || w.pages[0][0], m ? "m" : "d")}" alt="${esc(w.name)} ${esc((w.pages.find((x) => x[0] === (pg || w.pages[0][0])) || w.pages[0])[1])} page on ${m ? "a phone" : "desktop"}">` : mini(w, m);
+
+  /* hero devices */
+  if ($("tabs")) {
+  let cur = 0, timer = null;
+  $("tabs").insertAdjacentHTML("afterbegin", WORK.map((w, i) => `<button type="button" data-i="${i}" aria-pressed="false"><i style="background:${w.c}"></i>${esc(w.name)}</button>`).join(""));
+  const btns = [...document.querySelectorAll("#tabs button")];
+  function show(i) {
+    cur = i; const w = WORK[i];
+    $("url").textContent = w.domain;
+    showPage(w, w.pages ? w.pages[0][0] : null);
+    $("hpages").innerHTML = w.pages ? `<span>Pages we built:</span>${w.pages.map(([k, t], j) => `<button type="button" data-p="${k}" aria-pressed="${j ? "false" : "true"}">${esc(t)}</button>`).join("")}` : `<span>Live screenshots coming soon. Preview shown is a concept of the build.</span>`;
+    btns.forEach((b, k) => b.setAttribute("aria-pressed", k === i ? "true" : "false"));
+  }
+  function showPage(w, pg) {
+    $("desk").innerHTML = view(w, false, pg); $("mob").innerHTML = view(w, true, pg);
+    if (!reduce) { $("desk").firstElementChild.classList.add("build"); $("mob").firstElementChild.classList.add("build"); }
+  }
+  $("hpages").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-p]"); if (!b) return;
+    clearInterval(timer); showPage(WORK[cur], b.dataset.p);
+    $("hpages").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  });
+  btns.forEach((b) => b.addEventListener("click", () => { clearInterval(timer); show(+b.dataset.i); }));
+  show(0);
+  if (!reduce) timer = setInterval(() => show((cur + 1) % WORK.length), 5000);
+
+  }
+  /* work cards */
+  if ($("work-grid")) {
+  const card = (w) => `
+    <article class="card">
+      <div class="frame" style="--k:${w.k}" aria-hidden="true"><div class="browser"><div class="chrome"><i></i><i></i><i></i><div class="url">${esc(w.domain)}</div></div>${view(w, false)}</div></div>
+      <div class="body">
+        <div class="top"><h3 style="font-size:24px">${esc(w.name)}</h3><span>${esc(w.type)}</span></div>
+        <p class="muted">${esc(w.sub)}</p>
+        <div class="tags">${w.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
+        ${w.pages ? `<div class="thumbs" aria-label="Pages we built for ${esc(w.name)}">${w.pages.map(([k, t]) => `<button type="button" data-w="${WORK.indexOf(w)}" data-p="${k}"><img src="${shot(w, k, "t")}" alt="" loading="lazy"><span>${esc(t)}</span></button>`).join("")}</div>` : `<p class="thumbs-soon">Page screenshots coming soon.</p>`}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${w.caseUrl ? `<a class="btn go" href="${esc(w.caseUrl)}">Read the case study <svg aria-hidden="true"><use href="#arrow"/></svg></a>` : ""}${/^https:\/\//.test(w.link) ? `<a class="btn" href="${esc(w.link)}">Visit site <svg aria-hidden="true"><use href="#arrow"/></svg></a>` : ""}</div>
+      </div>
+    </article>`;
+  const feat = (w) => {
+    const i = WORK.indexOf(w), first = w.pages[0][0];
+    return `
+    <article class="feat">
+      <div class="feat-media" style="--k:${w.k}">
+        <button type="button" class="feat-shot" data-w="${i}" data-p="${first}" aria-label="Open ${esc(w.name)} page screenshots">
+          <div class="browser"><div class="chrome"><i></i><i></i><i></i><div class="url">${esc(w.domain)}</div></div><img src="${shot(w, first, "d")}" alt="${esc(w.name)} homepage on desktop" loading="lazy"></div>
+          <div class="phone"><div class="screen"><img src="${shot(w, first, "m")}" alt="${esc(w.name)} homepage on a phone" loading="lazy"></div></div>
+        </button>
+      </div>
+      <div class="feat-body">
+        <p class="kicker">${w.caseUrl ? "Case study" : "Previous build"} · ${esc(w.type)}</p>
+        <h3>${esc(w.name)}</h3>
+        <p class="muted">${esc(w.sub)}</p>
+        <div class="tags">${w.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
+        <div class="feat-cta">${w.caseUrl ? `<a class="btn go" href="${esc(w.caseUrl)}">Read the case study <svg aria-hidden="true"><use href="#arrow"/></svg></a>` : ""}${/^https:\/\//.test(w.link) ? `<a class="btn" href="${esc(w.link)}">Visit site <svg aria-hidden="true"><use href="#arrow"/></svg></a>` : ""}</div>
+      </div>
+      <div class="thumbs feat-thumbs" aria-label="Pages we built for ${esc(w.name)}">${w.pages.map(([k, t]) => `<button type="button" data-w="${i}" data-p="${k}"><img src="${shot(w, k, "t")}" alt="" loading="lazy"><span>${esc(t)}</span></button>`).join("")}</div>${w.cc ? ccBlock() : ""}
+    </article>`;
+  };
+  const ccBlock = () => `
+      <div class="cc-block">
+        <p class="kicker">Control center · Back office</p>
+        <h4>The all-in-one system the team runs it from</h4>
+        <p class="muted">One sign-in for orders, cancellations, payments, financials, stock and reports, with access set per person. Shown here with invented demo data.</p>
+        <div class="thumbs cc-thumbs" aria-label="Control center screens">${CC.pages.map(([k, t]) => `<button type="button" data-w="${WORK.length}" data-p="${k}"><img src="${shot(CC, k, "t")}" alt="" loading="lazy"><span>${esc(t)}</span></button>`).join("")}</div>
+      </div>`;
+  const feats = WORK.filter((w) => w.pages), rest = WORK.filter((w) => !w.pages);
+  $("work-grid").innerHTML = feats.map(feat).join("") + (rest.length ? `<h3 class="more-h">More recent builds</h3><div class="work more">${rest.map(card).join("")}</div>` : "");
+
+  }
+  /* page viewer */
+  if ($("lb")) {
+  const lb = $("lb");
+  function openLb(wi, pg) {
+    const w = GAL[wi], i = w.pages.findIndex((x) => x[0] === pg);
+    lb.dataset.w = wi; lb.dataset.i = i;
+    $("lb-t").textContent = `${w.name} · ${w.pages[i][1]}`;
+    $("lb-d").src = shot(w, pg, "d"); $("lb-d").alt = `${w.name} ${w.pages[i][1]} page on desktop`;
+    lb.classList.toggle("desk", !!w.desk); $("lb-m").hidden = !!w.desk;
+    if (!w.desk) { $("lb-m").src = shot(w, pg, "m"); $("lb-m").alt = `${w.name} ${w.pages[i][1]} page on a phone`; }
+    $("lb-d").alt = w.desk ? `${w.name}: ${w.pages[i][1]} screen` : $("lb-d").alt;
+    $("lb-n").textContent = `${i + 1} of ${w.pages.length}`;
+    if (!lb.open) lb.showModal();
+  }
+  const stepLb = (d) => { const w = GAL[+lb.dataset.w], i = (+lb.dataset.i + d + w.pages.length) % w.pages.length; openLb(+lb.dataset.w, w.pages[i][0]); };
+  document.addEventListener("click", (e) => { const b = e.target.closest(".thumbs button, .feat-shot"); if (b) openLb(+b.dataset.w, b.dataset.p); });
+  $("lb-x").onclick = () => lb.close(); $("lb-p").onclick = () => stepLb(-1); $("lb-nx").onclick = () => stepLb(1);
+  lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
+  lb.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") stepLb(-1); if (e.key === "ArrowRight") stepLb(1); });
+
+  }
+  /* services */
+  if ($("svc")) {
+  $("svc").innerHTML = SVC.map(([t, d, e, ic]) => `<article><div class="ic"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg></div><h3>${t}</h3><p>${d}</p><span class="eg">${e}</span></article>`).join("");
+
+  }
+  /* included */
+  if ($("inc")) {
+  const brief = !!$("tabs");
+  $("inc").innerHTML = INC.map(([t, d, pts, ic]) => `<div><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><h3>${t}</h3><p>${d}</p>${brief ? "" : `<ul>${pts.map((x) => `<li>${x}</li>`).join("")}</ul>`}</div>`).join("");
+  if (brief) $("inc").insertAdjacentHTML("afterend", `<p class="more-link"><a href="services.html#included">See everything included in each build <svg aria-hidden="true"><use href="#arrow"/></svg></a></p>`);
+
+  }
+  /* estimator */
+  if ($("feats")) {
+  const groups = [...new Set(FEATS.map((f) => f.g))];
+  const WH = { included: 2, each: 1000, max: 10 };
+  const whBox = `<div class="staff" id="wh-box" hidden><div><b>How many warehouses or 3PLs?</b><small>Includes your business location and 1 3PL, +${money(WH.each)} for each extra location</small></div><select id="wh-n" aria-label="Number of warehouses or 3PLs">${Array.from({ length: WH.max - 1 }, (_, i) => i + 2).map((n) => `<option value="${n}">Business + ${n - 1} 3PL${n > 2 ? "s" : ""}</option>`).join("")}<option value="99">Business + ${WH.max}+ 3PLs</option></select><small id="wh-cost" class="imc">Included</small></div>`;
+  const imgBox = `<div class="staff" id="img-box" hidden><div><b>How many product images?</b><small>${IMG.included} included, +${money(IMG.each)} for each extra image</small></div><div class="stepper"><button type="button" id="im-minus" aria-label="One fewer image">−</button><input id="im-n" type="number" inputmode="numeric" min="${IMG.included}" max="${IMG.max}" value="${IMG.included}" aria-label="Number of product images"><button type="button" id="im-plus" aria-label="One more image">+</button></div><small id="im-cost" class="imc">+$0</small></div>`;
+  const staffBox = `<div class="staff" id="staff-box"><div><b>Extra staff logins</b><small>+${money(STAFF.each)} each, or unlimited</small></div><div class="stepper"><button type="button" id="st-minus" aria-label="Remove one staff login">−</button><output id="st-n" aria-live="polite">0</output><button type="button" id="st-plus" aria-label="Add one staff login">+</button></div><label for="st-unl" class="unl"><input type="checkbox" id="st-unl">Unlimited <small>+${money(STAFF.unlimited)}</small></label></div>`;
+  $("feats").innerHTML = groups.map((g) => `<div class="grp"><h4>${esc(g)}</h4>${g === "Operations" ? `<p class="req" id="ops-req">Select Control center to unlock the add-ons below.</p>` : ""}<div class="checks">${FEATS.filter((f) => f.g === g).map((f) => `<label for="${f.id}"${f.full ? ' class="full"' : ""}><input type="checkbox" id="${f.id}"><span class="ft">${esc(f.label)}${f.hook || f.hookShop ? `<em class="hook" id="${f.id}-hook">${esc(f.hook || "")}</em>` : ""}<button type="button" class="info" data-f="${f.id}" aria-expanded="false" aria-label="What ${esc(f.label)} adds">i</button></span><small><span id="${f.id}-price">${priceTxt(f)}</span>${f.note ? `<br>${f.note}` : ""}</small><span class="fd" id="${f.id}-d">${descHtml(f)}</span></label>${f.id === "f-cc" ? staffBox : ""}${f.id === "f-img" ? imgBox : ""}${f.id === "f-3pl" ? whBox : ""}`).join("")}</div></div>`).join("");
+  document.querySelectorAll("#feats .info").forEach((b) => b.addEventListener("click", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const f = FEATS.find((x) => x.id === b.dataset.f), lab = b.closest("label");
+    const open = lab.classList.toggle("open");
+    document.querySelectorAll("#feats .info").forEach((o) => { if (o !== b) { o.setAttribute("aria-expanded", "false"); o.closest("label").classList.remove("open"); } });
+    b.setAttribute("aria-expanded", String(open));
+    $("infop").innerHTML = open ? infoHtml(f) : `<p>Tap the <b>i</b> next to any add-on to see what it adds.</p>`;
+  }));
+  let est = {};
+  function calc() {
+    const pages = +$("pages").value, prods = PROD_STOPS[+$("prods").value], big = prods > 150, store = prods > 0, incl = store ? 6 : 3;
+    $("pages-o").textContent = pages; $("prods-o").textContent = prodLabel(prods); $("prods").setAttribute("aria-valuetext", prodLabel(prods) + " products");
+    const chosen = FEATS.filter((f) => $(f.id).checked);
+    const plat = PLAT[document.querySelector('input[name="plat"]:checked').value];
+    FEATS.filter((f) => f.costCustom !== undefined).forEach((f) => { f.cost = plat.cost ? f.costCustom : f.costShopify; if (f.quoteShopify) f.quote = !plat.cost; $(f.id + "-price").textContent = priceTxt(f); });
+    FEATS.filter((f) => f.hookShop).forEach((f) => { const h = $(f.id + "-hook"), t = plat.cost ? f.hook || "" : f.hookShop; h.textContent = t; h.hidden = !t; });
+    const sum = (g) => chosen.filter((f) => f.g === g).reduce((s, f) => s + f.cost, 0);
+    const cc = $("f-cc").checked, unl = cc && $("st-unl").checked, extra = cc && !unl ? +$("st-n").value : 0;
+    const staffCost = unl ? STAFF.unlimited : extra * STAFF.each;
+    const custom = $("f-custom").checked;
+    const whOn = $("f-3pl").checked, whN = +$("wh-n").value, whBig = whOn && whN > WH.max, whExtra = whOn && !whBig ? (whN - WH.included) * WH.each : 0;
+    $("wh-box").hidden = !whOn; $("wh-cost").textContent = whBig ? "Quoted" : whExtra ? "+" + money(whExtra) : "Included";
+    const imgOn = $("f-img").checked, imgs = imgOn ? imgCount() : 0, imgExtra = imgOn ? (imgs - IMG.included) * IMG.each : 0;
+    const COPY = { included: 20, each: 15 };
+    const MIG = { included: 25, each: 10 };
+    const migOn = $("f-mig").checked, migN = Math.max(0, Math.min(prods, 150) - MIG.included), migExtra = migOn ? migN * MIG.each : 0;
+    $("mig-note").textContent = migOn && migN ? `+${money(migExtra)} (${migN} extra)` : `${MIG.included} products included`;
+    const copyOn = $("f-copy").checked, copyN = Math.max(0, Math.min(prods, 150) - COPY.included), copyExtra = copyOn ? copyN * COPY.each : 0;
+    $("copy-note").textContent = copyOn && copyN ? `+${money(copyExtra)} (${copyN} extra)` : `${COPY.included} products included`;
+    $("im-cost").textContent = imgExtra ? "+" + money(imgExtra) : "Included";
+    const parts = [
+      { l: store ? "Store design and setup" : "Design and build", v: (store ? 8800 : 3900) + Math.min(pages, incl) * 200 },
+      { l: "Extra pages", v: Math.max(0, pages - incl) * 250 },
+      { l: "Products over 50", v: Math.max(0, Math.min(prods, 150) - 50) * 8 },
+      { l: "Custom-built platform", v: plat.cost },
+      { l: "Design and content", v: sum("Design and content") + imgExtra + copyExtra + migExtra },
+      { l: "Selling features", v: sum("Selling") },
+      { l: "Operations", v: sum("Operations") + staffCost + whExtra }
+    ].filter((p, i) => i === 0 || p.v > 0);
+    if (big) parts.push({ l: "Over 150 products", v: 0, txt: "Quoted" });
+    if (custom) parts.push({ l: "Custom feature", v: 0, txt: "Quoted" });
+    if (whBig) parts.push({ l: "Over 10 locations", v: 0, txt: "Quoted" });
+    const ccQuote = $("f-cc").checked && !!FEATS.find((f) => f.id === "f-cc").quote;
+    if (ccQuote) parts.push({ l: "Control center", v: 0, txt: "Quoted" });
+    const quoted = big || custom || whBig || ccQuote;
+    const total = parts.reduce((s, p) => s + p.v, 0), max = Math.max(...parts.map((p) => p.v), 1);
+    // Estimated timeline: Shopify about 2 weeks, custom built 3–4, a control center adds 2–3 (most builds finish within 5–6 weeks).
+    const extraWk = chosen.filter((f) => f.id !== "f-cc" && f.id !== "f-custom").reduce((s, f) => s + f.wk, 0);
+    let wLo = plat.cost > 0 ? 3 : 2, wHi = plat.cost > 0 ? 4 : 2;
+    if (cc) { wLo += 2; wHi += 3; }
+    wHi = Math.min(6, wHi + Math.floor(extraWk / 3) + (pages > 15 ? 1 : 0));
+    const wMore = big || custom || whBig;
+    const weeks = wMore ? `${wHi}+` : wLo === wHi ? String(wLo) : `${wLo}–${wHi}`;
+    const tier = total >= 15000 || plat.cost > 0 || quoted || chosen.some((f) => f.id === "f-whole" || f.id === "f-sub" || f.id === "f-cc") ? "Custom build" : store ? "Online store" : "Launch site";
+    $("total").textContent = money(total); $("tier").textContent = tier; $("mbar-total").textContent = money(total) + (quoted ? " + quote" : ""); $("qnote").hidden = !quoted; $("qnote").textContent = "plus " + [big && "your catalog over 150 products", custom && "your custom feature", whBig && "locations over 10", ccQuote && "your control center"].filter(Boolean).join(" and ") + ", quoted by us after your appointment"; $("mbar-tier").textContent = tier; $("weeks").textContent = weeks + " weeks";
+    $("lines").innerHTML = parts.map((p) => `<div class="line"><span>${esc(p.l)}</span><div class="bar"><i style="width:${(p.v / max) * 100}%"></i></div><b>${p.txt || money(p.v)}</b></div>`).join("");
+    const feats = chosen.map((f) => f.quote ? f.label + " (to be quoted)" : f.id === "f-img" ? `Product images (${imgs})` : f.id === "f-mig" && prods ? `Move from old site (${prods > 150 ? "150+" : prods} products)` : f.id === "f-copy" && prods ? `Copywriting (${prods > 150 ? "150+" : prods} product descriptions)` : f.id === "f-3pl" ? `Warehouses and 3PL routing (${whBig ? "more than " + WH.max + " locations" : whN + " locations: business + " + (whN - 1) + " 3PL" + (whN > 2 ? "s" : "")})` : f.label);
+    if (unl) feats.push("Unlimited staff logins"); else if (extra) feats.push(extra + " extra staff login" + (extra > 1 ? "s" : ""));
+    est = { tier, total, pages, prods: prodLabel(prods), plat: plat.label, feats, quoted };
+  }
+  const mbarObs = new IntersectionObserver((es) => {
+    const ctrlsIn = es.find((e) => e.target.classList.contains("ctrls"));
+    if (ctrlsIn) mbarObs.ctrls = ctrlsIn.isIntersecting;
+    const resIn = es.find((e) => e.target.id === "result");
+    if (resIn) mbarObs.res = resIn.isIntersecting;
+    $("mbar").hidden = !(mbarObs.ctrls && !mbarObs.res);
+  });
+  mbarObs.observe(document.querySelector("#estimate .ctrls")); mbarObs.observe($("result"));
+  ["pages", "prods"].forEach((id) => $(id).addEventListener("input", calc));
+  const opsIds = FEATS.filter((f) => f.g === "Operations" && f.id !== "f-cc").map((f) => f.id);
+  const CC_ONLY = ["f-late", "f-carrier", "f-pick", "f-team"];
+  const lab = (id) => document.querySelector(`label[for="${id}"]`);
+  function layoutGrid() {
+    document.querySelectorAll("#feats .checks").forEach((c) => {
+      const plain = [...c.children].filter((el) => el.tagName === "LABEL" && !el.hidden && !el.classList.contains("full"));
+      plain.forEach((el) => el.classList.remove("wide"));
+      if (plain.length % 2) plain[plain.length - 1].classList.add("wide");
+    });
+  }
+  function lockOps() {
+    const shop = onShop(), cc = $("f-cc").checked;
+    opsIds.forEach((id) => {
+      const on = CC_ONLY.includes(id) ? cc : shop || cc;
+      $(id).disabled = !on; if (!on) $(id).checked = false;
+    });
+    if (!cc) { $("st-n").value = 0; $("st-unl").checked = false; }
+    $("staff-box").classList.toggle("off", !cc);
+    $("st-unl").disabled = !cc;
+    $("ops-req").textContent = shop ? "On Shopify, your Shopify admin already runs your orders, so most add-ons plug straight into it. Delayed orders, carrier rules, pick lists and the AI team assistant need a control center." : "Without a control center, custom builds get a basic view-only order list, and everything else is done in your payment processor's site and your shipping platform. Add a control center to run orders, cancellations, payments, financials, labels, stock and staff logins from one place, and to unlock the add-ons below.";
+    layoutGrid();
+    syncStaff();
+  }
+
+
+  function imgCount() { const v = Math.round(+$("im-n").value); return Math.min(IMG.max, Math.max(IMG.included, isFinite(v) ? v : IMG.included)); }
+  function syncImg() {
+    const on = $("f-img").checked;
+    $("img-box").hidden = !on; $("im-n").disabled = !on;
+    if (!on) $("im-n").value = IMG.included;
+    $("im-minus").disabled = !on || imgCount() <= IMG.included; $("im-plus").disabled = !on || imgCount() >= IMG.max;
+  }
+  $("im-minus").addEventListener("click", () => { $("im-n").value = Math.max(IMG.included, imgCount() - 1); syncImg(); calc(); });
+  $("im-plus").addEventListener("click", () => { $("im-n").value = Math.min(IMG.max, imgCount() + 1); syncImg(); calc(); });
+  $("im-n").addEventListener("input", () => { syncImg(); calc(); });
+  $("im-n").addEventListener("change", () => { $("im-n").value = imgCount(); syncImg(); calc(); });
+  function syncStaff() {
+    const on = $("f-cc").checked, unl = $("st-unl").checked, n = +$("st-n").value;
+    $("st-minus").disabled = !on || unl || n <= 0; $("st-plus").disabled = !on || unl || n >= STAFF.max;
+    $("st-n").textContent = unl ? "∞" : String(n);
+  }
+  $("st-minus").addEventListener("click", () => { $("st-n").value = Math.max(0, +$("st-n").value - 1); syncStaff(); calc(); });
+  $("st-plus").addEventListener("click", () => { $("st-n").value = Math.min(STAFF.max, +$("st-n").value + 1); syncStaff(); calc(); });
+  $("st-unl").addEventListener("change", () => { syncStaff(); calc(); });
+  $("wh-n").addEventListener("change", calc);
+  FEATS.forEach((f) => $(f.id).addEventListener("change", () => { if (f.id === "f-cc") lockOps(); if (f.id === "f-img") syncImg(); calc(); }));
+  lockOps(); syncImg(); calc();
+  document.querySelectorAll('input[name="plat"]').forEach((r) => r.addEventListener("change", () => { lockOps(); syncImg(); calc(); refreshInfo(); }));
+  calc();
+  $("est-cta").addEventListener("click", () => {
+    if (window.track) window.track("estimate_to_quote", { value: est.total, currency: "USD" });
+    $("q-plan").value = est.tier;
+    $("q-about").value = `Estimate: ${money(est.total)}${est.quoted ? " + quote" : ""} · ${est.plat} · ${est.pages} pages · ${est.prods} products` + (est.feats.length ? ` · ${est.feats.join(", ")}` : "") + "\n\n";
+  });
+  }
+  document.querySelectorAll("[data-plan]").forEach((a) => a.addEventListener("click", () => { $("q-plan").value = a.dataset.plan; }));
+
+}
+</script>
+<script src="js/site.js"></script>
+</body>
+</html>

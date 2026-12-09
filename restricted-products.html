@@ -647,6 +647,28 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
 .acct-s a{color:var(--ink)}
 .acct-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
 .acct-d{position:fixed}
+/* ===== comparison table readability ===== */
+.ctable tbody tr:nth-child(odd) td{background:rgba(255,255,255,.028)}
+.ctable tbody tr:nth-child(odd) td.us{background:color-mix(in srgb,var(--green) 7%,#171a1e)}
+.ctable tbody tr:nth-child(even) td.us{background:color-mix(in srgb,var(--green) 4%,#121418)}
+.ctable tbody td:first-child{background:#15181c;color:var(--ink);font-weight:600;border-right:1px solid var(--line);text-align:left}
+.ctable tbody tr:nth-child(odd) td:first-child{background:#1a1d22}
+.ctable tbody tr:hover td{background:#1f2328}
+.ctable tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--green)}
+.ctable .y{font-size:18px}
+.ctable thead th{font-size:15px;color:var(--ink);font-weight:700;padding-block:18px}
+@media(max-width:700px){.ctable tbody td:first-child{border-right:0;border-radius:10px;margin:0 8px 4px}.ctable tbody tr{padding-inline:0}}
+/* ===== client dashboard page ===== */
+.frows{display:flex;flex-direction:column;gap:clamp(40px,6vw,72px)}
+.frow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.frow.flip .ftext{order:2}
+.ftext h3{font-size:clamp(24px,2.6vw,32px);margin:10px 0 12px}
+.ftext>p:not(.kicker){color:var(--muted);margin:0 0 16px}
+.ftext ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;color:var(--ink);font-size:16px}
+.fshot{display:block;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45);transition:transform .2s,border-color .2s}
+.fshot:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--green) 50%,var(--line))}
+.fshot img{display:block;width:100%;height:auto}
+@media(max-width:860px){.frow{grid-template-columns:1fr}.frow.flip .ftext{order:0}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -659,13 +681,13 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
 <nav class="top" aria-label="Main">
   <div class="wrap">
     <a class="logo" href="index.html"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand">Your Studio</span></a>
-    <div class="links"><div class="dd"><a href="work.html">Work &amp; services<svg class="car" aria-hidden="true" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="dd-m"><a href="work.html">Previous builds</a><a href="services.html">Services</a><a href="custom-shopify-themes.html">Shopify themes</a><a href="industries.html">Industries we serve</a></div></div><div class="dd"><a href="pricing.html">Pricing &amp; process<svg class="car" aria-hidden="true" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="dd-m"><a href="pricing.html">Packages</a><a href="build-your-own.html">Build your own</a><a href="process.html">Process</a><a href="timelines.html">Timelines</a></div></div><a href="faq.html">FAQ</a></div>
+    <div class="links"><div class="dd"><a href="work.html">Work &amp; services<svg class="car" aria-hidden="true" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="dd-m"><a href="work.html">Previous builds</a><a href="services.html">Services</a><a href="custom-shopify-themes.html">Shopify themes</a><a href="industries.html">Industries we serve</a><a href="client-dashboard.html">Client dashboard</a></div></div><div class="dd"><a href="pricing.html">Pricing &amp; process<svg class="car" aria-hidden="true" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="dd-m"><a href="pricing.html">Packages</a><a href="build-your-own.html">Build your own</a><a href="process.html">Process</a><a href="timelines.html">Timelines</a></div></div><a href="faq.html">FAQ</a></div>
     <a class="btn acct" href="dashboard.html" data-acct aria-label="Client account sign in"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="acct-t">Account</span></a>
     <button class="menu-b" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="m1" d="M4 7h16"/><path class="m2" d="M4 12h16"/><path class="m3" d="M4 17h16"/></svg></button>
     <a class="btn go" href="#quote" aria-label="Schedule appointment"><span>Schedule<span class="wide"> appointment</span></span></a>
   </div>
   <div class="mnav" id="mnav" hidden>
-    <p>Work &amp; services</p><a href="work.html">Previous builds</a><a href="services.html">Services</a><a href="custom-shopify-themes.html">Shopify themes</a><a href="industries.html">Industries we serve</a>
+    <p>Work &amp; services</p><a href="work.html">Previous builds</a><a href="services.html">Services</a><a href="custom-shopify-themes.html">Shopify themes</a><a href="industries.html">Industries we serve</a><a href="client-dashboard.html">Client dashboard</a>
     <p>Pricing &amp; process</p><a href="pricing.html">Packages</a><a href="build-your-own.html">Build your own</a><a href="process.html">Process</a><a href="timelines.html">Timelines</a>
     <p>Help</p><a href="faq.html">FAQ</a><a href="dashboard.html" data-acct>Client account</a>
   </div>
