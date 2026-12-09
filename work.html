@@ -1168,7 +1168,7 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
     if (!cc) { $("st-n").value = 0; $("st-unl").checked = false; }
     $("staff-box").classList.toggle("off", !cc);
     $("st-unl").disabled = !cc;
-    $("ops-req").textContent = shop ? "On Shopify, your Shopify admin already runs your orders, so most add-ons plug straight into it. Delayed orders, carrier rules, pick lists and the AI team assistant need a control center." : "Custom builds include a free order inbox: new-order emails, an order list, and a Mark shipped button that emails tracking to your customer. Select Control center for shipping labels, stock, staff logins and the add-ons below.";
+    $("ops-req").textContent = shop ? "On Shopify, your Shopify admin already runs your orders, so most add-ons plug straight into it. Delayed orders, carrier rules, pick lists and the AI team assistant need a control center." : "Custom builds include a free order inbox for seeing your orders. Payments and shipping stay in Stripe and your shipping platform. Select Control center for shipping labels, stock, staff logins and the add-ons below.";
     layoutGrid();
     syncStaff();
   }
