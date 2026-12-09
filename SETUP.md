@@ -86,7 +86,9 @@ The `site-health` function runs every night. For each **Live** client with a web
 - saves the phone and desktop speed scores from Google PageSpeed;
 - emails you (`STUDIO_EMAIL`) if a site's backup job hasn't reported a backup for over 26 hours.
 
-**1. UptimeRobot.** Sign up at [uptimerobot.com](https://uptimerobot.com). For each live client site, add an **HTTP(s)** monitor for its homepage, for example `https://clientstore.com`. Under alert contacts, add your email or phone so you're told the moment a site goes down. Then go to **Integrations & API → Main API key → Read-only API key**, create one and copy it.
+**1. UptimeRobot.** Sign up at [uptimerobot.com](https://uptimerobot.com). For each live client site, add an **HTTP(s)** monitor for its homepage, for example `https://clientstore.com`. Under alert contacts, add your email or phone so you're told the moment a site goes down.
+
+   **Phone call at night:** add a **Voice call** alert contact with your mobile number (it's verified by a text), then attach it to every monitor. Each call uses 2 of UptimeRobot's SMS/voice credits. Paid plans include a few, once. Buy more under billing and turn on **auto-refill**: UptimeRobot doesn't warn you when credits run out. On an iPhone, save the number that calls you as a contact and allow it under **Settings → Focus → Sleep (and Do Not Disturb) → People**, so the call rings at night. Then go to **Integrations & API → Main API key → Read-only API key**, create one and copy it.
 
 **2. Secrets.** Make up a long random password for the nightly scheduler, then run (with your own values):
 
