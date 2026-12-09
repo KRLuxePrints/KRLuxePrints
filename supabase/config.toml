@@ -3,3 +3,9 @@ project_id = "client-portal"
 # Only the settings this project changes. Stripe signs its webhook calls, so that function skips the login check.
 [functions.stripe-webhook]
 verify_jwt = false
+
+# Public website forms and the client quote page: no login, so no JWT check. Both validate everything themselves.
+[functions.site-forms]
+verify_jwt = false
+[functions.quote]
+verify_jwt = false

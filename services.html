@@ -364,7 +364,8 @@ form .fine{font-size:13px;color:#5a625e}
 .byo p{margin:0;max-width:60ch}
 /* footer */
 footer{background:var(--deep);color:var(--on-deep-2);border-top:1px solid #22262b;padding:48px max(5vw,16px) 36px}
-footer .cols{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr));gap:32px}
+footer .cols{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:32px}
+@media(max-width:900px){footer .cols{grid-template-columns:1fr 1fr}footer .cols>div:first-child{grid-column:1/-1}}
 footer h4{margin:0 0 12px;color:var(--on-deep);font:600 15px Inter,sans-serif}
 footer ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:15px}
 footer a{text-decoration:none}
@@ -372,6 +373,45 @@ footer a:hover{color:var(--on-deep)}
 footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;font-size:13px}
 @media(max-width:700px){footer .cols{grid-template-columns:1fr 1fr}footer .cols>div:first-child{grid-column:1/-1}}
 .links a[aria-current=page]{color:#fff;box-shadow:inset 0 -2px 0 var(--green)}
+/* time picker, honeypot, reviews, cookie banner */
+[hidden]{display:none!important}
+.pick{border:1px solid #d9dde2;border-radius:14px;padding:14px 16px 16px;margin:0;display:flex;flex-direction:column;gap:10px}
+.pick legend{font-weight:600;padding:0 6px;font-size:14px}
+.pick legend small{color:#6b7280;font-weight:400}
+.pick-tz,.pick-note{margin:0;font-size:13px;color:#5a625e}
+.pick-note b{color:#0b0f0d}
+.days,.times{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.times{flex-wrap:wrap;max-height:132px;overflow-y:auto}
+.days button,.times button{flex:none;min-height:36px;padding:0 12px;border-radius:9px;border:1px solid #d3d8de;background:#fff;color:#0b0f0d;font:500 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.days button[aria-pressed=true],.times button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#0e1013}
+.linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+#msg.ok{color:#3fd893}
+.rvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.rv{margin:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:24px;display:flex;flex-direction:column;gap:12px}
+.rv blockquote{margin:0;font-size:16px;line-height:1.55}
+.rv figcaption{display:flex;flex-direction:column;font-size:14px;color:var(--muted);margin-top:auto}
+.rv figcaption b{color:var(--ink)}
+.stars{color:#f2b04a;letter-spacing:2px}.stars span{color:var(--line)}
+.consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:60;max-width:680px;margin:0 auto;background:var(--deep);color:var(--on-deep);border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:0 18px 40px rgba(0,0,0,.3);font-size:14px}
+.consent a{color:var(--on-deep)}
+.consent div{display:flex;gap:8px}
+.consent .btn{min-height:40px}
+.case-thumbs{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.case-thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.legal-text{max-width:760px}
+.legal-text h2{font-size:24px;margin:36px 0 10px}
+.legal-text h2:first-child{margin-top:0}
+.legal-text div,.legal-text li{color:var(--muted);font-size:16px;line-height:1.65}
+.legal-text ul{padding-left:20px;display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+.legal-text b{color:var(--ink)}
+.ind-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ind-links a{border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.ind-links a:hover{border-color:var(--green)}
+.ind-links b{font:600 17px "Space Grotesk",sans-serif}
+.ind-links span{color:var(--muted);font-size:14px}
+@media(max-width:900px){.ind-links{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.ind-links{grid-template-columns:1fr}}
 /* inner pages */
 .phero{background:var(--deep);color:var(--on-deep);padding:clamp(56px,8vw,96px) max(5vw,16px) clamp(48px,6vw,72px)}
 .phero .crumb{font-size:14px;color:var(--on-deep-2);margin:0 0 18px}
@@ -490,7 +530,21 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
       <p class="callout"><b>Good to know:</b> Shopify controls its checkout. We brand it with your logo, colours and fonts and set up payments, shipping and taxes, but deeper checkout changes need a Shopify Plus plan. If your products aren't allowed on Shopify at all, we build a custom site instead.</p>
     </div>
   </section>
-  <section class="band mist" id="included">
+  <section class="band mist" id="industries">
+    <div class="wrap">
+      <div class="head">
+        <h2>Built for your industry</h2>
+        <p class="lede">A closer look at the stores we build most often.</p>
+      </div>
+      <div class="ind-links">
+        <a href="custom-shopify-themes.html"><b>Custom Shopify themes</b><span>For brands that don't like any stock theme.</span></a>
+        <a href="restricted-products.html"><b>Restricted products</b><span>Legal products the big platforms won't host.</span></a>
+        <a href="health-wellness-brands.html"><b>Health and wellness</b><span>Supplements, skincare and wellness brands.</span></a>
+        <a href="wholesale-b2b.html"><b>Wholesale and B2B</b><span>Sell to shops and distributors from one store.</span></a>
+      </div>
+    </div>
+  </section>
+  <section class="band" id="included">
     <div class="wrap">
       <div class="head">
         <h2>Included in every build</h2>
@@ -499,7 +553,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
       <div class="inc" id="inc"></div>
       <p class="inc-note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span><b>Checked before launch.</b> Every site goes through our launch checklist: links, forms, test orders, speed, search setup and tracking, on desktop and real phones.</span></p>
     </div>
-  </section>  <section class="band" style="padding-block:clamp(40px,6vw,64px)">
+  </section>  <section class="band mist" style="padding-block:clamp(40px,6vw,64px)">
     <div class="wrap">
       <div class="cta-band"><div><h3>Not sure which you need?</h3><p>Tell us what you sell and how you work. We'll recommend the right setup at your discovery appointment and explain why.</p></div><div class="cta"><a class="btn go" href="#quote">Schedule appointment <svg aria-hidden="true"><use href="#arrow"/></svg></a><a class="btn" href="build-your-own.html">Build your own package</a></div></div>
     </div>
@@ -523,16 +577,22 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
         </div>
         <div class="two">
           <label for="q-meet">How would you like to meet?<select id="q-meet"><option>Phone call</option><option>Zoom</option><option>Google Meet</option><option>Microsoft Teams</option><option>WhatsApp</option><option>Other (tell us below)</option></select></label>
-          <label for="q-time">Best time<select id="q-time"><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Any time</option></select></label>
-        </div>
-        <div class="two">
           <label for="q-phone">Phone, for phone or WhatsApp<input id="q-phone" type="tel" autocomplete="tel"></label>
-          <label for="q-site">Current website, if any<input id="q-site" type="url" placeholder="https://"></label>
         </div>
+        <fieldset class="pick">
+          <legend>Pick a time <small>(optional)</small></legend>
+          <p class="pick-tz" id="tzl"></p>
+          <div class="days" id="days" role="group" aria-label="Day"></div>
+          <div class="times" id="times" role="group" aria-label="Time"></div>
+          <p class="pick-note" id="picked" aria-live="polite"></p>
+          <button type="button" class="btn" id="cal-open" hidden>Or book straight into our calendar</button>
+        </fieldset>
         <div class="two">
           <label for="q-plan">Package<select id="q-plan"><option>Not sure yet</option><option>Launch site</option><option>Online store</option><option>Custom build</option></select></label>
           <label for="q-when">Ideal launch<select id="q-when"><option>As soon as possible</option><option>In 1–2 months</option><option>In 3+ months</option></select></label>
         </div>
+        <label for="q-site">Current website, if any<input id="q-site" type="url" placeholder="https://"></label>
+        <label class="hp" for="q-company" aria-hidden="true">Company<input id="q-company" type="text" tabindex="-1" autocomplete="off"></label>
         <label for="q-about">What are you building?<textarea id="q-about" rows="4" placeholder="Your products, who buys them, and anything you'd like the site to do"></textarea></label>
         <button class="btn dark" type="submit" style="width:100%">Request appointment</button>
         <p class="fine">No obligation. We never share your details.</p>
@@ -550,19 +610,21 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
         <p style="margin-top:14px;max-width:38ch;font-size:15px">Websites, online stores and complete business setups for any industry, from Shopify to fully custom.</p>
       </div>
       <div><h4>Studio</h4><ul><li><a href="work.html">Work</a></li><li><a href="services.html">Services</a></li><li><a href="process.html">Process</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="build-your-own.html">Build your own</a></li></ul></div>
-      <div><h4>Contact</h4><ul><li><a href="#quote">Start a project</a></li><li><a href="faq.html">FAQ</a></li><li id="foot-mail"></li></ul></div>
+      <div><h4>Industries</h4><ul><li><a href="custom-shopify-themes.html">Custom Shopify themes</a></li><li><a href="restricted-products.html">Restricted products</a></li><li><a href="health-wellness-brands.html">Health and wellness brands</a></li><li><a href="wholesale-b2b.html">Wholesale and B2B</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li><a href="#quote">Start a project</a></li><li><a href="faq.html">FAQ</a></li><li><a href="review.html">Leave a review</a></li><li id="foot-mail"></li></ul></div>
     </div>
-    <div class="legal"><span>© <span id="yr"></span> <span class="brand">Your Studio</span>. All rights reserved. · <a href="https://claude.ai/artifact/MBj3ZtZirV5qPVAcCxwDmQ" target="_blank" rel="noopener">Terms of Service</a></span><span>Previews of AFA, StatPeptides and Vitalixa are illustrations; Vyal is a screenshot of the live site.</span></div>
+    <div class="legal"><span>© <span id="yr"></span> <span class="brand">Your Studio</span>. All rights reserved. · <a href="https://claude.ai/artifact/MBj3ZtZirV5qPVAcCxwDmQ" target="_blank" rel="noopener">Terms of Service</a> · <a href="privacy.html">Privacy policy</a><span> · <a href="#" data-cookies>Cookie settings</a></span></span><span>Previews of AFA, StatPeptides and Vitalixa are illustrations; Vyal is a screenshot of the live site.</span></div>
   </div>
 </footer>
 
+<script src="js/config.js"></script>
 <script>
 {
   /* ===== Edit before going live ===== */
-  const CONFIG = { brand: "Your Studio", email: "" };
+  const CONFIG = { brand: (window.PORTAL && window.PORTAL.brand) || "Your Studio" };
   /* Past builds. Replace the text, colours and links with the real details; leave link empty to hide "Visit site". */
   const WORK = [
-    { name: "Vyal", domain: "vyalcases.com", link: "https://vyalcases.com/", type: "Online store", img: "vyal", pages: [["home", "Home"], ["shop", "Shop"], ["product", "Product page"], ["story", "Our story"], ["wholesale", "Wholesale"], ["faq", "FAQ"]], shape: "bottle", head: "Carry with confidence.", sub: "A premium black-and-white store for a slim travel case for vials and daily medication, with an ice pack and a built-in temperature display.", cta: "Shop Vyal Compact", a: "#000000", b: "#f0efeb", c: "#9a9a9a", k: "#d8d6cf", items: ["Compact", "Ice pack", "Strap", "Bundle"], tags: ["Shopify store", "Product launch", "Wholesale page"] },
+    { name: "Vyal", domain: "vyalcases.com", link: "https://vyalcases.com/", type: "Online store", img: "vyal", caseUrl: "case-vyal.html", pages: [["home", "Home"], ["shop", "Shop"], ["product", "Product page"], ["story", "Our story"], ["wholesale", "Wholesale"], ["faq", "FAQ"]], shape: "bottle", head: "Carry with confidence.", sub: "A premium black-and-white store for a slim travel case for vials and daily medication, with an ice pack and a built-in temperature display.", cta: "Shop Vyal Compact", a: "#000000", b: "#f0efeb", c: "#9a9a9a", k: "#d8d6cf", items: ["Compact", "Ice pack", "Strap", "Bundle"], tags: ["Shopify store", "Product launch", "Wholesale page"] },
     { name: "AFA", domain: "afabiosciences.com", link: "https://afabiosciences.com/", type: "Online store", shape: "vial", head: "Science you can trust, shipped fast", sub: "Product catalog, clear documentation pages and a checkout built for repeat orders.", cta: "Shop the catalog", a: "#0f2a4a", b: "#f4f7fb", c: "#1f7ae0", k: "#dde8f6", items: ["Starter kit", "Core series", "Lab pack", "Bundle"], tags: ["Custom storefront", "Product catalog", "Checkout"] },
     { name: "StatPeptides", domain: "stat-peptides.com", link: "https://stat-peptides.com/", type: "Online store", shape: "vial", head: "Research-grade, ready when you are", sub: "A clinical, fast catalog with product data up front and fulfilment built in.", cta: "Browse products", a: "#111418", b: "#f5f7f6", c: "#00a862", k: "#dcefe5", items: ["5 mg", "10 mg", "Twin pack", "Sampler"], tags: ["Online store", "Fulfilment setup", "Mobile-first"] },
     { name: "Vitalixa", domain: "vitalixa.ma", link: "https://vitalixa.ma/", type: "Brand site and store", shape: "jar", head: "Daily wellness, made simple", sub: "A warm brand story leading into a focused product range and subscribe-and-save.", cta: "Find your routine", a: "#3b2a1e", b: "#fcf7f1", c: "#e2763a", k: "#f6e3d3", items: ["Morning", "Focus", "Calm", "Daily set"], tags: ["Brand design", "Online store", "Subscriptions"] }
@@ -853,7 +915,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
         <p class="muted">${esc(w.sub)}</p>
         <div class="tags">${w.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
         ${w.pages ? `<div class="thumbs" aria-label="Pages we built for ${esc(w.name)}">${w.pages.map(([k, t]) => `<button type="button" data-w="${WORK.indexOf(w)}" data-p="${k}"><img src="${shot(w, k, "t")}" alt="" loading="lazy"><span>${esc(t)}</span></button>`).join("")}</div>` : `<p class="thumbs-soon">Page screenshots coming soon.</p>`}
-        ${/^https:\/\//.test(w.link) ? `<a class="btn" style="align-self:flex-start;margin-top:8px" href="${esc(w.link)}">Visit site <svg aria-hidden="true"><use href="#arrow"/></svg></a>` : ""}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${w.caseUrl ? `<a class="btn go" href="${esc(w.caseUrl)}">Read the case study <svg aria-hidden="true"><use href="#arrow"/></svg></a>` : ""}${/^https:\/\//.test(w.link) ? `<a class="btn" href="${esc(w.link)}">Visit site <svg aria-hidden="true"><use href="#arrow"/></svg></a>` : ""}</div>
       </div>
     </article>`).join("");
 
@@ -1014,25 +1076,15 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
   document.querySelectorAll('input[name="plat"]').forEach((r) => r.addEventListener("change", () => { lockOps(); syncImg(); calc(); refreshInfo(); }));
   calc();
   $("est-cta").addEventListener("click", () => {
+    if (window.track) window.track("estimate_to_quote", { value: est.total, currency: "USD" });
     $("q-plan").value = est.tier;
     $("q-about").value = `Estimate: ${money(est.total)}${est.quoted ? " + quote" : ""} · ${est.plat} · ${est.pages} pages · ${est.prods} products` + (est.feats.length ? ` · ${est.feats.join(", ")}` : "") + "\n\n";
   });
   }
   document.querySelectorAll("[data-plan]").forEach((a) => a.addEventListener("click", () => { $("q-plan").value = a.dataset.plan; }));
 
-  /* project form */
-  if (CONFIG.email) { $("alt").textContent = "Prefer email? " + CONFIG.email; $("foot-mail").textContent = CONFIG.email; }
-  $("qf").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const msg = $("msg"), name = $("q-name").value.trim(), email = $("q-email").value.trim();
-    if (!name) { msg.textContent = "Please add your name."; return; }
-    if (!/^\S+@\S+\.\S+$/.test(email)) { msg.textContent = "Please add an email address we can reply to."; return; }
-    if (!CONFIG.email) { msg.textContent = "Thanks! This form isn't connected to an inbox yet, so nothing was sent."; return; }
-    const body = `Name: ${name}\nEmail: ${email}\nMeet by: ${$("q-meet").value}\nBest time: ${$("q-time").value}\nPhone: ${$("q-phone").value}\nWebsite: ${$("q-site").value}\nPackage: ${$("q-plan").value}\nLaunch: ${$("q-when").value}\n\n${$("q-about").value}`;
-    location.href = "mailto:" + CONFIG.email + "?subject=" + encodeURIComponent("Appointment request: " + name) + "&body=" + encodeURIComponent(body);
-    msg.textContent = "Your email app should open with the details filled in. If it doesn't, write to " + CONFIG.email + ".";
-  });
 }
 </script>
+<script src="js/site.js"></script>
 </body>
 </html>

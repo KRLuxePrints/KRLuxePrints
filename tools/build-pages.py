@@ -122,6 +122,14 @@ SVCD = [
 svc_cards = "\n".join(
     f'''        <article class="dcard"><h3>{t}</h3><div class="meta">{"".join(f"<span>{m}</span>" for m in meta)}</div><p>{d}</p><ul>{"".join(f"<li>{x}</li>" for x in pts)}</ul><p class="for"><b>Best for:</b> {fit}</p></article>'''
     for t, meta, d, pts, fit in SVCD)
+LEVELS = '''      <div class="levels">
+        <div><h3>Restyle a premium theme</h3><p>We start from a quality paid theme and make it yours: colours, fonts, imagery, page layouts and sections rearranged around your products.</p><p class="lv-f"><b>Good for:</b> tight budgets and fast launches. The underlying layout can still feel familiar.</p></div>
+        <div class="rec"><h3>A fully custom Shopify theme</h3><p>Designed from scratch for your brand and coded as your own theme, with custom sections you can rearrange and edit in the Shopify editor. Nothing looks like a stock template.</p><p class="lv-f"><b>Our Online store package.</b> The best balance of a unique design and easy editing.</p></div>
+        <div><h3>Custom features and apps</h3><p>Things no theme offers: product builders, bundles, quizzes, wholesale pricing, custom product pages per collection, or a private app connected to your other tools.</p><p class="lv-f"><b>Added to any option</b> and quoted per feature.</p></div>
+        <div><h3>Headless: a fully custom front end</h3><p>Your storefront is built as its own custom site, while Shopify keeps running products, orders and checkout behind it. Complete design freedom.</p><p class="lv-f"><b>For larger brands.</b> Highest cost and more ongoing upkeep, so we only recommend it when it pays off.</p></div>
+      </div>
+      <p class="callout"><b>Good to know:</b> Shopify controls its checkout. We brand it with your logo, colours and fonts and set up payments, shipping and taxes, but deeper checkout changes need a Shopify Plus plan. If your products aren't allowed on Shopify at all, we build a custom site instead.</p>'''
+
 services = (
     phero("Services", "Everything your business needs online, built properly",
           "Start with one piece or have us set up the whole business: the site, the store, a control center to run it and the images to sell it. Every build is designed for your brand and handed over working.",
@@ -131,15 +139,16 @@ services = (
            f'      <div class="dgrid">\n{svc_cards}\n      </div>\n      <p class="tl-note muted">*{TL_NOTE}</p>', mist=True)
     + band("shopify-themes", "Don't like any of the Shopify templates?",
            "You don't have to settle for a stock theme. Here's how far we can take a Shopify store, from a restyle to a completely custom front end, and what each option means for cost and flexibility.",
-           '''      <div class="levels">
-        <div><h3>Restyle a premium theme</h3><p>We start from a quality paid theme and make it yours: colours, fonts, imagery, page layouts and sections rearranged around your products.</p><p class="lv-f"><b>Good for:</b> tight budgets and fast launches. The underlying layout can still feel familiar.</p></div>
-        <div class="rec"><h3>A fully custom Shopify theme</h3><p>Designed from scratch for your brand and coded as your own theme, with custom sections you can rearrange and edit in the Shopify editor. Nothing looks like a stock template.</p><p class="lv-f"><b>Our Online store package.</b> The best balance of a unique design and easy editing.</p></div>
-        <div><h3>Custom features and apps</h3><p>Things no theme offers: product builders, bundles, quizzes, wholesale pricing, custom product pages per collection, or a private app connected to your other tools.</p><p class="lv-f"><b>Added to any option</b> and quoted per feature.</p></div>
-        <div><h3>Headless: a fully custom front end</h3><p>Your storefront is built as its own custom site, while Shopify keeps running products, orders and checkout behind it. Complete design freedom.</p><p class="lv-f"><b>For larger brands.</b> Highest cost and more ongoing upkeep, so we only recommend it when it pays off.</p></div>
-      </div>
-      <p class="callout"><b>Good to know:</b> Shopify controls its checkout. We brand it with your logo, colours and fonts and set up payments, shipping and taxes, but deeper checkout changes need a Shopify Plus plan. If your products aren't allowed on Shopify at all, we build a custom site instead.</p>''')
-    + section("included", mist=True)
-    + cta_band("Not sure which you need?", "Tell us what you sell and how you work. We'll recommend the right setup at your discovery appointment and explain why.")
+           LEVELS)
+    + band("industries", "Built for your industry", "A closer look at the stores we build most often.",
+           '''      <div class="ind-links">
+        <a href="custom-shopify-themes.html"><b>Custom Shopify themes</b><span>For brands that don't like any stock theme.</span></a>
+        <a href="restricted-products.html"><b>Restricted products</b><span>Legal products the big platforms won't host.</span></a>
+        <a href="health-wellness-brands.html"><b>Health and wellness</b><span>Supplements, skincare and wellness brands.</span></a>
+        <a href="wholesale-b2b.html"><b>Wholesale and B2B</b><span>Sell to shops and distributors from one store.</span></a>
+      </div>''', mist=True)
+    + section("included", mist=False)
+    + cta_band("Not sure which you need?", "Tell us what you sell and how you work. We'll recommend the right setup at your discovery appointment and explain why.", mist=True)
 )
 
 # ---------------------------------------------------------------- pricing
@@ -285,6 +294,148 @@ faq = (
     + cta_band("Still have a question?", "Schedule a free 30-minute appointment by phone, Zoom or whatever suits you.", mist=True, second=("See pricing", "pricing.html"))
 )
 
+
+# ---------------------------------------------------------------- case studies
+# One page per project in CASES. The gallery uses the same screenshots and page viewer as the homepage,
+# so the project must also be in WORK (index.html) with the same position (w = its index there).
+# Check the wording with each client before publishing.
+CASES = {
+    "case-vyal.html": dict(
+        w=0, name="Vyal", url="https://vyalcases.com/",
+        h1="Vyal: launching a premium travel case on Shopify",
+        lede="Vyal makes a slim, hard-shell travel case for vials and daily medication, with a removable ice pack and a built-in temperature display. We designed and built their Shopify store to launch the product, take pre-orders and open up wholesale.",
+        facts=("Shopify store", "Product launch with pre-orders", "Wholesale enquiries", "6 pages designed"),
+        needs=[
+            ("A brand that feels premium", "A product people carry every day needed to look as considered as a fashion accessory, not a medical supply."),
+            ("Show what fits inside", "Shoppers need to see at a glance that their vials, pens and pill bottles fit, and how the ice pack and temperature display work."),
+            ("Sell before stock lands", "The launch had to take orders straight away, while being clear about when they'd ship."),
+            ("Open a second channel", "Clinics, pharmacies, gyms and stores needed a simple way to ask about wholesale pricing."),
+        ],
+        built=[
+            ("Homepage", "A full-bleed black and white hero with the brand mark and the line “Carry with confidence”, three quick benefits, and an announcement bar for free U.S. shipping and 10% off a first order."),
+            ("Shop and product page", "A photo gallery showing the case open and in use, a pre-order badge with the shipping window, Shop Pay, a clear “What’s inside” list, and shipping and returns in plain words."),
+            ("Our story", "The reason the brand exists, written to build trust before someone buys."),
+            ("Wholesale", "An enquiry page for clinics, pharmacies, gyms and stores, asking for business name, location and expected volume."),
+            ("FAQ", "Answers to the questions that stop a sale: what fits, how cold it stays, shipping and returns."),
+            ("Built for phones", "Every page designed for the phone first, where most of Vyal's shoppers arrive."),
+        ],
+    ),
+}
+case_pages = {}
+for fn, c in CASES.items():
+    w = c["w"]
+    work_html = home  # the gallery reads WORK from the shared script
+    gallery = re.search(r'img: "vyal",[^\n]*?pages: \[(.*?)\]\]', home)
+    pages = re.findall(r'\["(\w+)", "([^"]+)"\]', gallery.group(1) + "]") if gallery else []
+    img = re.search(r'name: "%s".*?img: "(\w+)"' % c["name"], home).group(1)
+    thumbs = "".join(f'<button type="button" data-w="{w}" data-p="{k}"><img src="img/{img}-{k}-t.jpg" alt="" loading="lazy"><span>{t}</span></button>' for k, t in pages)
+    body = (
+        phero(f'<a href="work.html">Work</a> / {c["name"]}', c["h1"], c["lede"], c["facts"])
+        + band("needs", "What they needed", "The goals we designed and built around.",
+               '      <div class="cols3" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + "".join(f"<div><h3>{t}</h3><p>{d}</p></div>" for t, d in c["needs"]) + "</div>", mist=True)
+        + band("built", "What we built", f'Open any page to see it on desktop and on a phone. <a href="{c["url"]}" target="_blank" rel="noopener" style="text-decoration:underline">Visit the live site</a>.',
+               f'      <div class="thumbs case-thumbs">{thumbs}</div>\n      <div class="dgrid" style="margin-top:28px">' + "".join(f'<article class="dcard"><h3>{t}</h3><p>{d}</p></article>' for t, d in c["built"]) + "</div>")
+        + "\n" + dialog() + "\n"
+        + cta_band(f"Want results like {c['name']}?", "Tell us about your product and we'll show you what we'd build at a free 30-minute appointment.", mist=True, second=("See more work", "work.html"))
+    )
+    case_pages[fn] = (None, f"{c['name']} case study: {c['h1'].split(': ', 1)[-1]}", body, {})
+
+# ---------------------------------------------------------------- industry pages
+def industry(crumb, h1, lede, facts, why_h, why_lede, why, build_h, build, note, extra=""):
+    return (
+        phero(crumb, h1, lede, facts)
+        + band("why", why_h, why_lede, '      <div class="cols3">' + "".join(f"<div><h3>{t}</h3><p>{d}</p></div>" for t, d in why) + "</div>", mist=True)
+        + band("what", build_h, "Every build includes our full professional standard, a client dashboard to follow progress, and 30 days of fixes after launch.",
+               '      <div class="dgrid">' + "".join(f'<article class="dcard"><h3>{t}</h3><ul>{"".join(f"<li>{x}</li>" for x in pts)}</ul></article>' for t, pts in build) + f'</div>\n      <p class="callout">{note}</p>')
+        + extra
+        + cta_band("Let's talk about your store", "Book a free 30-minute appointment. We'll tell you honestly what we'd build and what it would cost.", mist=not extra)
+    )
+
+INDUSTRY = {
+    "custom-shopify-themes.html": ("Custom Shopify themes", industry(
+        "Custom Shopify themes", "Custom Shopify themes, designed from scratch",
+        "Don't like any of the stock themes? You don't have to use one. We design your store around your brand and code it as your own Shopify theme, so it looks like no one else's and stays easy to edit.",
+        ("Designed from scratch", "Editable in the Shopify editor", "About 2 weeks*"),
+        "Why brands move off stock themes", "Themes are a fine start. These are the signs you've outgrown one.",
+        [("You look like everyone else", "Thousands of stores share the same theme, so your store blends in with competitors using it."),
+         ("You're fighting the layout", "Your products need a page the theme can't do, so you stack apps and workarounds to get close."),
+         ("It's getting slow", "Unused theme features and extra apps add code to every page, and speed affects sales and search.")],
+        "What you get",
+        [("Design", ["Homepage, collection, product and content pages designed for your brand", "Desktop and phone designs, with two rounds of changes", "A design system so new pages stay consistent"]),
+         ("Your own theme", ["Coded on Shopify's Online Store 2.0", "Custom sections you can add, move and edit yourself", "Only the code your store needs"]),
+         ("Store setup", ["Products loaded and organised", "Checkout, payments, shipping and taxes set up and tested", "Reviews, email capture and abandoned-cart email"]),
+         ("Handover", ["A recorded walkthrough of editing your store", "Every account in your name", "30 days of fixes after launch"])],
+        "<b>Good to know:</b> Shopify controls its checkout. We brand it with your logo, colours and fonts, but deeper checkout changes need Shopify Plus. *Timelines are estimates and depend on our queue and how complex your store is.",
+        band("options", "How far can we take it?", "From a restyle to a fully custom front end, here's every option and what it means for cost and flexibility.", LEVELS))),
+    "restricted-products.html": ("Restricted products", industry(
+        "Restricted products", "Online stores for products the big platforms restrict",
+        "Some legal products aren't allowed on Shopify and similar platforms, or by their payment providers. We build your store on a platform and payment setup that accept your category, so you can sell with confidence.",
+        ("Legal businesses only", "Platforms that accept your category", "Set up to meet the rules from day one"),
+        "Why this needs a different setup", "Getting it wrong can mean a frozen account and lost sales overnight.",
+        [("Platform rules", "Shopify and other hosted platforms list product types they don't allow. Stores that break these rules can be shut down."),
+         ("Payment providers", "Card processors have their own lists. Some categories need a specialist (often called high-risk) merchant account."),
+         ("Extra requirements", "Some products need age checks, disclaimers, shipping limits by state or country, or specific labelling on the site.")],
+        "What we build",
+        [("The right platform", ["WooCommerce or a fully custom store, depending on your needs", "Hosting that permits your category", "A simple editor for products, pages and prices"]),
+         ("Payments that stay on", ["Connected to a payment provider that supports your products", "Checkout set up to their requirements", "Backup payment options where possible"]),
+         ("Built-in compliance pages", ["Terms, privacy, shipping and returns pages", "Disclaimers and age checks where your category needs them", "Shipping restrictions by location"]),
+         ("Everything else", ["A custom design, built for phones", "A control center for orders, stock and labels, if you need one", "Product images and copy, if you need them"])],
+        "<b>Please note:</b> we build for legal businesses only, and we don't help hide products from a platform's or payment provider's rules. We're not lawyers: you're responsible for making sure your products and claims are legal where you sell, and we're happy to work with your legal advisor."),
+    ),
+    "health-wellness-brands.html": ("Health and wellness brands", industry(
+        "Health and wellness brands", "Stores for health and wellness brands",
+        "Supplements, skincare, wellness products and accessories. We build stores that earn trust, explain your products clearly and turn first orders into repeat customers.",
+        ("Subscriptions", "Bundles and quizzes", "Trust-building product pages"),
+        "What wellness shoppers need to see", "People are careful about what they put in and on their bodies. Your store has to answer their questions before they ask.",
+        [("Proof and detail", "Ingredients, dosages, how to use it, and test results or certificates where you have them, laid out clearly."),
+         ("A reason to come back", "Most wellness products are bought again and again, so subscriptions and reminders matter more than one big sale."),
+         ("Help choosing", "A range of products can overwhelm. Bundles, routines and quizzes guide people to the right one.")],
+        "What we build",
+        [("Product pages that build trust", ["Ingredients, usage and FAQs on every product", "Space for lab results and certificates", "Reviews with photos"]),
+         ("Repeat orders", ["Subscribe-and-save subscriptions", "Bundles and routines", "Email capture and abandoned-cart email"]),
+         ("Guidance", ["Product-finder quiz", "Education pages or a blog", "Comparison tables across your range"]),
+         ("Launch-ready content", ["AI or real product images", "Copywriting, if you need it", "Policy pages for shipping and returns"])],
+        "<b>About product claims:</b> we don't write medical or health claims for you. You approve all product wording, and claims must follow the rules where you sell. If a platform restricts your products, see <a href=\"restricted-products.html\" style=\"text-decoration:underline\">stores for restricted products</a>."),
+    ),
+    "wholesale-b2b.html": ("Wholesale and B2B", industry(
+        "Wholesale and B2B", "Stores with wholesale built in",
+        "Sell to shops, clinics, gyms and distributors from the same store as your customers, with wholesale prices, minimum orders and invoices handled for you.",
+        ("Wholesale applications", "Separate price lists", "Invoices and terms"),
+        "Why wholesale outgrows email and spreadsheets", "A few accounts are easy to manage by hand. Twenty are not.",
+        [("Orders by email get missed", "Wholesale orders sent by email or text are easy to lose, and slow to turn into invoices and shipments."),
+         ("Prices get mixed up", "Different accounts need different prices, minimums and payment terms, and customers shouldn't see them."),
+         ("Stock is shared", "Retail and wholesale draw from the same stock, so both need to update the same numbers.")],
+        "What we build",
+        [("Wholesale portal", ["An application form for new accounts, approved by you", "Approved buyers log in to see their prices", "Quick reorder of past orders"]),
+         ("Pricing and rules", ["Price lists per account or group", "Minimum order quantities and amounts", "Payment on invoice with terms, where you allow it"]),
+         ("Operations", ["One stock count across retail and wholesale", "Control center for orders, labels and packing", "Warehouses and 3PL routing"]),
+         ("On Shopify or custom", ["Shopify Plus includes B2B features; on other plans we use proven wholesale apps", "Fully custom wholesale portals when you need more", "Your current price list moved across"])],
+        "<b>Good to know:</b> Shopify's built-in B2B features need a Shopify Plus plan. On other Shopify plans we set up wholesale with an app, or build it into a custom site. We'll recommend the right route at your appointment."),
+    ),
+}
+
+# ---------------------------------------------------------------- privacy policy
+PRIV = [
+    ("Who we are", "<span class=\"brand\">Your Studio</span> designs and builds websites and online stores. This policy explains what personal information we collect through this website and our client tools, why, and your choices. If you have questions, contact us at <span data-email>the email address on our contact form</span>."),
+    ("What we collect", "<ul><li><b>When you request an appointment:</b> your name, email, phone number (optional), how you'd like to meet, the time you picked, your current website, and what you tell us about your project.</li><li><b>When you accept a quote:</b> your name and email. Payments are handled by Stripe; we never see or store your full card number.</li><li><b>When you're a client:</b> your login email, messages, requests, files you upload, your onboarding answers, and billing records for your project.</li><li><b>When you leave a review:</b> your name, role, review and email. We only publish your name, role and review, and only with your permission.</li><li><b>Analytics:</b> if you accept cookies, Google Analytics and the Meta Pixel collect information about how you use the site, such as pages viewed and your approximate location. They don't load until you accept.</li></ul>"),
+    ("How we use it", "<ul><li>To reply to you, book appointments and send quotes.</li><li>To build your project, run your client dashboard and provide support.</li><li>To send invoices and take payments.</li><li>To show approved reviews on our website.</li><li>With your consent, to understand which pages and adverts bring visitors, so we can improve them.</li></ul>We don't sell your personal information."),
+    ("Who we share it with", "We use trusted providers to run our business, and they only process your information for us: Supabase (database, logins and file storage), Stripe (payments and invoices), Resend (email), our website host, and, if you accept cookies, Google and Meta (analytics). We may also share information if the law requires it."),
+    ("How long we keep it", "Appointment requests that don't become projects are deleted within 24 months. Client project records are kept for as long as you're a client and for up to 7 years after, to meet tax and accounting rules. Reviews stay published until you ask us to remove them."),
+    ("Your choices and rights", "You can ask us to see, correct or delete the personal information we hold about you, or to stop using it for a purpose, by contacting us. Depending on where you live (for example the EU, the UK or California) you may have further rights under local law, and you can complain to your local data protection authority. You can change your cookie choice at any time with the “Cookie settings” link in the footer."),
+    ("Security", "Client information is protected by logins and database rules that only let each client see their own project. Payments happen on Stripe's secure pages. No system is perfectly secure, but we work to protect your information and will tell you promptly if a problem affects you."),
+    ("Children", "Our services are for businesses and are not directed at children under 16. We don't knowingly collect their information."),
+    ("Changes", "If we change this policy, we'll update the date at the top. Significant changes will be announced on this page."),
+]
+privacy = (
+    phero("Privacy policy", "Privacy policy", "Last updated December 9, 2026. In plain words: what we collect, why, who helps us, and your choices.", cta=False)
+    + '  <section class="band"><div class="wrap legal-text">' + "".join(f"<h2>{t}</h2><div>{d}</div>" for t, d in PRIV) + "</div></section>\n"
+)
+
+# ---------------------------------------------------------------- app pages (quote, onboarding, review)
+PARTS = ROOT / "tools" / "parts"
+def part(name):
+    return (PARTS / name).read_text()
+
 PAGES = {
     "work.html": ("Work", "Our work: stores and sites we've designed and built", work),
     "services.html": ("Services", "Services: websites, Shopify stores, custom builds, control centers and product images", services),
@@ -294,9 +445,29 @@ PAGES = {
     "faq.html": ("FAQ", "Frequently asked questions", faq),
 }
 for fn, (label, title, body) in PAGES.items():
+    PAGES[fn] = (label, title, body, {})
+PAGES.update(case_pages)
+for fn, (label, body) in INDUSTRY.items():
+    PAGES[fn] = (None, f"{label}: {re.search(r'<h1>(.*?)</h1>', body).group(1)}", body, {})
+PAGES["privacy.html"] = (None, "Privacy policy", privacy, {"quote": False})
+PAGES["quote.html"] = (None, "Your quote", part("quote.html"), {"quote": False, "noindex": True, "scripts": ["js/quote.js"]})
+PAGES["onboarding.html"] = (None, "Onboarding form", part("onboarding.html"), {"quote": False, "noindex": True, "scripts": ["js/onboarding-fields.js", "js/onboarding.js"]})
+PAGES["review.html"] = (None, "Leave a review", part("review.html"), {"quote": False, "noindex": True, "scripts": ["js/review.js"]})
+
+for fn, (label, title, body, opt) in PAGES.items():
     h = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", head, count=1, flags=re.S)
-    h = h.replace(f'<a href="{fn}">{label}</a>', f'<a href="{fn}" aria-current="page">{label}</a>')
+    if label:
+        h = h.replace(f'<a href="{fn}">{label}</a>', f'<a href="{fn}" aria-current="page">{label}</a>')
+    if opt.get("noindex"):
+        h = h.replace("</title>", '</title>\n<meta name="robots" content="noindex">', 1)
     t = tail if fn == "build-your-own.html" else re.sub(r'<a class="mbar".*?</a>\n', "", tail, count=1, flags=re.S)
-    page = h + '<main id="top">\n' + body + section("quote") + "\n" + t
+    if opt.get("scripts"):
+        t = t.replace('<script src="js/site.js"></script>', '<script src="js/site.js"></script>\n' + "\n".join(f'<script src="{x}"></script>' for x in opt["scripts"]), 1)
+    if opt.get("quote") is False:
+        # Pages without the appointment form send "Schedule appointment" to the homepage's form.
+        h = h.replace('<a class="btn go" href="#quote"', '<a class="btn go" href="index.html#quote"', 1)
+        t = t.replace('href="#quote"', 'href="index.html#quote"')
+        body = body.replace('href="#quote"', 'href="index.html#quote"')
+    page = h + '<main id="top">\n' + body + (section("quote") if opt.get("quote", True) else "") + "\n" + t
     (ROOT / fn).write_text(page)
     print("wrote", fn, len(page))

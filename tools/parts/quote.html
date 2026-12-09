@@ -1,0 +1,37 @@
+  <style>
+  .qwrap{max-width:900px;margin:0 auto}
+  .qcard{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:clamp(22px,4vw,40px);display:flex;flex-direction:column;gap:22px}
+  .qmeta{display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--muted);font-size:14px}
+  .qmeta b{color:var(--ink)}
+  .qitems{width:100%;border-collapse:collapse}
+  .qitems td{padding:14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .qitems td:last-child{text-align:right;white-space:nowrap;font-weight:600;padding-left:16px}
+  .qitems small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+  .qtot{display:grid;grid-template-columns:1fr auto;gap:8px 24px;font-size:16px;margin-left:auto;min-width:min(100%,340px)}
+  .qtot .big{font:700 28px "Space Grotesk",sans-serif}
+  .qtot .dep{color:var(--green-ink);font-weight:700}
+  .qaccept{border-top:1px solid var(--line);padding-top:22px;display:grid;gap:14px}
+  .qaccept label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+  .qaccept input[type=text]{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;background:var(--bg);color:var(--ink)}
+  .qaccept .chk{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;color:var(--muted)}
+  .qaccept .chk input{width:20px;height:20px;margin-top:2px;flex:none}
+  .qstate{border-radius:14px;padding:16px 18px;font-size:15px}
+  .qstate.ok{background:color-mix(in srgb,var(--green) 12%,var(--bg));border:1px solid color-mix(in srgb,var(--green) 40%,var(--line))}
+  .qstate.warn{background:#fff6e6;border:1px solid #f2d49b}
+  .demo-flag{display:inline-block;font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;background:#f2b04a;color:#0e1013;margin-bottom:14px}
+  .qnext{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;list-style:none;padding:0;margin:0;counter-reset:qn}
+  .qnext li{border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px;color:var(--muted)}
+  .qnext li::before{counter-increment:qn;content:counter(qn);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--green) 14%,var(--bg));color:var(--green-ink);font-weight:700;margin-bottom:8px}
+  .qnext b{display:block;color:var(--ink);margin-bottom:2px}
+  @media(max-width:700px){.qnext{grid-template-columns:1fr}}
+  </style>
+  <section class="phero">
+    <div class="wrap">
+      <p class="crumb" id="q-crumb">Quote</p>
+      <h1 id="q-h1">Your quote</h1>
+      <p class="lede" id="q-lede">Loading your quote…</p>
+    </div>
+  </section>
+  <section class="band mist">
+    <div class="wrap qwrap" id="q-root" aria-live="polite"></div>
+  </section>

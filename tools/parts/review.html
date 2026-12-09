@@ -1,0 +1,51 @@
+  <style>
+  .rform{max-width:720px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:clamp(22px,4vw,36px);display:grid;gap:16px}
+  .rform label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+  .rform input[type=text],.rform input[type=email],.rform textarea{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-weight:400;background:var(--bg);color:var(--ink)}
+  .rform .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .rform small{font-weight:400;color:var(--muted)}
+  .rate{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:4px;border:0;padding:0;margin:0}
+  .rate legend{font-weight:600;font-size:14px;margin-bottom:6px;width:100%}
+  .rate input{position:absolute;opacity:0;pointer-events:none}
+  .rate label{font-size:32px;line-height:1;color:var(--line);cursor:pointer;font-weight:400}
+  .rate input:checked~label,.rate label:hover,.rate label:hover~label{color:#f2b04a}
+  .rate input:focus-visible+label{outline:3px solid var(--green);outline-offset:2px;border-radius:4px}
+  .chk{flex-direction:row!important;align-items:flex-start;gap:10px!important;font-weight:400!important;color:var(--muted)}
+  .chk input{width:20px;height:20px;flex:none;margin-top:2px}
+  #r-msg{font-size:15px}
+  #r-msg.ok{color:var(--green-ink);font-weight:600}
+  @media(max-width:600px){.rform .two{grid-template-columns:1fr}}
+  </style>
+  <section class="phero">
+    <div class="wrap">
+      <p class="crumb"><a href="index.html">Home</a> / Leave a review</p>
+      <h1>How did we do?</h1>
+      <p class="lede">Thank you for working with us. A few honest words help other business owners decide, and help us keep improving. It takes about two minutes.</p>
+    </div>
+  </section>
+  <section class="band mist">
+    <div class="wrap">
+      <form class="rform" id="rf" novalidate>
+        <div class="two">
+          <label for="r-name">Your name<input id="r-name" type="text" autocomplete="name" required></label>
+          <label for="r-role">Your role and business <small>shown with your review</small><input id="r-role" type="text" placeholder="Founder, Vyal"></label>
+        </div>
+        <div class="two">
+          <label for="r-email">Email <small>never shown, only so we can thank you</small><input id="r-email" type="email" autocomplete="email" required></label>
+          <label for="r-project">What did we build for you?<input id="r-project" type="text" placeholder="Shopify store"></label>
+        </div>
+        <fieldset class="rate"><legend>Your rating</legend>
+          <input type="radio" name="rating" id="r5" value="5"><label for="r5" title="5 stars">★</label>
+          <input type="radio" name="rating" id="r4" value="4"><label for="r4" title="4 stars">★</label>
+          <input type="radio" name="rating" id="r3" value="3"><label for="r3" title="3 stars">★</label>
+          <input type="radio" name="rating" id="r2" value="2"><label for="r2" title="2 stars">★</label>
+          <input type="radio" name="rating" id="r1" value="1"><label for="r1" title="1 star">★</label>
+        </fieldset>
+        <label for="r-body">Your review<textarea id="r-body" rows="5" maxlength="1200" placeholder="What was it like working with us, and what difference has the site made?" required></textarea></label>
+        <label class="chk" for="r-ok"><input type="checkbox" id="r-ok">You can show my review, name and role on your website and marketing.</label>
+        <label class="hp" for="r-company" aria-hidden="true">Company<input id="r-company" type="text" tabindex="-1" autocomplete="off"></label>
+        <button class="btn go" type="submit">Send review</button>
+        <p id="r-msg" role="status"></p>
+      </form>
+    </div>
+  </section>

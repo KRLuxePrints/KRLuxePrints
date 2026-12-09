@@ -26,7 +26,7 @@ Until it's set up, `dashboard.html` shows the example project, which is what the
 
 1. Sign up at supabase.com → **New project**. Save the database password somewhere safe.
 2. **Project settings → API:** copy the **Project URL** and the **anon public** key. Put both in `js/config.js`, and set your studio name there too.
-3. **SQL Editor:** paste the whole of `supabase/migrations/20261209000001_client_portal.sql` and press Run. Then do the same with `20261209000002_storage_realtime.sql`.
+3. **SQL Editor:** paste the whole of `supabase/migrations/20261209000001_client_portal.sql` and press Run. Then do the same with `20261209000002_storage_realtime.sql`, then `20261209000003_sales.sql` (appointment requests, quotes, reviews, onboarding).
 4. **Authentication → Sign In / Providers → Email:** turn **off** "Allow new users to sign up". Only people you invite can then log in.
 5. **Authentication → URL Configuration:** set **Site URL** to your website, e.g. `https://yourstudio.com`. Under **Redirect URLs** add `https://yourstudio.com/dashboard.html` and `https://yourstudio.com/admin.html`.
 6. **Authentication → Emails → SMTP Settings:** turn on custom SMTP with Resend's details: host `smtp.resend.com`, port `465`, username `resend`, password = your Resend API key, sender = an address on your verified domain. Supabase's built-in email only sends a few emails an hour, so this step matters.
@@ -48,7 +48,7 @@ Until it's set up, `dashboard.html` shows the example project, which is what the
 4. **Developers → API keys:** copy the **Secret key** (`sk_...`).
 5. **Developers → Webhooks → Add endpoint:**
    - URL: `https://YOUR-PROJECT.supabase.co/functions/v1/stripe-webhook`
-   - Events: `invoice.finalized`, `invoice.paid`, `invoice.payment_failed`, `invoice.updated`, `invoice.voided`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`
+   - Events: `invoice.finalized`, `invoice.paid`, `invoice.payment_failed`, `invoice.updated`, `invoice.voided`, `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`
    - Save, then copy the **Signing secret** (`whsec_...`).
 
 ## 4. Deploy the server functions
@@ -73,13 +73,29 @@ npx supabase secrets set STRIPE_SECRET_KEY=sk_... STRIPE_WEBHOOK_SECRET=whsec_..
 npx supabase functions deploy
 ```
 
-`STUDIO_EMAIL` is where new client messages and requests are sent. Your project ref is the part of the Supabase URL before `.supabase.co`.
+`functions deploy` sends all of them, including `site-forms` (appointment requests and reviews) and `quote` (quote pages and deposits). `STUDIO_EMAIL` is where new appointment requests, accepted quotes, paid deposits, reviews, client messages and requests are sent. Your project ref is the part of the Supabase URL before `.supabase.co`.
 
 ## 5. Put the site online
 
 1. Sign up at netlify.com → **Add new site → Import from GitHub**, and pick this repository. Leave the build command empty and set the publish directory to `/`.
 2. **Domain settings:** connect your domain.
 3. Make sure `js/config.js` has your Supabase URL and anon key, committed and pushed.
+
+## 5b. Fill in `js/config.js`
+
+| Setting | What it does |
+|---|---|
+| `brand` | Your studio name, shown across the site |
+| `supabaseUrl`, `supabaseAnonKey` | From step 2 |
+| `studioEmail` | Shown on the site, and used as an email fallback before Supabase is connected |
+| `bookingUrl` | Optional Cal.com or Calendly link. Adds "Or book straight into our calendar" to the appointment form |
+| `booking` | Your time zone, working days and hours, slot length, notice and how far ahead people can pick |
+| `reviews` | Leave empty. Approved reviews come from admin. The section stays hidden until there is at least one |
+| `ga4Id`, `metaPixelId` | Optional Google Analytics 4 (`G-...`) and Meta Pixel IDs. They only load after a visitor accepts the cookie banner |
+
+Have the privacy policy (`privacy.html`, built from `tools/build-pages.py`) checked by a lawyer for the places you sell to before you launch.
+
+After editing `index.html`, run `python3 tools/build-pages.py` to rebuild the other pages.
 
 ## 6. Make yourself the studio admin
 
@@ -110,6 +126,11 @@ When everything works, switch Stripe to **Live mode**: repeat steps 3.2–3.5 wi
 ---
 
 ## Day to day
+
+- **Appointment requests:** they appear in Admin → Appointment requests, with an email to you. Set status and notes, or press **Make a quote**.
+- **Quotes:** fill in line items, timeline, deposit % and valid until, press **Save**, then **Send to client**. They get a link to their quote page, accept it with their name, and pay the deposit on Stripe. The quote turns *paid* by itself. Then press **Create client**: it reuses the Stripe customer and adds the deposit to their billing as paid.
+- **Onboarding:** new clients see "Your onboarding form" on their dashboard during the build. Answers and uploads appear in the client's **Onboarding** tab, and you get a message when they send it.
+- **Reviews:** send happy clients the link `https://yourstudio.com/review.html`. Reviews wait in Admin → Reviews until you approve them. Only approved ones show on the site.
 
 - **New client:** Admin → New client. This creates their dashboard and Stripe customer, and emails them a sign-in link. Their 4 build stages are added for you.
 - **During the build:** fill in Build (waiting on the client, designs to approve, checklist, updates) and set dates under Client details.

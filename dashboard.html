@@ -252,7 +252,8 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex
     const live = P.phase === "live", reqs = openReqs(), inv = dueInv();
     const left = live
       ? hoursCard() + quick() + `<section class="card"><h2>Open requests <span class="count">${reqs.length}</span><a class="link right" href="#requests">All requests</a></h2>${reqRows(reqs)}</section>` + `<section class="card"><h2>Latest messages<a class="link right" href="#messages">Open messages</a></h2><ul class="thread">${msgList(P.messages.slice(-2))}</ul></section>`
-      : (P.build.waiting.length ? `<section class="card you"><h2>Waiting on you <span class="count">${P.build.waiting.length}</span></h2><ul class="rows">${P.build.waiting.map((w) => `<li><span>${esc(w.task)}</span><span class="r"><span class="pill you">by ${day(w.due)}</span></span></li>`).join("")}</ul></section>` : "") + tracker() + quick();
+      : (P.onboarded ? "" : `<section class="card you"><h2>Your onboarding form</h2><p style="margin-bottom:12px">Tell us about your business, brand and products, and upload your logo and product list. About 15 minutes, and you can save and come back.</p><a class="btn go" href="onboarding.html${isDemo ? "?demo" : ""}">${P.onboardStarted ? "Continue the form" : "Start the form"}</a></section>`)
+      + (P.build.waiting.length ? `<section class="card you"><h2>Waiting on you <span class="count">${P.build.waiting.length}</span></h2><ul class="rows">${P.build.waiting.map((w) => `<li><span>${esc(w.task)}</span><span class="r"><span class="pill you">by ${day(w.due)}</span></span></li>`).join("")}</ul></section>` : "") + tracker() + quick();
     const right = (inv.length ? `<section class="card you"><h2>Invoice due</h2><ul class="rows">${inv.map((i) => `<li><span class="t">${esc(i.label)}<small>${esc(i.ref || i.id)}${i.due ? " · due " + day(i.due) : ""}</small></span><span class="r"><span class="amt">${money(i.amount)}</span><button class="btn go sm" data-pay="${esc(i.id)}">Pay now</button></span></li>`).join("")}</ul></section>` : "")
       + (live && P.health ? `<section class="card"><h2>Site health<a class="link right" href="#health">Details</a></h2><ul class="rows"><li><span>Uptime, last 30 days</span><b>${P.health.uptime}%</b></li><li><span>Last backup</span><b>${when(P.health.backup)}</b></li><li><span>Phone speed score</span><b>${P.health.speed.mobile}/100</b></li></ul></section>` : "")
       + `<section class="card"><h2>Recent work and updates<a class="link right" href="#work">Work log</a></h2><ul class="rows">${(live ? P.worklog.slice(0, 4).map((w) => `<li><span class="t">${esc(w.title)}<small>${day(w.date)}</small></span><span class="r">${kindPill(w)}</span></li>`) : P.updates.slice(0, 4).map((u) => `<li><span class="t">${esc(u.text)}<small>${day(u.date)}</small></span></li>`)).join("")}</ul></section>`
@@ -433,15 +434,16 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex
   const mapReq = (r) => ({ id: "R-" + r.id, type: r.type, title: r.title, detail: r.detail, urgency: r.urgency, status: r.status, date: r.created_at.slice(0, 10), hours: r.hours == null ? null : +r.hours });
   async function load() {
     const id = ME.client_id, q = (t, order, asc = true) => sb.from(t).select("*").eq("client_id", id).order(order, { ascending: asc });
-    const [c, st, tk, wt, ap, upd, msg, rq, wl, inv, sv, hl, inc, rp, ac, ln] = await Promise.all([
+    const [c, st, tk, wt, ap, upd, msg, rq, wl, inv, sv, hl, inc, rp, ac, ln, ob] = await Promise.all([
       sb.from("clients").select("*").eq("id", id).single(), q("stages", "position"), q("tasks", "position"), q("waiting", "due"), q("approvals", "date", false), q("updates", "date", false),
       q("messages", "created_at"), q("requests", "created_at", false), q("worklog", "date", false), q("invoices", "date", false), q("services", "id"),
-      sb.from("health").select("*").eq("client_id", id).maybeSingle(), q("incidents", "date", false), q("reports", "date", false), q("access", "since"), q("links", "position")]);
+      sb.from("health").select("*").eq("client_id", id).maybeSingle(), q("incidents", "date", false), q("reports", "date", false), q("access", "since"), q("links", "position"), sb.from("onboarding").select("submitted_at").eq("client_id", id).maybeSingle()]);
     if (c.error) throw c.error;
     const C = c.data, groups = [];
     (tk.data || []).forEach((t) => { let g = groups.find((x) => x.group === t.grp); if (!g) groups.push(g = { group: t.grp, items: [] }); g.items.push({ t: t.title, s: t.status }); });
     const H = hl.data;
     P = {
+      onboarded: !!(ob.data && ob.data.submitted_at), onboardStarted: !!ob.data,
       phase: C.phase, client: C.name, contact: ME.name || C.contact_name, project: C.project, platform: C.platform, site: C.site.replace(/^https?:\/\//, ""),
       build: { started: C.started, launch: C.launch, preview: C.preview_url, stages: (st.data || []).map((s) => ({ name: s.name, when: s.when_text, status: s.status })),
         waiting: (wt.data || []).filter((w) => !w.done).map((w) => ({ task: w.task, due: w.due })), work: groups,

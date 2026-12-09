@@ -2,7 +2,9 @@
 //   { action: "create_client", name, contact_name, email, project, platform }  makes the client, their Stripe customer, and emails them a login invite
 //   { action: "invite", client_id, email }                                    gives another person at a client a login
 //   { action: "create_invoice", client_id, items: [{description, amount}], days_until_due }  creates and emails a Stripe invoice
-import { admin, caller, cors, env, json, stripe } from "../_shared/util.ts";
+//   { action: "send_quote", quote_id }                                        marks a quote sent and emails the client its link
+// create_client also takes an optional quote_id: the quote is linked to the new client, and a paid deposit shows on their dashboard.
+import { admin, caller, cors, env, json, sendEmail, stripe } from "../_shared/util.ts";
 
 const clean = (v: unknown, max = 200) => String(v ?? "").trim().slice(0, max);
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -37,8 +39,17 @@ Deno.serve(async (req) => {
         project: clean(body.project), platform: clean(body.platform) || "Shopify", phase: "build",
       }).select().single();
       if (error) throw error;
-      const c = await stripe().customers.create({ email, name: client.name, metadata: { client_id: client.id } });
-      await db.from("clients").update({ stripe_customer_id: c.id }).eq("id", client.id);
+      const { data: quote } = body.quote_id ? await db.from("quotes").select("*").eq("id", body.quote_id).maybeSingle() : { data: null };
+      let customerId = quote?.stripe_customer_id as string | null;
+      if (customerId) await stripe().customers.update(customerId, { name: client.name, metadata: { client_id: client.id } });
+      else customerId = (await stripe().customers.create({ email, name: client.name, metadata: { client_id: client.id } })).id;
+      await db.from("clients").update({ stripe_customer_id: customerId }).eq("id", client.id);
+      if (quote) {
+        await db.from("quotes").update({ client_id: client.id }).eq("id", quote.id);
+        if (quote.status === "paid" && quote.deposit_paid) {
+          await db.from("invoices").insert({ client_id: client.id, label: `Deposit (${quote.deposit_pct}%), ${quote.title}`, amount: quote.deposit_paid, status: "paid", date: String(quote.paid_at ?? "").slice(0, 10) || null });
+        }
+      }
       // Standard four stages, so the dashboard isn't empty on day one.
       await db.from("stages").insert(["Discover", "Design", "Build", "Launch and hand over"].map((name, i) => ({ client_id: client.id, name, position: i, status: i === 0 ? "current" : "upcoming" })));
       await invite(client.id, email, clean(body.contact_name));
@@ -79,6 +90,22 @@ Deno.serve(async (req) => {
         hosted_url: fin.hosted_invoice_url ?? "", pdf_url: fin.invoice_pdf ?? "", date: new Date().toISOString().slice(0, 10),
       }, { onConflict: "stripe_invoice_id" });
       return json({ id: fin.id, url: fin.hosted_invoice_url });
+    }
+
+    if (body.action === "send_quote") {
+      const { data: q } = await db.from("quotes").select("*").eq("id", body.quote_id).single();
+      if (!q) return json({ error: "No quote" }, 404);
+      if (!isEmail(q.email)) return json({ error: "Add the client's email to the quote first" }, 400);
+      if (!(q.items as unknown[]).length) return json({ error: "Add at least one line to the quote first" }, 400);
+      if (q.status === "draft") await db.from("quotes").update({ status: "sent" }).eq("id", q.id);
+      const url = `${site}/quote.html?q=${q.token}`;
+      await sendEmail(q.email, `Your quote: ${q.title}`, [
+        `Hi ${q.contact_name || "there"},`,
+        `Here's your quote for ${q.title}. You can read it, accept it and pay the ${q.deposit_pct}% deposit online.`,
+        q.valid_until ? `It's valid until ${new Date(q.valid_until + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.` : "",
+        "Any questions, just reply to this email.",
+      ].filter(Boolean), { url, label: "View your quote" });
+      return json({ ok: true, url });
     }
 
     return json({ error: "Unknown action" }, 400);

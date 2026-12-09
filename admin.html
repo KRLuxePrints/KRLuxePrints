@@ -100,7 +100,27 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:var(--on-deep);padding:11px 16px;border-radius:11px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50;max-width:calc(100% - 32px)}
 .center{max-width:440px;margin:56px auto;padding:0 16px}
 .empty{color:var(--muted)}
+.sv{display:flex;flex-direction:column;padding:8px 6px;border-bottom:1px solid var(--line)}
+.sv a{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:10px;text-decoration:none;font-weight:600}
+.sv a:hover{background:var(--mist)}
+.sv a[aria-current=true]{background:var(--mist);box-shadow:inset 3px 0 0 var(--green)}
+.side h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:12px 16px 0;margin:0}
+.item{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;display:grid;gap:8px}
+.item .top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.item .top b{font-size:15px}
+.item .top .r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.item dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;font-size:13px}
+.item dt{color:var(--muted)}
+.item dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.qtable{width:100%;border-collapse:collapse;font-size:13px}
+.qtable th,.qtable td{text-align:left;padding:9px 8px;border-top:1px solid var(--line);vertical-align:middle}
+.qtable th{border-top:0;color:var(--muted);font-weight:600}
+.qline{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 130px auto;gap:8px;align-items:end}
+@media(max-width:700px){.qline{grid-template-columns:1fr}}
+.ans h3{font-size:15px;margin:14px 0 6px}
+.ans h3:first-child{margin-top:0}
 </style>
+<script src="js/onboarding-fields.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -160,17 +180,22 @@ if (!session) {
 
 // ---------- state ----------
 let CLIENTS = [], CUR = null, D = {};
-const TABS = [["messages", "Messages"], ["requests", "Requests"], ["work", "Work log"], ["build", "Build"], ["billing", "Billing"], ["site", "Site"], ["settings", "Client details"]];
+const TABS = [["messages", "Messages"], ["requests", "Requests"], ["work", "Work log"], ["build", "Build"], ["onboarding", "Onboarding"], ["billing", "Billing"], ["site", "Site"], ["settings", "Client details"]];
+// Studio-wide views, not tied to one client: #bookings, #quotes (or #quotes/<id>), #reviews
+const SVIEWS = [["bookings", "Appointment requests"], ["quotes", "Quotes"], ["reviews", "Reviews"]];
+const sview = () => { const t = location.hash.slice(1).split("/")[0]; return SVIEWS.some((x) => x[0] === t) ? t : null; };
 const tab = () => { const t = location.hash.slice(1); return TABS.some((x) => x[0] === t) ? t : "messages"; };
 const params = new URLSearchParams(location.search);
 
 async function start() {
-  $("app").innerHTML = `<div class="shell"><aside class="side"><div class="top"><input type="text" id="find" placeholder="Find a client" aria-label="Find a client"><button class="btn go" id="newc">New client</button></div><ul class="clist" id="clist"></ul></aside><main id="main"><p class="empty">Pick a client.</p></main></div>`;
+  await Promise.resolve(); // let the rest of this script finish loading first
+  $("app").innerHTML = `<div class="shell"><aside class="side"><nav class="sv" aria-label="Studio">${SVIEWS.map(([k, n]) => `<a href="#${k}" data-sv="${k}">${n}<span class="n" id="sv-${k}" hidden></span></a>`).join("")}</nav><h3>Clients</h3><div class="top"><input type="text" id="find" placeholder="Find a client" aria-label="Find a client"><button class="btn go" id="newc">New client</button></div><ul class="clist" id="clist"></ul></aside><main id="main"><p class="empty">Pick a client.</p></main></div>`;
   $("find").oninput = drawList;
   $("newc").onclick = newClient;
   await loadClients();
-  const id = params.get("client") || (CLIENTS[0] && CLIENTS[0].id);
-  if (id) await openClient(id);
+  loadCounts();
+  if (sview()) drawStudio();
+  else { const id = params.get("client") || (CLIENTS[0] && CLIENTS[0].id); if (id) await openClient(id); }
   sb.channel("staff").on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, async (p) => {
     if (CUR && p.new.client_id === CUR.id) { if (!D.messages.some((m) => m.id === p.new.id)) D.messages.push(p.new); if (tab() === "messages") { await markRead(); draw(); } }
     else if (p.new.from_role === "client") toast("New message from " + (CLIENTS.find((c) => c.id === p.new.client_id)?.name || "a client"));
@@ -179,6 +204,8 @@ async function start() {
     toast((p.new.urgency === "orders" ? "URGENT " : "") + "New " + p.new.type + ": " + p.new.title);
     if (CUR && p.new.client_id === CUR.id) { await loadClient(); draw(); }
     loadClients();
+  }).on("postgres_changes", { event: "INSERT", schema: "public", table: "bookings" }, (p) => {
+    toast("New appointment request from " + p.new.name); loadCounts(); if (sview() === "bookings") drawStudio();
   }).subscribe();
 }
 
@@ -197,6 +224,7 @@ function drawList() {
 document.addEventListener("click", (e) => { const a = e.target.closest("[data-client]"); if (a) { e.preventDefault(); openClient(a.dataset.client); } });
 
 async function openClient(id) {
+  if (sview()) history.replaceState(null, "", location.pathname + "#messages");
   CUR = { id }; history.replaceState(null, "", "?client=" + id + location.hash);
   await loadClient(); if (tab() === "messages") await markRead(); draw(); drawList();
 }
@@ -207,7 +235,7 @@ async function loadClient() {
   const res = await Promise.all([sb.from("clients").select("*").eq("id", id).single(), sb.from("health").select("*").eq("client_id", id).maybeSingle(),
     ...TABLES.map((t) => sb.from(t).select("*").eq("client_id", id).order(ORDER[t][0], { ascending: ORDER[t][1] !== false }))]);
   if (res[0].error) return fail(res[0].error);
-  CUR = res[0].data; D = { health: res[1].data };
+  CUR = res[0].data; D = { health: res[1].data, onboarding: (await sb.from("onboarding").select("*").eq("client_id", id).maybeSingle()).data };
   TABLES.forEach((t, i) => { D[t] = res[i + 2].data || []; });
 }
 async function markRead() {
@@ -217,7 +245,7 @@ async function markRead() {
   D.messages.forEach((m) => { if (ids.includes(m.id)) m.read_at = new Date().toISOString(); });
   loadClients();
 }
-addEventListener("hashchange", async () => { if (!CUR) return; if (tab() === "messages") await markRead(); draw(); });
+addEventListener("hashchange", async () => { if (sview()) return drawStudio(); if (!CUR || !CUR.name) return; if (tab() === "messages") await markRead(); draw(); });
 
 // ---------- generic editor for simple lists ----------
 const ED = {
@@ -305,6 +333,15 @@ V.site = () => { const H = D.health || {};
       <label>Last backup<input type="datetime-local" name="last_backup" value="${H.last_backup ? new Date(new Date(H.last_backup) - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : ""}"></label>
       <button class="btn go">Save</button></form><p class="hint" style="margin-top:8px">${H.checked_at ? "Last updated " + when(H.checked_at) : "Not filled in yet: the client's Site health tab stays empty until you save this."}</p></section>
     ${editor("incidents")}${editor("reports")}${editor("access")}${editor("links")}</div></div>`; };
+V.onboarding = () => {
+  const O = D.onboarding, link = location.origin + location.pathname.replace(/admin\.html$/, "") + "onboarding.html";
+  if (!O) return `<section class="card"><h2>Onboarding form</h2><p class="hint">Not started yet. The client finds it on their dashboard, or send them this link (they need to be signed in): <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p></section>`;
+  const fields = (window.ONBOARDING || []);
+  return `<section class="card"><h2>Onboarding form ${O.submitted_at ? pill("sent " + day(O.submitted_at)) : pill("draft, not sent yet")}<span class="r hint">Last saved ${when(O.updated_at)}</span></h2><div class="ans">${fields.map((sec) => `<h3>${esc(sec.title)}</h3><div class="item"><dl>${sec.fields.map((f) => {
+    if (f.type === "file") { const fl = (O.files || []).filter((x) => x.kind === f.kind); return `<dt>${esc(f.label)}</dt><dd>${fl.length ? fl.map((x) => `<button class="btn sm" data-file="${esc(x.path)}">${esc(x.name)}</button>`).join(" ") : "<span class=hint>None</span>"}</dd>`; }
+    const v = (O.data || {})[f.k]; return `<dt>${esc(f.label)}</dt><dd>${v ? esc(v) : "<span class=hint>Not answered</span>"}</dd>`;
+  }).join("")}</dl></div>`).join("")}</div></section>`;
+};
 V.settings = () => `<section class="card"><h2>Client details</h2><form id="cform" class="form">
     ${[["name", "Business name"], ["contact_name", "Contact name"], ["email", "Billing email"], ["project", "Project"], ["platform", "Platform"], ["site", "Website (no https)"], ["preview_url", "Preview link"]].map(([k, l]) => `<label>${l}<input type="text" name="${k}" value="${esc(CUR[k] ?? "")}"></label>`).join("")}
     <label>Stage<select name="phase"><option value="build"${CUR.phase === "build" ? " selected" : ""}>In build</option><option value="live"${CUR.phase === "live" ? " selected" : ""}>Live</option></select></label>
@@ -313,6 +350,8 @@ V.settings = () => `<section class="card"><h2>Client details</h2><form id="cform
   <section class="card"><h2>Give someone else at ${esc(CUR.name)} a login</h2><form id="invite" class="form"><label>Name<input type="text" name="name"></label><label>Email<input type="email" name="email" required></label><button class="btn go">Send invite</button></form></section>`;
 
 function draw() {
+  if (sview()) return;
+  document.querySelectorAll("[data-sv]").forEach((a) => a.setAttribute("aria-current", "false"));
   const t = tab(), open = D.requests.filter((r) => r.status !== "done").length, unread = D.messages.filter((m) => m.from_role === "client" && !m.read_at).length;
   $("main").innerHTML = `<div class="chead"><div><h1>${esc(CUR.name)}</h1><p class="sub">${esc(CUR.contact_name)} · ${esc(CUR.email)} · ${CUR.phase === "live" ? "Live" : "In build"}${CUR.plan_name ? " · " + esc(CUR.plan_name) : ""}</p></div>
     <div class="acts"><a class="btn" href="dashboard.html?client=${CUR.id}" target="_blank" rel="noopener">View as client ↗</a></div></div>
@@ -358,6 +397,85 @@ function bind() {
   const iv = $("invite"); if (iv) iv.onsubmit = async (e) => { e.preventDefault();
     const { data, error } = await sb.functions.invoke("admin", { body: { action: "invite", client_id: CUR.id, email: iv.email.value, name: iv.name.value } });
     if (error || data?.error) return fail({ message: data?.error || "Invite failed" }); toast("Invite sent."); iv.reset(); };
+}
+
+// ---------- studio views: appointment requests, quotes, reviews ----------
+async function loadCounts() {
+  const [b, q, r] = await Promise.all([
+    sb.from("bookings").select("id", { count: "exact", head: true }).eq("status", "new"),
+    sb.from("quotes").select("id", { count: "exact", head: true }).in("status", ["accepted", "paid"]).is("client_id", null),
+    sb.from("reviews").select("id", { count: "exact", head: true }).eq("approved", false)]);
+  [["bookings", b.count], ["quotes", q.count], ["reviews", r.count]].forEach(([k, n]) => { const e = $("sv-" + k); if (e) { e.hidden = !n; e.textContent = n || ""; } });
+}
+const siteBase = () => location.origin + location.pathname.replace(/admin\.html$/, "");
+async function drawStudio() {
+  const v = sview(), sub = location.hash.split("/")[1];
+  document.querySelectorAll("[data-sv]").forEach((a) => a.setAttribute("aria-current", String(a.dataset.sv === v)));
+  document.querySelectorAll(".clist a").forEach((a) => a.setAttribute("aria-current", "false"));
+  const M = $("main");
+  if (v === "bookings") {
+    const { data, error } = await sb.from("bookings").select("*").order("created_at", { ascending: false }).limit(200); if (error) return fail(error);
+    M.innerHTML = `<div class="chead"><div><h1>Appointment requests</h1><p class="sub">From the form on your website. Newest first.</p></div></div><section class="card">${data.map((b) => `<article class="item">
+      <div class="top"><b>${esc(b.name)}</b>${pill(b.status)}<span class="hint">${when(b.created_at)}</span><span class="r"><a class="btn sm" href="mailto:${esc(b.email)}?subject=${encodeURIComponent("Your appointment with " + BRAND)}">Email</a><button class="btn go sm" data-bkq="${b.id}">Make a quote</button></span></div>
+      <dl><dt>Email</dt><dd>${esc(b.email)}</dd>${b.phone ? `<dt>Phone</dt><dd>${esc(b.phone)}</dd>` : ""}<dt>Meet by</dt><dd>${esc(b.meet || "—")}</dd><dt>Requested time</dt><dd>${b.slot ? `${esc(b.slot_text)} · <b>${when(b.slot)}</b> your time` : "None picked"}</dd><dt>Package</dt><dd>${esc(b.package || "—")}</dd><dt>Launch</dt><dd>${esc(b.launch || "—")}</dd>${b.site ? `<dt>Website</dt><dd><a href="${esc(/^https?:\/\//.test(b.site) ? b.site : "https://" + b.site)}" target="_blank" rel="noopener">${esc(b.site)}</a></dd>` : ""}${b.about ? `<dt>About</dt><dd>${esc(b.about)}</dd>` : ""}</dl>
+      <form class="form" data-bk="${b.id}" style="grid-template-columns:180px 1fr auto"><label>Status<select name="status">${["new", "confirmed", "done", "not a fit"].map((o) => `<option${o === b.status ? " selected" : ""}>${o}</option>`).join("")}</select></label><label>Notes<input type="text" name="notes" value="${esc(b.notes)}"></label><button class="btn sm">Save</button></form>
+    </article>`).join("") || `<p class="empty">No requests yet.</p>`}</section>`;
+    M.querySelectorAll("form[data-bk]").forEach((f) => f.onsubmit = async (e) => { e.preventDefault(); const { error } = await sb.from("bookings").update({ status: f.status.value, notes: f.notes.value }).eq("id", f.dataset.bk); if (error) return fail(error); toast("Saved"); loadCounts(); drawStudio(); });
+    M.querySelectorAll("[data-bkq]").forEach((b) => b.onclick = async () => {
+      const bk = data.find((x) => String(x.id) === b.dataset.bkq);
+      const { data: q, error } = await sb.from("quotes").insert({ contact_name: bk.name, email: bk.email, title: bk.package && bk.package !== "Not sure yet" ? bk.package : "Website project", booking_id: bk.id, valid_until: new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10) }).select().single();
+      if (error) return fail(error); location.hash = "#quotes/" + q.id; });
+    return;
+  }
+  if (v === "quotes" && sub) return drawQuote(sub);
+  if (v === "quotes") {
+    const { data, error } = await sb.from("quotes").select("id,business,contact_name,title,total,status,created_at,client_id").order("created_at", { ascending: false }).limit(200); if (error) return fail(error);
+    M.innerHTML = `<div class="chead"><div><h1>Quotes</h1><p class="sub">Clients accept and pay the deposit online. Paid quotes become clients with one click.</p></div><div class="acts"><button class="btn go" id="newq">New quote</button></div></div><section class="card"><table class="qtable"><thead><tr><th>Client</th><th>Project</th><th>Total</th><th>Status</th><th>Created</th><th></th></tr></thead><tbody>${data.map((q) => `<tr><td>${esc(q.business || q.contact_name || "—")}</td><td>${esc(q.title)}</td><td>${money(q.total)}</td><td>${pill(q.status)}${(q.status === "paid" || q.status === "accepted") && !q.client_id ? ` <span class="pill you">needs a client</span>` : ""}</td><td>${day(q.created_at)}</td><td><a class="btn sm" href="#quotes/${q.id}">Open</a></td></tr>`).join("") || `<tr><td colspan="6" class="empty">No quotes yet.</td></tr>`}</tbody></table></section>`;
+    $("newq").onclick = async () => { const { data: q, error } = await sb.from("quotes").insert({ valid_until: new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10) }).select().single(); if (error) return fail(error); location.hash = "#quotes/" + q.id; };
+    return;
+  }
+  if (v === "reviews") {
+    const { data, error } = await sb.from("reviews").select("*").order("created_at", { ascending: false }); if (error) return fail(error);
+    const link = siteBase() + "review.html";
+    M.innerHTML = `<div class="chead"><div><h1>Reviews</h1><p class="sub">Approved reviews show on your homepage. Send happy clients this link: <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p></div></div><section class="card">${data.map((r) => `<article class="item"><div class="top"><b>${esc(r.name)}</b>${r.role ? `<span class="hint">${esc(r.role)}</span>` : ""}${r.rating ? `<span style="color:#f2b04a">${"★".repeat(r.rating)}</span>` : ""}${r.approved ? pill("approved") : pill("waiting for approval")}<span class="r"><button class="btn ${r.approved ? "" : "go"} sm" data-rv="${r.id}" data-on="${!r.approved}">${r.approved ? "Hide from website" : "Approve"}</button><button class="btn bad sm" data-del-rv="${r.id}">Delete</button></span></div><p>${esc(r.body)}</p><p class="hint">${esc(r.email)}${r.project ? " · " + esc(r.project) : ""} · ${when(r.created_at)}</p></article>`).join("") || `<p class="empty">No reviews yet.</p>`}</section>`;
+    M.querySelectorAll("[data-rv]").forEach((b) => b.onclick = async () => { const { error } = await sb.from("reviews").update({ approved: b.dataset.on === "true" }).eq("id", b.dataset.rv); if (error) return fail(error); toast("Saved"); loadCounts(); drawStudio(); });
+    M.querySelectorAll("[data-del-rv]").forEach((b) => b.onclick = async () => { if (!confirm("Delete this review?")) return; const { error } = await sb.from("reviews").delete().eq("id", b.dataset.delRv); if (error) return fail(error); loadCounts(); drawStudio(); });
+  }
+}
+async function drawQuote(id) {
+  const { data: q, error } = await sb.from("quotes").select("*").eq("id", id).single(); if (error) return fail(error);
+  const link = siteBase() + "quote.html?q=" + q.token, dep = Math.round(q.total * q.deposit_pct) / 100;
+  const line = (i = {}) => `<div class="qline"><label>Item<input type="text" name="label" value="${esc(i.label || "")}"></label><label>Details<input type="text" name="detail" value="${esc(i.detail || "")}"></label><label>Amount ($)<input type="number" name="amount" step="any" value="${i.amount ?? ""}"></label><button type="button" class="btn bad sm" data-rmline>Remove</button></div>`;
+  const locked = q.status === "paid";
+  $("main").innerHTML = `<div class="chead"><div><h1>${esc(q.business || q.contact_name || "New quote")}</h1><p class="sub">${pill(q.status)} · Total ${money(q.total)} · Deposit ${money(dep)}${q.accepted_name ? ` · Accepted by ${esc(q.accepted_name)} ${day(q.accepted_at)}` : ""}${q.paid_at ? ` · Paid ${money(q.deposit_paid)} on ${day(q.paid_at)}` : ""}</p></div>
+    <div class="acts"><a class="btn" href="#quotes">All quotes</a><a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Preview ↗</a><button class="btn" id="qcopy">Copy link</button>${locked ? "" : `<button class="btn go" id="qsend">${q.status === "draft" ? "Send to client" : "Email it again"}</button>`}${(q.status === "paid" || q.status === "accepted") && !q.client_id ? `<button class="btn go" id="qclient">Create client</button>` : ""}${q.client_id ? `<a class="btn" href="?client=${q.client_id}#messages">Open client</a>` : ""}</div></div>
+    ${locked ? `<p class="hint" style="margin-bottom:12px">The deposit is paid, so this quote can't be edited. Make changes with an invoice from the client's Billing tab.</p>` : ""}
+    <form id="qf"><fieldset ${locked ? "disabled" : ""} style="border:0;padding:0;margin:0">
+    <section class="card"><h2>Client</h2><div class="form"><label>Business<input type="text" name="business" value="${esc(q.business)}"></label><label>Contact name<input type="text" name="contact_name" value="${esc(q.contact_name)}"></label><label>Email<input type="email" name="email" value="${esc(q.email)}"></label></div></section>
+    <section class="card"><h2>Quote</h2><div class="form"><label class="wide">Project title<input type="text" name="title" value="${esc(q.title)}"></label><label class="wide">Intro (shown at the top)<textarea name="intro">${esc(q.intro)}</textarea></label><label class="wide">Timeline<input type="text" name="timeline" value="${esc(q.timeline)}" placeholder="About 3–4 weeks from your deposit"></label><label>Deposit %<input type="number" name="deposit_pct" min="0" max="100" value="${q.deposit_pct}"></label><label>Valid until<input type="date" name="valid_until" value="${q.valid_until || ""}"></label><label>Status<select name="status">${["draft", "sent", "accepted", "paid", "declined"].map((o) => `<option${o === q.status ? " selected" : ""}>${o}</option>`).join("")}</select></label></div></section>
+    <section class="card"><h2>Line items</h2><div class="ed" id="qlines">${(q.items.length ? q.items : [{}]).map(line).join("")}</div><div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn sm" id="qadd">Add line</button><span class="hint" style="align-self:center">The total updates when you save.</span></div></section>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn bad" id="qdel">Delete quote</button><button class="btn go">Save</button></div></fieldset></form>`;
+  $("qadd").onclick = () => $("qlines").insertAdjacentHTML("beforeend", line());
+  $("qlines").onclick = (e) => { if (e.target.closest("[data-rmline]")) e.target.closest(".qline").remove(); };
+  const save = async () => {
+    const f = $("qf"), v = Object.fromEntries(new FormData(f));
+    const items = [...f.querySelectorAll(".qline")].map((r) => ({ label: r.querySelector("[name=label]").value.trim(), detail: r.querySelector("[name=detail]").value.trim(), amount: +r.querySelector("[name=amount]").value || 0 })).filter((i) => i.label || i.amount);
+    const { error } = await sb.from("quotes").update({ business: v.business.trim(), contact_name: v.contact_name.trim(), email: v.email.trim(), title: v.title.trim() || "Website project", intro: v.intro.trim(), timeline: v.timeline.trim(), deposit_pct: +v.deposit_pct || 0, valid_until: v.valid_until || null, status: v.status, items }).eq("id", q.id);
+    if (error) { fail(error); return false; } return true;
+  };
+  $("qf").onsubmit = async (e) => { e.preventDefault(); if (await save()) { toast("Saved"); drawQuote(id); loadCounts(); } };
+  $("qcopy").onclick = () => navigator.clipboard.writeText(link).then(() => toast("Link copied"), () => prompt("Copy this link:", link));
+  $("qdel").onclick = async () => { if (!confirm("Delete this quote?")) return; const { error } = await sb.from("quotes").delete().eq("id", q.id); if (error) return fail(error); location.hash = "#quotes"; };
+  const sendBtn = $("qsend"); if (sendBtn) sendBtn.onclick = async () => {
+    if (!(await save())) return; sendBtn.disabled = true; sendBtn.textContent = "Sending…";
+    const { data, error } = await sb.functions.invoke("admin", { body: { action: "send_quote", quote_id: q.id } });
+    if (error || data?.error) { let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} sendBtn.disabled = false; sendBtn.textContent = "Send to client"; return fail({ message: m || "Couldn't send" }); }
+    toast("Quote emailed to " + q.email); drawQuote(id); };
+  const cb = $("qclient"); if (cb) cb.onclick = async () => {
+    cb.disabled = true; cb.textContent = "Creating…";
+    const { data, error } = await sb.functions.invoke("admin", { body: { action: "create_client", name: q.business || q.contact_name, contact_name: q.contact_name, email: q.email, project: q.title, platform: "Shopify", quote_id: q.id } });
+    if (error || data?.error) { let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} cb.disabled = false; cb.textContent = "Create client"; return fail({ message: m || "Couldn't create the client" }); }
+    toast("Client created and invited."); await loadClients(); loadCounts(); location.hash = "#messages"; openClient(data.id); };
 }
 
 function newClient() {

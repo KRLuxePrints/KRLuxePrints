@@ -1,7 +1,7 @@
 // Stripe calls this when invoices or subscriptions change, so the dashboard always shows what Stripe shows.
 // Deployed with JWT checks off (see supabase/config.toml); every call is verified with the Stripe signing secret instead.
 import Stripe from "npm:stripe@17";
-import { admin, env, plans, stripe } from "../_shared/util.ts";
+import { admin, env, plans, sendEmail, stripe } from "../_shared/util.ts";
 
 const day = (t?: number | null) => (t ? new Date(t * 1000).toISOString().slice(0, 10) : null);
 
@@ -34,6 +34,21 @@ Deno.serve(async (req) => {
           amount: (inv.status === "paid" ? inv.amount_paid : inv.amount_due) / 100, status,
           due: day(inv.due_date), hosted_url: inv.hosted_invoice_url ?? "", pdf_url: inv.invoice_pdf ?? "", date: day(inv.created),
         }, { onConflict: "stripe_invoice_id" });
+      }
+    }
+
+    // A client paid the deposit on their quote page.
+    if (event.type === "checkout.session.completed") {
+      const cs = event.data.object as Stripe.Checkout.Session;
+      const quoteId = cs.metadata?.quote_id;
+      if (quoteId && cs.payment_status === "paid") {
+        const { data: q } = await db.from("quotes").select("id, status, business, contact_name, title, client_id").eq("id", quoteId).maybeSingle();
+        if (q && q.status !== "paid") {
+          const customer = typeof cs.customer === "string" ? cs.customer : cs.customer?.id ?? null;
+          await db.from("quotes").update({ status: "paid", paid_at: new Date().toISOString(), deposit_paid: (cs.amount_total ?? 0) / 100, stripe_session_id: cs.id, stripe_customer_id: customer }).eq("id", q.id);
+          await sendEmail(Deno.env.get("STUDIO_EMAIL") ?? "", `Deposit paid: ${q.business || q.contact_name}`, [`The ${((cs.amount_total ?? 0) / 100).toLocaleString("en-US", { style: "currency", currency: "USD" })} deposit for "${q.title}" is paid.`, "Open the quote in admin and press Create client to set up their dashboard."],
+            { url: `${env("SITE_URL").replace(/\/$/, "")}/admin.html#quotes`, label: "Open in admin" });
+        }
       }
     }
 
