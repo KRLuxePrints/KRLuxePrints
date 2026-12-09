@@ -182,7 +182,7 @@ pricing = (
     + band("compare-packages", "Compare packages side by side", "Every package includes the same professional standard. The difference is how much we build.",
            f'''      <div class="scroll" style="background:var(--bg)">
         <table class="stack ctable">
-          <thead><tr><th></th><th>Launch site</th><th class="us">Online store</th><th>Custom build</th></tr></thead>
+          <thead><tr><th></th><th>Launch site</th><th class="us">Online store<span class="pop">Most popular</span></th><th>Custom build</th></tr></thead>
           <tbody>
 {trs}
           </tbody>
