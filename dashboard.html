@@ -165,6 +165,7 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex
   <span class="who" id="who"></span>
 </div></header>
 <div id="demo"></div>
+<script src="js/config.js"></script>
 <div id="app"></div>
 <dialog id="dlg"></dialog>
 <script>
@@ -235,12 +236,12 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex
   function tracker() {
     const B = P.build, all = B.work.flatMap((g) => g.items), done = all.filter((i) => i.s === "done").length;
     const pct = all.length ? Math.round(done / all.length * 100) : 0;
-    const cur = B.stages.find((s) => s.status === "current") || B.stages[B.stages.length - 1];
-    const today = new Date(todayIso() + "T12:00:00"), left = Math.ceil((new Date(B.launch + "T12:00:00") - today) / 864e5);
+    const cur = B.stages.find((s) => s.status === "current") || B.stages[B.stages.length - 1] || { name: "Starting" };
+    const today = new Date(todayIso() + "T12:00:00"), left = B.launch ? Math.ceil((new Date(B.launch + "T12:00:00") - today) / 864e5) : null;
     return `<section class="card" aria-labelledby="h-build"><h2 id="h-build">Your build</h2>
-      <div class="kpis"><div class="kpi"><b>${pct}%</b><span>complete</span></div><div class="kpi"><b>${esc(cur.name.split(" ")[0])}</b><span>current stage</span></div><div class="kpi"><b>${left > 0 ? left + " days" : "Launch day"}</b><span>to launch, ${day(B.launch)}</span></div></div>
+      <div class="kpis"><div class="kpi"><b>${pct}%</b><span>complete</span></div><div class="kpi"><b>${esc(cur.name.split(" ")[0])}</b><span>current stage</span></div>${left == null ? "" : `<div class="kpi"><b>${left > 0 ? left + " days" : "Launch day"}</b><span>to launch, ${day(B.launch)}</span></div>`}</div>
       <div class="bar" role="progressbar" aria-label="Build progress" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
-      <ol class="stages">${B.stages.map((s, i) => `<li class="${esc(s.status)}"${s.status === "current" ? ' aria-current="step"' : ""}><span class="dot">${s.status === "done" ? "✓" : i + 1}</span><span><b>${esc(s.name)}</b><small>${esc(s.when)}</small></span></li>`).join("")}</ol>
+      ${B.stages.length ? "" : `<p class="hint" style="margin-top:12px">Your timeline appears here after your kickoff appointment.</p>`}<ol class="stages">${B.stages.map((s, i) => `<li class="${esc(s.status)}"${s.status === "current" ? ' aria-current="step"' : ""}><span class="dot">${s.status === "done" ? "✓" : i + 1}</span><span><b>${esc(s.name)}</b><small>${esc(s.when)}</small></span></li>`).join("")}</ol>
       ${B.work.map((g) => { const d = g.items.filter((i) => i.s === "done").length; return `<div class="group"><h3><span>${esc(g.group)}</span><span>${d} of ${g.items.length}</span></h3><ul class="items">${g.items.map((i) => `<li><span>${esc(i.t)}</span>${pill(i.s)}</li>`).join("")}</ul></div>`; }).join("")}
     </section>`;
   }
@@ -252,10 +253,10 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex
     const left = live
       ? hoursCard() + quick() + `<section class="card"><h2>Open requests <span class="count">${reqs.length}</span><a class="link right" href="#requests">All requests</a></h2>${reqRows(reqs)}</section>` + `<section class="card"><h2>Latest messages<a class="link right" href="#messages">Open messages</a></h2><ul class="thread">${msgList(P.messages.slice(-2))}</ul></section>`
       : (P.build.waiting.length ? `<section class="card you"><h2>Waiting on you <span class="count">${P.build.waiting.length}</span></h2><ul class="rows">${P.build.waiting.map((w) => `<li><span>${esc(w.task)}</span><span class="r"><span class="pill you">by ${day(w.due)}</span></span></li>`).join("")}</ul></section>` : "") + tracker() + quick();
-    const right = (inv.length ? `<section class="card you"><h2>Invoice due</h2><ul class="rows">${inv.map((i) => `<li><span class="t">${esc(i.label)}<small>${esc(i.id)}${i.due ? " · due " + day(i.due) : ""}</small></span><span class="r"><span class="amt">${money(i.amount)}</span><button class="btn go sm" data-pay="${esc(i.id)}">Pay now</button></span></li>`).join("")}</ul></section>` : "")
+    const right = (inv.length ? `<section class="card you"><h2>Invoice due</h2><ul class="rows">${inv.map((i) => `<li><span class="t">${esc(i.label)}<small>${esc(i.ref || i.id)}${i.due ? " · due " + day(i.due) : ""}</small></span><span class="r"><span class="amt">${money(i.amount)}</span><button class="btn go sm" data-pay="${esc(i.id)}">Pay now</button></span></li>`).join("")}</ul></section>` : "")
       + (live && P.health ? `<section class="card"><h2>Site health<a class="link right" href="#health">Details</a></h2><ul class="rows"><li><span>Uptime, last 30 days</span><b>${P.health.uptime}%</b></li><li><span>Last backup</span><b>${when(P.health.backup)}</b></li><li><span>Phone speed score</span><b>${P.health.speed.mobile}/100</b></li></ul></section>` : "")
       + `<section class="card"><h2>Recent work and updates<a class="link right" href="#work">Work log</a></h2><ul class="rows">${(live ? P.worklog.slice(0, 4).map((w) => `<li><span class="t">${esc(w.title)}<small>${day(w.date)}</small></span><span class="r">${kindPill(w)}</span></li>`) : P.updates.slice(0, 4).map((u) => `<li><span class="t">${esc(u.text)}<small>${day(u.date)}</small></span></li>`)).join("")}</ul></section>`
-      + (!live ? `<section class="card"><h2>Designs and approvals</h2><ul class="rows">${P.build.approvals.map((a) => `<li><span class="t">${esc(a.t)}<small>${day(a.date)}</small></span><span class="r">${a.s === "ready for review" ? `<button class="btn go sm" data-approve="${esc(a.t)}">Approve</button>` : pill(a.s)}</span></li>`).join("")}</ul></section>` : "");
+      + (!live ? `<section class="card"><h2>Designs and approvals</h2><ul class="rows">${P.build.approvals.map((a) => `<li><span class="t">${esc(a.t)}<small>${day(a.date)}</small></span><span class="r">${a.s === "ready for review" ? `<button class="btn go sm" data-approve="${esc(a.id ?? a.t)}">Approve</button>` : pill(a.s)}</span></li>`).join("")}</ul></section>` : "");
     return `<div class="grid"><div class="col">${left}</div><div class="col">${right}</div></div>`;
   };
   V.messages = () => `<div class="grid"><section class="card" aria-labelledby="h-msg"><h2 id="h-msg">Messages</h2>
@@ -297,10 +298,10 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex
           const isCur = pl.name === cur, up = cur && pl.price > P.plan.price;
           return `<div class="plan ${isCur ? "cur" : ""}"><b>${esc(pl.name)}</b><div class="p">${money(pl.price)}<small> / month</small></div><ul>${pl.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>${isCur ? `<span class="pill ok" style="align-self:flex-start">Current plan</span>` : `<button class="btn ${up || !cur ? "go" : ""} sm" data-plan="${esc(pl.name)}">${!cur ? "Choose " + esc(pl.name) : up ? "Upgrade" : "Downgrade"}</button>`}</div>`;
         }).join("")}</div>
-        ${cur ? `<p class="hint" style="margin-top:14px">Upgrades start straight away, and you only pay the difference for the rest of this month. Downgrades start at your next bill. <button class="link" data-cancel>Cancel plan</button></p>` : ""}
+        ${cur ? `<p class="hint" style="margin-top:14px">${P.plan.cancelAt ? `<b>Your plan ends ${dayY(P.plan.cancelAt)}.</b> ` : ""}Upgrades start straight away, and you only pay the difference for the rest of this month. Downgrades start at your next bill. <button class="link" data-cancel>Cancel plan</button></p>` : ""}
       </section>
       ${P.phase === "build" && P.build.payments.length ? `<section class="card" aria-labelledby="h-bp"><h2 id="h-bp">Build payments</h2><ul class="rows">${P.build.payments.map((x) => `<li><span class="t">${esc(x.label)}${x.date ? `<small>${dayY(x.date)}</small>` : ""}</span><span class="r"><span class="amt">${money(x.amount)}</span>${pill(x.status)}</span></li>`).join("")}</ul><div class="total"><span>Still to pay</span><span>${money(P.build.payments.filter((x) => x.status !== "paid").reduce((a, x) => a + x.amount, 0))}</span></div></section>` : ""}
-      <section class="card" aria-labelledby="h-inv"><h2 id="h-inv">Invoices</h2><ul class="rows">${P.invoices.map((i) => `<li><span class="t">${esc(i.label)}<small>${esc(i.id)} · ${dayY(i.date)}${i.status !== "paid" && i.due ? " · due " + day(i.due) : ""}</small></span><span class="r"><span class="amt">${money(i.amount)}</span>${i.status === "paid" ? pill("paid") : `<button class="btn go sm" data-pay="${esc(i.id)}">Pay now</button>`}</span></li>`).join("")}</ul></section>
+      <section class="card" aria-labelledby="h-inv"><h2 id="h-inv">Invoices</h2><ul class="rows">${P.invoices.map((i) => `<li><span class="t">${esc(i.label)}<small>${esc(i.ref || i.id)} · ${dayY(i.date)}${i.status !== "paid" && i.due ? " · due " + day(i.due) : ""}</small></span><span class="r"><span class="amt">${money(i.amount)}</span>${i.status === "paid" ? pill("paid") : `<button class="btn go sm" data-pay="${esc(i.id)}">Pay now</button>`}</span></li>`).join("")}</ul></section>
     </div><div class="col">
       <section class="card" aria-labelledby="h-subs"><h2 id="h-subs">Everything you pay for</h2><p class="hint" style="margin:-6px 0 4px">Every subscription your site runs on, so there are no surprises.</p>
         ${ours.length ? `<div class="sub-h">Paid to us</div><ul class="rows">${ours.map(subRow).join("")}</ul>` : ""}
@@ -333,13 +334,13 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex
     const t = tab(), unread = 0;
     const live = P.phase === "live";
     document.title = P.client + " · " + TABS.find((x) => x[0] === t)[1];
-    $("who").textContent = P.contact ? "Signed in as " + P.contact : "";
+    if (isDemo) $("who").textContent = "Signed in as " + P.contact;
     $("app").innerHTML = `<section class="top"><div class="wrap">
         <div class="row"><div><h1>${esc(P.client)}</h1><p class="sub">${esc(P.project)} · ${esc(P.platform)}${P.site ? ` · <a href="https://${esc(P.site)}" target="_blank" rel="noopener">${esc(P.site)}</a>` : ""}</p></div>
         <span class="badge"><i style="${live ? "" : "background:#f2b04a"}"></i>${live ? "Live" + (P.plan ? " · " + esc(P.plan.name) : "") : "In build"}</span></div>
         <nav class="tabs" aria-label="Dashboard">${TABS.map(([k, n]) => `<a href="#${k}"${k === t ? ' aria-current="page"' : ""}>${n}${k === "requests" && openReqs().length ? `<span class="n">${openReqs().length}</span>` : ""}${k === "billing" && dueInv().length ? `<span class="n">${dueInv().length}</span>` : ""}</a>`).join("")}</nav>
       </div></section>
-      <main><div class="wrap">${V[t]()}<p class="note">Keep this dashboard private. ${isDemo ? "This is an example project: nothing you do here is sent." : ""}</p></div></main>`;
+      <main><div class="wrap">${V[t]()}<p class="note">${isDemo ? "This is an example project: nothing you do here is sent." : READONLY ? "Staff preview: this is what your client sees." : "Signed-in dashboard. Questions? Message us any time."}</p></div></main>`;
     const th = $("thread"); if (th) th.scrollTop = th.scrollHeight;
   }
 
@@ -350,47 +351,165 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex
     d.onclose = () => { if (d.returnValue === "ok") onOk(); };
     d.showModal();
   }
+  const fail = (err) => toast((err && (err.message || err.error)) || "Something went wrong. Please try again or message us.");
+  async function billing(body) {
+    const { data, error } = await sb.functions.invoke("client-billing", { body });
+    if (error || !data || !data.url) {
+      let msg = data && data.error; try { msg = msg || (await error.context.json()).error; } catch {}
+      return fail({ message: msg });
+    }
+    location.href = data.url;
+  }
+  async function sendMessage(text) {
+    const { data, error } = await sb.from("messages").insert({ client_id: ME.client_id, sender: ME.id, sender_name: ME.name, from_role: "client", body: text }).select().single();
+    if (error) return fail(error);
+    if (!P.messages.some((m) => m.dbid === data.id)) P.messages.push(mapMsg(data));
+    sb.functions.invoke("notify", { body: { kind: "message", id: data.id } });
+    return data;
+  }
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-req]"); if (a) { REQ = a.dataset.req; if (location.hash === "#requests") { e.preventDefault(); draw(); } }
+    if (e.target.closest("[data-signout]")) { sb.auth.signOut().then(() => location.reload()); return; }
+    if (READONLY && e.target.closest("[data-pay],[data-plan],[data-cancel],[data-card],[data-revoke],[data-approve]")) { toast("You're viewing as staff: actions are switched off."); return; }
     const pay = e.target.closest("[data-pay]");
-    if (pay) { const inv = P.invoices.find((i) => i.id === pay.dataset.pay); const u = safeUrl(inv.url);
-      if (u && !isDemo) { location.href = u; return; }
-      ask("Pay " + money(inv.amount), `${esc(inv.label)} (${esc(inv.id)}). You'll go to a secure payment page to pay by card or bank.`, "Go to payment", () => { if (isDemo) { inv.status = "paid"; draw(); toast("Example only: no payment was taken."); } else toast("Payment link not ready yet. We'll email it to you."); }); }
+    if (pay) { const inv = P.invoices.find((i) => i.id === pay.dataset.pay);
+      if (!isDemo) { const u = safeUrl(inv.url); if (u) location.href = u; else billing({ action: "pay", invoice_id: inv.id }); return; }
+      ask("Pay " + money(inv.amount), `${esc(inv.label)} (${esc(inv.ref || inv.id)}). You'll go to a secure payment page to pay by card or bank.`, "Go to payment", () => { inv.status = "paid"; draw(); toast("Example only: no payment was taken."); }); }
     const pl = e.target.closest("[data-plan]");
     if (pl) { const np = PLANS.find((x) => x.name === pl.dataset.plan), cur = P.plan, up = !cur || np.price > cur.price;
-      const body = !cur ? `${money(np.price)} a month, starting when your site launches.` : up ? `${money(np.price)} a month. Starts today. You'll pay the difference for the days left this month, and get ${np.hours - cur.hours} more edit hours straight away.` : `${money(np.price)} a month from your next bill on ${day(cur.renews)}. You keep ${esc(cur.name)} until then. Your edit hours drop to ${np.hours} a month.`;
-      ask((!cur ? "Choose " : up ? "Upgrade to " : "Downgrade to ") + np.name, body, !cur ? "Choose plan" : up ? "Upgrade now" : "Downgrade", () => {
-        if (isDemo && cur && up) { Object.assign(P.plan, { name: np.name, price: np.price, hours: np.hours }); P.subscriptions.forEach((s) => { if (s.by === "us") { s.name = np.name; s.price = np.price; } }); }
+      const body = !cur ? `${money(np.price)} a month.` : up ? `${money(np.price)} a month. Starts today. You'll pay the difference for the days left this month, and get ${np.hours - cur.hours} more edit hours straight away.` : `${money(np.price)} a month from your next bill on ${day(cur.renews)}. You keep ${esc(cur.name)} until then. Your edit hours drop to ${np.hours} a month.`;
+      ask((!cur ? "Choose " : up ? "Upgrade to " : "Downgrade to ") + np.name, body + (isDemo ? "" : " You'll confirm on a secure Stripe page."), isDemo ? (!cur ? "Choose plan" : up ? "Upgrade now" : "Downgrade") : "Continue", () => {
+        if (!isDemo) return billing({ action: "plan", plan: np.name });
+        if (cur && up) { Object.assign(P.plan, { name: np.name, price: np.price, hours: np.hours }); P.subscriptions.forEach((s) => { if (s.by === "us") { s.name = np.name; s.price = np.price; } }); }
         P.messages.push({ from: "client", name: P.contact, at: nowIso(), text: `Plan change: ${!cur ? "chose" : up ? "upgraded to" : "downgrade to"} ${np.name}${cur && !up ? " from " + day(cur.renews) : ""}.` });
-        draw(); toast(isDemo ? "Example only: plan change wasn't sent." : "Plan change requested. We'll confirm by email."); }); }
-    if (e.target.closest("[data-cancel]")) ask("Cancel your care plan?", `Per your terms, plans end with 30 days' notice. Your site keeps working, but updates, backups, monitoring and fixes stop, and edits are billed at ${money(CONFIG.rate)} an hour.`, "Request cancellation", () => toast(sent("cancellation request")));
-    if (e.target.closest("[data-card]")) toast(isDemo ? "Example only: this would open a secure card form." : "We'll email you a secure link to update your card.");
+        draw(); toast("Example only: plan change wasn't sent."); }); }
+    if (e.target.closest("[data-cancel]")) ask("Cancel your care plan?", `Your plan stays active until the end of the month you've paid for, then stops. Your site keeps working, but updates, backups, monitoring and fixes stop, and edits are billed at ${money(CONFIG.rate)} an hour.`, isDemo ? "Request cancellation" : "Continue", () => isDemo ? toast("Example only: cancellation wasn't sent.") : billing({ action: "cancel" }));
+    if (e.target.closest("[data-card]")) { if (isDemo) toast("Example only: this would open a secure card form."); else billing({ action: "portal" }); }
     const rv = e.target.closest("[data-revoke]");
-    if (rv) ask("Remove our access to " + rv.dataset.revoke + "?", "We won't be able to fix or update anything that needs this account. You can add us back any time.", "Remove access", () => toast(sent("access removal request")));
+    if (rv) ask("Remove our access to " + rv.dataset.revoke + "?", "We won't be able to fix or update anything that needs this account. You can add us back any time.", "Ask us to remove it", async () => {
+      if (isDemo) return toast("Example only: access removal request wasn't sent.");
+      if (await sendMessage(`Please remove your access to ${rv.dataset.revoke}.`)) { draw(); toast("Request sent. We'll confirm once our access is removed."); } });
     const ap = e.target.closest("[data-approve]");
-    if (ap) ask("Approve " + ap.dataset.approve + "?", "Once approved we'll build it as shown. Changes after approval count as change requests.", "Approve", () => { const x = P.build.approvals.find((y) => y.t === ap.dataset.approve); x.s = "approved"; x.date = todayIso(); draw(); toast(sent("approval")); });
+    if (ap) { const x = P.build.approvals.find((y) => String(y.id ?? y.t) === ap.dataset.approve);
+      ask("Approve " + x.t + "?", "Once approved we'll build it as shown. Changes after approval count as change requests.", "Approve", async () => {
+        if (!isDemo) { const { error } = await sb.rpc("approve_design", { approval_id: x.id }); if (error) return fail(error); await load(); }
+        x.s = "approved"; x.date = todayIso(); draw(); toast(isDemo ? "Example only: approval wasn't sent." : "Approved. Thank you!"); }); }
   });
   document.addEventListener("change", (e) => { if (e.target.name === "type") { REQ = e.target.value; draw(); } });
-  document.addEventListener("submit", (e) => {
+  document.addEventListener("submit", async (e) => {
+    if (e.target.id === "login") { e.preventDefault(); return login(e.target); }
+    if (READONLY && (e.target.id === "compose" || e.target.id === "reqform")) { e.preventDefault(); return toast("You're viewing as staff: reply from the admin page."); }
     if (e.target.id === "compose") { e.preventDefault(); const t = $("mtext").value.trim(); if (!t) return;
-      P.messages.push({ from: "client", name: P.contact, at: nowIso(), text: t }); draw(); toast(sent("message")); }
+      if (isDemo) { P.messages.push({ from: "client", name: P.contact, at: nowIso(), text: t }); draw(); return toast("Example only: message wasn't sent anywhere."); }
+      const btn = e.target.querySelector("button"); btn.disabled = true;
+      if (await sendMessage(t)) { draw(); toast("Sent. You'll also get an email when we reply."); } else btn.disabled = false; }
     if (e.target.id === "reqform") { e.preventDefault(); const f = e.target, title = $("rtitle").value.trim(); if (!title) return;
-      const n = Math.max(100, ...P.requests.map((r) => +r.id.slice(2) || 0)) + 1;
-      P.requests.unshift({ id: "R-" + n, type: REQ, title, detail: $("rdetail").value.trim(), urgency: (f.urg && f.urg.value) || "", status: "new", date: todayIso(), hours: null });
-      draw(); toast(sent(REQ === "glitch" ? "glitch report" : "edit request")); }
+      const row = { type: REQ, title, detail: $("rdetail").value.trim(), urgency: (f.urg && f.urg.value) || "" };
+      if (isDemo) { const n = Math.max(100, ...P.requests.map((r) => +r.id.slice(2) || 0)) + 1;
+        P.requests.unshift({ id: "R-" + n, ...row, status: "new", date: todayIso(), hours: null }); draw(); return toast("Example only: request wasn't sent anywhere."); }
+      const btn = f.querySelector("button.go"); btn.disabled = true; btn.textContent = "Sending…";
+      const file = $("rfile").files[0];
+      if (file) {
+        if (file.size > 10 * 1024 * 1024) { btn.disabled = false; draw(); return toast("That file is over 10 MB. Please send a smaller screenshot."); }
+        const path = `${ME.client_id}/${Date.now()}-${file.name.replace(/[^\w.-]+/g, "_").slice(-80)}`;
+        const up = await sb.storage.from("uploads").upload(path, file, { contentType: file.type });
+        if (up.error) { draw(); return fail(up.error); }
+        row.file_path = path;
+      }
+      const { data, error } = await sb.from("requests").insert({ ...row, client_id: ME.client_id, created_by: ME.id }).select().single();
+      if (error) { draw(); return fail(error); }
+      sb.functions.invoke("notify", { body: { kind: "request", id: data.id } });
+      P.requests.unshift(mapReq(data)); draw(); toast(REQ === "glitch" ? "Glitch reported. We're on it." : "Edit request sent. We'll reply with a time estimate."); }
   });
-  addEventListener("hashchange", () => { draw(); scrollTo(0, 0); });
+  addEventListener("hashchange", () => { if (P) { draw(); scrollTo(0, 0); } });
 
   function demoBar() {
     $("demo").innerHTML = `<div class="demo"><div class="wrap"><b>Example dashboard</b><span>See it</span><span class="seg" role="group" aria-label="Example stage"><button data-demo="build" aria-pressed="${demoKey === "build"}">During the build</button><button data-demo="live" aria-pressed="${demoKey === "live"}">After launch</button></span></div></div>`;
     $("demo").onclick = (e) => { const b = e.target.closest("[data-demo]"); if (!b) return; demoKey = b.dataset.demo; P = structuredClone(DEMOS[demoKey]); demoBar(); draw(); };
   }
 
-  const code = new URLSearchParams(location.search).get("p");
-  const fail = () => { $("app").innerHTML = `<div class="wrap err"><h1>We couldn't find that project</h1><p class="empty" style="margin-top:10px">Check the link we sent you, or <a href="index.html#quote">schedule an appointment</a> and we'll sort it out.</p></div>`; };
-  if (!code) { isDemo = true; P = structuredClone(DEMOS[demoKey]); demoBar(); draw(); return; }
-  if (!/^[a-z0-9-]{6,64}$/i.test(code)) { fail(); return; }
-  fetch("data/" + code + ".json", { cache: "no-store" }).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((p) => { P = p; draw(); }).catch(fail);
+  // ---- live data
+  const mapMsg = (m) => ({ dbid: m.id, from: m.from_role === "client" ? "client" : "studio", name: m.sender_name, at: m.created_at, text: m.body });
+  const mapReq = (r) => ({ id: "R-" + r.id, type: r.type, title: r.title, detail: r.detail, urgency: r.urgency, status: r.status, date: r.created_at.slice(0, 10), hours: r.hours == null ? null : +r.hours });
+  async function load() {
+    const id = ME.client_id, q = (t, order, asc = true) => sb.from(t).select("*").eq("client_id", id).order(order, { ascending: asc });
+    const [c, st, tk, wt, ap, upd, msg, rq, wl, inv, sv, hl, inc, rp, ac, ln] = await Promise.all([
+      sb.from("clients").select("*").eq("id", id).single(), q("stages", "position"), q("tasks", "position"), q("waiting", "due"), q("approvals", "date", false), q("updates", "date", false),
+      q("messages", "created_at"), q("requests", "created_at", false), q("worklog", "date", false), q("invoices", "date", false), q("services", "id"),
+      sb.from("health").select("*").eq("client_id", id).maybeSingle(), q("incidents", "date", false), q("reports", "date", false), q("access", "since"), q("links", "position")]);
+    if (c.error) throw c.error;
+    const C = c.data, groups = [];
+    (tk.data || []).forEach((t) => { let g = groups.find((x) => x.group === t.grp); if (!g) groups.push(g = { group: t.grp, items: [] }); g.items.push({ t: t.title, s: t.status }); });
+    const H = hl.data;
+    P = {
+      phase: C.phase, client: C.name, contact: ME.name || C.contact_name, project: C.project, platform: C.platform, site: C.site.replace(/^https?:\/\//, ""),
+      build: { started: C.started, launch: C.launch, preview: C.preview_url, stages: (st.data || []).map((s) => ({ name: s.name, when: s.when_text, status: s.status })),
+        waiting: (wt.data || []).filter((w) => !w.done).map((w) => ({ task: w.task, due: w.due })), work: groups,
+        approvals: (ap.data || []).map((a) => ({ id: a.id, t: a.title, s: a.status, date: a.date, url: a.url })), payments: [] },
+      updates: (upd.data || []).map((u) => ({ date: u.date, text: u.body })),
+      plan: C.plan_name ? { name: C.plan_name, price: +C.plan_price, hours: +C.plan_hours, cycleStart: C.cycle_start, renews: C.renews, since: C.plan_since, cancelAt: C.cancel_at } : null,
+      messages: (msg.data || []).map(mapMsg), requests: (rq.data || []).map(mapReq),
+      worklog: (wl.data || []).map((w) => ({ date: w.date, title: w.title, kind: w.kind, hours: +w.hours, counted: w.counted })),
+      invoices: (inv.data || []).filter((i) => i.status !== "void").map((i) => ({ id: String(i.id), ref: i.number || "Invoice " + i.id, label: i.label, amount: +i.amount, status: i.status, due: i.due, date: i.date, url: i.hosted_url })),
+      subscriptions: [...(C.plan_name ? [{ name: C.plan_name, by: "us", price: +C.plan_price, cycle: "month", renews: C.renews }] : []), ...(sv.data || []).map((s) => ({ name: s.name, by: s.provider || "Other", price: s.price == null ? null : +s.price, cycle: s.cycle, note: s.note }))],
+      health: H ? { uptime: H.uptime == null ? "–" : +H.uptime, checked: H.checked_at, backup: H.last_backup, speed: { mobile: H.speed_mobile ?? "–", desktop: H.speed_desktop ?? "–" }, incidents: (inc.data || []).map((n) => ({ date: n.date, text: n.body, minutes: n.minutes })) } : null,
+      reports: (rp.data || []).map((r) => ({ label: r.label, url: r.url })), access: (ac.data || []).map((a) => ({ account: a.account, who: a.who, since: a.since })), links: (ln.data || []).map((l) => ({ label: l.label, url: l.url })),
+    };
+  }
+  function live() {
+    sb.channel("client-" + ME.client_id)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: "client_id=eq." + ME.client_id }, (p) => {
+        if (P.messages.some((m) => m.dbid === p.new.id)) return;
+        P.messages.push(mapMsg(p.new)); if (p.new.from_role === "staff") toast("New message from " + (p.new.sender_name || CONFIG.brand)); draw(); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "requests", filter: "client_id=eq." + ME.client_id }, async () => { await load(); draw(); })
+      .subscribe();
+  }
+
+  // ---- sign in
+  function loginScreen(note) {
+    $("app").innerHTML = `<div class="wrap" style="max-width:460px;padding-top:56px;padding-bottom:56px"><section class="card"><h1 style="font-size:28px;margin-bottom:8px">Sign in to your dashboard</h1>
+      <p class="hint" style="margin-bottom:18px">Enter the email we invited, and we'll send you a sign-in link. No password needed.</p>
+      <form id="login"><div class="f"><label for="lemail">Email</label><input type="text" inputmode="email" autocomplete="email" id="lemail" required></div><button class="btn go" style="width:100%">Email me a sign-in link</button></form>
+      <p class="hint" id="lmsg" role="status" style="margin-top:14px">${esc(note || "")}</p></section>
+      <p class="note" style="text-align:center">Not a client yet? <a href="index.html">See what we build</a>.</p></div>`;
+  }
+  async function login(f) {
+    const email = $("lemail").value.trim(), btn = f.querySelector("button"); btn.disabled = true;
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
+    btn.disabled = false;
+    $("lmsg").textContent = error ? (/signup|not found|not allowed/i.test(error.message) ? "We couldn't find that email. Use the one we invited, or message us." : error.message) : "Check your email for a sign-in link. You can close this tab.";
+  }
+
+  // ---- start
+  let sb = null, ME = null, READONLY = false;
+  const PORTAL = window.PORTAL || {};
+  if (PORTAL.brand) { CONFIG.brand = PORTAL.brand; document.querySelectorAll(".brand").forEach((n) => { n.textContent = CONFIG.brand; }); }
+  const params = new URLSearchParams(location.search);
+  if (params.has("demo") || !PORTAL.supabaseUrl || !PORTAL.supabaseAnonKey) { isDemo = true; P = structuredClone(DEMOS[demoKey]); demoBar(); draw(); return; }
+  (async () => {
+    $("app").innerHTML = `<div class="wrap err"><p class="empty">Loading…</p></div>`;
+    try {
+      await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "js/supabase.js"; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
+      const linkErr = new URLSearchParams(location.hash.slice(1)).get("error_description");
+      sb = window.supabase.createClient(PORTAL.supabaseUrl, PORTAL.supabaseAnonKey);
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) { if (linkErr) history.replaceState(null, "", location.pathname); return loginScreen(linkErr ? "That sign-in link has expired or was already used. Enter your email for a new one." : ""); }
+      if (/access_token|error_description/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+      const { data: prof } = await sb.from("profiles").select("*").eq("id", session.user.id).single();
+      ME = { id: session.user.id, name: prof && prof.full_name, client_id: prof && prof.client_id };
+      if (prof && prof.role === "staff") { ME.client_id = params.get("client"); READONLY = true; if (!ME.client_id) { location.href = "admin.html"; return; } }
+      if (!ME.client_id) { $("app").innerHTML = `<div class="wrap err"><h1>Your dashboard isn't set up yet</h1><p class="empty" style="margin-top:10px">We'll email you as soon as it's ready. <button class="link" data-signout>Sign out</button></p></div>`; return; }
+      await load();
+      $("who").innerHTML = `${READONLY ? "Staff preview" : esc(ME.name || session.user.email)} · <button class="link" style="color:inherit" data-signout>Sign out</button>`;
+      draw(); live();
+      let last = Date.now();
+      const refresh = async () => { if (document.hidden || Date.now() - last < 20000) return; last = Date.now(); try { await load(); if (!document.querySelector("dialog[open]") && !(document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName) && document.activeElement.value)) draw(); } catch {} };
+      document.addEventListener("visibilitychange", refresh); setInterval(refresh, 120000);
+    } catch (err) {
+      console.error(err);
+      $("app").innerHTML = `<div class="wrap err"><h1>We couldn't load your dashboard</h1><p class="empty" style="margin-top:10px">Please refresh the page. If it keeps happening, email us.</p></div>`;
+    }
+  })();
 })();
 </script>
 </body>

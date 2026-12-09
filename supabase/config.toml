@@ -1,0 +1,5 @@
+project_id = "client-portal"
+
+# Only the settings this project changes. Stripe signs its webhook calls, so that function skips the login check.
+[functions.stripe-webhook]
+verify_jwt = false

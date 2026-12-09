@@ -1,0 +1,126 @@
+# Client dashboard: setup guide
+
+This turns on the real client dashboard (`dashboard.html`) and your admin screen (`admin.html`).
+Until it's set up, `dashboard.html` shows the example project, which is what the sales site links to.
+
+**Time:** about 1–2 hours, once. **You need:** a domain name and a computer with a terminal.
+
+## What each service does
+
+| Service | Used for | Cost |
+|---|---|---|
+| **Supabase** | Logins, the database, file uploads, live chat | Free to start. Use **Pro ($25/month)** once real clients are on it: free projects pause after a week with no activity. |
+| **Stripe** | Invoices, care plan subscriptions, upgrades and downgrades, card updates | 2.9% + 30¢ per card payment, plus 0.4% per paid invoice |
+| **Resend** | Emails: sign-in links, "new message" and "new request" alerts | Free up to 3,000 emails a month |
+| **Netlify** (or Vercel) | Hosts the website | Free |
+
+---
+
+## 1. Resend (email)
+
+1. Sign up at resend.com.
+2. **Domains → Add domain.** Add the DNS records it shows at your domain registrar, then wait until it says *Verified*.
+3. **API Keys → Create API key.** Copy it (starts with `re_`).
+
+## 2. Supabase (database and logins)
+
+1. Sign up at supabase.com → **New project**. Save the database password somewhere safe.
+2. **Project settings → API:** copy the **Project URL** and the **anon public** key. Put both in `js/config.js`, and set your studio name there too.
+3. **SQL Editor:** paste the whole of `supabase/migrations/20261209000001_client_portal.sql` and press Run. Then do the same with `20261209000002_storage_realtime.sql`.
+4. **Authentication → Sign In / Providers → Email:** turn **off** "Allow new users to sign up". Only people you invite can then log in.
+5. **Authentication → URL Configuration:** set **Site URL** to your website, e.g. `https://yourstudio.com`. Under **Redirect URLs** add `https://yourstudio.com/dashboard.html` and `https://yourstudio.com/admin.html`.
+6. **Authentication → Emails → SMTP Settings:** turn on custom SMTP with Resend's details: host `smtp.resend.com`, port `465`, username `resend`, password = your Resend API key, sender = an address on your verified domain. Supabase's built-in email only sends a few emails an hour, so this step matters.
+7. Optional: under **Authentication → Emails → Templates**, reword the *Invite user* and *Magic link* emails in your brand's voice.
+
+## 3. Stripe (payments)
+
+1. Sign up at stripe.com and finish activating your account. Use **Test mode** (toggle top right) until everything works.
+2. **Product catalog → Add product:**
+   - "Care": $350, recurring, monthly
+   - "Care Plus": $650, recurring, monthly
+
+   Open each one and copy its **price ID** (starts with `price_`).
+3. **Settings → Billing → Customer portal:**
+   - Turn on: update payment methods, view invoice history, cancel subscriptions (**at end of billing period**).
+   - Turn on **switching plans**, and add both products.
+   - Choose to **prorate** upgrades and to apply **downgrades at the end of the billing period**.
+   - Save.
+4. **Developers → API keys:** copy the **Secret key** (`sk_...`).
+5. **Developers → Webhooks → Add endpoint:**
+   - URL: `https://YOUR-PROJECT.supabase.co/functions/v1/stripe-webhook`
+   - Events: `invoice.finalized`, `invoice.paid`, `invoice.payment_failed`, `invoice.updated`, `invoice.voided`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`
+   - Save, then copy the **Signing secret** (`whsec_...`).
+
+## 4. Deploy the server functions
+
+In a terminal, in this project's folder ([Supabase CLI install steps](https://supabase.com/docs/guides/local-development/cli/getting-started)):
+
+```bash
+npx supabase login
+```
+
+```bash
+npx supabase link --project-ref YOUR-PROJECT-REF
+```
+
+Fill in your own values, then run:
+
+```bash
+npx supabase secrets set STRIPE_SECRET_KEY=sk_... STRIPE_WEBHOOK_SECRET=whsec_... STRIPE_PRICE_CARE=price_... STRIPE_PRICE_CARE_PLUS=price_... RESEND_API_KEY=re_... EMAIL_FROM="Your Studio <hello@yourstudio.com>" STUDIO_EMAIL=you@yourstudio.com SITE_URL=https://yourstudio.com
+```
+
+```bash
+npx supabase functions deploy
+```
+
+`STUDIO_EMAIL` is where new client messages and requests are sent. Your project ref is the part of the Supabase URL before `.supabase.co`.
+
+## 5. Put the site online
+
+1. Sign up at netlify.com → **Add new site → Import from GitHub**, and pick this repository. Leave the build command empty and set the publish directory to `/`.
+2. **Domain settings:** connect your domain.
+3. Make sure `js/config.js` has your Supabase URL and anon key, committed and pushed.
+
+## 6. Make yourself the studio admin
+
+1. Supabase → **Authentication → Users → Add user → Send invitation**, with your own email. Accept the email.
+2. Supabase → **SQL Editor**, with your email and name filled in:
+
+   ```sql
+   update profiles set role = 'staff', full_name = 'Your name'
+   where id = (select id from auth.users where email = 'you@yourstudio.com');
+   ```
+
+3. Go to `https://yourstudio.com/admin.html` and sign in.
+
+Repeat this for anyone else on your team.
+
+## 7. Test it end to end (in Stripe test mode)
+
+1. In admin, click **New client** and use a second email of your own. You should get an invite email.
+2. Open the invite in a private window: you land on that client's dashboard.
+3. As the client, send a message and report a glitch. You should get emails, and both should appear in admin.
+4. Reply from admin. The client gets an email, and the reply appears on their dashboard.
+5. Under **Billing** in admin, create an invoice for $1. Pay it from the client's dashboard with Stripe's test card `4242 4242 4242 4242` (any future date, any CVC). It should show as paid.
+6. As the client, choose Care under **Plan and billing** and subscribe with the test card. The plan, hours and renewal date appear.
+7. Upgrade to Care Plus, then cancel, and check both show up.
+
+When everything works, switch Stripe to **Live mode**: repeat steps 3.2–3.5 with live keys, then run the `secrets set` command again with the live values.
+
+---
+
+## Day to day
+
+- **New client:** Admin → New client. This creates their dashboard and Stripe customer, and emails them a sign-in link. Their 4 build stages are added for you.
+- **During the build:** fill in Build (waiting on the client, designs to approve, checklist, updates) and set dates under Client details.
+- **At launch:** in Client details, set Stage to **Live**. Send the balance invoice from Billing. The client picks their care plan from their dashboard.
+- **Requests:** open, set status, then **Mark done and log it**. Glitches log as free. Edits use the hours you enter. The client gets a message automatically.
+- **Hours over the plan:** Work log shows the overage. Invoice it from Billing at $100 an hour.
+- **Monthly (Care Plus):** update Site health, and add the month's report link under Site → Monthly reports.
+
+## How the security works
+
+- Each client can only read rows with their own client id. This is enforced in the database, not just hidden in the page.
+- Clients can add messages and requests, approve their own designs, and nothing else. They can't change plans, prices, hours or statuses.
+- Payments, card details and plan changes happen on Stripe's own pages. Card numbers never touch your site.
+- The anon key in `js/config.js` is meant to be public. Never put the **service role** key, or any Stripe or Resend key, in the website files. Those live only in the Supabase secrets from step 4.

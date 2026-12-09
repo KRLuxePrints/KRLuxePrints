@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Client dashboards</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Studio admin: same look as the client dashboard, denser. Charcoal top, client list on the left, one client on the right. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0c0e);--ink:light-dark(#0e1013,#eceef1);--muted:light-dark(#5b6068,#a0a6ae);--line:light-dark(#e5e7ea,#24272c);--mist:light-dark(#f4f5f7,#131519);--green:#00a862;--green-ink:light-dark(#00804b,#3fd893);--blue:light-dark(#1d4ed8,#8ab4ff);--red:light-dark(#b42318,#ff8a80);--amber:light-dark(#9a5b00,#f2b04a);--amber-bg:light-dark(#fff6e6,#2a2010);--deep:#0e1013;--on-deep:#eef0f3;--on-deep-2:#a3a8b0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--mist);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin:0}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+header{background:var(--deep);color:var(--on-deep);position:sticky;top:0;z-index:5}
+header .in{display:flex;align-items:center;gap:16px;height:58px;padding:0 20px}
+.logo{font:700 17px "Space Grotesk",sans-serif;display:flex;align-items:center;gap:10px;text-decoration:none;white-space:nowrap}
+.logo svg{width:22px;height:22px}
+.tag{color:var(--on-deep-2);border-left:1px solid #2c3036;padding-left:16px}
+.who{margin-left:auto;color:var(--on-deep-2);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:13px;text-decoration:none;white-space:nowrap;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.go{background:var(--green);border-color:var(--green);color:#0e1013}
+.btn.bad{color:var(--red)}
+.btn.sm{min-height:30px;padding:0 10px;font-size:12px}
+.btn[disabled]{opacity:.5;cursor:default}
+.link{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:inherit}
+.shell{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:calc(100vh - 58px)}
+@media(max-width:860px){.shell{grid-template-columns:1fr}.side{max-height:280px}}
+.side{background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:auto}
+.side .top{padding:14px;display:flex;gap:8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
+.side input{flex:1}
+.clist{list-style:none;margin:0;padding:6px}
+.clist a{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;text-decoration:none}
+.clist a:hover{background:var(--mist)}
+.clist a[aria-current=true]{background:var(--mist);box-shadow:inset 3px 0 0 var(--green)}
+.clist .nm{flex:1}
+.clist small{display:block;color:var(--muted);font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:#f2b04a}
+.dot.live{background:var(--green)}
+.n{background:var(--green);color:#0e1013;border-radius:99px;font-size:11px;font-weight:700;padding:1px 7px}
+.n.warn{background:#f2b04a}
+main{padding:20px 24px 60px}
+.chead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:12px}
+.chead h1{font-size:26px}
+.chead .sub{color:var(--muted)}
+.chead .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+nav.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+nav.tabs a{flex:none;padding:10px 12px;text-decoration:none;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;display:flex;gap:6px;align-items:center}
+nav.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--green)}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card>h2{font-size:17px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card>h2 .r{margin-left:auto}
+.hint{color:var(--muted);font-size:13px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+@media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+input[type=text],input[type=email],input[type=number],input[type=date],input[type=datetime-local],textarea,select{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--bg)}
+textarea{min-height:70px;resize:vertical}
+label{font-weight:600;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;align-items:end}
+.form .wide{grid-column:1/-1}
+/* generic row editor */
+.ed{display:grid;gap:8px}
+.ed .row{display:grid;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:10px}
+.ed .row.new{border-style:dashed}
+.ed .row .acts{display:flex;gap:6px}
+.ed label{font-size:11px}
+.pill{font-size:11px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap;background:var(--mist);color:var(--muted);display:inline-block}
+.pill.ok{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green-ink)}
+.pill.prog{background:color-mix(in srgb,#3b82f6 14%,transparent);color:var(--blue)}
+.pill.you{background:var(--amber-bg);color:var(--amber)}
+.pill.bad{background:color-mix(in srgb,#e5484d 14%,transparent);color:var(--red)}
+.thread{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;max-height:56vh;overflow-y:auto}
+.msg{max-width:78%;display:flex;flex-direction:column;gap:3px}
+.msg .b{padding:10px 13px;border-radius:14px;background:var(--mist);white-space:pre-wrap}
+.msg.me{align-self:flex-end;align-items:flex-end}
+.msg.me .b{background:var(--deep);color:var(--on-deep)}
+.msg small{color:var(--muted);font-size:11px}
+.compose{display:flex;gap:8px;margin-top:14px;align-items:flex-end}
+.req{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;display:grid;gap:10px}
+.req.urgent{border-color:var(--red)}
+.req .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.req .hd b{font-size:15px}
+.req .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.req .ctl label{width:150px}
+.rows{list-style:none;margin:0;padding:0}
+.rows>li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
+.rows>li:first-child{border-top:0}
+.rows small{display:block;color:var(--muted);font-size:12px}
+.meter{height:8px;border-radius:99px;background:var(--mist);overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;background:var(--green)}
+dialog{border:1px solid var(--line);border-radius:16px;padding:22px;max-width:520px;width:calc(100% - 32px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:var(--on-deep);padding:11px 16px;border-radius:11px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50;max-width:calc(100% - 32px)}
+.center{max-width:440px;margin:56px auto;padding:0 16px}
+.empty{color:var(--muted)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 26 26"><rect width="26" height="26" rx="7" fill="#00a862"/><path d="M7 9h12M7 13h8M7 17h5" stroke="#03140b" stroke-width="2.4" stroke-linecap="round"/></symbol>
+</svg>
+<header><div class="in">
+  <a class="logo" href="admin.html"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand">Your Studio</span></a>
+  <span class="tag">Admin</span>
+  <span class="who" id="who"></span>
+</div></header>
+<div id="app"></div>
+<dialog id="dlg"></dialog>
+<script src="js/config.js"></script>
+<script type="module">
+const PORTAL = window.PORTAL || {};
+const BRAND = PORTAL.brand || "Your Studio";
+document.querySelectorAll(".brand").forEach((n) => { n.textContent = BRAND; });
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = (n) => "$" + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+const day = (d) => d ? new Date(d.length > 10 ? d : d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
+const when = (d) => new Date(d).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const pill = (s) => { const k = String(s); const c = /^(done|approved|paid)/.test(k) ? "ok" : /^(in progress|ready for review|new)/.test(k) ? "prog" : /^(waiting on you|due|change requested)/.test(k) ? "you" : ""; return `<span class="pill ${c}">${esc(s)}</span>`; };
+function toast(t) { const n = document.createElement("div"); n.className = "toast"; n.setAttribute("role", "status"); n.textContent = t; document.body.append(n); setTimeout(() => n.remove(), 4000); }
+const fail = (e) => { console.error(e); toast((e && e.message) || "Something went wrong"); };
+
+if (!PORTAL.supabaseUrl || !PORTAL.supabaseAnonKey) {
+  $("app").innerHTML = `<div class="center card"><h1 style="font-size:22px;margin-bottom:8px">Not connected yet</h1><p class="hint">Add your Supabase URL and anon key to <b>js/config.js</b>. The steps are in SETUP.md.</p></div>`;
+  throw new Error("no config");
+}
+await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "js/supabase.js"; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
+const sb = window.supabase.createClient(PORTAL.supabaseUrl, PORTAL.supabaseAnonKey);
+
+// ---------- sign in ----------
+let ME = null;
+const { data: { session } } = await sb.auth.getSession();
+if (/access_token|error_description/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+if (!session) {
+  $("app").innerHTML = `<div class="center"><section class="card"><h1 style="font-size:24px;margin-bottom:8px">Studio sign in</h1><p class="hint" style="margin-bottom:14px">We'll email you a sign-in link.</p>
+    <form id="login" class="form" style="grid-template-columns:1fr"><label>Email<input type="email" id="lemail" required autocomplete="email"></label><button class="btn go">Email me a sign-in link</button></form><p class="hint" id="lmsg" role="status" style="margin-top:12px"></p></section></div>`;
+  $("login").onsubmit = async (e) => { e.preventDefault();
+    const { error } = await sb.auth.signInWithOtp({ email: $("lemail").value.trim(), options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
+    $("lmsg").textContent = error ? error.message : "Check your email for the link."; };
+} else {
+  const { data: prof } = await sb.from("profiles").select("*").eq("id", session.user.id).single();
+  if (!prof || prof.role !== "staff") {
+    $("app").innerHTML = `<div class="center card"><h1 style="font-size:22px;margin-bottom:8px">Staff only</h1><p class="hint">This login isn't a staff account. <a href="dashboard.html">Go to your dashboard</a> or <button class="link" id="so">sign out</button>.</p></div>`;
+    $("so").onclick = () => sb.auth.signOut().then(() => location.reload());
+  } else {
+    ME = { id: session.user.id, name: prof.full_name || session.user.email.split("@")[0] };
+    $("who").innerHTML = `${esc(ME.name)} · <button class="link" style="color:inherit" id="so">Sign out</button>`;
+    $("so").onclick = () => sb.auth.signOut().then(() => location.reload());
+    start();
+  }
+}
+
+// ---------- state ----------
+let CLIENTS = [], CUR = null, D = {};
+const TABS = [["messages", "Messages"], ["requests", "Requests"], ["work", "Work log"], ["build", "Build"], ["billing", "Billing"], ["site", "Site"], ["settings", "Client details"]];
+const tab = () => { const t = location.hash.slice(1); return TABS.some((x) => x[0] === t) ? t : "messages"; };
+const params = new URLSearchParams(location.search);
+
+async function start() {
+  $("app").innerHTML = `<div class="shell"><aside class="side"><div class="top"><input type="text" id="find" placeholder="Find a client" aria-label="Find a client"><button class="btn go" id="newc">New client</button></div><ul class="clist" id="clist"></ul></aside><main id="main"><p class="empty">Pick a client.</p></main></div>`;
+  $("find").oninput = drawList;
+  $("newc").onclick = newClient;
+  await loadClients();
+  const id = params.get("client") || (CLIENTS[0] && CLIENTS[0].id);
+  if (id) await openClient(id);
+  sb.channel("staff").on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, async (p) => {
+    if (CUR && p.new.client_id === CUR.id) { if (!D.messages.some((m) => m.id === p.new.id)) D.messages.push(p.new); if (tab() === "messages") { await markRead(); draw(); } }
+    else if (p.new.from_role === "client") toast("New message from " + (CLIENTS.find((c) => c.id === p.new.client_id)?.name || "a client"));
+    loadClients();
+  }).on("postgres_changes", { event: "INSERT", schema: "public", table: "requests" }, async (p) => {
+    toast((p.new.urgency === "orders" ? "URGENT " : "") + "New " + p.new.type + ": " + p.new.title);
+    if (CUR && p.new.client_id === CUR.id) { await loadClient(); draw(); }
+    loadClients();
+  }).subscribe();
+}
+
+async function loadClients() {
+  const [c, m, r] = await Promise.all([
+    sb.from("clients").select("id,name,phase,plan_name").order("name"),
+    sb.from("messages").select("client_id").eq("from_role", "client").is("read_at", null),
+    sb.from("requests").select("client_id,urgency").neq("status", "done")]);
+  CLIENTS = (c.data || []).map((x) => ({ ...x, unread: (m.data || []).filter((y) => y.client_id === x.id).length, open: (r.data || []).filter((y) => y.client_id === x.id).length, urgent: (r.data || []).some((y) => y.client_id === x.id && y.urgency === "orders") }));
+  drawList();
+}
+function drawList() {
+  const q = ($("find").value || "").toLowerCase();
+  $("clist").innerHTML = CLIENTS.filter((c) => c.name.toLowerCase().includes(q)).map((c) => `<li><a href="?client=${c.id}" data-client="${c.id}" aria-current="${CUR && CUR.id === c.id}"><span class="dot ${c.phase === "live" ? "live" : ""}"></span><span class="nm">${esc(c.name)}<small>${c.phase === "live" ? esc(c.plan_name || "Live, no plan") : "In build"}</small></span>${c.unread ? `<span class="n" title="Unread messages">${c.unread}</span>` : ""}${c.open ? `<span class="n ${c.urgent ? "warn" : ""}" title="Open requests" style="background:${c.urgent ? "" : "var(--mist)"};color:${c.urgent ? "" : "var(--muted)"}">${c.open}</span>` : ""}</a></li>`).join("") || `<li class="empty" style="padding:10px">No clients yet.</li>`;
+}
+document.addEventListener("click", (e) => { const a = e.target.closest("[data-client]"); if (a) { e.preventDefault(); openClient(a.dataset.client); } });
+
+async function openClient(id) {
+  CUR = { id }; history.replaceState(null, "", "?client=" + id + location.hash);
+  await loadClient(); if (tab() === "messages") await markRead(); draw(); drawList();
+}
+const TABLES = ["stages", "tasks", "waiting", "approvals", "updates", "messages", "requests", "worklog", "invoices", "services", "incidents", "reports", "access", "links"];
+const ORDER = { stages: ["position"], tasks: ["position"], waiting: ["due"], approvals: ["date", false], updates: ["date", false], messages: ["created_at"], requests: ["created_at", false], worklog: ["date", false], invoices: ["date", false], services: ["id"], incidents: ["date", false], reports: ["date", false], access: ["since"], links: ["position"] };
+async function loadClient() {
+  const id = CUR.id;
+  const res = await Promise.all([sb.from("clients").select("*").eq("id", id).single(), sb.from("health").select("*").eq("client_id", id).maybeSingle(),
+    ...TABLES.map((t) => sb.from(t).select("*").eq("client_id", id).order(ORDER[t][0], { ascending: ORDER[t][1] !== false }))]);
+  if (res[0].error) return fail(res[0].error);
+  CUR = res[0].data; D = { health: res[1].data };
+  TABLES.forEach((t, i) => { D[t] = res[i + 2].data || []; });
+}
+async function markRead() {
+  const ids = D.messages.filter((m) => m.from_role === "client" && !m.read_at).map((m) => m.id);
+  if (!ids.length) return;
+  await sb.from("messages").update({ read_at: new Date().toISOString() }).in("id", ids);
+  D.messages.forEach((m) => { if (ids.includes(m.id)) m.read_at = new Date().toISOString(); });
+  loadClients();
+}
+addEventListener("hashchange", async () => { if (!CUR) return; if (tab() === "messages") await markRead(); draw(); });
+
+// ---------- generic editor for simple lists ----------
+const ED = {
+  stages: { title: "Stages", fields: [["position", "#", "number", 60], ["name", "Stage", "text"], ["when_text", "Dates shown", "text"], ["status", "Status", ["upcoming", "current", "done"]]] },
+  tasks: { title: "Build checklist", hint: "Grouped on the dashboard by Group (Pages, Store setup, Add-ons, Launch…).", fields: [["position", "#", "number", 60], ["grp", "Group", "text"], ["title", "Item", "text"], ["status", "Status", ["not started", "in progress", "waiting on you", "done"]]] },
+  waiting: { title: "Waiting on the client", fields: [["task", "What we need", "text"], ["due", "By", "date"], ["done", "Done", "checkbox", 60]] },
+  approvals: { title: "Designs to approve", hint: "Clients see an Approve button on anything 'ready for review'.", fields: [["title", "Design", "text"], ["url", "Link to view it", "text"], ["status", "Status", ["ready for review", "approved", "change requested"]], ["date", "Date", "date"]] },
+  updates: { title: "Updates feed", fields: [["date", "Date", "date", 150], ["body", "Update", "text"]] },
+  services: { title: "Services the client pays others for", hint: "Shopify plan, apps, domain, AI usage… Leave price empty for 'Varies'. Your own care plan is added automatically from Stripe.", fields: [["name", "Service", "text"], ["provider", "Paid to", "text"], ["price", "Price", "number", 100], ["cycle", "Per", ["month", "year"], 100], ["note", "Note", "text"]] },
+  incidents: { title: "Incidents", fields: [["date", "Date", "date", 150], ["body", "What happened", "text"], ["minutes", "Minutes down", "number", 110]] },
+  reports: { title: "Monthly reports", fields: [["date", "Date", "date", 150], ["label", "Name", "text"], ["url", "Link", "text"]] },
+  access: { title: "Accounts we can access", fields: [["account", "Account", "text"], ["who", "Who", "text"], ["since", "Since", "date", 150]] },
+  links: { title: "Files and links", fields: [["position", "#", "number", 60], ["label", "Name", "text"], ["url", "Link", "text"]] },
+};
+function field(f, v, idp) {
+  const [k, label, type] = f, id = idp + k;
+  const input = Array.isArray(type) ? `<select id="${id}" data-k="${k}">${type.map((o) => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`
+    : type === "checkbox" ? `<input type="checkbox" id="${id}" data-k="${k}"${v ? " checked" : ""} style="width:20px;height:20px">`
+    : `<input type="${type}" id="${id}" data-k="${k}" value="${esc(v ?? "")}"${type === "number" ? ' step="any"' : ""}>`;
+  return `<label for="${id}">${esc(label)}${input}</label>`;
+}
+function editor(t) {
+  const spec = ED[t], cols = spec.fields.map((f) => f[3] ? f[3] + "px" : "minmax(0,1fr)").join(" ") + " auto";
+  const row = (r, isNew) => `<form class="row${isNew ? " new" : ""}" data-ed="${t}" data-id="${isNew ? "" : r.id}" style="grid-template-columns:${cols}">${spec.fields.map((f) => field(f, r[f[0]], `${t}-${isNew ? "n" : r.id}-`)).join("")}<span class="acts">${isNew ? `<button class="btn go sm">Add</button>` : `<button class="btn sm">Save</button><button class="btn bad sm" type="button" data-del="${t}:${r.id}">Delete</button>`}</span></form>`;
+  const blank = {}; spec.fields.forEach(([k, , ty]) => { blank[k] = ty === "date" ? today() : Array.isArray(ty) ? ty[0] : ty === "number" ? (k === "position" ? D[t].length : "") : ""; });
+  return `<section class="card"><h2>${esc(spec.title)}</h2>${spec.hint ? `<p class="hint" style="margin:-6px 0 10px">${esc(spec.hint)}</p>` : ""}<div class="ed">${D[t].map((r) => row(r)).join("")}${row(blank, true)}</div></section>`;
+}
+document.addEventListener("submit", async (e) => {
+  const f = e.target.closest("form[data-ed]"); if (!f) return; e.preventDefault();
+  const t = f.dataset.ed, vals = {};
+  f.querySelectorAll("[data-k]").forEach((i) => { const ty = ED[t].fields.find((x) => x[0] === i.dataset.k)[2]; vals[i.dataset.k] = ty === "checkbox" ? i.checked : ty === "number" ? (i.value === "" ? null : +i.value) : i.value.trim() || (ty === "date" ? null : ""); });
+  const q = f.dataset.id ? sb.from(t).update(vals).eq("id", f.dataset.id) : sb.from(t).insert({ ...vals, client_id: CUR.id });
+  const { error } = await q; if (error) return fail(error);
+  toast(f.dataset.id ? "Saved" : "Added"); await loadClient(); draw();
+});
+document.addEventListener("click", async (e) => {
+  const d = e.target.closest("[data-del]"); if (!d) return;
+  const [t, id] = d.dataset.del.split(":"); if (!confirm("Delete this?")) return;
+  const { error } = await sb.from(t).delete().eq("id", id); if (error) return fail(error);
+  await loadClient(); draw();
+});
+
+// ---------- tabs ----------
+const hoursUsed = () => CUR.cycle_start ? D.worklog.filter((w) => w.counted && w.date >= CUR.cycle_start).reduce((a, w) => a + +w.hours, 0) : 0;
+const V = {};
+V.messages = () => `<section class="card"><h2>Messages with ${esc(CUR.contact_name || CUR.name)}</h2><ul class="thread" id="thread">${D.messages.map((m) => `<li class="msg ${m.from_role === "staff" ? "me" : ""}"><div class="b">${esc(m.body)}</div><small>${esc(m.sender_name || (m.from_role === "staff" ? "Studio" : "Client"))} · ${when(m.created_at)}</small></li>`).join("") || `<li class="empty">No messages yet.</li>`}</ul>
+  <form class="compose" id="reply"><textarea id="rtext" placeholder="Reply… (the client gets an email)" required aria-label="Reply"></textarea><button class="btn go">Send</button></form></section>`;
+V.requests = () => {
+  const urg = { orders: "Stopping orders", broken: "Something's broken", minor: "Minor" };
+  const open = D.requests.filter((r) => r.status !== "done"), done = D.requests.filter((r) => r.status === "done");
+  const card = (r) => `<div class="req ${r.urgency === "orders" && r.status !== "done" ? "urgent" : ""}"><div class="hd"><b>${esc(r.title)}</b>${pill(r.status)}<span class="pill ${r.type === "glitch" ? "bad" : "prog"}">${r.type === "glitch" ? "Glitch" : "Edit"}</span>${r.urgency ? `<span class="pill ${r.urgency === "orders" ? "bad" : ""}">${urg[r.urgency]}</span>` : ""}<span class="hint">R-${r.id} · ${when(r.created_at)}</span></div>
+    ${r.detail ? `<p style="white-space:pre-wrap">${esc(r.detail)}</p>` : ""}${r.file_path ? `<p><button class="link" data-file="${esc(r.file_path)}">Open attached file</button></p>` : ""}
+    <form class="ctl" data-req="${r.id}"><label>Status<select name="status">${["new", "in progress", "waiting on you", "done"].map((s) => `<option${s === r.status ? " selected" : ""}>${s}</option>`).join("")}</select></label>
+    <label>Hours spent<input type="number" name="hours" step="0.25" min="0" value="${r.hours ?? ""}"></label>
+    <button class="btn sm">Save</button>${r.status !== "done" ? `<button class="btn go sm" type="button" data-finish="${r.id}">Mark done and log it</button>` : ""}</form>
+    ${r.status !== "done" ? `<p class="hint">"Mark done and log it" adds it to the work log: ${r.type === "glitch" ? "glitch fixes are free and don't use the client's hours" : "edits use the client's monthly hours"}.</p>` : ""}</div>`;
+  return `<section class="card"><h2>Open requests <span class="pill">${open.length}</span></h2>${open.map(card).join("") || `<p class="empty">Nothing open.</p>`}</section><section class="card"><h2>Done</h2>${done.map(card).join("") || `<p class="empty">None yet.</p>`}</section>`;
+};
+V.work = () => {
+  const used = hoursUsed();
+  return `<div class="grid2"><section class="card"><h2>Add to work log</h2><form id="wlog" class="form">
+      <label>Date<input type="date" name="date" value="${today()}" required></label>
+      <label>Type<select name="kind"><option value="edit">Edit (uses hours)</option><option value="fix">Fix (free)</option><option value="care">Care work (included)</option></select></label>
+      <label>Hours<input type="number" name="hours" step="0.25" min="0" value="0.5"></label>
+      <label class="wide">What we did<input type="text" name="title" required placeholder="e.g. Added holiday shipping banner"></label>
+      <button class="btn go">Add</button></form></section>
+    <section class="card"><h2>Hours this cycle</h2>${CUR.plan_name ? `<p><b>${used}</b> of ${CUR.plan_hours} hours used on ${esc(CUR.plan_name)} (since ${day(CUR.cycle_start)}, resets ${day(CUR.renews)}).</p><div class="meter"><i style="width:${Math.min(100, used / CUR.plan_hours * 100)}%"></i></div>${used > CUR.plan_hours ? `<p class="hint">${used - CUR.plan_hours} hours over: invoice them under Billing at $100 an hour.</p>` : ""}` : `<p class="hint">No care plan yet. Edits are billed at $100 an hour.</p>`}</section></div>
+    <section class="card"><h2>Work log</h2><ul class="rows">${D.worklog.map((w) => `<li><span>${esc(w.title)}<small>${day(w.date)} · ${w.kind === "fix" ? "Fix, free" : w.kind === "care" ? "Included" : "Edit"} · ${+w.hours} h${w.counted ? " · counts toward hours" : ""}</small></span><button class="btn bad sm" data-del="worklog:${w.id}">Delete</button></li>`).join("") || `<li class="empty">Nothing logged yet.</li>`}</ul></section>`;
+};
+V.build = () => `${editor("waiting")}${editor("approvals")}${editor("tasks")}${editor("stages")}${editor("updates")}`;
+V.billing = () => `<div class="grid2"><div>
+    <section class="card"><h2>Care plan</h2>${CUR.plan_name ? `<p><b>${esc(CUR.plan_name)}</b>, ${money(CUR.plan_price)}/month since ${day(CUR.plan_since)}. Renews ${day(CUR.renews)}.${CUR.cancel_at ? ` <b>Cancels ${day(CUR.cancel_at)}.</b>` : ""}</p>` : `<p class="hint">No plan. The client chooses one from their dashboard (Plan and billing), which takes them to Stripe checkout.</p>`}
+      <p class="hint" style="margin-top:8px">Plans, upgrades and cancellations are handled in Stripe and copied here automatically.${CUR.stripe_customer_id ? ` <a href="https://dashboard.stripe.com/customers/${esc(CUR.stripe_customer_id)}" target="_blank" rel="noopener">Open in Stripe ↗</a>` : ""}</p></section>
+    <section class="card"><h2>New invoice</h2><form id="inv"><div class="ed" id="lines">${line()}</div>
+      <div class="form" style="margin-top:10px"><label>Due in (days)<input type="number" name="days" value="7" min="0" max="60"></label><button class="btn sm" type="button" id="addline">Add line</button><button class="btn go">Create and email invoice</button></div>
+      <p class="hint" style="margin-top:8px">Stripe emails it to ${esc(CUR.email)} with a pay link, and it appears on their dashboard.</p></form></section>
+    </div>
+  <section class="card"><h2>Invoices</h2><ul class="rows">${D.invoices.map((i) => `<li><span>${esc(i.label)}<small>${esc(i.number || "")} · ${day(i.date)}${i.due && i.status === "due" ? " · due " + day(i.due) : ""}</small></span><span style="display:flex;gap:8px;align-items:center"><b>${money(i.amount)}</b>${pill(i.status)}${i.stripe_invoice_id ? `<a class="btn sm" href="https://dashboard.stripe.com/invoices/${esc(i.stripe_invoice_id)}" target="_blank" rel="noopener">Stripe ↗</a>` : ""}</span></li>`).join("") || `<li class="empty">No invoices yet.</li>`}</ul></section></div>${editor("services")}`;
+const line = () => `<div class="row" style="grid-template-columns:minmax(0,1fr) 120px"><label>Description<input type="text" name="desc" required placeholder="e.g. Balance (50%), store build"></label><label>Amount ($)<input type="number" name="amt" min="0" step="0.01" required></label></div>`;
+V.site = () => { const H = D.health || {};
+  return `<div><div><section class="card"><h2>Site health</h2><form id="health" class="form">
+      <label>Uptime % (30 days)<input type="number" name="uptime" step="0.001" value="${H.uptime ?? ""}"></label>
+      <label>Phone speed score<input type="number" name="speed_mobile" value="${H.speed_mobile ?? ""}"></label>
+      <label>Desktop speed score<input type="number" name="speed_desktop" value="${H.speed_desktop ?? ""}"></label>
+      <label>Last backup<input type="datetime-local" name="last_backup" value="${H.last_backup ? new Date(new Date(H.last_backup) - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : ""}"></label>
+      <button class="btn go">Save</button></form><p class="hint" style="margin-top:8px">${H.checked_at ? "Last updated " + when(H.checked_at) : "Not filled in yet: the client's Site health tab stays empty until you save this."}</p></section>
+    ${editor("incidents")}${editor("reports")}${editor("access")}${editor("links")}</div></div>`; };
+V.settings = () => `<section class="card"><h2>Client details</h2><form id="cform" class="form">
+    ${[["name", "Business name"], ["contact_name", "Contact name"], ["email", "Billing email"], ["project", "Project"], ["platform", "Platform"], ["site", "Website (no https)"], ["preview_url", "Preview link"]].map(([k, l]) => `<label>${l}<input type="text" name="${k}" value="${esc(CUR[k] ?? "")}"></label>`).join("")}
+    <label>Stage<select name="phase"><option value="build"${CUR.phase === "build" ? " selected" : ""}>In build</option><option value="live"${CUR.phase === "live" ? " selected" : ""}>Live</option></select></label>
+    <label>Started<input type="date" name="started" value="${CUR.started ?? ""}"></label><label>Launch date<input type="date" name="launch" value="${CUR.launch ?? ""}"></label>
+    <button class="btn go">Save</button></form><p class="hint" style="margin-top:8px">Switch Stage to Live after launch: their dashboard then shows hours, site health and requests first.</p></section>
+  <section class="card"><h2>Give someone else at ${esc(CUR.name)} a login</h2><form id="invite" class="form"><label>Name<input type="text" name="name"></label><label>Email<input type="email" name="email" required></label><button class="btn go">Send invite</button></form></section>`;
+
+function draw() {
+  const t = tab(), open = D.requests.filter((r) => r.status !== "done").length, unread = D.messages.filter((m) => m.from_role === "client" && !m.read_at).length;
+  $("main").innerHTML = `<div class="chead"><div><h1>${esc(CUR.name)}</h1><p class="sub">${esc(CUR.contact_name)} · ${esc(CUR.email)} · ${CUR.phase === "live" ? "Live" : "In build"}${CUR.plan_name ? " · " + esc(CUR.plan_name) : ""}</p></div>
+    <div class="acts"><a class="btn" href="dashboard.html?client=${CUR.id}" target="_blank" rel="noopener">View as client ↗</a></div></div>
+    <nav class="tabs">${TABS.map(([k, n]) => `<a href="#${k}"${k === t ? ' aria-current="page"' : ""}>${n}${k === "requests" && open ? `<span class="n">${open}</span>` : ""}${k === "messages" && unread ? `<span class="n">${unread}</span>` : ""}</a>`).join("")}</nav>${V[t]()}`;
+  const th = $("thread"); if (th) th.scrollTop = th.scrollHeight;
+  bind();
+}
+function bind() {
+  const r = $("reply"); if (r) r.onsubmit = async (e) => { e.preventDefault(); const body = $("rtext").value.trim(); if (!body) return;
+    const { data, error } = await sb.from("messages").insert({ client_id: CUR.id, sender: ME.id, sender_name: ME.name, from_role: "staff", body }).select().single();
+    if (error) return fail(error);
+    sb.functions.invoke("notify", { body: { kind: "message", id: data.id } });
+    if (!D.messages.some((m) => m.id === data.id)) D.messages.push(data); draw(); };
+  document.querySelectorAll("form[data-req]").forEach((f) => f.onsubmit = async (e) => { e.preventDefault();
+    const { error } = await sb.from("requests").update({ status: f.status.value, hours: f.hours.value === "" ? null : +f.hours.value }).eq("id", f.dataset.req);
+    if (error) return fail(error); toast("Saved"); await loadClient(); draw(); loadClients(); });
+  document.querySelectorAll("[data-finish]").forEach((b) => b.onclick = async () => {
+    const req = D.requests.find((x) => String(x.id) === b.dataset.finish), f = b.closest("form"), h = +(f.hours.value || 0);
+    if (req.type === "edit" && !f.hours.value) return toast("Enter the hours spent first.");
+    const u = await sb.from("requests").update({ status: "done", hours: h }).eq("id", req.id); if (u.error) return fail(u.error);
+    const w = await sb.from("worklog").insert({ client_id: CUR.id, title: req.title, kind: req.type === "glitch" ? "fix" : "edit", hours: h, counted: req.type === "edit", request_id: req.id, date: today() });
+    if (w.error) return fail(w.error);
+    const m = await sb.from("messages").insert({ client_id: CUR.id, sender: ME.id, sender_name: ME.name, from_role: "staff", body: `Done: ${req.title}.${req.type === "edit" && h ? ` That took ${h} ${h === 1 ? "hour" : "hours"}.` : " No charge, it didn't use your hours."}` }).select().single();
+    if (!m.error) sb.functions.invoke("notify", { body: { kind: "message", id: m.data.id } });
+    toast("Done, logged and the client was told."); await loadClient(); draw(); loadClients(); });
+  document.querySelectorAll("[data-file]").forEach((b) => b.onclick = async () => {
+    const { data, error } = await sb.storage.from("uploads").createSignedUrl(b.dataset.file, 300); if (error) return fail(error); open(data.signedUrl, "_blank", "noopener"); });
+  const wl = $("wlog"); if (wl) wl.onsubmit = async (e) => { e.preventDefault();
+    const { error } = await sb.from("worklog").insert({ client_id: CUR.id, date: wl.date.value, title: wl.title.value.trim(), kind: wl.kind.value, hours: +wl.hours.value || 0, counted: wl.kind.value === "edit" });
+    if (error) return fail(error); toast("Logged"); await loadClient(); draw(); };
+  const al = $("addline"); if (al) al.onclick = () => $("lines").insertAdjacentHTML("beforeend", line());
+  const inv = $("inv"); if (inv) inv.onsubmit = async (e) => { e.preventDefault(); const btn = inv.querySelector("button.go"); btn.disabled = true; btn.textContent = "Creating…";
+    const items = [...inv.querySelectorAll("#lines .row")].map((r) => ({ description: r.querySelector("[name=desc]").value, amount: +r.querySelector("[name=amt]").value }));
+    const { data, error } = await sb.functions.invoke("admin", { body: { action: "create_invoice", client_id: CUR.id, items, days_until_due: +inv.days.value } });
+    btn.disabled = false; btn.textContent = "Create and email invoice";
+    if (error || data?.error) { let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} return fail({ message: m }); }
+    toast("Invoice created and emailed."); await loadClient(); draw(); };
+  const hf = $("health"); if (hf) hf.onsubmit = async (e) => { e.preventDefault(); const n = (v) => v === "" ? null : +v;
+    const { error } = await sb.from("health").upsert({ client_id: CUR.id, uptime: n(hf.uptime.value), speed_mobile: n(hf.speed_mobile.value), speed_desktop: n(hf.speed_desktop.value), last_backup: hf.last_backup.value ? new Date(hf.last_backup.value).toISOString() : null, checked_at: new Date().toISOString() });
+    if (error) return fail(error); toast("Saved"); await loadClient(); draw(); };
+  const cf = $("cform"); if (cf) cf.onsubmit = async (e) => { e.preventDefault(); const v = Object.fromEntries(new FormData(cf)); ["started", "launch"].forEach((k) => { if (!v[k]) v[k] = null; });
+    const { error } = await sb.from("clients").update(v).eq("id", CUR.id); if (error) return fail(error); toast("Saved"); await loadClient(); draw(); loadClients(); };
+  const iv = $("invite"); if (iv) iv.onsubmit = async (e) => { e.preventDefault();
+    const { data, error } = await sb.functions.invoke("admin", { body: { action: "invite", client_id: CUR.id, email: iv.email.value, name: iv.name.value } });
+    if (error || data?.error) return fail({ message: data?.error || "Invite failed" }); toast("Invite sent."); iv.reset(); };
+}
+
+function newClient() {
+  const d = $("dlg");
+  d.innerHTML = `<h2 style="font-size:20px;margin-bottom:6px">New client</h2><p class="hint" style="margin-bottom:14px">Creates their dashboard and Stripe customer, and emails them a sign-in invite.</p>
+    <form id="nc" class="form" style="grid-template-columns:1fr 1fr"><label class="wide">Business name<input type="text" name="name" required></label><label>Contact name<input type="text" name="contact_name"></label><label>Email<input type="email" name="email" required></label>
+    <label>Project<input type="text" name="project" placeholder="Shopify store"></label><label>Platform<select name="platform"><option>Shopify</option><option>Custom built</option></select></label>
+    <div class="wide" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" id="ncx">Cancel</button><button class="btn go">Create and invite</button></div></form>`;
+  d.showModal(); $("ncx").onclick = () => d.close();
+  $("nc").onsubmit = async (e) => { e.preventDefault(); const btn = e.target.querySelector("button.go"); btn.disabled = true; btn.textContent = "Creating…";
+    const { data, error } = await sb.functions.invoke("admin", { body: { action: "create_client", ...Object.fromEntries(new FormData(e.target)) } });
+    if (error || data?.error) { btn.disabled = false; btn.textContent = "Create and invite"; let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} return fail({ message: m || "Couldn't create the client" }); }
+    d.close(); toast("Client created and invited."); await loadClients(); openClient(data.id); };
+}
+</script>
+</body>
+</html>
