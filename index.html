@@ -179,6 +179,9 @@ nav.top .btn,.logo{white-space:nowrap}
 .step .n{width:36px;height:36px;border-radius:10px;background:var(--deep);color:#fff;display:grid;place-items:center;font:600 15px "Space Grotesk",sans-serif;margin-bottom:8px}
 .step .when{font-size:14px;color:var(--green-ink);font-weight:600}
 .step p{color:var(--muted);font-size:15px}
+.step .dash{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--ink)}
+.step .dash b{color:var(--green-ink);font-weight:600}
+.dash-link{margin-top:28px}
 @media(max-width:960px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.steps{grid-template-columns:1fr}}
 /* pricing */
@@ -498,14 +501,15 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     <div class="wrap">
       <div class="head">
         <h2>From first appointment to launch in weeks, not months</h2>
-        <p class="lede">The same four stages on every project, each with a date, so you always know what's happening and what we need from you.</p>
+        <p class="lede">The same four stages on every project, each with a date. The whole build is tracked on your own client dashboard, so you always know what's happening and what we need from you.</p>
       </div>
       <div class="steps">
-        <div class="step"><div class="n">1</div><span class="when">Week 1</span><h3>Discover</h3><p>A kickoff appointment on your brand, customers and goals. We map every page and feature, then send a fixed quote and timeline.</p></div>
-        <div class="step"><div class="n">2</div><span class="when">Weeks 1–2</span><h3>Design</h3><p>Homepage and key pages designed for desktop and phone. Two rounds of changes are included before anything is built.</p></div>
-        <div class="step"><div class="n">3</div><span class="when">Weeks 2–5</span><h3>Build</h3><p>We code the approved design, load your products and content, connect payments, email and analytics, and test on real devices.</p></div>
-        <div class="step"><div class="n">4</div><span class="when">Launch week</span><h3>Launch and hand over</h3><p>Domain connected, speed and SEO checks done, a recorded walkthrough of editing your site, and 30 days of fixes included.</p></div>
+        <div class="step"><div class="n">1</div><span class="when">Week 1</span><h3>Discover</h3><p>A kickoff appointment on your brand, customers and goals. We map every page and feature, then send a fixed quote and timeline.</p><p class="dash"><b>On your dashboard:</b> your quote, timeline and a checklist of what we need from you</p></div>
+        <div class="step"><div class="n">2</div><span class="when">Weeks 1–2</span><h3>Design</h3><p>Homepage and key pages designed for desktop and phone. Two rounds of changes are included before anything is built.</p><p class="dash"><b>On your dashboard:</b> designs to review, and what you've approved</p></div>
+        <div class="step"><div class="n">3</div><span class="when">Weeks 2–5</span><h3>Build</h3><p>We code the approved design, load your products and content, connect payments, email and analytics, and test on real devices.</p><p class="dash"><b>On your dashboard:</b> progress on every page and feature, plus a preview link</p></div>
+        <div class="step"><div class="n">4</div><span class="when">Launch week</span><h3>Launch and hand over</h3><p>Domain connected, speed and SEO checks done, a recorded walkthrough of editing your site, and 30 days of fixes included.</p><p class="dash"><b>On your dashboard:</b> launch checklist, walkthrough video and account handover</p></div>
       </div>
+      <p class="dash-link"><a class="btn" href="dashboard.html" target="_blank" rel="noopener">See an example client dashboard <svg aria-hidden="true"><use href="#arrow"/></svg></a></p>
     </div>
   </section>
 

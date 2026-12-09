@@ -1,0 +1,70 @@
+{
+  "client": "Northwind Botanicals",
+  "contact": "Sam",
+  "project": "Shopify store with control center",
+  "platform": "Shopify",
+  "started": "2026-11-16",
+  "launch": "2026-12-21",
+  "preview": "",
+  "stages": [
+    { "name": "Discover", "when": "Nov 16 – 20", "status": "done" },
+    { "name": "Design", "when": "Nov 23 – Dec 1", "status": "done" },
+    { "name": "Build", "when": "Dec 2 – 16", "status": "current" },
+    { "name": "Launch and hand over", "when": "Dec 17 – 21", "status": "upcoming" }
+  ],
+  "waiting": [
+    { "task": "Send photos or samples for the 6 new spring products", "due": "2026-12-11" },
+    { "task": "Approve the wording on the shipping policy page", "due": "2026-12-12" },
+    { "task": "Add us as a staff member in your 3PL account", "due": "2026-12-12" }
+  ],
+  "work": [
+    { "group": "Pages", "items": [
+      { "t": "Homepage", "s": "done" },
+      { "t": "Shop and collection pages", "s": "done" },
+      { "t": "Product pages", "s": "done" },
+      { "t": "About and contact", "s": "in progress" },
+      { "t": "Policy pages", "s": "waiting on you" }
+    ]},
+    { "group": "Store setup", "items": [
+      { "t": "48 products loaded and organised", "s": "done" },
+      { "t": "Payments, taxes and shipping rates", "s": "done" },
+      { "t": "Order emails from your domain", "s": "in progress" },
+      { "t": "Product images (AI-generated)", "s": "in progress" }
+    ]},
+    { "group": "Add-ons", "items": [
+      { "t": "Control center", "s": "in progress" },
+      { "t": "Warehouses and 3PL routing", "s": "waiting on you" },
+      { "t": "Review requests", "s": "not started" },
+      { "t": "Low-stock alerts", "s": "not started" }
+    ]},
+    { "group": "Launch", "items": [
+      { "t": "Testing on phones, tablets and desktop", "s": "not started" },
+      { "t": "Speed and SEO checks", "s": "not started" },
+      { "t": "Domain connected", "s": "not started" },
+      { "t": "Recorded walkthrough", "s": "not started" }
+    ]}
+  ],
+  "approvals": [
+    { "t": "Homepage design", "s": "approved", "date": "2026-11-27" },
+    { "t": "Product page design", "s": "approved", "date": "2026-11-28" },
+    { "t": "Phone layouts", "s": "approved", "date": "2026-12-01" },
+    { "t": "Control center screens", "s": "ready for review", "date": "2026-12-08" }
+  ],
+  "updates": [
+    { "date": "2026-12-08", "text": "Control center screens are ready for you to review. Order queue and packing screen are working on test orders." },
+    { "date": "2026-12-05", "text": "All 48 products are loaded with descriptions. First batch of product images is done." },
+    { "date": "2026-12-02", "text": "Designs approved. Build has started." },
+    { "date": "2026-11-20", "text": "Kickoff done. Quote and timeline signed, deposit received." }
+  ],
+  "payments": [
+    { "label": "Deposit (50%)", "amount": 9250, "status": "paid", "date": "2026-11-18" },
+    { "label": "Extra 3PL location (change request)", "amount": 1000, "status": "approved, due at launch" },
+    { "label": "Balance (50%)", "amount": 9250, "status": "due at launch" }
+  ],
+  "links": [
+    { "label": "Signed quote and timeline", "url": "" },
+    { "label": "Brand kit and logo files", "url": "" },
+    { "label": "Terms of Service", "url": "https://claude.ai/artifact/MBj3ZtZirV5qPVAcCxwDmQ" }
+  ],
+  "care": { "plan": "Care Plus", "starts": "2026-12-21", "reports": [] }
+}
