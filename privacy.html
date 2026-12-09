@@ -583,6 +583,12 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
 .next li:not(:last-child)::after{content:"";position:absolute;left:17px;top:40px;bottom:6px;width:1px;background:linear-gradient(#2fe08f55,#2a2f35)}
 .next li b{color:var(--on-deep);font-weight:600}
 .next li:last-child b{color:#2fe08f}
+/* ===== account button ===== */
+nav.top .acct{margin-left:auto;background:transparent;border-color:#3a3f46;color:var(--on-deep);gap:8px}
+nav.top .acct:hover{border-color:var(--on-deep)}
+nav.top .acct svg{width:18px;height:18px;flex:none}
+nav.top .acct+.btn{margin-left:0}
+@media(max-width:480px){nav.top .acct{padding:0 12px}nav.top .acct-t{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -596,6 +602,7 @@ h2.mega{font-size:clamp(48px,8.4vw,132px);line-height:.95;letter-spacing:-.03em;
   <div class="wrap">
     <a class="logo" href="index.html"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand">Your Studio</span></a>
     <div class="links"><a href="work.html">Work</a><a href="services.html">Services</a><a href="pricing.html">Pricing</a><a href="build-your-own.html">Build your own</a><a href="process.html">Process</a><a href="faq.html">FAQ</a></div>
+    <a class="btn acct" href="dashboard.html" aria-label="Client account sign in"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="acct-t">Account</span></a>
     <a class="btn go" href="index.html#quote" aria-label="Schedule appointment"><span>Schedule<span class="wide"> appointment</span></span></a>
   </div>
 </nav>
