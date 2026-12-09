@@ -632,6 +632,9 @@ main>section.band+section.band.mist{border-top:1px solid var(--line)}
 .steps li{display:flex;flex-direction:column;gap:2px;padding-left:16px;border-left:2px solid color-mix(in srgb,var(--green) 55%,transparent);color:var(--muted);font-size:15px}
 .steps b{color:var(--ink);font-size:14px}
 .dcard .steps li::before{content:none;display:none}
+/* ===== green glow flows across section seams ===== */
+main>section.band:not(.mist):not(.contact)::before{inset:-360px 0 0 0;background:radial-gradient(60% 520px at 0 360px,color-mix(in srgb,var(--green) 9%,transparent),transparent 72%)}
+main>section.band+section.band:not(.mist):not(.contact){border-top-color:transparent}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
