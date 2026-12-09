@@ -647,6 +647,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     "Easy for you to update later"
     ],
     "f-mig": [
+    "Up to 25 products fully transferred, +$10 for each extra product",
     "Products, variants, pages and customers moved over",
     "Old links redirected, so you keep Google rankings and bookmarks",
     "Order history moved where the platform allows",
@@ -769,7 +770,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     { g: "Design and content", id: "f-copy", d: "We write every word on your site: main pages, product descriptions, buttons and FAQs.", label: "Copywriting", cost: 800, wk: 0, note: '<span id="copy-note">20 products included</span>' },
     { g: "Design and content", id: "f-blog", d: "A blog or guides section that helps people find you on Google, launched with 3 posts written for you.", label: "Blog or content hub", cost: 750, wk: 0 },
     { g: "Design and content", id: "f-legal", d: "Terms, privacy, shipping and returns pages filled in with your business details.", label: "Terms, privacy, returns pages", cost: 500, wk: 0 },
-    { g: "Design and content", id: "f-mig", d: "Products, pages and customers moved over, with redirects so you keep your rankings.", label: "Move from old site", cost: 900, wk: 1 },
+    { g: "Design and content", id: "f-mig", d: "Products, pages and customers moved over, with redirects so you keep your rankings.", label: "Move from old site", cost: 1650, wk: 1, note: '<span id="mig-note">25 products included</span>' },
     { g: "Selling", id: "f-sub", d: "Customers subscribe and save, and are billed and shipped automatically on a schedule.", label: "Subscriptions", cost: 1200, wk: 1 },
     { g: "Selling", id: "f-whole", d: "A login for approved business buyers with wholesale prices and bulk ordering.", label: "Wholesale portal", cost: 1800, wk: 1 },
     { g: "Selling", id: "f-offer", d: "Automatic deals at checkout: buy X get Y free, bundles, spend-and-save.", label: "Offers and free gifts", cost: 700, wk: 0 },
@@ -882,15 +883,18 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     $("wh-box").hidden = !whOn; $("wh-cost").textContent = whBig ? "Quoted" : whExtra ? "+" + money(whExtra) : "Included";
     const imgOn = $("f-img").checked, imgs = imgOn ? imgCount() : 0, imgExtra = imgOn ? (imgs - IMG.included) * IMG.each : 0;
     const COPY = { included: 20, each: 15 };
+    const MIG = { included: 25, each: 10 };
+    const migOn = $("f-mig").checked, migN = Math.max(0, Math.min(prods, 150) - MIG.included), migExtra = migOn ? migN * MIG.each : 0;
+    $("mig-note").textContent = migOn && migN ? `+${money(migExtra)} (${migN} extra)` : `${MIG.included} products included`;
     const copyOn = $("f-copy").checked, copyN = Math.max(0, Math.min(prods, 150) - COPY.included), copyExtra = copyOn ? copyN * COPY.each : 0;
-    $("copy-note").textContent = copyOn && copyN ? `+${money(copyExtra)} for ${copyN} more products` : `${COPY.included} products included`;
+    $("copy-note").textContent = copyOn && copyN ? `+${money(copyExtra)} (${copyN} extra)` : `${COPY.included} products included`;
     $("im-cost").textContent = imgExtra ? "+" + money(imgExtra) : "Included";
     const parts = [
       { l: store ? "Store design and setup" : "Design and build", v: (store ? 8800 : 3900) + Math.min(pages, incl) * 200 },
       { l: "Extra pages", v: Math.max(0, pages - incl) * 250 },
       { l: "Products over 50", v: Math.max(0, Math.min(prods, 150) - 50) * 8 },
       { l: "Custom-built platform", v: plat.cost },
-      { l: "Design and content", v: sum("Design and content") + imgExtra + copyExtra },
+      { l: "Design and content", v: sum("Design and content") + imgExtra + copyExtra + migExtra },
       { l: "Selling features", v: sum("Selling") },
       { l: "Operations", v: sum("Operations") + staffCost + whExtra }
     ].filter((p, i) => i === 0 || p.v > 0);
@@ -903,7 +907,7 @@ footer .legal{margin-top:40px;padding-top:20px;border-top:1px solid #22262b;disp
     const tier = total >= 15000 || plat.cost > 0 || quoted || chosen.some((f) => f.id === "f-whole" || f.id === "f-sub" || f.id === "f-cc") ? "Custom build" : store ? "Online store" : "Launch site";
     $("total").textContent = money(total); $("tier").textContent = tier; $("mbar-total").textContent = money(total) + (quoted ? " + quote" : ""); $("qnote").hidden = !quoted; $("qnote").textContent = "plus " + [big && "your catalog over 150 products", custom && "your custom feature", whBig && "locations over 10"].filter(Boolean).join(" and ") + ", quoted by us after your appointment"; $("mbar-tier").textContent = tier; $("weeks").textContent = weeks + " weeks";
     $("lines").innerHTML = parts.map((p) => `<div class="line"><span>${esc(p.l)}</span><div class="bar"><i style="width:${(p.v / max) * 100}%"></i></div><b>${p.txt || money(p.v)}</b></div>`).join("");
-    const feats = chosen.map((f) => f.quote ? f.label + " (to be quoted)" : f.id === "f-img" ? `Product images (${imgs})` : f.id === "f-copy" && prods ? `Copywriting (${prods > 150 ? "150+" : prods} product descriptions)` : f.id === "f-3pl" ? `Warehouses and 3PL routing (${whBig ? "more than " + WH.max + " locations" : whN + " locations: business + " + (whN - 1) + " 3PL" + (whN > 2 ? "s" : "")})` : f.label);
+    const feats = chosen.map((f) => f.quote ? f.label + " (to be quoted)" : f.id === "f-img" ? `Product images (${imgs})` : f.id === "f-mig" && prods ? `Move from old site (${prods > 150 ? "150+" : prods} products)` : f.id === "f-copy" && prods ? `Copywriting (${prods > 150 ? "150+" : prods} product descriptions)` : f.id === "f-3pl" ? `Warehouses and 3PL routing (${whBig ? "more than " + WH.max + " locations" : whN + " locations: business + " + (whN - 1) + " 3PL" + (whN > 2 ? "s" : "")})` : f.label);
     if (unl) feats.push("Unlimited staff logins"); else if (extra) feats.push(extra + " extra staff login" + (extra > 1 ? "s" : ""));
     est = { tier, total, pages, prods: prodLabel(prods), plat: plat.label, feats, quoted };
   }
