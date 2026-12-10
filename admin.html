@@ -96,12 +96,27 @@ label{font-weight:600;font-size:12px;color:var(--muted);display:flex;flex-direct
 .msg.me .b{background:var(--deep);color:var(--on-deep)}
 .msg small{color:var(--muted);font-size:11px}
 .compose{display:flex;gap:8px;margin-top:14px;align-items:flex-end}
-.req{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;display:grid;gap:10px}
-.req.urgent{border-color:var(--red)}
-.req .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.req .hd b{font-size:15px}
-.req .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
-.req .ctl label{width:150px}
+.req{border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:18px;display:grid;gap:16px}
+.req.urgent{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.req .hd{display:flex;gap:16px;align-items:flex-start}
+.req .hd .tl{flex:1;min-width:0;display:grid;gap:8px}
+.req .hd b{font-size:17px;line-height:1.35}
+.req .hd .tags{display:flex;gap:6px;flex-wrap:wrap}
+.req .hd .meta{color:var(--muted);font-size:13px;text-align:right;line-height:1.5;white-space:nowrap}
+.req .lb{display:block;font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.req .ask{background:var(--mist);border-radius:10px;padding:14px 16px}
+.req .ask p{margin:0;white-space:pre-wrap;line-height:1.55}
+.req .ask .link{margin-top:10px;display:inline-block}
+.req .when{margin:0;font-size:13px;color:var(--muted)}
+.req .ctl{display:grid;gap:14px;border-top:1px solid var(--line);padding-top:16px}
+.req .ctl label{font-weight:400}
+.req .ctl .wide .hint{display:block;font-size:13px;margin:-2px 0 8px}
+.req .ctl textarea{width:100%;min-height:76px;line-height:1.5}
+.req .ctl .row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.req .ctl .row label{width:190px}
+.req .ctl .btns{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.req .foot{margin:-4px 0 0;font-size:13px}
+@media(max-width:640px){.req{padding:16px}.req .hd{flex-direction:column;gap:6px}.req .hd .meta{text-align:left}.req .hd .meta br{display:none}.req .ctl .btns{margin-left:0}}
 .rows{list-style:none;margin:0;padding:0}
 .rows>li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
 .rows>li:first-child{border-top:0}
@@ -556,12 +571,18 @@ V.messages = () => `<section class="card"><h2>Messages with ${esc(CUR.contact_na
 V.requests = () => {
   const urg = { orders: "Stopping orders", broken: "Something's broken", minor: "Minor" };
   const open = D.requests.filter((r) => r.status !== "done"), done = D.requests.filter((r) => r.status === "done");
-  const card = (r) => `<div class="req ${r.urgency === "orders" && r.status !== "done" ? "urgent" : ""}"><div class="hd"><b>${esc(r.title)}</b>${pill(r.status)}<span class="pill ${r.type === "glitch" ? "bad" : "prog"}">${r.type === "glitch" ? "Glitch" : "Edit"}</span>${r.urgency ? `<span class="pill ${r.urgency === "orders" ? "bad" : ""}">${urg[r.urgency]}</span>` : ""}<span class="hint">R-${r.id} · ${when(r.created_at)}</span></div>
-    ${r.detail ? `<p style="white-space:pre-wrap">${esc(r.detail)}</p>` : ""}${r.started_at || r.done_at ? `<p class="hint">${r.started_at ? "Started " + when(r.started_at) : ""}${r.started_at && r.done_at ? " · " : ""}${r.done_at ? "Done " + when(r.done_at) : ""}</p>` : ""}${r.file_path ? `<p><button class="link" data-file="${esc(r.file_path)}">Open attached file</button></p>` : ""}
-    <form class="ctl" data-req="${r.id}"><label style="flex-basis:100%">What we did <span class="hint">(the client sees this when they open the request)</span><textarea name="resolution" rows="2" placeholder="e.g. Found the gift sets were left out of the discount rules, added them and tested the code on each one.">${esc(r.resolution || "")}</textarea></label><label>Status<select name="status">${["new", "in progress", "waiting on you", "done"].map((s) => `<option${s === r.status ? " selected" : ""}>${s}</option>`).join("")}</select></label>
-    <label>Time spent${timeSel(r.hours, true)}</label>
-    <button class="btn sm">Save</button>${r.status !== "done" ? `<button class="btn go sm" type="button" data-finish="${r.id}">Mark done and log it</button>` : ""}</form>
-    ${r.status !== "done" ? `<p class="hint">"Mark done and log it" adds it to the work log: ${r.type === "glitch" ? "glitch fixes are free and don't use the client's hours" : "edits use the client's monthly hours" + (CUR.free_until && today() < CUR.free_until ? `, except during the 30 free days after delivery (until ${day(CUR.free_until)})` : "")}.</p>` : ""}</div>`;
+  // One request, laid out in three clear parts: what they asked, the timeline, and our reply.
+  const card = (r) => `<article class="req ${r.urgency === "orders" && r.status !== "done" ? "urgent" : ""}">
+    <div class="hd"><div class="tl"><b>${esc(r.title)}</b><div class="tags">${pill(r.status)}<span class="pill ${r.type === "glitch" ? "bad" : "prog"}">${r.type === "glitch" ? "Glitch" : "Edit"}</span>${r.urgency ? `<span class="pill ${r.urgency === "orders" ? "bad" : ""}">${urg[r.urgency]}</span>` : ""}</div></div>
+      <span class="meta">R-${r.id}<br>${when(r.created_at)}</span></div>
+    <div class="ask"><span class="lb">What they asked</span>${r.detail ? `<p>${esc(r.detail)}</p>` : `<p class="hint">No details, just the title.</p>`}${r.file_path ? `<button class="link" data-file="${esc(r.file_path)}">Open attached file</button>` : ""}</div>
+    ${r.started_at || r.done_at ? `<p class="when">${r.started_at ? "Started " + when(r.started_at) : ""}${r.started_at && r.done_at ? " &nbsp;→&nbsp; " : ""}${r.done_at ? "Done " + when(r.done_at) : ""}</p>` : ""}
+    <form class="ctl" data-req="${r.id}">
+      <label class="wide"><span class="lb">What we did</span><span class="hint">The client sees this when they open the request.</span><textarea name="resolution" rows="3" placeholder="e.g. Found the gift sets were left out of the discount rules, added them and tested the code on each one.">${esc(r.resolution || "")}</textarea></label>
+      <div class="row"><label><span class="lb">Status</span><select name="status">${["new", "in progress", "waiting on you", "done"].map((s) => `<option${s === r.status ? " selected" : ""}>${s}</option>`).join("")}</select></label>
+        <label><span class="lb">Time spent</span>${timeSel(r.hours, true)}</label>
+        <span class="btns"><button class="btn sm">Save</button>${r.status !== "done" ? `<button class="btn go sm" type="button" data-finish="${r.id}">Mark done and log it</button>` : ""}</span></div></form>
+    ${r.status !== "done" ? `<p class="hint foot">"Mark done and log it" adds it to the work log: ${r.type === "glitch" ? "glitch fixes are free and don't use the client's hours" : "edits use the client's monthly hours" + (CUR.free_until && today() < CUR.free_until ? `, except during the 30 free days after delivery (until ${day(CUR.free_until)})` : "")}.</p>` : ""}</article>`;
   return `<section class="card"><h2>Open requests <span class="pill">${open.length}</span></h2>${open.map(card).join("") || `<p class="empty">Nothing open.</p>`}</section>${V.work()}<details class="card fold"><summary><h2>Finished requests</h2><span class="cnt">${done.length}</span></summary>${done.map(card).join("") || `<p class="empty">None yet.</p>`}</details>`;
 };
 V.work = () => {
