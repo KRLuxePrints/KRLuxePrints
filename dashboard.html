@@ -153,6 +153,14 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog h2{font-size:20px;margin-bottom:8px}
 dialog p{color:var(--muted)}
 dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+dialog.tour{max-width:480px}
+dialog.tour::backdrop{background:rgba(0,0,0,.25)}
+.tour .step{font:600 12px Inter,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.tour ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
+.tour .dots{display:flex;gap:6px;margin-right:auto;align-self:center}
+.tour .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.tour .dots i.on{background:var(--green)}
+.tour input{font:16px Inter,sans-serif;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--mist);color:var(--ink);width:100%;box-sizing:border-box;margin-top:6px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:var(--on-deep);padding:12px 18px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50;max-width:calc(100% - 32px)}
 .note{color:var(--muted);font-size:13px;margin-top:22px}
 .err{padding:80px 0;text-align:center}
@@ -479,6 +487,66 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex
       .subscribe();
   }
 
+  // ---- first visit: welcome form + tour (once per person; replay from the header)
+  const TOUR = [
+    ["overview", "Overview", "Your home page. While we build, it shows the stages, what we're working on, and anything we're <b>waiting on you</b> for. After launch it shows your monthly edit hours and open requests."],
+    ["messages", "Messages", "Talk to us here instead of email. Everything stays in one thread, and you'll get an email when we reply."],
+    ["requests", "Requests", "Something broken, a change you'd like, or a new idea? Send it as a request and follow its status until it's done."],
+    ["work", "Work log", "Every fix and edit we make after launch, with the time it took, so you always know where your hours went."],
+    ["billing", "Plan and billing", "Invoices, your care plan and everything your site runs on. Pay or update your card here; we never see your card details."],
+    ["health", "Site health", "After launch: uptime, speed scores and backups, checked for you every day."],
+    ["files", "Files and access", "Links to your designs and documents, and the accounts of yours we can log in to. You can remove our access any time."],
+  ];
+  function tour(fromInvite) {
+    const d = $("dlg"), start = location.hash;
+    let i = -1, name = ME ? (ME.name || "") : (P.contact || "");
+    d.classList.add("tour");
+    const finish = async (goOnboard) => {
+      d.close(); d.classList.remove("tour");
+      if (!isDemo && !READONLY && sb) {
+        const { error } = await sb.rpc("finish_welcome", { p_name: name || null });
+        if (!error && name) { ME.name = name; P.contact = name; const w = $("who").firstChild; if (w && w.nodeType === 3) w.textContent = name + " · "; }
+      }
+      if (goOnboard) location.href = "onboarding.html"; else { location.hash = i >= 0 ? "overview" : (start || "overview"); }
+    };
+    const dots = () => `<span class="dots" aria-hidden="true">${TOUR.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</span>`;
+    const show = () => {
+      if (i < 0) {
+        d.innerHTML = `<p class="step">Welcome</p><h2>${fromInvite ? "You're in" : "Welcome"}, here's your ${esc(CONFIG.brand)} dashboard</h2>
+          <p>This is where you follow your project with us: messages, requests, approvals and invoices, all in one place. It takes a minute to show you around.</p>
+          <form id="tw" style="margin-top:16px"><label for="tw-name" style="font-weight:600;font-size:14px">What should we call you?</label><input id="tw-name" autocomplete="name" value="${esc(name)}" placeholder="Your name">
+          <p class="hint" style="margin-top:12px">No password to remember: next time, enter your email on the sign-in page and we'll send you a link.</p>
+          <div class="acts"><button type="button" class="btn" data-tw="skip">Skip the tour</button><button class="btn go">Show me around</button></div></form>`;
+        $("tw").onsubmit = (e) => { e.preventDefault(); name = $("tw-name").value.trim(); i = 0; show(); };
+        return;
+      }
+      if (i >= TOUR.length) {
+        const onb = !isDemo && P.phase === "build" && !P.onboarded;
+        d.innerHTML = `<p class="step">All set</p><h2>${onb ? "One thing to do first" : "That's the tour"}</h2>
+          <p>${onb ? "Fill in your onboarding form: your business, brand and products, plus your logo and photos. It's what we build from, and you can save it and come back later." : "You can replay this tour any time from the top of the page. Questions? Send us a message."}</p>
+          <div class="acts">${onb ? `<button type="button" class="btn" data-tw="done">Later</button><button type="button" class="btn go" data-tw="onboard">Open the onboarding form</button>` : `<button type="button" class="btn go" data-tw="done">Go to my dashboard</button>`}</div>`;
+        return;
+      }
+      const [k, title, body] = TOUR[i];
+      location.hash = k;
+      d.innerHTML = `<p class="step">${i + 1} of ${TOUR.length}</p><h2>${esc(title)}</h2><p>${body}</p>
+        <div class="acts">${dots()}<button type="button" class="btn sm" data-tw="back">Back</button><button type="button" class="btn go sm" data-tw="next">${i === TOUR.length - 1 ? "Finish" : "Next"}</button></div>`;
+    };
+    d.onclick = (e) => {
+      const b = e.target.closest("[data-tw]"); if (!b) return;
+      const a = b.dataset.tw;
+      if (a === "skip") { name = ($("tw-name") || {}).value?.trim() || name; finish(false); }
+      else if (a === "next") { i++; show(); }
+      else if (a === "back") { i--; show(); }
+      else if (a === "done") finish(false);
+      else if (a === "onboard") finish(true);
+    };
+    d.oncancel = (e) => { e.preventDefault(); };
+    d.onclose = null;
+    show(); if (!d.open) d.showModal();
+  }
+  addEventListener("click", (e) => { if (e.target.closest("[data-tour]")) { e.preventDefault(); tour(false); } });
+
   // ---- sign in
   function loginScreen(note) {
     $("app").innerHTML = `<div class="signin"><section class="card"><h1>Sign in to your dashboard</h1>
@@ -499,7 +567,7 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex
   const PORTAL = window.PORTAL || {};
   if (PORTAL.brand) { CONFIG.brand = PORTAL.brand; document.querySelectorAll(".brand").forEach((n) => { n.textContent = CONFIG.brand; }); }
   const params = new URLSearchParams(location.search);
-  if (params.has("demo") || !PORTAL.supabaseUrl || !PORTAL.supabaseAnonKey) { isDemo = true; P = structuredClone(DEMOS[demoKey]); demoBar(); draw(); return; }
+  if (params.has("demo") || !PORTAL.supabaseUrl || !PORTAL.supabaseAnonKey) { isDemo = true; P = structuredClone(DEMOS[demoKey]); demoBar(); draw(); if (params.has("tour")) tour(true); return; }
   (async () => {
     $("app").innerHTML = `<div class="wrap err"><p class="empty">Loading…</p></div>`;
     try {
@@ -508,14 +576,16 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex
       sb = window.supabase.createClient(PORTAL.supabaseUrl, PORTAL.supabaseAnonKey);
       const { data: { session } } = await sb.auth.getSession();
       if (!session) { if (linkErr) history.replaceState(null, "", location.pathname); return loginScreen(linkErr ? "That sign-in link has expired or was already used. Enter your email for a new one." : ""); }
+      const fromInvite = /type=invite/.test(location.hash);
       if (/access_token|error_description/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
       const { data: prof } = await sb.from("profiles").select("*").eq("id", session.user.id).single();
       ME = { id: session.user.id, name: prof && prof.full_name, client_id: prof && prof.client_id };
-      if (prof && prof.role === "staff") { ME.client_id = params.get("client"); READONLY = true; if (!ME.client_id) { location.href = "admin.html"; return; } }
+      if (prof && prof.role === "staff") { ME.client_id = params.get("client"); READONLY = true; if (!ME.client_id) { location.href = "/control-center"; return; } }
       if (!ME.client_id) { $("app").innerHTML = `<div class="wrap err"><h1>Your dashboard isn't set up yet</h1><p class="empty" style="margin-top:10px">We'll email you as soon as it's ready. <button class="link" data-signout>Sign out</button></p></div>`; return; }
       await load();
-      $("who").innerHTML = `${READONLY ? "Staff preview" : esc(ME.name || session.user.email)} · <button class="link" style="color:inherit" data-signout>Sign out</button>`;
+      $("who").innerHTML = `${READONLY ? "Staff preview" : esc(ME.name || session.user.email)} · ${READONLY ? "" : `<button class="link" style="color:inherit" data-tour>Tour</button> · `}<button class="link" style="color:inherit" data-signout>Sign out</button>`;
       draw(); live();
+      if (!READONLY && prof && !prof.welcomed_at) tour(fromInvite);
       let last = Date.now();
       const refresh = async () => { if (document.hidden || Date.now() - last < 20000) return; last = Date.now(); try { await load(); if (!document.querySelector("dialog[open]") && !(document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName) && document.activeElement.value)) draw(); } catch {} };
       document.addEventListener("visibilitychange", refresh); setInterval(refresh, 120000);

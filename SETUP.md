@@ -1,6 +1,6 @@
 # Client dashboard: setup guide
 
-This turns on the real client dashboard (`dashboard.html`) and your admin screen (`admin.html`).
+This turns on the real client dashboard (`dashboard.html`) and your staff control center (`krwebwork.com/control-center`, which serves `admin.html`).
 Until it's set up, `dashboard.html` shows the example project, which is what the sales site links to.
 Until then, `admin.html` runs a demo on made-up example clients (open it from the example dashboard's **Team view** link, or as `admin.html?demo`). Nothing you change there is saved or sent.
 
@@ -31,7 +31,7 @@ Until then, `admin.html` runs a demo on made-up example clients (open it from th
 2. **Project settings → API:** copy the **Project URL** and the **anon public** key. Put both in `js/config.js`, and set your studio name there too.
 3. **SQL Editor:** paste the whole of `supabase/migrations/20261209000001_client_portal.sql` and press Run. Then do the same with `20261209000002_storage_realtime.sql`, then `20261209000003_sales.sql` (appointment requests, quotes, reviews, onboarding).
 4. **Authentication → Sign In / Providers → Email:** turn **off** "Allow new users to sign up". Only people you invite can then log in.
-5. **Authentication → URL Configuration:** set **Site URL** to your website, e.g. `https://krwebwork.com`. Under **Redirect URLs** add `https://krwebwork.com/dashboard.html` and `https://krwebwork.com/admin.html`.
+5. **Authentication → URL Configuration:** set **Site URL** to your website, e.g. `https://krwebwork.com`. Under **Redirect URLs** add `https://krwebwork.com/dashboard.html`, `https://krwebwork.com/admin.html` and `https://krwebwork.com/control-center`.
 6. **Authentication → Emails → SMTP Settings:** turn on custom SMTP with Resend's details: host `smtp.resend.com`, port `465`, username `resend`, password = your Resend API key, sender = an address on your verified domain. Supabase's built-in email only sends a few emails an hour, so this step matters.
 7. Optional: under **Authentication → Emails → Templates**, reword the *Invite user* and *Magic link* emails in your brand's voice.
 
@@ -217,7 +217,11 @@ After editing `index.html`, run `python3 tools/build-pages.py` to rebuild the ot
    where id = (select id from auth.users where email = 'you@krwebwork.com');
    ```
 
-3. Go to `https://krwebwork.com/admin.html` and sign in.
+3. Go to `https://krwebwork.com/control-center`, type your email and click **First time here, or forgot your password?**. Set your password from the email, then sign in with email and password.
+
+Staff sign in with a password at `/control-center`. Clients never get a password: they sign in on `dashboard.html` with an emailed link, and the first time they see a short welcome tour.
+
+**Email templates:** the branded Invite, Magic link and Reset password emails are in `supabase/templates/`. Paste each into Supabase → **Authentication → Emails → Templates** (subjects: "You're invited to KRWebWorks", "Your KRWebWorks sign-in link", "Set your KRWebWorks password").
 
 For the rest of your team, use **Admin → Team → Add a team member** instead: they get an email with a sign-in link. Remove someone from the same page, and their login is deleted.
 

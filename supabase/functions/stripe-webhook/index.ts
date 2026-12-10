@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
           const customer = typeof cs.customer === "string" ? cs.customer : cs.customer?.id ?? null;
           await db.from("quotes").update({ status: "paid", paid_at: new Date().toISOString(), deposit_paid: (cs.amount_total ?? 0) / 100, stripe_session_id: cs.id, stripe_customer_id: customer }).eq("id", q.id);
           await sendEmail(Deno.env.get("STUDIO_EMAIL") ?? "", `Deposit paid: ${q.business || q.contact_name}`, [`The ${((cs.amount_total ?? 0) / 100).toLocaleString("en-US", { style: "currency", currency: "USD" })} deposit for "${q.title}" is paid.`, "Open the quote in admin and press Create client to set up their dashboard."],
-            { url: `${env("SITE_URL").replace(/\/$/, "")}/admin.html#quotes`, label: "Open in admin" });
+            { url: `${env("SITE_URL").replace(/\/$/, "")}/control-center#quotes`, label: "Open in admin" });
         }
       }
     }

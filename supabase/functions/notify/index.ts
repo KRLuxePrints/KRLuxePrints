@@ -33,12 +33,12 @@ Deno.serve(async (req) => {
       }
     } else if (kind === "message") {
       await sendEmail(studio, `Message from ${client!.name}`, [`${me.full_name || me.email} (${client!.name}) wrote:`, row.body],
-        { url: `${site}/admin.html?client=${row.client_id}#messages`, label: "Reply" });
+        { url: `${site}/control-center?client=${row.client_id}#messages`, label: "Reply" });
     } else {
       const t = row.type === "glitch" ? `Glitch (${URG[row.urgency] ?? "unrated"})` : "Edit request";
       await sendEmail(studio, `${row.urgency === "orders" ? "URGENT: " : ""}${t} from ${client!.name}: ${row.title}`,
         [`${t} from ${client!.name}`, row.title, row.detail || "", row.file_path ? "A file is attached in the admin page." : ""].filter(Boolean),
-        { url: `${site}/admin.html?client=${row.client_id}#requests`, label: "Open request" });
+        { url: `${site}/control-center?client=${row.client_id}#requests`, label: "Open request" });
     }
     return json({ ok: true });
   } catch (e) {

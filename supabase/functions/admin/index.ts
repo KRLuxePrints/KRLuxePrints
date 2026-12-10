@@ -124,7 +124,7 @@ Deno.serve(async (req) => {
     if (body.action === "invite_staff") {
       const email = clean(body.email).toLowerCase(), name = clean(body.name);
       if (!isEmail(email)) return json({ error: "Valid email needed" }, 400);
-      const { data, error } = await db.auth.admin.inviteUserByEmail(email, { redirectTo: `${site}/admin.html` });
+      const { data, error } = await db.auth.admin.inviteUserByEmail(email, { redirectTo: `${site}/control-center` });
       let userId = data?.user?.id;
       if (error) {
         const { data: list } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
