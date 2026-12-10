@@ -35,6 +35,9 @@
     const DUE = { before: "Before work starts", during: "During the build", delivery: "At delivery" };
     const plan = q.payments && q.payments.length ? q.payments : [{ label: "Deposit", pct: q.deposit_pct, due: "before", amount: q.deposit }, ...(q.deposit_pct < 100 ? [{ label: "Balance", pct: 100 - q.deposit_pct, due: "delivery", amount: q.total - q.deposit }] : [])];
     const first = plan[0];
+    const NAMES = { card: "card (incl. Apple Pay and Google Pay)", us_bank_account: "bank transfer (ACH)", affirm: "Affirm", klarna: "Klarna", cashapp: "Cash App Pay" };
+    const ways = (q.pay_methods && q.pay_methods.length ? q.pay_methods : ["card", "us_bank_account"]).map((m) => NAMES[m]).filter(Boolean);
+    const waysText = ways.length > 1 ? ways.slice(0, -1).join(", ") + " or " + ways[ways.length - 1] : ways[0] || "card";
     const payable = (p, i) => i > 0 && !demo && p.requested && !p.paid && (q.status === "paid" || q.status === "accepted");
     const planHtml = `<table class="qitems qplan"><tbody>${plan.map((p, i) => `<tr><td><b>${esc(p.label)}</b><small>${esc(DUE[p.due] || "")} · ${p.pct}% of the total</small></td><td>${money(p.amount)}${p.paid ? `<small style="color:var(--green-ink,#00a862)">Paid${p.paid_at ? " " + day(p.paid_at) : ""}</small>` : payable(p, i) ? `<button type="button" class="btn go sm" data-pay="${i}" style="margin-top:6px">Pay now</button>` : i === 0 ? "" : `<small>We'll email you when it's due</small>`}</td></tr>`).join("")}</tbody></table>`;
     $("q-root").innerHTML = `${demo ? `<span class="demo-flag">Example quote</span>` : ""}
@@ -47,12 +50,12 @@
       <h3 style="margin:6px 0 0;font-size:17px">Payment plan</h3>
       ${planHtml}
       ${q.timeline ? `<p class="muted" style="margin:0"><b style="color:var(--ink)">Timeline:</b> ${esc(q.timeline)}</p>` : ""}
-      <ol class="qnext"><li><b>Accept and pay the first payment</b>Securely by card or bank transfer on Stripe's checkout page.</li><li><b>Kickoff appointment</b>We book it within one business day and send your onboarding form.</li><li><b>Follow your build</b>Your client dashboard shows every stage, design and update.</li></ol>
+      <ol class="qnext"><li><b>Accept and pay the first payment</b>Securely by ${esc(waysText)} on Stripe's checkout page.</li><li><b>Kickoff appointment</b>We book it within one business day and send your onboarding form.</li><li><b>Follow your build</b>Your client dashboard shows every stage, design and update.</li></ol>
       ${canPay ? `<form class="qaccept" id="qa" novalidate>
         <label for="qa-name">Type your full name to accept<input type="text" id="qa-name" autocomplete="name" value="${esc(q.accepted_name || "")}"></label>
         <label class="chk" for="qa-ok"><input type="checkbox" id="qa-ok">I accept this quote and the <a href="${TERMS}" target="_blank" rel="noopener">Terms of Service</a>.</label>
         <button class="btn go" type="submit">Accept and pay ${money(first.amount)}</button>
-        <p class="muted" id="qa-msg" role="status" style="margin:0;font-size:14px">Payment is taken by Stripe, by card or bank transfer. Your details never touch our site.</p>
+        <p class="muted" id="qa-msg" role="status" style="margin:0;font-size:14px">You can pay by ${esc(waysText)}. Payment is taken by Stripe: your details never touch our site.</p>
       </form>` : ""}
     </article>`;
     document.querySelectorAll("[data-pay]").forEach((b) => b.onclick = async () => {

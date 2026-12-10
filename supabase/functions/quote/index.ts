@@ -4,9 +4,10 @@
 //   { action: "accept", token, name }        records acceptance and returns a Stripe Checkout page for the first payment
 //   { action: "pay", token, index }          a Stripe Checkout page for a later payment the studio has requested
 // The stripe-webhook function marks each payment (and the quote) paid when Checkout completes.
+import type Stripe from "npm:stripe@17";
 import { admin, cors, env, json, sendEmail, stripe } from "../_shared/util.ts";
 
-const PUBLIC = "business, contact_name, title, intro, items, total, deposit_pct, payments, timeline, valid_until, status, accepted_at, accepted_name, paid_at, deposit_paid, created_at";
+const PUBLIC = "business, contact_name, title, intro, items, total, deposit_pct, payments, pay_methods, timeline, valid_until, status, accepted_at, accepted_name, paid_at, deposit_paid, created_at";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -32,8 +33,14 @@ Deno.serve(async (req) => {
     const site = env("SITE_URL").replace(/\/$/, "");
     const checkout = async (index: number) => {
       const p = plan[index];
-      const s = await stripe().checkout.sessions.create({
+      // The studio chooses per quote how the client may pay. Affirm only covers $50 to $30,000.
+      const ALLOWED = ["card", "us_bank_account", "affirm", "klarna", "cashapp"];
+      let methods = (Array.isArray(q.pay_methods) ? q.pay_methods : ["card", "us_bank_account"]).filter((m: string) => ALLOWED.includes(m))
+        .filter((m: string) => m !== "affirm" || (amounts[index] >= 50 && amounts[index] <= 30000));
+      if (!methods.length) methods = ["card"];
+      const session = (types: string[]) => stripe().checkout.sessions.create({
         mode: "payment",
+        payment_method_types: types as Stripe.Checkout.SessionCreateParams.PaymentMethodType[],
         ...(q.stripe_customer_id ? { customer: q.stripe_customer_id } : { customer_email: q.email || undefined, customer_creation: "always" }),
         line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: Math.round(amounts[index] * 100), product_data: { name: `${p.label}${plan.length > 1 ? ` (payment ${index + 1} of ${plan.length})` : ""}: ${q.title}` } } }],
         metadata: { quote_id: q.id, payment_index: String(index) },
@@ -41,6 +48,10 @@ Deno.serve(async (req) => {
         success_url: `${site}/quote?q=${token}&paid=1`,
         cancel_url: `${site}/quote?q=${token}`,
       });
+      // If Stripe won't offer a pay-later option for this amount, fall back to card and bank.
+      let s;
+      try { s = await session(methods); }
+      catch (e) { const basic = methods.filter((m: string) => m === "card" || m === "us_bank_account"); if (!basic.length || basic.length === methods.length) throw e; s = await session(basic); }
       return s.url;
     };
 
