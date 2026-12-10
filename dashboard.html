@@ -164,6 +164,12 @@ dialog.tour::backdrop{background:rgba(0,0,0,.25)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:var(--on-deep);padding:12px 18px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50;max-width:calc(100% - 32px)}
 .note{color:var(--muted);font-size:13px;margin-top:22px}
 .err{padding:80px 0;text-align:center}
+/* Roomier dashboard: everything scaled up (text, cards, buttons, spacing) except the sign-in box, which has its own sizes */
+html:not(:has(.signin)) body{zoom:1.06}
+@media(min-width:760px){html:not(:has(.signin)) body{zoom:1.16}}
+@media(min-width:1500px){html:not(:has(.signin)) body{zoom:1.22}}
+.card{padding:26px}
+.rows>li{padding:13px 0}
 .signin{max-width:700px;margin:0 auto;padding:clamp(40px,10vh,110px) 20px 64px;min-height:calc(100vh - 70px);box-sizing:border-box}
 .signin .card{padding:clamp(30px,5.5vw,54px);border-radius:22px}
 .signin h1{font-size:clamp(30px,4.4vw,42px);line-height:1.15;margin-bottom:12px}

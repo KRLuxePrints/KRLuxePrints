@@ -122,6 +122,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 @media(max-width:700px){.qline{grid-template-columns:1fr}}
 .ans h3{font-size:15px;margin:14px 0 6px}
 .ans h3:first-child{margin-top:0}
+/* Roomier admin: everything scaled up a step */
+@media(min-width:760px){body{zoom:1.14}.shell{min-height:calc((100vh - 66px) / 1.14)}}
+@media(min-width:1500px){body{zoom:1.22}.shell{min-height:calc((100vh - 70px) / 1.22)}}
 .demob{background:var(--amber-bg);color:var(--amber);font-size:13px;padding:8px 20px;border-bottom:1px solid color-mix(in srgb,var(--amber) 30%,transparent)}
 .demob b{margin-right:6px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-bottom:16px}
