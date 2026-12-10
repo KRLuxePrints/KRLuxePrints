@@ -170,6 +170,17 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .big .s{color:var(--muted);font-size:12.5px}
 .big.warn{border-color:color-mix(in srgb,var(--amber) 55%,var(--line))}
 .big.warn .v{color:var(--amber)}
+.big.good{border-color:color-mix(in srgb,var(--green) 55%,var(--line))}.big.good .v{color:#3fd893}
+.big.bad{border-color:color-mix(in srgb,#e5484d 60%,var(--line))}.big.bad .v{color:#ff8a80}
+.big .s .ok{color:#3fd893;font-weight:600}.big .s .busy{color:var(--amber);font-weight:600}
+.big .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.big,button.big{color:inherit;text-decoration:none;cursor:pointer;text-align:left;font:inherit;transition:background .15s,border-color .15s}
+a.big:hover,button.big:hover{background:var(--mist)}
+a.big .k::after,button.big .k::after{content:" →";opacity:0;transition:opacity .15s}a.big:hover .k::after,button.big:hover .k::after{opacity:1}
+button.big[aria-expanded=true]{border-color:var(--ink)}button.big[aria-expanded=true] .k::after{content:" ↓";opacity:1}
+.ovpanel{margin:-4px 0 18px}.ovpanel .job b{min-width:0}
+.tabs .n.red{background:#e5484d;color:#fff}
+.flash{animation:flash 1.4s ease}@keyframes flash{0%,40%{box-shadow:0 0 0 2px var(--green)}100%{box-shadow:0 0 0 0 transparent}}
 .alert{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:12px;padding:13px 16px;margin-bottom:10px;text-decoration:none}
 .alert span{margin-left:auto;color:var(--muted);font-size:12px}
 h2.sec{font-size:19px;margin:26px 0 10px}
@@ -424,8 +435,8 @@ function editor(t, fold) {
   const row = (r, isNew) => `<form class="row${isNew ? " new" : ""}" data-ed="${t}" data-id="${isNew ? "" : r.id}" style="grid-template-columns:${cols}">${spec.fields.map((f) => field(f, r[f[0]], `${t}-${isNew ? "n" : r.id}-`)).join("")}<span class="acts">${isNew ? `<button class="btn go sm">Add</button>` : `<button class="btn sm">Save</button><button class="btn bad sm" type="button" data-del="${t}:${r.id}">Delete</button>`}</span></form>`;
   const blank = {}; spec.fields.forEach(([k, , ty]) => { blank[k] = ty === "date" ? today() : Array.isArray(ty) ? ty[0] : ty === "number" ? (k === "position" ? D[t].length : "") : ""; });
   const body = `${spec.hint ? `<p class="hint" style="margin:-6px 0 10px">${esc(spec.hint)}</p>` : ""}<div class="ed">${D[t].map((r) => row(r)).join("")}${row(blank, true)}</div>`;
-  if (fold) return `<details class="card fold"><summary><h2>${esc(spec.title)}</h2><span class="cnt">${D[t].length}</span></summary>${body}</details>`;
-  return `<section class="card"><h2>${esc(spec.title)}</h2>${body}</section>`;
+  if (fold) return `<details class="card fold" id="ed-${t}"><summary><h2>${esc(spec.title)}</h2><span class="cnt">${D[t].length}</span></summary>${body}</details>`;
+  return `<section class="card" id="ed-${t}"><h2>${esc(spec.title)}</h2>${body}</section>`;
 }
 document.addEventListener("submit", async (e) => {
   const f = e.target.closest("form[data-ed]"); if (!f) return; e.preventDefault();
@@ -520,7 +531,7 @@ function accessReqCard() {
 V.site = () => { const H = D.health || {}, M = D.monitoring || {};
   const ping = PORTAL.supabaseUrl.replace(/\/$/, "") + "/functions/v1/site-health";
   const curl = `curl -X POST ${ping} -H "Content-Type: application/json" -d '{"action":"backup","client_id":"${CUR.id}","token":"${M.backup_token || ""}"}'`;
-  const auto = `<details class="card fold"><summary><h2>Monitoring setup</h2><span class="cnt">${M.last_error ? "needs setup" : M.uptimerobot_id ? "on" : "off"}</span></summary>
+  const auto = `<details class="card fold" id="monitoring"><summary><h2>Monitoring setup</h2><span class="cnt">${M.last_error ? "needs setup" : M.uptimerobot_id ? "on" : "off"}</span></summary>
       <ul class="rows"><li><span>UptimeRobot monitor<small>Matched by the website address in Settings, or set an id below</small></span><b>${M.uptimerobot_id ? "#" + esc(M.uptimerobot_id) : "Not found yet"}</b></li>
       <li><span>Last automatic check</span><b>${M.synced_at ? when(M.synced_at) : "Never"}</b></li>
       ${M.last_error ? `<li><span>Problem</span><b style="color:var(--amber,#f2b04a)">${esc(M.last_error)}</b></li>` : ""}</ul>
@@ -531,13 +542,12 @@ V.site = () => { const H = D.health || {}, M = D.monitoring || {};
       <pre class="code" style="white-space:pre-wrap;word-break:break-all;font-size:12px;background:var(--mist,#15181c);padding:12px;border-radius:10px;margin-top:8px">${esc(curl)}</pre>
       <button class="btn sm" type="button" id="copyping">Copy</button></details>`;
   const bk = H.last_backup ? (Date.now() - new Date(H.last_backup)) / 36e5 : null;
-  const big = (k, v, sub, warn) => `<div class="big${warn ? " warn" : ""}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${sub}</span></div>`;
-  const sum = `<div class="bigs">${big("Uptime, 30 days", H.uptime != null ? H.uptime + "%" : "—", H.uptime == null ? "not checked yet" : H.uptime < 99.5 ? "below 99.5%" : "healthy", H.uptime != null && H.uptime < 99.5)}
-    ${big("Phone speed", H.speed_mobile ?? "—", "Google score out of 100", H.speed_mobile != null && H.speed_mobile < 50)}
-    ${big("Desktop speed", H.speed_desktop ?? "—", "Google score out of 100", H.speed_desktop != null && H.speed_desktop < 50)}
-    ${big("Last backup", bk == null ? "None" : bk < 1 ? "Just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days", bk == null || bk > 26 ? "should check in daily" : "on track", CUR.phase === "live" && (bk == null || bk > 26))}</div>
+  const sum = `<div class="bigs">${big("Uptime, 30 days", H.uptime != null ? H.uptime + "%" : "—", H.uptime == null ? "not checked yet" : { good: "healthy", warn: "a few blips · see outages", bad: "too much downtime · see outages" }[upTier(H.uptime)], upTier(H.uptime), "#site>ed-incidents")}
+    ${big("Phone speed", H.speed_mobile ?? "—", "Google score · test it ↗", spTier(H.speed_mobile), speedUrl(CUR.site, "mobile") || "#site>ed-incidents")}
+    ${big("Desktop speed", H.speed_desktop ?? "—", "Google score · test it ↗", spTier(H.speed_desktop), speedUrl(CUR.site, "desktop") || "#site>ed-incidents")}
+    ${big("Last backup", bk == null ? "None" : bk < 1 ? "Just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days", bk == null || bk > 26 ? "should check in daily · setup" : "on track", CUR.phase === "live" ? bkTier(bk) : "", "#site>" + (CUR.phase === "live" ? "monitoring" : "by-hand"))}</div>
     ${CUR.phase === "live" ? `<p style="margin:-4px 0 16px"><button class="btn go" type="button" id="hrefresh">Check this site now</button></p>` : `<p class="hint" style="margin:-4px 0 16px">Checks start automatically once the site is marked Live.</p>`}`;
-  return `<div><div>${sum}${accessReqCard()}${editor("incidents")}${CUR.phase === "live" ? auto : ""}<details class="card fold"><summary><h2>Type in numbers by hand</h2></summary><form id="health" class="form">
+  return `<div><div>${sum}${accessReqCard()}${editor("incidents")}${CUR.phase === "live" ? auto : ""}<details class="card fold" id="by-hand"><summary><h2>Type in numbers by hand</h2></summary><form id="health" class="form">
       <label>Uptime % (30 days)<input type="number" name="uptime" step="0.001" value="${H.uptime ?? ""}"></label>
       <label>Phone speed score<input type="number" name="speed_mobile" value="${H.speed_mobile ?? ""}"></label>
       <label>Desktop speed score<input type="number" name="speed_desktop" value="${H.speed_desktop ?? ""}"></label>
@@ -566,25 +576,45 @@ function draw() {
   const t = tab(), open = D.requests.filter((r) => r.status !== "done").length, unread = D.messages.filter((m) => m.from_role === "client" && !m.read_at).length;
   $("main").innerHTML = `<div class="chead"><div><h1>${esc(CUR.name)}</h1><p class="sub">${esc(CUR.contact_name)} · ${esc(CUR.email)} · ${esc(CUR.project || "")}${CUR.platform ? " · " + esc(CUR.platform) : ""}</p></div></div>
     ${statusBar(open)}
-    <nav class="tabs">${TABS.map(([k, n]) => `<a href="#${k}"${k === t ? ' aria-current="page"' : ""}>${n}${k === "requests" && open ? `<span class="n">${open}</span>` : ""}${k === "messages" && unread ? `<span class="n">${unread}</span>` : ""}</a>`).join("")}</nav>${V[t]()}`;
+    <nav class="tabs">${TABS.map(([k, n]) => `<a href="#${k}"${k === t ? ' aria-current="page"' : ""}>${n}${k === "requests" && open ? `<span class="n">${open}</span>` : ""}${k === "messages" && unread ? `<span class="n red">${unread}</span>` : ""}</a>`).join("")}</nav>${V[t]()}`;
   const th = $("thread"); if (th) th.scrollTop = th.scrollHeight;
   bind();
 }
 // The bar at the top of every client: change their status in one click and see the numbers that matter.
+// Big number cards. cls: good (green), warn (yellow), bad (red). to: "#tab", "#tab>element id" or a web address.
+function big(k, v, sub, cls, to) {
+  const c = "big" + (cls ? " " + cls : ""), inner = `<span class="k">${k}</span><span class="v">${v}</span><span class="s">${sub}</span>`;
+  if (!to) return `<div class="${c}">${inner}</div>`;
+  if (/^https?:/.test(to)) return `<a class="${c}" href="${esc(to)}" target="_blank" rel="noopener">${inner}</a>`;
+  const [h, id] = to.split(">"); return `<a class="${c}" href="${h}"${id ? ` data-to="${id}"` : ""}>${inner}</a>`;
+}
+const upTier = (u) => u == null || u === "" ? "" : +u >= 99.9 ? "good" : +u >= 99 ? "warn" : "bad";
+const spTier = (v) => v == null || v === "" ? "" : +v >= 90 ? "good" : +v >= 50 ? "warn" : "bad";
+const bkTier = (h) => h == null ? "bad" : h <= 26 ? "good" : h <= 48 ? "warn" : "bad";
+const speedUrl = (site, ff) => site ? `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(/^https?:\/\//.test(site) ? site : "https://" + site)}&form_factor=${ff}` : "";
+// Clicking a card with data-to: switch tab, then scroll to and open the part it's about
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[data-to]"); if (!a) return;
+  e.preventDefault(); const id = a.dataset.to, h = a.getAttribute("href");
+  if (location.hash !== h) location.hash = h;
+  let n = 0; const go = () => { const el = document.getElementById(id); if (!el) { if (++n < 20) setTimeout(go, 50); return; }
+    if (el.tagName === "DETAILS") el.open = true; el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); };
+  setTimeout(go, 30);
+});
 function statusBar(open) {
   const due = D.invoices.filter((i) => i.status === "due"), owed = due.reduce((a, i) => a + Number(i.amount || 0), 0), late = due.some((i) => i.due && i.due < today());
   const cur = D.stages.find((s) => s.status === "current") || [...D.stages].reverse().find((s) => s.status === "done");
   const h = D.health || {}, bk = h.last_backup ? (Date.now() - new Date(h.last_backup)) / 36e5 : null;
   const url = CUR.site ? (/^https?:\/\//.test(CUR.site) ? CUR.site : "https://" + CUR.site) : CUR.preview_url;
-  const big = (k, v, sub, warn) => `<div class="big${warn ? " warn" : ""}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${sub}</span></div>`;
   const urgent = D.requests.some((r) => r.status !== "done" && r.urgency === "orders");
+  const busy = D.requests.filter((r) => r.status === "in progress").length, fin = D.requests.filter((r) => r.status === "done").length;
   const step = CUR.phase === "live" ? (CUR.plan_name ? esc(CUR.plan_name) : "No care plan") : cur ? (D.stages.every((s) => s.status === "done") ? "All steps done" : "Step: " + esc(cur.name)) : "No build steps yet";
   return `<div class="bigs">
-      ${big("Status", phName(CUR.phase), step)}
-      ${big("Open requests", open, urgent ? "one is urgent" : open ? "none urgent" : "all done", urgent)}
-      ${big("Unpaid", money(owed), late ? "overdue" : due.length ? due.length + " waiting" : "all paid", late)}
-      ${CUR.phase === "live" ? big("Last backup", bk == null ? "None" : bk < 1 ? "Just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days", h.uptime != null ? "uptime " + h.uptime + "%" : "uptime not checked yet", bk == null || bk > 26)
-        : big("Launch", CUR.launch ? day(CUR.launch).replace(/, \d{4}$/, "") : "—", CUR.launch ? (schedPill(CUR) || "on schedule") : "not set yet")}
+      ${big("Status", phName(CUR.phase), step, CUR.phase === "live" ? "good" : "", CUR.phase === "live" ? "#billing" : "#build")}
+      ${big("Open requests", open, [urgent ? `<span class="busy">one is urgent</span>` : busy ? `<span class="busy">${busy} in progress</span>` : open ? "waiting to start" : "nothing open", `<span class="ok">${fin} completed</span>`].join(" · "), urgent ? "bad" : busy ? "warn" : "", "#requests")}
+      ${due.length ? big("Awaiting payment", money(owed), `${due.length} ${due.length === 1 ? "invoice" : "invoices"} · ${late ? "overdue" : "due " + day(due[0].due)}`, late ? "bad" : "warn", "#billing") : big("Awaiting payment", "ALL PAID", "nothing owed", "good", "#billing")}
+      ${CUR.phase === "live" ? big("Uptime · backup", h.uptime != null ? h.uptime + "%" : "—", (bk == null ? "no backup yet" : "backup " + (bk < 1 ? "just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days ago")), bkTier(bk) === "bad" ? "bad" : upTier(h.uptime) === "bad" ? "bad" : (bkTier(bk) === "warn" || upTier(h.uptime) === "warn") ? "warn" : h.uptime != null ? "good" : "", "#site")
+        : big("Launch", CUR.launch ? day(CUR.launch).replace(/, \d{4}$/, "") : "—", CUR.launch ? (schedPill(CUR) || "on schedule") : "not set yet", sched(CUR) ? (sched(CUR).cls === "ahead" ? "good" : "warn") : "", "#build")}
     </div>
     <div class="sbar"><span class="lead">Update</span>
     <label>Status${phSelect("qphase")}</label>
@@ -762,7 +792,15 @@ async function drawOverview(M) {
     ["Accepted quotes to set up", qt.count || 0, null, "#quotes"],
     ["Reviews to approve", rv.count || 0, null, "#reviews"]];
 
-  const card = (k, v, s, warn) => `<div class="big${warn ? " warn" : ""}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`;
+  // Each big card opens a list of the clients behind its number
+  const card = (key, k, v, s, cls) => `<button type="button" class="big${cls ? " " + cls : ""}" data-panel="${key}" aria-expanded="false"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></button>`;
+  const prow = (id, main, side, tab) => `<a class="job cl" href="${qs("client=" + id)}${tab}" data-go="${id}" data-tab="${tab}"><span><b>${nm(id)}</b><small>${main}</small></span><span class="nx">${side}</span><i>→</i></a>`;
+  const none = (t) => `<div class="job"><span class="empty">${t}</span></div>`;
+  const PANELS = {
+    owed: (inv.data || []).slice().sort((a, b) => String(a.due || "9").localeCompare(String(b.due || "9"))).map((i) => prow(i.client_id, `${esc(i.label || i.ref || "Invoice")}${i.due ? " · due " + day(i.due) : ""}`, `<b class="${i.due && i.due < today() ? "cnt warn" : ""}">${money(i.amount)}</b>${i.due && i.due < today() ? ' <span class="pill behind">overdue</span>' : ""}`, "#billing")).join("") || none("Nothing owed. Every invoice is paid."),
+    build: build.map((x) => prow(x.id, x.launch ? "Launches " + day(x.launch) : "No launch date yet", `${phPill(x.phase)} ${schedPill(x)}`, "#build")).join("") || none("No builds in progress."),
+    live: live.map((x) => { const h = (hl.data || []).find((r) => r.client_id === x.id); return prow(x.id, esc(x.site || "No address yet"), `${h && h.uptime != null ? `<span class="pill ${upTier(h.uptime) === "good" ? "ahead" : "behind"}">${h.uptime}% up</span>` : '<span class="hint">not checked yet</span>'}`, "#site"); }).join("") || none("No live sites yet."),
+    plans: live.filter((x) => x.plan_name).sort((a, b) => (+b.plan_price || 0) - (+a.plan_price || 0)).map((x) => prow(x.id, esc(x.plan_name), `<b>${money(+x.plan_price || 0)}</b><span class="hint">/mo</span>`, "#billing")).join("") || none("No care plans yet.")};
   const banner = urgent.map((r) => `<a class="alert" href="${qs("client=" + r.client_id)}#requests" data-go="${r.client_id}" data-tab="#requests"><b>Urgent: ${nm(r.client_id)}</b> · ${esc(r.title)} · losing orders, reported ${ago(r.created_at)}<span>Open →</span></a>`).join("");
   const job = ([label, n, items, href]) => items && n ? `<details class="job"><summary><span>${label}</span><b class="cnt warn">${n}</b></summary><ul>${items.map(([id, t, tab]) => `<li><a href="${qs("client=" + id)}${tab}" data-go="${id}" data-tab="${tab}"><b>${nm(id)}</b><span>${t}</span><i>Open →</i></a></li>`).join("")}</ul></details>`
     : href ? `<a class="job" href="${href}"><span>${label}</span><b class="cnt${n ? " warn" : ""}">${n}</b></a>` : `<div class="job"><span>${label}</span><b class="cnt">0</b></div>`;
@@ -773,11 +811,12 @@ async function drawOverview(M) {
   M.innerHTML = `<div class="chead"><div><h1>Overview</h1><p class="sub">Everything that needs a decision today.</p></div><div class="acts"><button class="btn" id="ovsync">Check all sites</button><button class="btn go" id="ovnew">New client</button></div></div>
     ${banner}
     <div class="bigs">
-      ${card("Money owed to you", money(owed), late.length ? late.length + " overdue" : (inv.data || []).length + " unpaid invoices", late.length)}
-      ${card("In progress", build.length, PHASES.slice(0, 3).map(([k, n]) => `${build.filter((x) => x.phase === k).length} ${n.toLowerCase()}`).join(" · "))}
-      ${card("Live sites", live.length, live.filter((x) => x.plan_name).length + " on a care plan")}
-      ${card("Care plans", money(mrr), "coming in each month")}
+      ${owed ? card("owed", "Money owed to you", money(owed), late.length ? `<span class="busy">${late.length} overdue</span> · ${(inv.data || []).length} unpaid` : (inv.data || []).length + " unpaid invoices", late.length ? "bad" : "warn") : card("owed", "Money owed to you", "ALL PAID", "nothing outstanding", "good")}
+      ${card("build", "In progress", build.length, PHASES.slice(0, 3).map(([k, n]) => `${build.filter((x) => x.phase === k).length} ${n.toLowerCase()}`).join(" · "), build.length ? "warn" : "")}
+      ${card("live", "Live sites", live.length, `<span class="ok">${live.filter((x) => x.plan_name).length} on a care plan</span>`, live.length ? "good" : "")}
+      ${card("plans", "Care plans", money(mrr), "coming in each month", mrr ? "good" : "")}
     </div>
+    <div class="jobs ovpanel" id="ovpanel" hidden></div>
     <h2 class="sec">To do</h2>
     <div class="jobs">${jobs.map(job).join("")}</div>
     <h2 class="sec">Clients</h2>
@@ -785,6 +824,13 @@ async function drawOverview(M) {
       return `<a class="job cl" href="${qs("client=" + x.id)}#messages" data-go="${x.id}" data-tab="#messages"><span><b>${esc(x.name)}</b><small>${esc(x.project || "")}</small></span><span class="nx">${phPill(x.phase)}<small>${next(x)}</small></span><span class="badges">${u ? `<span class="n" title="Unread messages">${u}</span>` : ""}${o ? `<span class="n warn" title="Open requests">${o}</span>` : ""}</span><i>→</i></a>`; }).join("") || `<div class="job"><span class="empty">No clients yet. Add your first with New client.</span></div>`}</div>`;
   M.querySelectorAll("[data-go]").forEach((el) => el.onclick = (e) => { e.preventDefault(); history.replaceState(null, "", location.pathname + location.search + (el.dataset.tab || "#messages")); openClient(el.dataset.go); });
   $("ovnew").onclick = newClient;
+  M.querySelectorAll("[data-panel]").forEach((b) => b.onclick = () => {
+    const P = $("ovpanel"), on = b.getAttribute("aria-expanded") !== "true";
+    M.querySelectorAll("[data-panel]").forEach((x) => x.setAttribute("aria-expanded", "false"));
+    if (!on) { P.hidden = true; return; }
+    b.setAttribute("aria-expanded", "true"); P.innerHTML = PANELS[b.dataset.panel]; P.hidden = false;
+    P.querySelectorAll("[data-go]").forEach((el) => el.onclick = (e) => { e.preventDefault(); history.replaceState(null, "", location.pathname + location.search + (el.dataset.tab || "#messages")); openClient(el.dataset.go); });
+  });
   $("ovsync").onclick = async () => { const b = $("ovsync"); b.disabled = true; b.textContent = "Checking…";
     const { data, error } = await sb.functions.invoke("site-health", { body: { action: "sync" } });
     b.disabled = false; b.textContent = "Check all sites";

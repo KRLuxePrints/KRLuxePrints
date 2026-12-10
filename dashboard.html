@@ -55,6 +55,7 @@ nav.tabs a{flex:none;padding:12px 14px;text-decoration:none;color:var(--on-deep-
 nav.tabs a:hover{color:var(--on-deep)}
 nav.tabs a[aria-current=page]{color:#fff;border-bottom-color:var(--green)}
 nav.tabs .n{background:var(--green);color:#0e1013;border-radius:99px;font-size:11px;font-weight:700;padding:1px 7px}
+nav.tabs .n.red{background:#e5484d;color:#fff}
 main{padding:24px 0 56px}
 .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
 .grid.even{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -175,12 +176,17 @@ dialog.tour::backdrop{background:rgba(0,0,0,.25)}
 .stat .v{font:700 28px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em}
 .stat .s{color:var(--muted);font-size:13px}
 .stat .s a{color:var(--ink)}
+.stat .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stat.sm .v{font-size:20px;line-height:1.7}
+a.stat{color:inherit;text-decoration:none;cursor:pointer;transition:border-color .15s,background .15s}
+a.stat:hover{background:var(--mist);border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+a.stat .k::after{content:" →";opacity:0;transition:opacity .15s}a.stat:hover .k::after{opacity:1}
+.flash{animation:flash 1.4s ease}@keyframes flash{0%,40%{box-shadow:0 0 0 2px var(--green)}100%{box-shadow:0 0 0 0 transparent}}
 .stat.warn{border-color:color-mix(in srgb,var(--amber) 55%,var(--line))}.stat.warn .v{color:var(--amber)}
 .stat.good{border-color:color-mix(in srgb,var(--green) 55%,var(--line))}.stat.good .v{color:var(--green-ink)}
 .stat.bad{border-color:color-mix(in srgb,#e5484d 55%,var(--line))}.stat.bad .v{color:var(--red)}
 .stat .s .ok{color:var(--green-ink);font-weight:600}.stat .s .busy{color:var(--amber);font-weight:600}
 .stat.ahead{border-color:color-mix(in srgb,#00a862 55%,var(--line))}
-.stat.behind{border-color:color-mix(in srgb,#f97316 55%,var(--line))}
+.stat.behind{border-color:color-mix(in srgb,#f97316 55%,var(--line))}.stat.behind .v{color:#fb923c}
 .pill.ahead{background:color-mix(in srgb,#00a862 16%,transparent);color:#3fd893}
 .pill.behind{background:color-mix(in srgb,#f97316 18%,transparent);color:#fb923c}
 h2.sec{font-size:20px;margin:30px 0 12px;display:flex;align-items:center;gap:10px}
@@ -263,7 +269,7 @@ html:not(:has(.signin)) body{zoom:1.06}
   const dayY = (d) => d ? new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
   const when = (d) => new Date(d).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const hrs = (h) => (Math.round(h * 100) / 100) + (h === 1 ? " hour" : " hours");
-  const safeUrl = (u) => /^https?:\/\//i.test(u || "") ? u : "";
+  const safeUrl = (u) => /^https?:\/\//i.test(u || "") || /^[a-z0-9-]+\.html$/.test(u || "") ? u : ""; // web links, or one of our own pages
   const nowIso = () => { const d = new Date(); d.setSeconds(0, 0); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
   const todayIso = () => nowIso().slice(0, 10);
   const pill = (s) => {
@@ -297,7 +303,7 @@ html:not(:has(.signin)) body{zoom:1.06}
     const h = hoursInfo();
     if (!h) return `<section class="card"><h2>Monthly edit hours</h2><p class="hint">Your care plan starts when your site launches. Choose Care or Care Plus under <a href="#billing">Plan and billing</a>.</p></section>`;
     const pct = Math.min(100, h.used / h.total * 100);
-    return `<section class="card" aria-labelledby="h-hours"><h2 id="h-hours">Edit hours this month <span class="count right">resets ${day(P.plan.renews)}</span></h2>
+    return `<section class="card" id="hours" aria-labelledby="h-hours"><h2 id="h-hours">Edit hours this month <span class="count right">resets ${day(P.plan.renews)}</span></h2>
       <div class="big">${hrs(h.left).replace(/ (hours?)/, "<small> $1 left</small>")}</div>
       <div class="meter" role="meter" aria-label="Edit hours used" aria-valuemin="0" aria-valuemax="${h.total}" aria-valuenow="${h.used}"><i style="width:${pct}%"></i></div>
       <p class="hint">${hrs(h.used)} used of ${h.total} on ${esc(P.plan.name)}.${h.extra ? ` ${hrs(h.extra)} over, billed at ${money(CONFIG.rate)} an hour.` : ""} Glitch fixes in our work never use your hours. Unused hours don't roll over.</p></section>`;
@@ -329,7 +335,13 @@ html:not(:has(.signin)) body{zoom:1.06}
   // ---- tabs
   const V = {};
   // Overview: four big numbers, what needs you, how we can help, and the latest news. Same look as the studio's control center.
-  const stat = (k, v, sub, cls) => `<div class="stat${cls ? " " + cls : ""}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${sub}</span></div>`;
+  const stat = (k, v, sub, cls, to) => { const c = `stat${cls ? " " + cls : ""}`, inner = `<span class="k">${k}</span><span class="v">${v}</span><span class="s">${sub}</span>`;
+    if (!to) return `<div class="${c}">${inner}</div>`;
+    if (/^https?:/.test(to)) return `<a class="${c}" href="${esc(to)}" target="_blank" rel="noopener">${inner}</a>`;
+    const [h, id] = to.split(">"); return `<a class="${c}" href="${h}"${id ? ` data-to="${id}"` : ""}>${inner}</a>`; };
+  // Google's speed test for the client's site, used by the speed cards
+  const speedUrl = (ff) => P.site ? `https://pagespeed.web.dev/analysis?url=${encodeURIComponent("https://" + P.site)}&form_factor=${ff}` : "#health";
+  const spTier = (v) => typeof v !== "number" ? "" : v >= 90 ? "good" : v >= 50 ? "warn" : "bad";
   const row = (main, sub, right, attrs) => `<${attrs && attrs.href ? `a href="${attrs.href}"${attrs.data || ""}` : "div"} class="lrow"><span class="t">${main}${sub ? `<small>${sub}</small>` : ""}</span><span class="r">${right || ""}</span></${attrs && attrs.href ? "a" : "div"}>`;
   function schedNote() { const B = P.build; if (!B.launch || !B.planned || B.launch === B.planned) return null;
     const n = Math.abs(Math.round((new Date(B.launch) - new Date(B.planned)) / 864e5)), ahead = B.launch < B.planned;
@@ -337,27 +349,27 @@ html:not(:has(.signin)) body{zoom:1.06}
   // Uptime in three tiers: green from 99.9%, yellow from 99%, red below
   const upTier = (u) => typeof u !== "number" ? "" : u >= 99.9 ? "good" : u >= 99 ? "warn" : "bad";
   const payStat = (inv, owed, late) => inv.length
-    ? stat("Invoices awaiting payment", money(owed), `${inv.length} ${inv.length === 1 ? "invoice" : "invoices"} · ${late ? "overdue" : "due " + day(inv[0].due)} · <a href="#billing">pay</a>`, late ? "bad" : "warn")
-    : stat("Invoices awaiting payment", "ALL PAID", "nothing waiting on you", "good");
+    ? stat("Invoices awaiting payment", money(owed), `${inv.length} ${inv.length === 1 ? "invoice" : "invoices"} · ${late ? "overdue" : "due " + day(inv[0].due)}`, late ? "bad" : "warn", "#billing>invoices")
+    : stat("Invoices awaiting payment", "ALL PAID", "nothing waiting on you", "good", "#billing>invoices");
   V.overview = () => {
     const live = P.phase === "live", reqs = openReqs(), inv = dueInv(), owed = inv.reduce((a, i) => a + Number(i.amount || 0), 0);
     const late = inv.some((i) => i.due && i.due < todayIso());
     let stats;
     if (live) {
       const h = hoursInfo();
-      stats = [h ? stat("Edit hours left", (Math.round(h.left * 100) / 100) + (h.left === 1 ? " hour" : " hours"), `of ${h.total} on ${esc(P.plan.name)} · resets ${day(P.plan.renews)}`, h.extra ? "warn" : "") : stat("Care plan", "None yet", `<a href="#billing">Choose a plan</a>`),
+      stats = [h ? stat("Edit hours left", (Math.round(h.left * 100) / 100) + (h.left === 1 ? " hour" : " hours"), `of ${h.total} on ${esc(P.plan.name)} · resets ${day(P.plan.renews)}`, h.extra || h.left <= 0 ? "bad" : h.left / h.total < 0.25 ? "warn" : "good", "#requests>hours") : stat("Care plan", "None yet", "choose a plan", "", "#billing"),
         (() => { const busy = reqs.filter((r) => r.status === "in progress").length, fin = P.requests.filter((r) => r.status === "done").length;
           const bits = [busy ? `<span class="busy">${busy} in progress</span>` : reqs.length ? "waiting to start" : "nothing open", `<span class="ok">${fin} completed</span>`];
-          return stat("Open requests", reqs.length, bits.join(" · "), busy ? "warn" : ""); })(),
-        P.health ? stat("Uptime", P.health.uptime + (typeof P.health.uptime === "number" ? "%" : ""), `last 30 days · <a href="#health">site health</a>`, upTier(P.health.uptime)) : stat("Uptime", "—", "checks start soon"),
+          return stat("Open requests", reqs.length, bits.join(" · "), busy ? "warn" : "", "#requests>your-requests"); })(),
+        P.health ? stat("Uptime", P.health.uptime + (typeof P.health.uptime === "number" ? "%" : ""), "last 30 days · see site health", upTier(P.health.uptime), "#health") : stat("Uptime", "—", "checks start soon", "", "#health"),
         payStat(inv, owed, late)];
     } else {
       const B = P.build, all = B.work.flatMap((g) => g.items), done = all.filter((i) => i.s === "done").length, pct = all.length ? Math.round(done / all.length * 100) : 0;
       const cur = B.stages.find((s) => s.status === "current"), sn = schedNote();
       const left = B.launch ? Math.ceil((new Date(B.launch + "T12:00:00") - new Date(todayIso() + "T12:00:00")) / 864e5) : null;
-      stats = [stat("Stage", STAGE[P.stage] || "Building", cur ? "now: " + esc(cur.name) : "timeline coming soon"),
-        stat("Progress", pct + "%", `${done} of ${all.length} items done`),
-        stat("Launch", left == null ? "Not set" : left > 0 ? left + (left === 1 ? " day" : " days") : "Today", left == null ? "we'll agree a date with you" : sn ? `<span class="pill ${sn.cls}">${sn.text}</span>` : "on schedule · " + day(B.launch), sn ? sn.cls : ""),
+      stats = [stat("Stage", STAGE[P.stage] || "Building", cur ? "now: " + esc(cur.name) : "timeline coming soon", "warn", "#overview>your-build"),
+        stat("Progress", pct + "%", `<span class="ok">${done} done</span> of ${all.length} items`, pct >= 100 ? "good" : "warn", "#overview>build-items"),
+        stat("Launch", left == null ? "Not set" : left > 0 ? left + (left === 1 ? " day" : " days") : "Today", left == null ? "we'll agree a date with you" : sn ? `<span class="pill ${sn.cls}">${sn.text}</span>` : "on schedule · " + day(B.launch), sn ? (sn.cls === "ahead" ? "good" : "behind") : left == null ? "" : "good", "#overview>your-build"),
         payStat(inv, owed, late)];
     }
     // Everything waiting on the client, with the button to do it right there
@@ -373,10 +385,10 @@ html:not(:has(.signin)) body{zoom:1.06}
     return `<div class="stats">${stats.join("")}</div>
       <h2 class="sec">To do ${todo.length ? `<span class="cnt warn">${todo.length}</span>` : ""}</h2>
       <div class="list">${todo.join("") || `<div class="lrow"><span class="t empty">Nothing needs you right now. We'll let you know when it does.</span></div>`}</div>
-      ${live ? "" : `<h2 class="sec">Your build</h2><div class="list pad">
+      ${live ? "" : `<h2 class="sec">Your build</h2><div class="list pad" id="your-build">
         <div class="bar" role="progressbar" aria-label="Build progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pctB}"><i style="width:${pctB}%"></i></div>
         ${B.stages.length ? `<ol class="stages">${B.stages.map((s, i) => `<li class="${esc(s.status)}"${s.status === "current" ? ' aria-current="step"' : ""}><span class="dot">${s.status === "done" ? "✓" : i + 1}</span><span><b>${esc(s.name)}</b><small>${esc(s.when)}</small></span></li>`).join("")}</ol>` : `<p class="hint" style="margin-top:12px">Your timeline appears here after your kickoff appointment.</p>`}
-        ${B.work.length ? `<details class="more"><summary>See every item <span class="hint">${chk.filter((i) => i.s === "done").length} of ${chk.length} done</span></summary>${B.work.map((g) => { const d = g.items.filter((i) => i.s === "done").length; return `<div class="group"><h3><span>${esc(g.group)}</span><span>${d} of ${g.items.length}</span></h3><ul class="items">${g.items.map((i) => `<li><span>${esc(i.t)}</span>${pill(i.s)}</li>`).join("")}</ul></div>`; }).join("")}</details>` : ""}
+        ${B.work.length ? `<details class="more" id="build-items"><summary>See every item <span class="hint">${chk.filter((i) => i.s === "done").length} of ${chk.length} done</span></summary>${B.work.map((g) => { const d = g.items.filter((i) => i.s === "done").length; return `<div class="group"><h3><span>${esc(g.group)}</span><span>${d} of ${g.items.length}</span></h3><ul class="items">${g.items.map((i) => `<li><span>${esc(i.t)}</span>${pill(i.s)}</li>`).join("")}</ul></div>`; }).join("")}</details>` : ""}
       </div>`}
       <h2 class="sec">How can we help?</h2>
       <div class="list">${help.map(([k, h, t, d]) => row(`<b>${t}</b>`, d, "→", { href: h, data: k ? ` data-req="${k}"` : "" })).join("")}</div>
@@ -400,7 +412,7 @@ html:not(:has(.signin)) body{zoom:1.06}
         ${REQ === "glitch" ? `<div class="f"><span style="font-weight:600;font-size:14px" id="urg-l">How bad is it?</span><div class="urg" role="radiogroup" aria-labelledby="urg-l"><label><input type="radio" name="urg" value="orders" required> Stopping orders</label><label><input type="radio" name="urg" value="broken"> Something's broken</label><label><input type="radio" name="urg" value="minor"> Minor</label></div></div>` : ""}
         <button class="btn go">${REQ === "glitch" ? "Send glitch report" : "Send edit request"}</button>
       </form></section>
-    <div class="col">${P.plan ? hoursCard() : ""}<section class="card"><h2>Your requests <span class="count">${P.requests.length}</span></h2>${reqRows(P.requests)}</section></div></div>`;
+    <div class="col">${P.plan ? hoursCard() : ""}<section class="card" id="your-requests"><h2>Your requests <span class="count">${P.requests.length}</span></h2>${reqRows(P.requests)}</section></div></div>`;
   function kindPill(w) { return w.kind === "fix" ? `<span class="pill ok">Fix · free</span>` : w.kind === "care" ? `<span class="pill">Included</span>` : `<span class="pill prog">Edit · ${hrs(w.hours)}</span>`; }
   V.work = () => {
     if (!P.worklog.length) return `<section class="card"><h2>Work log</h2><p class="empty">Every fix, edit and update we make after launch will be listed here, with the time it took.</p></section>`;
@@ -425,7 +437,7 @@ html:not(:has(.signin)) body{zoom:1.06}
         ${cur ? `<p class="hint" style="margin-top:14px">${P.plan.cancelAt ? `<b>Your plan ends ${dayY(P.plan.cancelAt)}.</b> ` : ""}Upgrades start straight away, and you only pay the difference for the rest of this month. Downgrades start at your next bill. <button class="link" data-cancel>Cancel plan</button></p>` : ""}
       </section>
       ${P.phase === "build" && P.build.payments.length ? `<section class="card" aria-labelledby="h-bp"><h2 id="h-bp">Build payments</h2><ul class="rows">${P.build.payments.map((x) => `<li><span class="t">${esc(x.label)}${x.date ? `<small>${dayY(x.date)}</small>` : ""}</span><span class="r"><span class="amt">${money(x.amount)}</span>${pill(x.status)}</span></li>`).join("")}</ul><div class="total"><span>Still to pay</span><span>${money(P.build.payments.filter((x) => x.status !== "paid").reduce((a, x) => a + x.amount, 0))}</span></div></section>` : ""}
-      <section class="card" aria-labelledby="h-inv"><h2 id="h-inv">Invoices</h2><ul class="rows">${P.invoices.map((i) => `<li><span class="t">${esc(i.label)}<small>${esc(i.ref || i.id)} · ${dayY(i.date)}${i.status !== "paid" && i.due ? " · due " + day(i.due) : ""}</small></span><span class="r"><span class="amt">${money(i.amount)}</span>${i.status === "paid" ? pill("paid") : `<button class="btn go sm" data-pay="${esc(i.id)}">Pay now</button>`}</span></li>`).join("")}</ul></section>
+      <section class="card" id="invoices" aria-labelledby="h-inv"><h2 id="h-inv">Invoices</h2><ul class="rows">${P.invoices.map((i) => `<li><span class="t">${esc(i.label)}<small>${esc(i.ref || i.id)} · ${dayY(i.date)}${i.status !== "paid" && i.due ? " · due " + day(i.due) : ""}</small></span><span class="r"><span class="amt">${money(i.amount)}</span>${i.status === "paid" ? pill("paid") : `<button class="btn go sm" data-pay="${esc(i.id)}">Pay now</button>`}</span></li>`).join("")}</ul></section>
     </div><div class="col">
       <section class="card" aria-labelledby="h-subs"><h2 id="h-subs">Everything you pay for</h2><p class="hint" style="margin:-6px 0 4px">Every subscription your site runs on, so there are no surprises.</p>
         ${ours.length ? `<div class="sub-h">Paid to us</div><ul class="rows">${ours.map(subRow).join("")}</ul>` : ""}
@@ -438,24 +450,47 @@ html:not(:has(.signin)) body{zoom:1.06}
   // Health: how the site is doing, then everything we've done on it.
   V.health = () => {
     const H = P.health, live = P.phase === "live";
-    const sc = (v, good, ok) => typeof v !== "number" ? "" : v >= good ? "" : v >= ok ? "warn" : "warn";
     const top = H ? `<div class="stats">
-        ${stat("Uptime, 30 days", H.uptime + (typeof H.uptime === "number" ? "%" : ""), typeof H.uptime === "number" ? ({ good: "healthy", warn: "a few short blips, see outages below", bad: "more downtime than we like, see outages below" })[upTier(H.uptime)] : "not checked yet", upTier(H.uptime))}
-        ${stat("Phone speed", H.speed.mobile, "Google score out of 100", sc(H.speed.mobile, 50, 0))}
-        ${stat("Desktop speed", H.speed.desktop, "Google score out of 100", sc(H.speed.desktop, 50, 0))}
-        ${stat("Last backup", H.backup ? day(H.backup) : "—", H.backup ? "backed up daily" : "not recorded yet", H.backup ? "" : "warn")}</div>
+        ${stat("Uptime, 30 days", H.uptime + (typeof H.uptime === "number" ? "%" : ""), typeof H.uptime === "number" ? ({ good: "healthy", warn: "a few short blips, see outages below", bad: "more downtime than we like, see outages below" })[upTier(H.uptime)] : "not checked yet", upTier(H.uptime), "#health>" + (H.incidents.length ? "outages" : "work-log"))}
+        ${stat("Phone speed", H.speed.mobile, "Google score out of 100 · test it ↗", spTier(H.speed.mobile), speedUrl("mobile"))}
+        ${stat("Desktop speed", H.speed.desktop, "Google score out of 100 · test it ↗", spTier(H.speed.desktop), speedUrl("desktop"))}
+        ${stat("Last backup", H.backup ? day(H.backup) : "—", H.backup ? "backed up daily" : "not recorded yet", H.backup ? "good" : "warn", "#health>work-log")}</div>
       <p class="hint" style="margin-top:10px">${H.checked ? "Last checked " + when(H.checked) + ". " : ""}We watch your site around the clock and get an alert the moment it goes down.</p>`
       : `<div class="list"><div class="lrow"><span class="t">${live ? "Your first health check is on its way." : "Health checks start the day your site goes live."}<small>Uptime, speed scores and daily backups will show here${live ? " within a day" : ""}. Until then, here's everything we've done so far.</small></span></div></div>`;
     const inc = H && H.incidents.length ? H.incidents : [];
     const fixes = P.worklog.filter((w) => w.kind === "fix").length, care = P.worklog.filter((w) => w.kind === "care").length, edits = P.worklog.filter((w) => w.kind === "edit");
     return `${top}
-      ${live || P.worklog.length ? `<div class="stats" style="margin-top:22px">${stat("Fixes", fixes, "glitches fixed, free")}${stat("Edits", edits.length, hrs(edits.reduce((a, w) => a + w.hours, 0)) + " in total")}${stat("Upkeep", care, "updates, checks and tune-ups")}${stat("Outages", inc.length, inc.length ? inc.reduce((a, n) => a + (+n.minutes || 0), 0) + " minutes in total" : "none recorded", inc.length ? "warn" : "")}</div>` : ""}
-      <h2 class="sec">Everything we've done</h2>
+      ${live || P.worklog.length ? `<div class="stats" style="margin-top:22px">${stat("Fixes", fixes, "glitches fixed, free", "", "#health>work-log")}${stat("Edits", edits.length, hrs(edits.reduce((a, w) => a + w.hours, 0)) + " in total", "", "#health>work-log")}${stat("Upkeep", care, "updates, checks and tune-ups", "", "#health>work-log")}${stat("Outages", inc.length, inc.length ? inc.reduce((a, n) => a + (+n.minutes || 0), 0) + " minutes in total" : "none recorded", inc.length ? "warn" : "good", "#health>" + (inc.length ? "outages" : "work-log"))}</div>` : ""}
+      <h2 class="sec" id="work-log">Everything we've done</h2>
       ${P.worklog.length ? V.work().replace(/^<section class="card"><h2>Work log<\/h2>/, '<section class="card">') : !live && P.updates.length ? `<div class="list">${P.updates.map((u) => row(esc(u.text), day(u.date))).join("")}</div>` : `<div class="list"><div class="lrow"><span class="t empty">Every fix, edit and update we make will be listed here, with the date and the time it took.</span></div></div>`}
-      ${inc.length ? `<h2 class="sec">Outages</h2><div class="list">${inc.map((n) => row(esc(n.text), day(n.date) + (n.minutes ? " · " + n.minutes + " minutes down" : ""))).join("")}</div>` : ""}
+      ${inc.length ? `<h2 class="sec" id="outages">Outages</h2><div class="list">${inc.map((n) => row(esc(n.text), day(n.date) + (n.minutes ? " · " + n.minutes + " minutes down" : ""))).join("")}</div>` : ""}
       ${P.reports.length ? `<h2 class="sec">Monthly reports</h2><div class="list">${P.reports.map((r) => { const u = safeUrl(r.url); return u ? row(`<b>${esc(r.label)}</b>`, "", "↗", { href: esc(u), data: ' target="_blank" rel="noopener"' }) : row(esc(r.label), "Coming soon"); }).join("")}</div>` : ""}`;
   };
-  V.site = () => `${accessCard()}${P.build.approvals.length ? `<section class="card" style="margin-bottom:20px"><h2>Designs</h2><ul class="rows">${P.build.approvals.map((a) => { const u = safeUrl(a.url); return `<li><span class="t">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(a.t)} ↗</a>` : esc(a.t)}<small>${day(a.date)}</small></span><span class="r">${a.s === "ready for review" ? `<button class="btn go sm" data-approve="${esc(a.id ?? a.t)}">Approve</button>` : pill(a.s)}</span></li>`; }).join("")}</ul></section>` : ""}${V.files()}`;
+  // Your website: the key facts, handy links, what the site runs on, then access, designs and files.
+  const ADMIN = { shopify: ["Shopify admin", () => "https://admin.shopify.com"], wordpress: ["WordPress admin", (d) => d ? `https://${d}/wp-admin` : ""], woocommerce: ["WordPress admin", (d) => d ? `https://${d}/wp-admin` : ""],
+    squarespace: ["Squarespace", () => "https://account.squarespace.com"], wix: ["Wix dashboard", () => "https://manage.wix.com"], webflow: ["Webflow dashboard", () => "https://webflow.com/dashboard"] };
+  function siteFacts() {
+    const live = P.phase === "live", B = P.build, H = P.health, d = P.site, plat = String(P.platform || ""), ad = ADMIN[plat.toLowerCase().split(/[\s(]/)[0]];
+    const adminUrl = ad ? ad[1](d) : "", preview = safeUrl(B.preview);
+    const cards = [
+      d ? stat("Address", esc(d), "open your site ↗", live ? "good sm" : "sm", "https://" + d) : stat("Address", "Not set", live ? "tell us your domain" : "connected at launch", "", "#messages"),
+      stat("Built on", esc(plat || "—"), adminUrl ? `open ${esc(ad[0])} ↗` : "your site's platform", "", adminUrl || ""),
+      stat(live ? "Launched" : "Launch", B.launch ? dayY(B.launch) : "Not set", live ? (P.plan && P.plan.since ? "on " + esc(P.plan.name) + " since " + day(P.plan.since) : "your site is live") : "see your build", "", live ? "#billing" : "#overview>your-build"),
+      H ? stat("Health", typeof H.uptime === "number" ? H.uptime + "%" : "—", "uptime · see site health", upTier(H.uptime), "#health") : stat("Health", live ? "Checking" : "After launch", "uptime, speed and backups", "", "#health")];
+    const links = [
+      d ? row("Visit your site", d, "↗", { href: "https://" + esc(d), data: ' target="_blank" rel="noopener"' }) : "",
+      !live && preview ? row("Preview your new site", "Changes show here as we build", "↗", { href: esc(preview), data: ' target="_blank" rel="noopener"' }) : "",
+      adminUrl ? row("Log in to " + esc(ad[0]), "Products, orders and settings", "↗", { href: esc(adminUrl), data: ' target="_blank" rel="noopener"' }) : "",
+      d ? row("Test your speed on Google", "Google's own score for phones and computers", "↗", { href: esc(speedUrl("mobile")), data: ' target="_blank" rel="noopener"' }) : "",
+      d ? row("See how Google lists your site", "Every page of yours Google has found", "↗", { href: "https://www.google.com/search?q=" + encodeURIComponent("site:" + d), data: ' target="_blank" rel="noopener"' }) : "",
+      row("Report a glitch", "Something broken or not working. Free to fix.", "→", { href: "#requests", data: ' data-req="glitch"' }),
+      row("Request an edit", "A change or something new", "→", { href: "#requests", data: ' data-req="edit"' })].filter(Boolean);
+    const runs = P.subscriptions.filter((x) => x.by !== "us");
+    return `<div class="stats" style="margin-bottom:20px">${cards.join("")}</div>
+      <div class="grid even" style="margin-bottom:20px"><section class="card"><h2>Handy links</h2><div class="list" style="margin:0 -20px -20px;border:0;border-radius:0">${links.join("")}</div></section>
+      <section class="card"><h2>What your site runs on</h2>${runs.length ? `<p class="hint" style="margin:-6px 0 6px">The apps and services your site uses, and who bills you for each.</p><ul class="rows">${runs.map((x) => `<li><span class="t">${esc(x.name)}<small>${esc(x.by)}${x.note ? " · " + esc(x.note) : ""}</small></span><span class="r">${x.price == null ? "varies" : money(x.price) + "/" + (x.cycle === "year" ? "yr" : "mo")}</span></li>`).join("")}</ul><p class="hint" style="margin-top:10px">Full costs are under <a href="#billing">Billing</a>.</p>` : `<p class="hint">We'll list your platform, apps and domain here, with who bills you for each.</p>`}</section></div>`;
+  }
+  V.site = () => `${accessCard()}${siteFacts()}${P.build.approvals.length ? `<section class="card" style="margin-bottom:20px"><h2>Designs</h2><ul class="rows">${P.build.approvals.map((a) => { const u = safeUrl(a.url); return `<li><span class="t">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(a.t)} ↗</a>` : esc(a.t)}<small>${day(a.date)}</small></span><span class="r">${a.s === "ready for review" ? `<button class="btn go sm" data-approve="${esc(a.id ?? a.t)}">Approve</button>` : pill(a.s)}</span></li>`; }).join("")}</ul></section>` : ""}${V.files()}`;
   // What the studio has asked access to, with everything the client needs to give it.
   const pendingAccess = () => (P.accessReqs || []).filter((r) => r.status === "requested");
   function accessCard() {
@@ -476,16 +511,30 @@ html:not(:has(.signin)) body{zoom:1.06}
       <p class="hint" style="margin-top:12px">We never ask for your passwords here. Add us as a staff member instead.</p></section></div>`;
   };
 
+  // Example data: the studio's last message shows as unread, so the red number is visible
+  function demoP() { const p = structuredClone(DEMOS[demoKey]), l = p.messages[p.messages.length - 1]; if (l && l.from === "studio") l.unread = true; return p; }
+  // Clickable cards: go to the tab, then scroll to (and open) the part the card is about
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-to]"); if (!a) return;
+    e.preventDefault(); const id = a.dataset.to, h = a.getAttribute("href");
+    if (location.hash !== h && !(h === "#overview" && !location.hash)) location.hash = h;
+    let n = 0; const go = () => { const el = document.getElementById(id); if (!el) { if (++n < 20) setTimeout(go, 50); return; }
+      if (el.tagName === "DETAILS") el.open = true; el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); };
+    setTimeout(go, 30);
+  });
   let REQ = "glitch";
   function draw() {
-    const t = tab(), unread = 0;
+    const t = tab();
+    // Red number on Messages for studio messages not opened yet. Opening the tab marks them read.
+    if (t === "messages" && P.messages.some((m) => m.unread)) { P.messages.forEach((m) => { m.unread = false; }); if (!isDemo && !READONLY && sb) sb.rpc("mark_messages_read").then(() => {}, () => {}); }
+    const unread = P.messages.filter((m) => m.unread).length;
     const live = P.phase === "live";
     document.title = P.client + " · " + TABS.find((x) => x[0] === t)[1];
     if (isDemo) $("who").textContent = "Signed in as " + P.contact;
     $("app").innerHTML = `<section class="top"><div class="wrap">
         <div class="row"><div><h1>${esc(P.client)}</h1><p class="sub">${esc(P.project)} · ${esc(P.platform)}${P.site ? ` · <a href="https://${esc(P.site)}" target="_blank" rel="noopener">${esc(P.site)}</a>` : ""}</p></div>
         <span class="badge"><i style="${live ? "" : "background:#f2b04a"}"></i>${live ? "Live" + (P.plan ? " · " + esc(P.plan.name) : "") : STAGE[P.stage] || "Building"}</span></div>
-        <nav class="tabs" aria-label="Dashboard">${TABS.map(([k, n]) => `<a href="#${k}"${k === t ? ' aria-current="page"' : ""}>${n}${k === "requests" && openReqs().length ? `<span class="n">${openReqs().length}</span>` : ""}${k === "billing" && dueInv().length ? `<span class="n">${dueInv().length}</span>` : ""}${k === "site" && pendingAccess().length ? `<span class="n">${pendingAccess().length}</span>` : ""}</a>`).join("")}</nav>
+        <nav class="tabs" aria-label="Dashboard">${TABS.map(([k, n]) => `<a href="#${k}"${k === t ? ' aria-current="page"' : ""}>${n}${k === "messages" && unread ? `<span class="n red" aria-label="${unread} unread">${unread}</span>` : ""}${k === "requests" && openReqs().length ? `<span class="n">${openReqs().length}</span>` : ""}${k === "billing" && dueInv().length ? `<span class="n">${dueInv().length}</span>` : ""}${k === "site" && pendingAccess().length ? `<span class="n">${pendingAccess().length}</span>` : ""}</a>`).join("")}</nav>
       </div></section>
       <main><div class="wrap">${V[t]()}<p class="note">${isDemo ? "This is an example project: nothing you do here is sent." : READONLY ? "Staff preview: this is what your client sees." : "Signed-in dashboard. Questions? Message us any time."}</p></div></main>`;
     const th = $("thread"); if (th) th.scrollTop = th.scrollHeight;
@@ -581,11 +630,11 @@ html:not(:has(.signin)) body{zoom:1.06}
 
   function demoBar() {
     $("demo").innerHTML = `<div class="demo"><div class="wrap"><b>Example dashboard</b><span>See it</span><span class="seg" role="group" aria-label="Example stage"><button data-demo="build" aria-pressed="${demoKey === "build"}">During the build</button><button data-demo="live" aria-pressed="${demoKey === "live"}">After launch</button></span><a href="admin.html" style="margin-left:auto;color:inherit;font-weight:600">Team view: see every client ↗</a></div></div>`;
-    $("demo").onclick = (e) => { const b = e.target.closest("[data-demo]"); if (!b) return; demoKey = b.dataset.demo; P = structuredClone(DEMOS[demoKey]); demoBar(); draw(); };
+    $("demo").onclick = (e) => { const b = e.target.closest("[data-demo]"); if (!b) return; demoKey = b.dataset.demo; P = demoP(); demoBar(); draw(); };
   }
 
   // ---- live data
-  const mapMsg = (m) => ({ dbid: m.id, from: m.from_role === "client" ? "client" : "studio", name: m.sender_name, at: m.created_at, text: m.body });
+  const mapMsg = (m) => ({ dbid: m.id, from: m.from_role === "client" ? "client" : "studio", name: m.sender_name, at: m.created_at, text: m.body, unread: m.from_role === "staff" && !m.read_at });
   const mapReq = (r) => ({ id: "R-" + r.id, type: r.type, title: r.title, detail: r.detail, urgency: r.urgency, status: r.status, date: r.created_at.slice(0, 10), hours: r.hours == null ? null : +r.hours });
   async function load() {
     const id = ME.client_id, q = (t, order, asc = true) => sb.from(t).select("*").eq("client_id", id).order(order, { ascending: asc });
@@ -709,7 +758,7 @@ html:not(:has(.signin)) body{zoom:1.06}
   const PORTAL = window.PORTAL || {};
   if (PORTAL.brand) { CONFIG.brand = PORTAL.brand; document.querySelectorAll(".brand").forEach((n) => { n.textContent = CONFIG.brand; }); }
   const params = new URLSearchParams(location.search);
-  if (params.has("demo") || !PORTAL.supabaseUrl || !PORTAL.supabaseAnonKey) { isDemo = true; P = structuredClone(DEMOS[demoKey]); demoBar(); draw(); if (params.has("tour")) tour(true); return; }
+  if (params.has("demo") || !PORTAL.supabaseUrl || !PORTAL.supabaseAnonKey) { isDemo = true; P = demoP(); demoBar(); draw(); if (params.has("tour")) tour(true); return; }
   (async () => {
     $("app").innerHTML = `<div class="wrap err"><p class="empty">Loading…</p></div>`;
     try {
