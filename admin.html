@@ -1551,7 +1551,7 @@ async function drawTeam(M) {
   if (error || data?.error) { let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} return fail({ message: m || "Couldn't load the team" }); }
   if (sview() !== "team") return;
   M.innerHTML = `<div class="chead"><div><h1>Team</h1><p class="sub">Everyone here can sign in to this admin page and see and change every client account.</p></div></div>
-    <section class="card"><table class="qtable"><thead><tr><th>Name</th><th>Email</th><th>Last signed in</th><th></th></tr></thead><tbody>${data.staff.map((p) => `<tr><td><b>${esc(p.full_name || "—")}</b>${p.id === ME.id ? ` <span class="pill">you</span>` : ""}</td><td>${esc(p.email)}</td><td>${p.last_sign_in_at ? when(p.last_sign_in_at) : `<span class="pill you">invite sent</span>`}</td><td style="text-align:right">${p.id === ME.id ? "" : `<button class="btn bad sm" data-rm="${p.id}" data-nm="${esc(p.full_name || p.email)}">Remove</button>`}</td></tr>`).join("")}</tbody></table></section>
+    <section class="card"><table class="qtable"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Last signed in</th><th></th></tr></thead><tbody>${data.staff.map((p) => `<tr><td><b>${esc(p.full_name || "—")}</b>${p.id === ME.id ? ` <span class="pill">you</span>` : ""}${p.title ? `<br><small class="hint">${esc(p.title)}</small>` : ""}</td><td>${esc(p.email)}</td><td>${p.phone ? esc(p.phone) : '<span class="hint">—</span>'}</td><td>${p.last_sign_in_at ? when(p.last_sign_in_at) : `<span class="pill you">invite sent</span>`}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-ed="${p.id}">Edit</button> ${p.id === ME.id ? "" : `<button class="btn bad sm" data-rm="${p.id}" data-nm="${esc(p.full_name || p.email)}">Remove</button>`}</td></tr>`).join("")}</tbody></table></section>
     <section class="card"><h2>Add a team member</h2><p class="hint" style="margin-bottom:12px">They get an email with a sign-in link to this page. Only add people you trust with every client's account and billing.</p>
     <form id="tinv" class="form"><label>Name<input type="text" name="name" required></label><label>Email<input type="email" name="email" required></label><button class="btn go">Send invite</button></form></section>`;
   $("tinv").onsubmit = async (e) => { e.preventDefault(); const f = e.target, b = f.querySelector("button"); b.disabled = true;
@@ -1559,6 +1559,18 @@ async function drawTeam(M) {
     b.disabled = false;
     if (er || r?.error) { let m = r?.error; try { m = m || (await er.context.json()).error; } catch {} return fail({ message: m || "Invite failed" }); }
     toast("Invite sent to " + f.email.value.trim()); drawTeam(M); };
+  // Edit a team member: name, job title, email (also their sign-in email) and phone.
+  M.querySelectorAll("[data-ed]").forEach((b) => b.onclick = () => { const p = data.staff.find((x) => x.id === b.dataset.ed); if (!p) return; const d = $("dlg");
+    d.innerHTML = `<h2 style="font-size:20px;margin-bottom:12px">Edit ${esc(p.full_name || p.email)}</h2><form id="tedf" class="form" style="grid-template-columns:1fr 1fr">
+      <label>Name<input type="text" name="name" required maxlength="100" value="${esc(p.full_name || "")}"></label><label>Job title<input type="text" name="title" maxlength="80" value="${esc(p.title || "")}" placeholder="e.g. Designer"></label>
+      <label>Email<input type="email" name="email" required value="${esc(p.email || "")}"></label><label>Phone<input type="tel" name="phone" maxlength="40" value="${esc(p.phone || "")}"></label>
+      <p class="hint" style="grid-column:1/-1;margin:0">Changing the email changes the address ${p.id === ME.id ? "you sign" : "they sign"} in with. The password stays the same.</p>
+      <div style="grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" id="tedx">Cancel</button><button class="btn go">Save</button></div></form>`;
+    d.showModal(); $("tedx").onclick = () => d.close();
+    $("tedf").onsubmit = async (e) => { e.preventDefault(); const f = e.target, sv = f.querySelector(".go"); sv.disabled = true;
+      const { data: r, error: er } = await sb.functions.invoke("admin", { body: { action: "update_staff", user_id: p.id, name: f.name.value.trim(), title: f.title.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim() } });
+      sv.disabled = false; if (er || r?.error) { let m = r?.error; try { m = m || (await er.context.json()).error; } catch {} return fail({ message: m || "Couldn't save" }); }
+      d.close(); toast("Saved"); if (p.id === ME.id) ME.name = f.name.value.trim(); drawTeam(M); }; });
   M.querySelectorAll("[data-rm]").forEach((b) => b.onclick = async () => {
     if (!confirm(`Remove ${b.dataset.nm}? Their login is deleted and they can't sign in any more.`)) return;
     const { data: r, error: er } = await sb.functions.invoke("admin", { body: { action: "remove_staff", user_id: b.dataset.rm } });

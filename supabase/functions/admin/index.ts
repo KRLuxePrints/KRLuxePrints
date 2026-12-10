@@ -7,6 +7,7 @@
 //   { action: "request_payment", quote_id, index }                            asks the client for a later payment of the plan (emails the quote link)
 //   { action: "list_staff" }                                                  everyone with a staff login, with email and last sign-in
 //   { action: "invite_staff", email, name }                                   gives a team member a staff login (emails them an invite)
+//   { action: "update_staff", user_id, name, email, title, phone }          edits a team member (email change applies to their sign-in)
 //   { action: "remove_staff", user_id }                                       takes away a staff login (you can't remove yourself)
 //   { action: "cancel_plan", client_id, when: "period_end" | "now", reason? }  staff cancels a client's care plan in Stripe and tells them
 //   { action: "complete_order", client_id, note? }                          site finished: marks it Live, starts the 30 free days, emails the client
@@ -190,7 +191,7 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === "list_staff") {
-      const { data: profs } = await db.from("profiles").select("id, full_name, created_at").eq("role", "staff");
+      const { data: profs } = await db.from("profiles").select("id, full_name, title, phone, created_at").eq("role", "staff");
       const { data: list } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
       const staff = (profs ?? []).map((p) => {
         const u = list?.users.find((x) => x.id === p.id);
@@ -213,6 +214,25 @@ Deno.serve(async (req) => {
       }
       const { error: pe } = await db.from("profiles").upsert({ id: userId, client_id: null, full_name: name, role: "staff" });
       if (pe) throw pe;
+      return json({ ok: true });
+    }
+
+    if (body.action === "update_staff") {
+      const id = clean(body.user_id);
+      const { data: p } = await db.from("profiles").select("role").eq("id", id).maybeSingle();
+      if (!p || p.role !== "staff") return json({ error: "That isn't a team member" }, 404);
+      const email = clean(body.email).toLowerCase(), name = clean(body.name, 100);
+      if (!name) return json({ error: "Add their name" }, 400);
+      if (!isEmail(email)) return json({ error: "Valid email needed" }, 400);
+      const { data: cur } = await db.auth.admin.getUserById(id);
+      if (cur?.user && cur.user.email?.toLowerCase() !== email) {
+        const { data: list } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
+        if (list?.users.some((u) => u.id !== id && u.email?.toLowerCase() === email)) return json({ error: "Another login already uses that email." }, 400);
+        const { error: ee } = await db.auth.admin.updateUserById(id, { email, email_confirm: true });
+        if (ee) return json({ error: ee.message }, 400);
+      }
+      const { error } = await db.from("profiles").update({ full_name: name, title: clean(body.title, 80), phone: clean(body.phone, 40) }).eq("id", id);
+      if (error) return json({ error: error.message }, 400);
       return json({ ok: true });
     }
 
