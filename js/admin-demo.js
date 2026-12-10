@@ -191,6 +191,7 @@
       case "create_invoice": {
         const amount = (body.items || []).reduce((a, i) => a + (+i.amount || 0), 0);
         add("invoices", [{ client_id: body.client_id, number: "INV-" + (1030 + DB.invoices.length), label: (body.items || []).map((i) => i.description).join(", "), amount, status: "due", due: d(+body.days_until_due || 7), date: d(0) }]);
+        const invId = DB.invoices[DB.invoices.length - 1].id; DB.worklog.forEach((w) => { if ((body.worklog_ids || []).includes(w.id)) w.invoice_id = invId; });
         return ok({ ok: true });
       }
       case "send_quote": { const q = DB.quotes.find((x) => String(x.id) === String(body.quote_id)); if (q && q.status === "draft") q.status = "sent"; return ok({ ok: true }); }

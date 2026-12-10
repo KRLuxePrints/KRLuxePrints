@@ -1,7 +1,8 @@
 // Staff-only actions from the admin page.
 //   { action: "create_client", name, contact_name, email, project, platform }  makes the client, their Stripe customer, and emails them a login invite
 //   { action: "invite", client_id, email }                                    gives another person at a client a login
-//   { action: "create_invoice", client_id, items: [{description, amount}], days_until_due }  creates and emails a Stripe invoice
+//   { action: "create_invoice", client_id, items: [{description, amount}], days_until_due, worklog_ids? }  creates and emails a Stripe invoice
+//     (worklog_ids: billable hours on the work log that this invoice covers, so they stop showing as unbilled)
 //   { action: "send_quote", quote_id }                                        marks a quote sent and emails the client its link
 //   { action: "list_staff" }                                                  everyone with a staff login, with email and last sign-in
 //   { action: "invite_staff", email, name }                                   gives a team member a staff login (emails them an invite)
@@ -92,6 +93,11 @@ Deno.serve(async (req) => {
         amount: fin.amount_due / 100, status: "due", due: fin.due_date ? new Date(fin.due_date * 1000).toISOString().slice(0, 10) : null,
         hosted_url: fin.hosted_invoice_url ?? "", pdf_url: fin.invoice_pdf ?? "", date: new Date().toISOString().slice(0, 10),
       }, { onConflict: "stripe_invoice_id" });
+      const wl = (Array.isArray(body.worklog_ids) ? body.worklog_ids : []).map(Number).filter((n: number) => n > 0);
+      if (wl.length) {
+        const { data: inv } = await db.from("invoices").select("id").eq("stripe_invoice_id", fin.id).single();
+        if (inv) await db.from("worklog").update({ invoice_id: inv.id }).in("id", wl).eq("client_id", client.id);
+      }
       return json({ id: fin.id, url: fin.hosted_invoice_url });
     }
 

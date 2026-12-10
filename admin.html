@@ -257,6 +257,8 @@ details.fold>summary .r{margin-left:8px}
 .bell.ring svg{animation:ring .9s ease}@keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){.bell.ring svg{animation:none}}
 .npanel[hidden]{display:none}
+.ubl{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;font-weight:400;flex:1}.ubl input{margin-top:3px;width:auto}.ubl small{display:block;color:var(--muted)}
+.draftnote{margin:-4px 0 12px;padding:10px 12px;border-radius:10px;background:var(--amber-bg);color:var(--ink);font-size:14px}
 .sbar .wnow{flex:1 1 260px}.sbar .wnow input{width:100%}
 .big .s .t-good{color:#0aac23}.big .s .t-warn{color:#fbb315}.big .s .t-bad{color:#dc3c3d}
 .npanel{position:absolute;right:0;top:46px;width:min(400px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 80px));display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:20;overflow:hidden}
@@ -571,6 +573,11 @@ const hoursUsed = () => CUR.plan_name ? Math.round(D.worklog.filter((w) => w.cou
 // Hours as people say them: 5 ½, 1 ¼, ¾ (quarter hours, the picker's steps); anything else to 2 decimals.
 const qh = (h) => { const r = Math.round(h * 4) / 4; if (Math.abs(r - h) > 0.01) return String(Math.round(h * 100) / 100); const w = Math.floor(r), f = ["", "¼", "½", "¾"][Math.round((r - w) * 4)]; return w ? w + (f ? " " + f : "") : f || "0"; };
 const hrsTxt = (h) => qh(h) + (h > 0 && h <= 1 ? " hour" : " hours");
+const RATE = +PORTAL.rate || 100;
+// The part of a new edit that goes past the monthly hours (all of it without a care plan): that part gets invoiced.
+const overage = (h, counted) => { if (!counted || !(h > 0)) return 0; if (!CUR.plan_name) return h; const plan = +CUR.plan_hours || 0, before = hoursUsed(); return Math.max(0, before + h - plan) - Math.max(0, before - plan); };
+let DRAFT = null; // { lines: [{ desc, amt }], worklog_ids: [] } shown in Billing, ready to check and send
+const billMsg = (b) => b > 0 ? ` ${dur(b)} is over their hours: a draft invoice for ${money(b * RATE)} is ready under Billing to check and send.` : "";
 const hoursLeftMsg = (h) => CUR.plan_name ? ` ${dur(h)} taken off their hours: ${hrsTxt(Math.max(0, (+CUR.plan_hours || 0) - hoursUsed()))} left this month${hoursUsed() > +CUR.plan_hours ? ` (${hrsTxt(hoursUsed() - CUR.plan_hours)} over)` : ""}.` : "";
 const V = {};
 // Time picker in 15-minute steps (0.25 h), up to 8 hours, so logging time is one click.
@@ -603,7 +610,7 @@ V.work = () => {
       <label>Time${timeSel(0.5)}</label>
       <label class="wide">What we did<input type="text" name="title" required placeholder="e.g. Added holiday shipping banner"></label>
       <button class="btn go">Add</button></form></section>
-    <section class="card"><h2>Hours this cycle</h2>${CUR.plan_name ? `<p><b>${qh(used)}</b> of ${CUR.plan_hours} hours used, <b>${hrsTxt(Math.max(0, CUR.plan_hours - used))}</b> left on ${esc(CUR.plan_name)} (since ${day(cycleStart())}${CUR.renews ? ", resets " + day(CUR.renews) : ""}).</p><div class="meter"><i style="width:${Math.min(100, used / CUR.plan_hours * 100)}%"></i></div>${used > CUR.plan_hours ? `<p class="hint">${hrsTxt(used - CUR.plan_hours)} over: invoice them under Billing at $100 an hour.</p>` : ""}` : `<p class="hint">No care plan yet. Edits are billed at $100 an hour.</p>`}</section></div>
+    <section class="card"><h2>Hours this cycle</h2>${CUR.plan_name ? `<p><b>${qh(used)}</b> of ${CUR.plan_hours} hours used, <b>${hrsTxt(Math.max(0, CUR.plan_hours - used))}</b> left on ${esc(CUR.plan_name)} (since ${day(cycleStart())}${CUR.renews ? ", resets " + day(CUR.renews) : ""}).</p><div class="meter"><i style="width:${Math.min(100, used / CUR.plan_hours * 100)}%"></i></div>${used > CUR.plan_hours ? `<p class="hint">${hrsTxt(used - CUR.plan_hours)} over: invoice them under Billing at ${money(RATE)} an hour.</p>` : ""}` : `<p class="hint">No care plan yet. Edits are billed at ${money(RATE)} an hour.</p>`}</section></div>
     <details class="card fold"><summary><h2>Work log</h2><span class="cnt">${D.worklog.length}</span></summary><ul class="rows">${D.worklog.map((w) => `<li><span>${esc(w.title)}<small>${day(w.date)} · ${w.kind === "fix" ? "Fix, free" : w.kind === "care" ? "Included" : "Edit"} · ${dur(+w.hours)}${w.counted ? " · counts toward hours" : ""}</small></span><button class="btn bad sm" data-del="worklog:${w.id}">Delete</button></li>`).join("") || `<li class="empty">Nothing logged yet.</li>`}</ul></details>`;
 };
 // ---------- approvals: send a screenshot for the client to approve or ask for changes ----------
@@ -637,12 +644,20 @@ V.build = () => `${updateBar()}${approvalsCard()}${editor("stages")}${editor("wa
 V.billing = () => `<div class="grid2"><div>
     <section class="card"><h2>Care plan</h2>${CUR.plan_name ? `<p><b>${esc(CUR.plan_name)}</b>, ${money(CUR.plan_price)}/month since ${day(CUR.plan_since)}. Renews ${day(CUR.renews)}.${CUR.cancel_at ? ` <b>Cancels ${day(CUR.cancel_at)}.</b>` : ""}</p>` : `<p class="hint">No plan. The client chooses one from their dashboard (Plan and billing), which takes them to Stripe checkout.</p>`}
       <p class="hint" style="margin-top:8px">Plans, upgrades and cancellations are handled in Stripe and copied here automatically.${CUR.stripe_customer_id ? ` <a href="https://dashboard.stripe.com/customers/${esc(CUR.stripe_customer_id)}" target="_blank" rel="noopener">Open in Stripe ↗</a>` : ""}</p></section>
-    <section class="card"><h2>New invoice</h2><form id="inv"><div class="ed" id="lines">${line()}</div>
+    ${unbilled().length ? `<section class="card" id="unbilled"><h2>Hours to invoice <span class="pill you">${dur(unbilled().reduce((a, w) => a + +w.billable_hours, 0))}</span></h2><p class="hint" style="margin:-6px 0 10px">${CUR.plan_name ? "Edits that went past their monthly hours" : "Edits for a client with no care plan"}, at ${money(RATE)} an hour. Tick them and put them on an invoice.</p>
+      <ul class="rows">${unbilled().map((w) => `<li><label class="ubl"><input type="checkbox" data-ub="${w.id}"${DRAFT && DRAFT.client === CUR.id && DRAFT.worklog_ids.includes(w.id) ? " checked disabled" : " checked"}><span>${esc(w.title)}<small>${day(w.date)} · ${dur(+w.billable_hours)} billable of ${dur(+w.hours)}</small></span></label><b>${money(+w.billable_hours * RATE)}</b></li>`).join("")}</ul>
+      <button class="btn go sm" type="button" id="ubgo" style="margin-top:10px">Put on an invoice</button></section>` : ""}
+    <section class="card" id="newinv"><h2>New invoice</h2>${DRAFT && DRAFT.client === CUR.id ? `<p class="draftnote">Draft from finished work. Check the lines, change anything, then send it. <button type="button" class="link" id="dclear">Start over</button></p>` : ""}<form id="inv"><div class="ed" id="lines">${DRAFT && DRAFT.client === CUR.id ? DRAFT.lines.map((l) => line(l.desc, l.amt)).join("") : line()}</div>
       <div class="form" style="margin-top:10px"><label>Due in (days)<input type="number" name="days" value="7" min="0" max="60"></label><button class="btn sm" type="button" id="addline">Add line</button><button class="btn go">Create and email invoice</button></div>
-      <p class="hint" style="margin-top:8px">Stripe emails it to ${esc(CUR.email)} with a pay link, and it appears on their dashboard.</p></form></section>
+      <p class="hint" style="margin-top:8px">Stripe emails it to ${esc(CUR.email)} with a pay link, and it appears on their dashboard under Billing, ready to pay.</p></form></section>
     </div>
   <section class="card"><h2>Invoices</h2><ul class="rows">${D.invoices.map((i) => `<li><span>${esc(i.label)}<small>${esc(i.number || "")} · ${day(i.date)}${i.due && i.status === "due" ? " · due " + day(i.due) : ""}</small></span><span style="display:flex;gap:8px;align-items:center"><b>${money(i.amount)}</b>${pill(i.status)}${i.stripe_invoice_id ? `<a class="btn sm" href="https://dashboard.stripe.com/invoices/${esc(i.stripe_invoice_id)}" target="_blank" rel="noopener">Stripe ↗</a>` : ""}</span></li>`).join("") || `<li class="empty">No invoices yet.</li>`}</ul></section></div>${editor("services", true)}`;
-const line = () => `<div class="row" style="grid-template-columns:minmax(0,1fr) 120px"><label>Description<input type="text" name="desc" required placeholder="e.g. Balance (50%), store build"></label><label>Amount ($)<input type="number" name="amt" min="0" step="0.01" required></label></div>`;
+const line = (desc = "", amt = "") => `<div class="row" style="grid-template-columns:minmax(0,1fr) 120px auto"><label>Description<input type="text" name="desc" required value="${esc(desc)}" placeholder="e.g. Balance (50%), store build"></label><label>Amount ($)<input type="number" name="amt" min="0" step="0.01" required value="${esc(amt)}"></label><button type="button" class="btn sm" data-rmline aria-label="Remove line" style="align-self:end">✕</button></div>`;
+// Billable hours not on an invoice yet, newest first.
+const unbilled = () => D.worklog.filter((w) => +w.billable_hours > 0 && !w.invoice_id);
+const draftFrom = (rows) => { const cur = DRAFT && DRAFT.client === CUR.id ? DRAFT : { client: CUR.id, lines: [], worklog_ids: [] };
+  rows.forEach((w) => { if (cur.worklog_ids.includes(w.id)) return; const b = +w.billable_hours; cur.lines.push({ desc: `${w.title} (${dur(b)} at ${money(RATE)}/h${w.request_id ? ", R-" + w.request_id : ""})`, amt: Math.round(b * RATE * 100) / 100 }); cur.worklog_ids.push(w.id); });
+  DRAFT = cur; };
 // Asking a client for access. Presets fill in where to go and the steps; edit anything before sending.
 const ME_EMAIL = () => PORTAL.studioEmail || "support@krwebwork.com";
 const PRESETS = {
@@ -821,11 +836,13 @@ function bind() {
     let msg = "Saved";
     if (st === "done" && patch.hours != null) {
       const w = D.worklog.find((x) => x.request_id === req.id), counted = req.type === "edit" && !freeNow();
+      const bill = w ? 0 : overage(patch.hours, counted);
       const r2 = w ? await sb.from("worklog").update({ hours: patch.hours, counted: w.counted && counted }).eq("id", w.id)
-        : await sb.from("worklog").insert({ client_id: CUR.id, title: req.title, kind: req.type === "glitch" ? "fix" : "edit", hours: patch.hours, counted, request_id: req.id, date: today() });
+        : await sb.from("worklog").insert({ client_id: CUR.id, title: req.title, kind: req.type === "glitch" ? "fix" : "edit", hours: patch.hours, counted, billable_hours: bill, request_id: req.id, date: today() }).select().single();
       if (r2.error) return fail(r2.error);
       await loadClient();
-      if (req.type === "edit") msg = "Saved." + (freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(patch.hours));
+      if (req.type === "edit") msg = "Saved." + (freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(patch.hours) + billMsg(bill));
+      if (bill > 0) draftFrom([r2.data]);
     } else await loadClient();
     toast(msg); draw(); loadClients(); });
   document.querySelectorAll("[data-finish]").forEach((b) => b.onclick = async () => {
@@ -834,11 +851,13 @@ function bind() {
     const did = f.resolution.value.trim(), now = new Date().toISOString();
     if (!did && !confirm("Finish without writing what you did? The client sees that note when they open the request.")) return;
     const u = await sb.from("requests").update({ status: "done", hours: h, resolution: did, done_at: now, started_at: req.started_at || now }).eq("id", req.id); if (u.error) return fail(u.error);
-    const w = await sb.from("worklog").insert({ client_id: CUR.id, title: req.title, kind: req.type === "glitch" ? "fix" : "edit", hours: h, counted: req.type === "edit" && !freeNow(), request_id: req.id, date: today() });
+    const counted = req.type === "edit" && !freeNow(), bill = overage(h, counted);
+    const w = await sb.from("worklog").insert({ client_id: CUR.id, title: req.title, kind: req.type === "glitch" ? "fix" : "edit", hours: h, counted, billable_hours: bill, request_id: req.id, date: today() }).select().single();
     if (w.error) return fail(w.error);
+    if (bill > 0) draftFrom([w.data]);
     const m = await sb.from("messages").insert({ client_id: CUR.id, sender: ME.id, sender_name: ME.name, from_role: "staff", body: `Done: ${req.title}.${did ? " " + did : ""}${req.type === "edit" && h ? ` That took ${dur(h)}.` : " No charge, it didn't use your hours."}` }).select().single();
     if (!m.error) sb.functions.invoke("notify", { body: { kind: "message", id: m.data.id } });
-    await loadClient(); toast("Done and the client was told." + (req.type === "edit" && h ? (freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(h)) : "")); draw(); loadClients(); });
+    await loadClient(); toast("Done and the client was told." + (req.type === "edit" && h ? (freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(h) + billMsg(bill)) : "")); draw(); loadClients(); });
   const apf = $("apform"); if (apf) apf.onsubmit = async (e) => { e.preventDefault(); const btn = apf.querySelector("button.go"); btn.disabled = true; btn.textContent = "Sending…";
     const ok = await sendApproval(apf.title.value.trim(), apf.note.value.trim(), apf.url.value.trim(), apf.file.files[0]);
     if (!ok) { btn.disabled = false; btn.textContent = "Send to client"; return; } toast("Sent. The client got an email and sees it on their dashboard."); await loadClient(); draw(); };
@@ -848,15 +867,21 @@ function bind() {
   document.querySelectorAll("[data-file]").forEach((b) => b.onclick = async () => {
     const { data, error } = await sb.storage.from("uploads").createSignedUrl(b.dataset.file, 300); if (error) return fail(error); open(data.signedUrl, "_blank", "noopener"); });
   const wl = $("wlog"); if (wl) wl.onsubmit = async (e) => { e.preventDefault();
-    const { error } = await sb.from("worklog").insert({ client_id: CUR.id, date: wl.date.value, title: wl.title.value.trim(), kind: wl.kind.value, hours: +wl.hours.value || 0, counted: wl.kind.value === "edit" && !freeNow() });
-    if (error) return fail(error); await loadClient(); toast("Logged." + (wl.kind.value === "edit" ? (freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(+wl.hours.value || 0)) : "")); draw(); };
+    const counted = wl.kind.value === "edit" && !freeNow(), bill = overage(+wl.hours.value || 0, counted);
+    const { data: row, error } = await sb.from("worklog").insert({ client_id: CUR.id, date: wl.date.value, title: wl.title.value.trim(), kind: wl.kind.value, hours: +wl.hours.value || 0, counted, billable_hours: bill }).select().single();
+    if (error) return fail(error); if (bill > 0) draftFrom([row]); await loadClient(); toast("Logged." + (wl.kind.value === "edit" ? (freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(+wl.hours.value || 0) + billMsg(bill)) : "")); draw(); };
   const al = $("addline"); if (al) al.onclick = () => $("lines").insertAdjacentHTML("beforeend", line());
+  const ln = $("lines"); if (ln) ln.onclick = (e) => { const x = e.target.closest("[data-rmline]"); if (!x) return; if (ln.children.length > 1) x.closest(".row").remove(); else x.closest(".row").querySelectorAll("input").forEach((i) => { i.value = ""; }); };
+  const ub = $("ubgo"); if (ub) ub.onclick = () => { const ids = [...document.querySelectorAll("[data-ub]:checked")].map((c) => +c.dataset.ub); if (!ids.length) return toast("Tick at least one.");
+    if (DRAFT && DRAFT.client === CUR.id && !DRAFT.worklog_ids.length) DRAFT = null; // replace a hand-typed empty draft
+    draftFrom(D.worklog.filter((w) => ids.includes(w.id))); draw(); $("newinv").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const dc = $("dclear"); if (dc) dc.onclick = () => { DRAFT = null; draw(); };
   const inv = $("inv"); if (inv) inv.onsubmit = async (e) => { e.preventDefault(); const btn = inv.querySelector("button.go"); btn.disabled = true; btn.textContent = "Creating…";
     const items = [...inv.querySelectorAll("#lines .row")].map((r) => ({ description: r.querySelector("[name=desc]").value, amount: +r.querySelector("[name=amt]").value }));
-    const { data, error } = await sb.functions.invoke("admin", { body: { action: "create_invoice", client_id: CUR.id, items, days_until_due: +inv.days.value } });
+    const { data, error } = await sb.functions.invoke("admin", { body: { action: "create_invoice", client_id: CUR.id, items, days_until_due: +inv.days.value, worklog_ids: DRAFT && DRAFT.client === CUR.id ? DRAFT.worklog_ids : [] } });
     btn.disabled = false; btn.textContent = "Create and email invoice";
     if (error || data?.error) { let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} return fail({ message: m }); }
-    toast("Invoice created and emailed."); await loadClient(); draw(); };
+    DRAFT = null; toast("Invoice sent. It's on their dashboard to pay, and Stripe emailed it."); await loadClient(); draw(); };
   const hf = $("health"); if (hf) hf.onsubmit = async (e) => { e.preventDefault(); const n = (v) => v === "" ? null : +v;
     const lb = hf.last_backup.value ? new Date(hf.last_backup.value).toISOString() : null, prev = D.health && D.health.last_backup;
     const { error } = await sb.from("health").upsert({ client_id: CUR.id, uptime: n(hf.uptime.value), speed_mobile: n(hf.speed_mobile.value), speed_desktop: n(hf.speed_desktop.value), last_backup: lb, checked_at: new Date().toISOString() });
