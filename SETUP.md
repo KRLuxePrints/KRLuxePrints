@@ -13,7 +13,7 @@ Until then, `admin.html` runs a demo on made-up example clients (open it from th
 | **Supabase** | Logins, the database, file uploads, live chat | Free to start. Use **Pro ($25/month)** once real clients are on it: free projects pause after a week with no activity. |
 | **Stripe** | Invoices, care plan subscriptions, upgrades and downgrades, card updates | 2.9% + 30¢ per card payment, plus 0.4% per paid invoice |
 | **Resend** | Emails: sign-in links, "new message" and "new request" alerts | Free up to 3,000 emails a month |
-| **Netlify** (or Vercel) | Hosts the website | Free |
+| **Vercel** | Hosts the website and puts every update live by itself | Pro plan, $20/month (the free plan is non-commercial only) |
 | **UptimeRobot** | Checks every client site around the clock and alerts you when one goes down. Uptime and outages show on each client's dashboard. | Paid plans from about $7/month. Its free plan's terms on business use have changed, so check uptimerobot.com/terms before using it for client sites. |
 | **Google PageSpeed** | Phone and desktop speed scores on each client's dashboard | Free |
 
@@ -164,39 +164,32 @@ Notes: your UptimeRobot monitors need a **60-second interval** (paid plans) for 
 
 ## 5. Put the site online at krwebwork.com
 
-**If you host on cPanel** (the site is set up for it: `.cpanel.yml` and `.htaccess`), turn on automatic deploys, so every push goes live by itself, including the auto-fix agent's fixes:
+**Vercel (hosting).** Every push to the site's branch goes live by itself in about a minute. That includes the auto-fix agent's fixes.
 
-1. cPanel → **Git Version Control**: the repository should already be cloned there. Copy its **Repository Path**.
-2. cPanel → **Security → Manage API Tokens → Create**: name it `github-deploy`, no expiry. Copy the token (shown once).
-3. GitHub → the repository → **Settings → Secrets and variables → Actions → New repository secret**. Add `CPANEL_HOST` (your cPanel server name, no https), `CPANEL_USER` (your cPanel username), `CPANEL_TOKEN` and `CPANEL_REPO_ROOT` (the path from step 1).
-4. GitHub → **Actions → Deploy to cPanel → Run workflow** to test it. It pulls the latest commit, deploys it, then checks that krwebwork.com answers. If it can't connect, ask your host whether port 2083 is open to outside connections.
-
-The Netlify steps below are only needed if you host on Netlify instead.
-
-**Netlify (hosting):**
-
-1. Sign up at netlify.com with your GitHub account → **Add new project → Import an existing project → GitHub**, and pick the **KRLuxePrints/KRLuxePrints** repository.
-2. **Branch to deploy:** `claude/focused-ramanujan-6esyog` (the only branch with the site). Leave the build settings as Netlify reads them from `netlify.toml`: it publishes only the pages, `js` and `img`, so this guide and the server code stay private.
-3. Press **Deploy**. You get a temporary address like `something.netlify.app`. Open it and check the site.
-4. **Domain management → Add a domain** → type `krwebwork.com` → **Verify** → **Add domain**. Netlify then shows the DNS records to add. They're normally these two:
+1. Sign up at vercel.com with your GitHub account. Choose the **Pro** plan ($20/month): Vercel's free Hobby plan is for non-commercial use only, and this is a business site.
+2. **Add New → Project → Import** the **KRLuxePrints/KRLuxePrints** repository. Leave the build settings alone: Vercel reads them from `vercel.json`, which publishes only the pages, `js` and `img`, so this guide and the server code stay private. Press **Deploy**. You get a temporary address like `something.vercel.app`. Open it and check the site.
+3. **Settings → Git → Production Branch:** set it to `claude/focused-ramanujan-6esyog` (the branch with the site), so pushes there go live.
+4. **Settings → Domains → Add:** type `krwebwork.com`. When Vercel asks, let it redirect `www.krwebwork.com` to `krwebwork.com`. Vercel then shows the DNS records to add, normally:
 
    | Type | Host | Value |
    |---|---|---|
-   | A | `@` | `75.2.60.5` |
-   | CNAME | `www` | your `something.netlify.app` address |
+   | A | `@` | the IP address Vercel shows (often `76.76.21.21`) |
+   | CNAME | `www` | the address Vercel shows (often `cname.vercel-dns.com`) |
 
-   Use the values Netlify shows you if they differ.
+   Use exactly what Vercel shows you.
 
 **Squarespace Domains (where krwebwork.com is registered):**
 
-5. Sign in at account.squarespace.com → **Domains** → **krwebwork.com** → **DNS** (or **DNS Settings**).
-6. Under **Squarespace Defaults**, delete the default records: they point the domain at a Squarespace website and would clash with the ones above. Leave any email records (MX, TXT) alone.
-7. Under **Custom records**, add the A and CNAME records from step 4 and save.
-8. Wait. It usually works within an hour, and can take up to 48. Back in Netlify, **Domain management** then shows the domain as active, and Netlify adds the free HTTPS certificate by itself. Under **HTTPS**, press **Verify DNS configuration** if it hasn't.
+5. Sign in at account.squarespace.com → **Domains** → **krwebwork.com** → **DNS**.
+6. Remove the records that point the site at your old host: the `@` A record(s) and the `www` CNAME or A record, plus any **Squarespace Defaults**. Leave email records (MX, TXT, and Resend's records) alone.
+7. Under **Custom records**, add the two records from step 4 and save.
+8. Wait. It usually works within an hour, and can take up to 48. Vercel's Domains page then shows a green tick and adds the free HTTPS certificate by itself.
+
+If you set up cPanel hosting earlier, you can cancel it once krwebwork.com shows the Vercel version. Keep any email that runs through that host until it's moved.
 
 **Email at support@krwebwork.com:** Resend only *sends* email. To *receive* mail at support@krwebwork.com, add a mailbox or forwarding: in Squarespace, **Domains → krwebwork.com → Email** offers Google Workspace, or email forwarding to your own inbox where it's available for your domain. Resend's sending records (step 1) live alongside these in the same DNS page.
 
-9. Make sure `js/config.js` has your Supabase URL and anon key, committed and pushed. Netlify redeploys by itself after every push.
+9. Make sure `js/config.js` has your Supabase URL and anon key, committed and pushed. Vercel redeploys by itself after every push.
 
 ## 5b. Fill in `js/config.js`
 

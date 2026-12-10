@@ -1,9 +1,0 @@
-# cPanel Git Version Control deploy (Manage → Pull or Deploy → Deploy HEAD Commit).
-# Publishes only the website itself (pages, js, img, .htaccess). SETUP.md, supabase/ and tools/ stay private.
----
-deployment:
-  tasks:
-    - export DEPLOYPATH=$HOME/public_html/
-    - /bin/mkdir -p $DEPLOYPATH
-    - /bin/cp -f *.html .htaccess $DEPLOYPATH
-    - /bin/cp -Rf js img $DEPLOYPATH
