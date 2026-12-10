@@ -96,3 +96,11 @@ export async function sendEmail(to: string, subject: string, lines: string[], li
     console.log("email failed", e);
   }
 }
+
+// Automatic notes (outage reports, plan changes, logins…) are messages of kind "update": shown in their own box, not in a chat.
+// On a database from before message kinds, the insert is retried without the kind.
+export async function insertUpdate(db: SupabaseClient, row: Record<string, unknown>) {
+  const r = await db.from("messages").insert({ ...row, kind: "update" }).select("id").single();
+  if (r.error && /kind/.test(r.error.message)) return await db.from("messages").insert(row).select("id").single();
+  return r;
+}

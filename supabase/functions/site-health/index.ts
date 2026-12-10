@@ -14,7 +14,7 @@
 //   2. asks Google PageSpeed for the phone and desktop performance scores;
 //   3. emails the studio if a client's last backup is more than 26 hours old;
 //   4. keeps 90 days of history (uptime per day, speed scores, backups) and removes anything older.
-import { admin, caller, cors, env, json, sendEmail } from "../_shared/util.ts";
+import { admin, caller, cors, env, json, sendEmail, insertUpdate } from "../_shared/util.ts";
 
 type Client = { id: string; name: string; site: string };
 type Log = { id: number; type: number; datetime: number; duration: number; reason?: { code?: string | number; detail?: string } };
@@ -227,7 +227,7 @@ async function reportOutages(clients: Client[], monitors: Monitor[]) {
     const { data: claimed } = await db.from("incidents").update({ reported_at: new Date().toISOString(), minutes: i.minutes }).eq("id", i.id).is("reported_at", null).select("id");
     if (!claimed?.length) continue;
     const text = reportText(i);
-    await db.from("messages").insert({ client_id: c.id, sender: null, sender_name: "KRWebWorks", from_role: "staff", body: text });
+    await insertUpdate(db, { client_id: c.id, sender: null, sender_name: "KRWebWorks", from_role: "staff", body: text });
     const { data: cl } = await db.from("clients").select("email, contact_name").eq("id", c.id).maybeSingle();
     if (cl?.email) await sendEmail(cl.email, `Outage report: your website was down for ${fmtMin(i.minutes)}`, [`Hi ${cl.contact_name || "there"},`, ...text.split("\n\n")], { url: `${site}/dashboard#health`, label: "See it in your dashboard" });
     sent.push(`${c.name}: ${fmtMin(i.minutes)}`);

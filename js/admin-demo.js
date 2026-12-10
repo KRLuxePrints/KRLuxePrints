@@ -74,6 +74,13 @@
     { client_id: C.at, sender: null, sender_name: "Derek", from_role: "client", body: "Customers are saying checkout won't load on phones. Can you look ASAP?", read_at: null, created_at: t(-1) },
   ]);
   DB.messages.forEach((m) => { if (!m.chat_id) m.chat_id = DB.chats.find((c) => c.client_id === m.client_id && c.status === "open").id; });
+  DB.messages.forEach((m) => { m.kind = "chat"; });
+  // Updates: automatic notes, kept out of the chats
+  add("messages", [
+    { kind: "update", chat_id: null, client_id: C.nw, sender: "staff-2", sender_name: "Jordan Lee", from_role: "staff", body: 'Done: "Discount code not applying to gift sets"\nFixed: the gift sets were in a collection the discount rules skipped.\nThat took 30 min.', read_at: t(-70), created_at: t(-71) },
+    { kind: "update", chat_id: null, client_id: C.nw, sender: null, sender_name: "KRWebWorks", from_role: "staff", body: "Outage report: your website was down for 12 minutes. It's back up and working.", read_at: t(-40), created_at: t(-44) },
+    { kind: "update", chat_id: null, client_id: C.nw, sender: null, sender_name: "Sam", from_role: "client", body: "Approved: Holiday banner design", read_at: t(-20), created_at: t(-22) },
+  ]);
   // Requests
   add("requests", [
     { client_id: C.nw, created_by: null, type: "edit", title: "Add a holiday shipping cut-off banner", detail: "Top of every page, until Dec 15.", urgency: "", status: "in progress", hours: null, file_path: null, created_at: t(-31) },
@@ -157,6 +164,8 @@
       row.created_at = row.created_at || new Date().toISOString();
       if (table === "quotes") { row.token = row.token || uid().replace(/-/g, ""); row.items = row.items || []; row.total = (row.items || []).reduce((a, i) => a + (+i.amount || 0), 0); row.status = row.status || "draft"; row.deposit_pct = row.deposit_pct ?? 50; ["business", "contact_name", "email", "intro", "timeline"].forEach((k) => { row[k] = row[k] ?? ""; }); row.title = row.title || "Website project"; }
       if (table === "messages") { row.read_at = row.read_at ?? null; // like the database trigger: every message lands in the open chat, or starts one
+        row.kind = row.kind || (/^(Done: |Approved: |Changes requested on |I've given you access: |I've sent the login for |I deleted the stored login for )/.test(row.body) ? "update" : "chat");
+        if (row.kind === "update") { row.chat_id = null; return row; }
         const ch = row.chat_id && DB.chats.find((c) => c.id === row.chat_id && c.status === "open") || DB.chats.find((c) => c.client_id === row.client_id && c.status === "open");
         if (ch) row.chat_id = ch.id; else { const c = { id: ++seq, client_id: row.client_id, title: String(row.body).replace(/\s+/g, " ").slice(0, 60), status: "open", started_by: row.from_role, created_at: new Date().toISOString(), closed_at: null }; DB.chats.push(c); row.chat_id = c.id; } }
       return row;

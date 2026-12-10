@@ -5,7 +5,7 @@
 // Encrypted with AES-256-GCM. The key is the VAULT_KEY secret (32 random bytes, base64), set with
 // `supabase secrets set`, never in the code or the database. The request id is bound in as extra data,
 // so a stored login can't be moved onto another request. Logins are never put in emails or messages.
-import { admin, caller, cors, env, json, sendEmail } from "../_shared/util.ts";
+import { admin, caller, cors, env, json, sendEmail, insertUpdate } from "../_shared/util.ts";
 
 const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u));
 const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
       if (error) throw error;
       const now = new Date().toISOString();
       await db.from("access_requests").update({ status: "granted", granted_at: now, login_saved_at: now, login_deleted_at: null }).eq("id", id);
-      await db.from("messages").insert({ client_id: r.client_id, sender: me.id, sender_name: me.full_name || "", from_role: "client", body: `I've sent the login for ${r.account}. It's stored encrypted.` });
+      await insertUpdate(db, { client_id: r.client_id, sender: me.id, sender_name: me.full_name || "", from_role: "client", body: `I've sent the login for ${r.account}. It's stored encrypted.` });
       const { data: c } = await db.from("clients").select("name").eq("id", r.client_id).maybeSingle();
       await sendEmail(env("STUDIO_EMAIL"), `${c?.name ?? "A client"} sent a login: ${r.account}`, [
         `${me.full_name || me.email} (${c?.name ?? ""}) sent the login for ${r.account}. It's stored encrypted; open it in the control center.`,
@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
     if (body.action === "forget") {
       await db.from("access_secrets").delete().eq("request_id", id);
       await db.from("access_requests").update({ login_deleted_at: new Date().toISOString() }).eq("id", id);
-      if (mine) await db.from("messages").insert({ client_id: r.client_id, sender: me.id, sender_name: me.full_name || "", from_role: "client", body: `I deleted the stored login for ${r.account}.` });
+      if (mine) await insertUpdate(db, { client_id: r.client_id, sender: me.id, sender_name: me.full_name || "", from_role: "client", body: `I deleted the stored login for ${r.account}.` });
       return json({ ok: true });
     }
     return json({ error: "Bad action" }, 400);

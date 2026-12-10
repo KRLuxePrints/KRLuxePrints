@@ -286,6 +286,13 @@ details.fold>summary .r{margin-left:8px}
 .chathd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.chathd h2{margin:0}
 .pastchat{border-top:1px solid var(--line);padding:10px 0}.pastchat summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}.pastchat summary::-webkit-details-marker{display:none}
 .pastchat summary small{display:block;margin-top:2px}.pastchat .thread{margin-top:12px}
+.upds{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-height:560px;overflow-y:auto}
+.upds li{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.upds li:first-child{border-top:0;padding-top:2px}
+.upds .ic{grid-row:span 2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--mist);font-size:14px}
+.upds .b{white-space:pre-wrap;line-height:1.5}.upds small{color:var(--muted);font-size:12px}
+dialog.chatpop{max-width:760px}
+dialog.chatpop::backdrop{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .ubl{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;font-weight:400;flex:1}.ubl input{margin-top:3px;width:auto}.ubl small{display:block;color:var(--muted)}
 .complete{display:flex;gap:18px;align-items:center;justify-content:space-between;border-color:color-mix(in srgb,var(--green) 45%,var(--line))}.complete h2{margin-bottom:4px}.complete .btn{flex:none;white-space:nowrap}
 .donebar{margin:0 0 16px;padding:10px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--green) 40%,var(--line));color:var(--green-ink);font-weight:600}
@@ -627,19 +634,38 @@ document.addEventListener("change", (e) => { const s2 = e.target.closest("[data-
 // Chats: the client starts one, you talk until you close it, then they start a new one. Closed chats are kept 90 days.
 const msgLis = (list) => list.map((m) => `<li class="msg ${m.from_role === "staff" ? "me" : ""}"><div class="b">${esc(m.body)}</div><small>${esc(m.sender_name || (m.from_role === "staff" ? "Studio" : "Client"))} · ${when(m.created_at)}</small></li>`).join("");
 const hasChats = () => D.chats.length > 0 || D.messages.some((m) => "chat_id" in m);
+// Automatic notes (finished requests, approvals, access, outage reports…) are "updates": their own box, never part of a chat.
+const UPD_RE = /^(Done: |Approved: |Changes requested on |I've given you access: |I've sent the login for |I deleted the stored login for |Outage report|Plan change: |Please remove your access to |Your appointment is confirmed|A friendly reminder|We've cancelled your |Your site is finished and fully handed over)/;
+const isUpd = (m) => m.kind === "update" || UPD_RE.test(m.body || "");
+const UPD_IC = [[/^Done: /, "✓"], [/^Approved: /, "👍"], [/^Changes requested/, "✎"], [/^(I've given|I've sent the login|I deleted|Please remove your access)/, "🔑"], [/^Outage report/, "⚠"], [/^(Plan change|We've cancelled|A friendly reminder)/, "$"], [/^Your appointment/, "📅"], [/^Your site is finished/, "🎉"]];
+// Insert a message; on a database from before message kinds, retry without the kind.
+async function insMsg(row) {
+  let r = await sb.from("messages").insert(row).select().single();
+  if (r.error && row.kind && /kind/.test(r.error.message)) { const { kind, ...rest } = row; r = await sb.from("messages").insert(rest).select().single(); }
+  return r;
+}
+function chatPop(c, list) {
+  const d = $("dlg"); d.className = "chatpop";
+  d.innerHTML = `<h2 style="font-size:20px;margin-bottom:4px">${esc(c.title || "Chat")}</h2><p class="hint" style="margin-bottom:12px">${esc(CUR.contact_name || CUR.name)} · ${when(c.created_at)} to ${c.closed_at ? when(c.closed_at) : "now"}${c.closed_at ? ` · deleted ${day(new Date(Date.parse(c.closed_at) + 90 * 864e5).toISOString())}` : ""}</p>
+    <ul class="thread" style="max-height:62vh">${msgLis(list) || `<li class="empty">No messages.</li>`}</ul><div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn" type="button" data-x>Close</button></div>`;
+  d.querySelector("[data-x]").onclick = () => d.close(); d.addEventListener("close", () => { d.className = ""; }, { once: true }); d.showModal();
+}
 const replyForm = (ph) => `<form class="compose" id="reply"><textarea id="rtext" placeholder="${ph}" required aria-label="Reply"></textarea><button class="btn go">Send</button></form>`;
 V.messages = () => {
-  const who = esc(CUR.contact_name || CUR.name);
-  if (!hasChats()) return `<section class="card"><h2>Messages with ${who}</h2><ul class="thread" id="thread">${msgLis(D.messages) || `<li class="empty">No messages yet.</li>`}</ul>${replyForm("Reply… (the client gets an email)")}</section>`;
-  const open = D.chats.find((c) => c.status === "open"), past = D.chats.filter((c) => c.status === "closed"), of = (c) => D.messages.filter((m) => m.chat_id === c.id);
+  const who = esc(CUR.contact_name || CUR.name), chatM = D.messages.filter((m) => !isUpd(m)), upd = D.messages.filter(isUpd).slice().reverse();
+  const updCard = `<section class="card"><h2>Updates <span class="cnt">${upd.length}</span></h2><p class="hint" style="margin:-6px 0 12px">Automatic notes, kept apart from the chat: finished requests, fixes, approvals, access, outage reports, reminders. Newest first.</p>
+    ${upd.length ? `<ul class="upds">${upd.map((m) => `<li><span class="ic" aria-hidden="true">${(UPD_IC.find(([r]) => r.test(m.body)) || [0, "•"])[1]}</span><div class="b">${esc(m.body)}</div><small>${m.from_role === "staff" ? esc(m.sender_name || "Studio") : esc(m.sender_name || "Client") + " (client)"} · ${when(m.created_at)}</small></li>`).join("")}</ul>` : `<p class="hint">Nothing yet. When you finish a request, it's noted here.</p>`}</section>`;
+  if (!hasChats()) return `<div class="grid2"><section class="card"><h2>Messages with ${who}</h2><ul class="thread" id="thread">${msgLis(chatM) || `<li class="empty">No messages yet.</li>`}</ul>${replyForm("Reply… (the client gets an email)")}</section>${updCard}</div>`;
+  const open = D.chats.find((c) => c.status === "open"), past = D.chats.filter((c) => c.status === "closed"), of = (c) => chatM.filter((m) => m.chat_id === c.id);
   const main = open ? `<section class="card"><div class="chathd"><h2>${esc(open.title || "Chat")}</h2><span class="pill ok">Open</span><button class="btn sm" id="closechat" style="margin-left:auto">Close chat</button></div>
       <p class="hint" style="margin:-2px 0 12px">With ${who} · started ${when(open.created_at)} by ${open.started_by === "client" ? "them" : open.started_by === "staff" ? "you" : "the system"}. Close it when you're done: they'll need to start a new chat for anything else.</p>
       <ul class="thread" id="thread">${msgLis(of(open)) || `<li class="empty">No messages yet.</li>`}</ul>${replyForm("Reply… (the client gets an email)")}</section>`
     : `<section class="card"><h2>No open chat with ${who}</h2><p class="hint" style="margin:-4px 0 12px">They start a new chat from their dashboard. Need to reach them first? Writing here starts a chat for them.</p>${replyForm("Start a chat… (the client gets an email)")}</section>`;
   const kept = (c) => day(new Date(Date.parse(c.closed_at) + 90 * 864e5).toISOString());
-  return `${main}<section class="card"><h2>Past chats <span class="cnt">${past.length}</span></h2><p class="hint" style="margin:-6px 0 10px">Closed chats are kept for 90 days for review, then deleted.</p>
-    ${past.map((c) => `<details class="pastchat"><summary><span><b>${esc(c.title || "Chat")}</b><small class="hint">${day(c.created_at)} to ${day(c.closed_at)} · ${of(c).length} messages · deleted ${kept(c)}</small></span><span class="hint">Read</span></summary><ul class="thread">${msgLis(of(c))}</ul></details>`).join("") || `<p class="hint">None yet.</p>`}</section>`;
+  return `<div class="grid2"><div>${main}<section class="card"><h2>Past chats <span class="cnt">${past.length}</span></h2><p class="hint" style="margin:-6px 0 10px">Closed chats are kept for 90 days for review, then deleted. Open one to read it.</p>
+    ${past.length ? `<ul class="rows">${past.map((c) => `<li><span><b>${esc(c.title || "Chat")}</b><small>${day(c.created_at)} to ${day(c.closed_at)} · ${of(c).length} messages · deleted ${kept(c)}</small></span><button class="btn sm" data-pchat="${c.id}">Read</button></li>`).join("")}</ul>` : `<p class="hint">None yet.</p>`}</section></div>${updCard}</div>`;
 };
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-pchat]"); if (!b) return; const c = D.chats.find((x) => String(x.id) === b.dataset.pchat); if (c) chatPop(c, D.messages.filter((m) => !isUpd(m) && m.chat_id === c.id)); });
 function closeChat(chatId, clientName) {
   const d = $("dlg");
   d.innerHTML = `<h2 style="font-size:20px;margin-bottom:6px">Close this chat${clientName ? " with " + esc(clientName) : ""}?</h2><p class="hint" style="margin-bottom:14px">They'll see your closing note, and need to start a new chat for anything else. The chat is kept for 90 days.</p>
@@ -732,7 +758,7 @@ function outageReport(id) {
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" id="orx">Cancel</button><button class="btn go">Send to client</button></div></form>`;
   d.showModal(); $("orx").onclick = () => d.close();
   $("orf").onsubmit = async (e) => { e.preventDefault(); const body = e.target.body.value.trim(), btn = e.target.querySelector(".go"); if (!body) return; btn.disabled = true; btn.textContent = "Sending…";
-    const { data: m, error } = await sb.from("messages").insert({ client_id: CUR.id, sender: ME.id, sender_name: ME.name, from_role: "staff", body }).select().single();
+    const { data: m, error } = await insMsg({ kind: "update", client_id: CUR.id, sender: ME.id, sender_name: ME.name, from_role: "staff", body });
     if (error) { btn.disabled = false; btn.textContent = "Send to client"; return fail(error); }
     sb.functions.invoke("notify", { body: { kind: "message", id: m.id } });
     await sb.from("incidents").update({ reported_at: new Date().toISOString() }).eq("id", i.id); // fails quietly before the SQL is run
@@ -1057,8 +1083,8 @@ function bind() {
     const w = await sb.from("worklog").insert({ client_id: CUR.id, title: req.title, kind: req.type === "glitch" ? "fix" : "edit", hours: h, counted, billable_hours: bill, request_id: req.id, date: today() }).select().single();
     if (w.error) return fail(w.error);
     if (bill > 0) draftFrom([w.data]);
-    const m = await sb.from("messages").insert({ client_id: CUR.id, sender: ME.id, sender_name: ME.name, from_role: "staff", body: [`Done: "${req.title.replace(/[."]+$/, "")}"`, did, // one part per line: what was done, what we did, the time
-      req.type === "edit" && h && counted ? `That took ${dur(h)}.` : req.type === "edit" && free ? `No charge for this one${h ? ` (it took ${dur(h)})` : ""}, it didn't use your hours.` : "No charge, it didn't use your hours."].filter(Boolean).join("\n") }).select().single();
+    const m = await insMsg({ kind: "update", client_id: CUR.id, sender: ME.id, sender_name: ME.name, from_role: "staff", body: [`Done: "${req.title.replace(/[."]+$/, "")}"`, did, // one part per line: what was done, what we did, the time
+      req.type === "edit" && h && counted ? `That took ${dur(h)}.` : req.type === "edit" && free ? `No charge for this one${h ? ` (it took ${dur(h)})` : ""}, it didn't use your hours.` : "No charge, it didn't use your hours."].filter(Boolean).join("\n") });
     if (!m.error) sb.functions.invoke("notify", { body: { kind: "message", id: m.data.id } });
     await loadClient(); toast("Done and the client was told." + (req.type === "edit" ? (free ? " Free: no charge." : !h ? "" : freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(h) + billMsg(bill)) : "")); draw(); loadClients(); });
   const cpl = $("complete"); if (cpl) cpl.onclick = completeOrder;
@@ -1183,7 +1209,7 @@ async function drawDaily(v, M) {
   if (v === "inbox") {
     const since = new Date(Date.now() - 60 * 864e5).toISOString();
     const { data, error } = await sb.from("messages").select("*").gte("created_at", since).order("created_at", { ascending: false }).limit(500); if (error) return fail(error);
-    const th = new Map(); (data || []).forEach((m) => { if (!th.has(m.client_id)) th.set(m.client_id, []); th.get(m.client_id).push(m); });
+    const th = new Map(); (data || []).filter((m) => !isUpd(m)).forEach((m) => { if (!th.has(m.client_id)) th.set(m.client_id, []); th.get(m.client_id).push(m); });
     let list = [...th.entries()].map(([id, ms]) => ({ id, ms, last: ms[0], unread: ms.filter((m) => m.from_role === "client" && !m.read_at).length }));
     const waiting = list.filter((t) => t.last.from_role === "client");
     list = SF.inbox === "waiting" ? waiting : SF.inbox === "unread" ? list.filter((t) => t.unread) : list;
@@ -1232,7 +1258,7 @@ async function drawDaily(v, M) {
     M.querySelectorAll("[data-remind]").forEach((b) => b.onclick = async () => { const i = data.find((x) => String(x.id) === b.dataset.remind);
       if (!confirm(`Send ${(C || []).find((x) => x.id === i.client_id)?.name || "the client"} a reminder about ${money(i.amount)}?`)) return;
       const body = `A friendly reminder: ${i.label || "your invoice"} (${i.number || "invoice " + i.id}) for ${money(i.amount)} ${i.due && i.due < today() ? "was due on " + day(i.due) : i.due ? "is due on " + day(i.due) : "is waiting to be paid"}. You can pay it in your dashboard under Billing. Thank you!`;
-      const { data: m, error } = await sb.from("messages").insert({ client_id: i.client_id, sender: ME.id, sender_name: ME.name, from_role: "staff", body }).select().single(); if (error) return fail(error);
+      const { data: m, error } = await insMsg({ kind: "update", client_id: i.client_id, sender: ME.id, sender_name: ME.name, from_role: "staff", body }); if (error) return fail(error);
       sb.functions.invoke("notify", { body: { kind: "message", id: m.id } }); b.textContent = "Reminder sent"; b.disabled = true; toast("Reminder sent to their dashboard and email."); });
     return;
   }
@@ -1280,7 +1306,7 @@ async function drawStudio() {
       const { error } = await sb.from("bookings").update({ status: f.status.value, notes: f.notes.value }).eq("id", f.dataset.bk); if (error) return fail(error);
       // A client's appointment: tell them in their Messages (and by email) once it's confirmed.
       if (bk.client_id && f.status.value === "confirmed" && bk.status !== "confirmed") {
-        const m = await sb.from("messages").insert({ client_id: bk.client_id, sender: ME.id, sender_name: ME.name, from_role: "staff", body: `Your appointment is confirmed: ${bk.asap ? "we'll reach you shortly" : bk.slot_text} by ${bk.meet || "phone"}.${f.notes.value ? " " + f.notes.value : ""}` }).select().single();
+        const m = await insMsg({ kind: "update", client_id: bk.client_id, sender: ME.id, sender_name: ME.name, from_role: "staff", body: `Your appointment is confirmed: ${bk.asap ? "we'll reach you shortly" : bk.slot_text} by ${bk.meet || "phone"}.${f.notes.value ? " " + f.notes.value : ""}` });
         if (!m.error) sb.functions.invoke("notify", { body: { kind: "message", id: m.data.id } });
         toast("Confirmed, and the client was told."); } else toast("Saved");
       loadCounts(); drawStudio(); });
