@@ -258,6 +258,7 @@ details.fold>summary .r{margin-left:8px}
 .bell.ring svg{animation:ring .9s ease}@keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){.bell.ring svg{animation:none}}
 .npanel[hidden]{display:none}
+.form [hidden]{display:none!important}
 .ubl{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;font-weight:400;flex:1}.ubl input{margin-top:3px;width:auto}.ubl small{display:block;color:var(--muted)}
 .complete{display:flex;gap:18px;align-items:center;justify-content:space-between;border-color:color-mix(in srgb,var(--green) 45%,var(--line))}.complete h2{margin-bottom:4px}.complete .btn{flex:none;white-space:nowrap}
 .donebar{margin:0 0 16px;padding:10px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--green) 40%,var(--line));color:var(--green-ink);font-weight:600}
@@ -733,6 +734,10 @@ const PRESETS = {
     steps: "Open Search Console and pick your site.\nClick Settings, then Users and permissions.\nClick Add user, enter our email and choose Full.\nClick Add." },
   meta: { account: "Meta Business (Facebook and Instagram)", level: "Partial access", url: "https://business.facebook.com/settings", email: "@", why: "To connect your Pixel and shop to your site.",
     steps: "Open Meta Business Settings.\nGo to Users, then People, and click Add.\nEnter our email and give access to your Pixel (and Page or catalog if we asked for them).\nClick Invite." },
+  hosting: { account: "Hosting account", level: "", url: "", email: "@", why: "To manage your site's server, backups and SSL certificate.",
+    steps: "Sign in to your hosting account.\nLook for Users, Team or Account access and add our email.\nIf your host has no way to add users, tell us and we'll ask for a login instead." },
+  email: { account: "Email account", level: "", url: "", email: "", why: "To set up your domain's email records and make sure order emails arrive.",
+    steps: "If your email account has two-step verification, add a note on how we should get the code (for example: text me and I'll send it).\nChange the password once we're done if you'd like." },
   stripe: { account: "Stripe", level: "Developer", url: "https://dashboard.stripe.com/settings/team", email: "@", why: "To connect payments to your site. We never see your full card or bank details.",
     steps: "Open Stripe, then Settings, then Team and security.\nClick Add member.\nEnter our email and choose the Developer role.\nClick Send invite." },
   other: { account: "", level: "", url: "", email: "@", why: "", steps: "" },
@@ -741,19 +746,22 @@ function accessReqCard() {
   const label = { requested: ["waiting on client", "you"], granted: ["client says done", "prog"], confirmed: ["confirmed", "ok"] };
   const list = D.access_requests;
   return `<section class="card"><h2>Access requests${list.some((r) => r.status === "granted") ? ` <span class="n warn">${list.filter((r) => r.status === "granted").length}</span>` : ""}</h2>
-    ${list.length ? `<ul class="rows">${list.map((r) => `<li><span>${esc(r.account)}${r.level ? " · " + esc(r.level) : ""}<small>Asked ${day(r.created_at)}${r.invite_email ? " · for " + esc(r.invite_email) : ""}${r.granted_at ? " · client marked done " + day(r.granted_at) : ""}</small></span>
-      <span style="display:flex;gap:8px;align-items:center"><span class="pill ${(label[r.status] || label.requested)[1]}">${(label[r.status] || label.requested)[0]}</span>${r.status === "granted" ? `<button class="btn go sm" data-aconf="${r.id}">Confirm it works</button>` : ""}<button class="btn bad sm" data-del="access_requests:${r.id}">Delete</button></span></li>`).join("")}</ul>` : `<p class="hint">Nothing asked for yet.</p>`}
+    ${list.length ? `<ul class="rows">${list.map((r) => `<li><span>${esc(r.account)}${r.level ? " · " + esc(r.level) : ""}<small>Asked ${day(r.created_at)}${r.invite_email ? " · for " + esc(r.invite_email) : ""}${r.granted_at ? " · client marked done " + day(r.granted_at) : ""}</small>
+      ${r.kind === "login" ? `<small>🔒 Login ${r.login_deleted_at ? "deleted " + day(r.login_deleted_at) : r.login_saved_at ? "sent " + when(r.login_saved_at) + ", stored encrypted" + (r.login_viewed_at ? " · last opened " + when(r.login_viewed_at) : "") : "asked for"}</small>` : ""}</span>
+      <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><span class="pill ${(label[r.status] || label.requested)[1]}">${(label[r.status] || label.requested)[0]}</span>${r.kind === "login" && r.login_saved_at && !r.login_deleted_at ? `<button class="btn sm" data-vshow="${r.id}">Show login</button><button class="btn sm" data-vforget="${r.id}">Delete login</button>` : ""}${r.status === "granted" ? `<button class="btn go sm" data-aconf="${r.id}">Confirm it works</button>` : ""}<button class="btn bad sm" data-del="access_requests:${r.id}">Delete</button></span></li>`).join("")}</ul>` : `<p class="hint">Nothing asked for yet.</p>`}
     <h3 style="font-size:15px;margin:18px 0 8px">Ask for access</h3>
     <form id="areq" class="form">
-      <label>Account<select name="preset">${[["shopify", "Shopify store"], ["domain", "Domain (DNS)"], ["ga", "Google Analytics"], ["gsc", "Google Search Console"], ["meta", "Meta Business"], ["stripe", "Stripe"], ["other", "Something else"]].map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></label>
+      <label class="wide">How they give it<select name="kind"><option value="invite">They add our email as a user (best, when the account allows it)</option><option value="login">They send us a login: email or username and password</option></select></label>
+      <label>Account<select name="preset">${[["shopify", "Shopify store"], ["domain", "Domain (DNS)"], ["ga", "Google Analytics"], ["gsc", "Google Search Console"], ["meta", "Meta Business"], ["stripe", "Stripe"], ["hosting", "Hosting account"], ["email", "Email account"], ["other", "Something else"]].map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></label>
       <label>Name shown to the client<input type="text" name="account" required></label>
       <label>Access level<input type="text" name="level" placeholder="e.g. Editor"></label>
-      <label>Email they add<input type="text" name="invite_email" placeholder="blank if not needed"></label>
+      <label class="ie">Email they add<input type="text" name="invite_email" placeholder="blank if not needed"></label>
       <label class="wide">Link where they do it<input type="text" name="url" placeholder="https://…"></label>
       <label class="wide">What we need it for<input type="text" name="why"></label>
       <label class="wide">Steps (one per line)<textarea name="steps" rows="4"></textarea></label>
       <button class="btn go">Send request</button></form>
-    <p class="hint" style="margin-top:8px">It shows on their dashboard (Your website, and their To do list) with the link, the email to copy and the steps, and they get an email. When they mark it done you get an email; check it works, then Confirm, and it moves to "Accounts we can access".</p></section>`;
+    <p class="hint" style="margin-top:8px">It shows on their dashboard (Your website, and their To do list) with the link, the email to copy and the steps, and they get an email. When they mark it done you get an email; check it works, then Confirm, and it moves to "Accounts we can access".</p>
+    <p class="hint" style="margin-top:6px">🔒 Logins: the client types it on their dashboard (never by email). It's encrypted before it's saved and only opens here with Show login. Once you've set up your own access, or you're done, press Delete login. They can delete it too.</p></section>`;
 }
 // Google's biggest speed suggestions from the last nightly check (phone test), biggest saving first.
 const tipsCard = (H) => { const t = Array.isArray(H.speed_tips) ? H.speed_tips : []; if (!t.length || CUR.phase !== "live") return "";
@@ -964,9 +972,12 @@ function bind() {
     if (error || data?.error) { let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} hr.disabled = false; hr.textContent = "Check this site now"; return fail({ message: m }); }
     toast("Updated: " + (Object.values(data.report || {})[0] || "ok")); await loadClient(); draw(); };
   const af = $("areq"); if (af) {
-    const fillP = () => { const x = PRESETS[af.preset.value]; ["account", "level", "url", "why", "steps"].forEach((k) => { af[k].value = x[k]; }); af.invite_email.value = x.email === "@" ? ME_EMAIL() : x.email; };
-    af.preset.onchange = fillP; fillP();
-    af.onsubmit = async (e) => { e.preventDefault(); const v = Object.fromEntries(new FormData(af)); delete v.preset;
+    const fillP = () => { const x = PRESETS[af.preset.value]; ["account", "level", "url", "why", "steps"].forEach((k) => { af[k].value = x[k]; }); af.invite_email.value = x.email === "@" ? ME_EMAIL() : x.email; kindP(); };
+    // Login requests: no email to add, and the steps are about where to log in and two-step codes.
+    const kindP = () => { const login = af.kind.value === "login"; af.querySelector(".ie").hidden = login; if (login) { af.invite_email.value = ""; af.level.value = af.level.value || "Login";
+        if (!/two-step/i.test(af.steps.value)) af.steps.value = "Type the email or username and password for this account below. It's encrypted, only we can open it, and you can delete it any time.\nIf the account has two-step verification, add how we should get the code (for example: text me and I'll send it).\nIf you'd rather, make a separate login just for us, if the account allows it."; } };
+    af.preset.onchange = fillP; af.kind.onchange = kindP; fillP();
+    af.onsubmit = async (e) => { e.preventDefault(); const v = Object.fromEntries(new FormData(af)); delete v.preset; if (v.kind === "invite") delete v.kind; // older databases have no kind column
       const { data, error } = await sb.from("access_requests").insert({ ...v, status: "requested", client_id: CUR.id, created_by: ME.id }).select().single(); if (error) return fail(error);
       sb.functions.invoke("notify", { body: { kind: "access", id: data.id } });
       toast("Request sent. It's on their dashboard and they got an email."); await loadClient(); draw(); }; }
@@ -975,6 +986,19 @@ function bind() {
     const u = await sb.from("access_requests").update({ status: "confirmed", confirmed_at: new Date().toISOString() }).eq("id", r.id); if (u.error) return fail(u.error);
     const a = await sb.from("access").insert({ client_id: CUR.id, account: r.account, who: BRAND + (r.level ? " (" + r.level + ")" : ""), since: today() }); if (a.error) return fail(a.error);
     toast("Confirmed. It's now under Accounts we can access."); await loadClient(); draw(); });
+  const vault = async (b, action) => { const { data, error } = await sb.functions.invoke("vault", { body: { action, request_id: +b } });
+    if (error || data?.error) { let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} fail({ message: m || "The vault didn't answer. Is the vault function deployed?" }); return null; } return data; };
+  document.querySelectorAll("[data-vshow]").forEach((b) => b.onclick = async () => { b.disabled = true; const v = await vault(b.dataset.vshow, "reveal"); b.disabled = false; if (!v) return;
+    const r = D.access_requests.find((x) => String(x.id) === b.dataset.vshow), d = $("dlg");
+    d.innerHTML = `<h2 style="font-size:20px;margin-bottom:6px">🔒 ${esc(r.account)} login</h2><p class="hint" style="margin-bottom:14px">From ${esc(CUR.name.replace(/\.$/, ""))}. This window closes itself in 60 seconds. Save it in your password manager, then delete it here.</p>
+      <ul class="rows"><li><span>Email or username<small>${esc(v.login)}</small></span><button class="btn sm" data-copy="${esc(v.login)}">Copy</button></li><li><span>Password<small class="pw">••••••••</small></span><span style="display:flex;gap:6px"><button class="btn sm" id="pwshow">Show</button><button class="btn sm" data-copy="${esc(v.password)}">Copy</button></span></li>${v.extra ? `<li><span>Anything else<small style="white-space:pre-wrap">${esc(v.extra)}</small></span></li>` : ""}</ul>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" id="vclose">Close</button><button class="btn bad" id="vdel">Delete it now</button></div>`;
+    d.showModal(); const t = setTimeout(() => d.close(), 60000); d.addEventListener("close", () => { clearTimeout(t); d.innerHTML = ""; }, { once: true });
+    $("pwshow").onclick = (e) => { const s = d.querySelector(".pw"); const on = s.textContent.startsWith("•"); s.textContent = on ? v.password : "••••••••"; e.target.textContent = on ? "Hide" : "Show"; };
+    d.querySelectorAll("[data-copy]").forEach((c) => c.onclick = () => navigator.clipboard.writeText(c.dataset.copy).then(() => toast("Copied")));
+    $("vclose").onclick = () => d.close(); $("vdel").onclick = async () => { if (await vault(r.id, "forget")) { d.close(); toast("Login deleted."); await loadClient(); draw(); } };
+    await loadClient(); });
+  document.querySelectorAll("[data-vforget]").forEach((b) => b.onclick = async () => { if (!confirm("Delete the stored login? It can't be opened again.")) return; if (await vault(b.dataset.vforget, "forget")) { toast("Login deleted."); await loadClient(); draw(); } });
   const cp = $("copyping"); if (cp) cp.onclick = () => { navigator.clipboard.writeText(cp.previousElementSibling.textContent).then(() => toast("Copied")); };
   const cf = $("cform"); if (cf) cf.onsubmit = async (e) => { e.preventDefault(); const v = Object.fromEntries(new FormData(cf)); ["started", "launch", "launch_planned", "delivered_on"].forEach((k) => { if (!v[k]) v[k] = null; }); if (v.launch && !v.launch_planned) v.launch_planned = CUR.launch || v.launch;
     const { error } = await sb.from("clients").update(v).eq("id", CUR.id); if (error) return fail(error); toast("Saved"); await loadClient(); draw(); loadClients(); };

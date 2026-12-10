@@ -29,7 +29,8 @@
   // Access requests: one waiting on Harbor & Pine, one Atlas says they've given
   add("access_requests", [
     { client_id: C.hp, account: "Shopify store", level: "Collaborator", url: "https://admin.shopify.com/settings/users", invite_email: "", why: "To build your theme inside your own store.", steps: "Open Shopify, then Settings, then Users.\nAccept the collaborator request from KRWebWorks.", status: "requested", created_at: t(-26), granted_at: null },
-    { client_id: C.at, account: "Google Analytics", level: "Editor", url: "https://analytics.google.com/", invite_email: "support@krwebwork.com", why: "To track wholesale sign-ups.", steps: "Admin, then Property access management.\nAdd our email as Editor.", status: "granted", created_at: t(-50), granted_at: t(-3) }]);
+    { client_id: C.at, account: "Google Analytics", level: "Editor", url: "https://analytics.google.com/", invite_email: "support@krwebwork.com", why: "To track wholesale sign-ups.", steps: "Admin, then Property access management.\nAdd our email as Editor.", status: "granted", created_at: t(-50), granted_at: t(-3) },
+    { client_id: C.at, kind: "login", account: "Hosting account (SiteGround)", level: "Login", url: "", invite_email: "", why: "Their host can't add extra users, so we need the login to renew the SSL certificate.", steps: "", status: "granted", created_at: t(-30), granted_at: t(-2), login_saved_at: t(-2), login_viewed_at: null, login_deleted_at: null }]);
 
   // Build-stage clients
   [[C.hp, 2], [C.lu, 0]].forEach(([c, cur]) => add("stages", ["Discover", "Design", "Build", "Launch and hand over"].map((name, i) => ({ client_id: c, name, position: i, when_text: "", status: i < cur ? "done" : i === cur ? "current" : "upcoming" }))));
@@ -173,6 +174,11 @@
     await new Promise((r) => setTimeout(r, 350));
     const ok = (data) => ({ data, error: null });
     if (name === "notify") return ok({ ok: true });
+    if (name === "vault") { // the real one decrypts on the server; this is made-up example data
+      const r = DB.access_requests.find((x) => String(x.id) === String(body.request_id));
+      if (body.action === "reveal") { r.login_viewed_at = new Date().toISOString(); return ok({ ok: true, login: "owner@example.com", password: "example-only-not-real", extra: "Two-step code: text Jo and she'll send it." }); }
+      if (body.action === "forget") { r.login_deleted_at = new Date().toISOString(); return ok({ ok: true }); }
+    }
     if (name === "site-health") {
       const ids = body.client_id ? [body.client_id] : DB.clients.filter((c) => c.phase === "live").map((c) => c.id);
       ids.forEach((id) => { const h = DB.health.find((x) => x.client_id === id); if (h) h.checked_at = new Date().toISOString(); const m = DB.monitoring.find((x) => x.client_id === id); if (m) m.synced_at = new Date().toISOString(); });

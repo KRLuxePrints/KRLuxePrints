@@ -64,7 +64,9 @@ Deno.serve(async (req) => {
       if (me.role === "staff") {
         await sendEmail(client!.email, `We need access to your ${row.account}`, [`Hi ${client!.contact_name || "there"},`,
           `To keep working on your site we need access to your ${row.account}.`, row.why || "",
-          "Your dashboard has the link, the email to add and step-by-step instructions. It takes a couple of minutes, and we never need your password."].filter(Boolean),
+          row.kind === "login"
+            ? "This account can't add us as a user, so we need a login for it. Please type it into your dashboard, not an email: it's encrypted there, only we can open it, and you can delete it any time."
+            : "Your dashboard has the link, the email to add and step-by-step instructions. It takes a couple of minutes, and we never need your password."].filter(Boolean),
           { url: `${site}/dashboard#site`, label: "Give access" });
       } else {
         await sendEmail(studio, `${client!.name} gave access: ${row.account}`, [`${me.full_name || me.email} (${client!.name}) says they've given access to ${row.account}${row.invite_email ? " for " + row.invite_email : ""}.`,

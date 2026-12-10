@@ -160,7 +160,7 @@ main{padding:24px 0 56px}
 @media(max-width:560px){.msg{max-width:92%}}
 form .f{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 label{font-weight:600;font-size:14px}
-input[type=text],textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--bg)}
+input[type=text],input[type=password],textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--bg)}
 textarea{min-height:96px;resize:vertical}
 .compose{display:flex;gap:10px;margin-top:16px;align-items:flex-end}
 .compose textarea{min-height:48px;height:48px}
@@ -256,7 +256,13 @@ details.more>summary{cursor:pointer;font-weight:600;display:flex;gap:10px;align-
 .areq .hd b{font-size:16px;margin-right:4px}
 .areq p{color:var(--muted)}
 .areq .steps{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}
-.areq .acts{display:flex;gap:8px;flex-wrap:wrap}
+.areq .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vault{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--panel2,rgba(255,255,255,.03));border:1px solid var(--line);border-radius:12px;padding:14px}
+.vault label{display:grid;gap:6px;font-size:13px;font-weight:600;min-width:0}
+.vault .wide{grid-column:1/-1}
+.vault .pw{position:relative;display:block}.vault .pw input{width:100%;padding-right:60px}.vault .pw .link{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:13px}
+.vault .lock{font-size:13px;color:var(--muted);margin:0}
+@media (max-width:600px){.vault{grid-template-columns:1fr}}
 /* Roomier dashboard: everything scaled up (text, cards, buttons, spacing) except the sign-in box, which has its own sizes */
 html:not(:has(.signin)) body{zoom:1.06}
 @media(min-width:760px){html:not(:has(.signin)) body{zoom:1.16}}
@@ -322,6 +328,8 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
       steps: "We've sent a collaborator request from our Shopify Partner account.\nOpen Shopify, then Settings, then Users.\nUnder Collaborators, find the request from KRWebWorks and click Review.\nAccept the request." },
     { id: 2, account: "Domain (DNS settings)", level: "DNS access", status: "granted", url: "", email: "support@krwebwork.com", why: "To point your domain at the new store on launch day.", steps: "Sign in where you bought your domain.\nAdd our email as a user with DNS access." }];
   DEMOS.live.accessReqs = [
+    { id: 4, kind: "login", account: "Hosting account (SiteGround)", level: "Login", status: "requested", url: "https://login.siteground.com/", email: "", why: "Your host can't add extra users, so we need the login to renew your SSL certificate.",
+      steps: "Type the email and password you use for SiteGround below.\nIf it texts you a code when you sign in, add how we should get it (for example: text me and I'll send it)." },
     { id: 3, account: "Google Analytics", level: "Editor", status: "requested", url: "https://analytics.google.com/", email: "support@krwebwork.com", why: "To set up sales tracking for your new wholesale page.",
       steps: "Open Google Analytics and pick your property.\nClick Admin (the gear, bottom left), then Property access management.\nClick +, then Add users.\nEnter our email, choose the Editor role and click Add." }];
 
@@ -496,7 +504,7 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
       ...(!live && !P.onboarded ? [row("Fill in your onboarding form", "Your business, brand and products. About 15 minutes, and you can save and come back.", `<a class="btn go sm" href="onboarding.html${isDemo ? "?demo" : ""}">${P.onboardStarted ? "Continue" : "Start"}</a>`)] : []),
       ...inv.map((i) => row("Pay " + esc(i.label), `${esc(i.ref || i.id)}${i.due ? " · due " + day(i.due) : ""}`, `<b class="amt">${money(i.amount)}</b><button class="btn go sm" data-pay="${esc(i.id)}">Pay</button>`)),
       ...P.build.approvals.filter((a) => a.s === "ready for review").map((a) => row("Please review: " + esc(a.t), a.note ? esc(a.note.length > 90 ? a.note.slice(0, 90) + "…" : a.note) : "Take a look, then approve it or ask for changes.", `<button class="btn go sm" data-review="${esc(a.id ?? a.t)}">Review</button>`)),
-      ...pendingAccess().map((r) => row("Give us access: " + esc(r.account), r.why ? esc(r.why) : "A couple of minutes. We never need your password.", `<a class="btn go sm" href="#site">Show me how</a>`)),
+      ...pendingAccess().map((r) => row((r.kind === "login" ? "Send us a login: " : "Give us access: ") + esc(r.account), r.why ? esc(r.why) : r.kind === "login" ? "Typed into your dashboard and encrypted." : "A couple of minutes. We never need your password.", `<a class="btn go sm" href="#site">Show me how</a>`)),
       ...(live ? [] : P.build.waiting.map((w) => row(esc(w.task), "", `<span class="pill you">by ${day(w.due)}</span>`)))];
     const help = [["glitch", "#requests", "Report a glitch", "Something broken or not working. Fixes in our work are free."], ["edit", "#requests", "Request an edit", "A change or something new"], ["", "#messages", "Message us", "Questions, ideas, anything"], ["", "#messages\" data-to=\"talk", "Schedule appointment", "Phone or video. As a client, you get priority."]];
     const news = live ? P.worklog.slice(0, 4).map((w) => row(esc(w.title), day(w.date), kindPill(w))) : P.updates.slice(0, 4).map((u) => row(esc(u.text), day(u.date)));
@@ -761,21 +769,30 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
   // What the studio has asked access to, with everything the client needs to give it.
   const pendingAccess = () => (P.accessReqs || []).filter((r) => r.status === "requested");
   function accessCard() {
-    const list = (P.accessReqs || []).filter((r) => r.status !== "confirmed");
+    // Logins stay listed while we still hold one, so the client can always delete it.
+    const list = (P.accessReqs || []).filter((r) => r.status !== "confirmed" || (r.kind === "login" && r.saved && !r.deleted));
     if (!list.length) return "";
+    const anyLogin = list.some((r) => r.kind === "login");
     return `<section class="card" id="access-needed" style="margin-bottom:20px"><h2>Access we need from you <span class="count">${pendingAccess().length}</span></h2>
-      <p class="hint" style="margin:-6px 0 6px">We never need your passwords. Add us as a user instead, by following the steps for each one.</p>
-      ${list.map((r) => { const u = safeUrl(r.url), steps = String(r.steps || "").split("\n").map((x) => x.trim()).filter(Boolean);
-        return `<div class="areq${r.status === "granted" ? " done" : ""}"><div class="hd"><b>${esc(r.account)}</b>${r.level ? `<span class="pill">${esc(r.level)}</span>` : ""}${r.status === "granted" ? `<span class="pill ok">Given, we're checking it</span>` : `<span class="pill you">waiting on you</span>`}</div>
+      <p class="hint" style="margin:-6px 0 6px">${anyLogin ? "Where an account lets you add us as a user, that's best: follow the steps. Some accounts can't, so we ask for a login: type it here, never in an email." : "We never need your passwords. Add us as a user instead, by following the steps for each one."}</p>
+      ${list.map((r) => { const u = safeUrl(r.url), steps = String(r.steps || "").split("\n").map((x) => x.trim()).filter(Boolean), login = r.kind === "login";
+        return `<div class="areq${r.status === "granted" ? " done" : ""}"><div class="hd"><b>${esc(r.account)}</b>${r.level ? `<span class="pill">${esc(r.level)}</span>` : ""}${r.status === "confirmed" ? `<span class="pill ok">Working</span>` : r.status === "granted" ? `<span class="pill ok">${login ? "Sent, we're checking it" : "Given, we're checking it"}</span>` : `<span class="pill you">waiting on you</span>`}</div>
           ${r.why ? `<p>${esc(r.why)}</p>` : ""}
           ${r.status === "requested" && steps.length ? `<ol class="steps">${steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
-          ${r.status === "requested" ? `<div class="acts">${u ? `<a class="btn go sm" href="${esc(u)}" target="_blank" rel="noopener">Open ${esc(r.account.replace(/ \(.*\)$/, ""))} ↗</a>` : ""}${r.email ? `<button class="btn sm" type="button" data-copy="${esc(r.email)}">Copy our email: ${esc(r.email)}</button>` : ""}<button class="btn sm" type="button" data-grant="${esc(r.id)}">I've given access</button></div>` : ""}</div>`; }).join("")}</section>`;
+          ${login && r.status === "requested" ? `<form class="vault" data-vault="${esc(r.id)}" autocomplete="off">
+            <label>Email or username<input type="text" name="login" required maxlength="300" autocomplete="off" spellcheck="false"></label>
+            <label>Password<span class="pw"><input type="password" name="password" required maxlength="500" autocomplete="new-password"><button type="button" class="link" data-pweye>Show</button></span></label>
+            <label class="wide">Anything else we need <span class="hint" style="font-weight:400;display:inline">(optional)</span><textarea name="extra" rows="2" maxlength="2000" placeholder="e.g. two-step code: text me and I'll send it. Or a PIN or security answer."></textarea></label>
+            <p class="lock wide">🔒 Encrypted before it's saved. Only ${esc(CONFIG.brand)} can open it, it's never emailed, and you can delete it here any time. Tip: change the password once we're done.</p>
+            <div class="acts wide">${u ? `<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">Open ${esc(r.account.replace(/ \(.*\)$/, ""))} ↗</a>` : ""}<button class="btn go sm">Send securely</button></div></form>` : ""}
+          ${login && r.saved && !r.deleted && r.status !== "requested" ? `<div class="acts"><span class="hint">🔒 Login stored encrypted since ${dayY(String(r.saved).slice(0, 10))}.</span><button class="btn sm" type="button" data-vforget="${esc(r.id)}">Delete the stored login</button></div>` : ""}
+          ${!login && r.status === "requested" ? `<div class="acts">${u ? `<a class="btn go sm" href="${esc(u)}" target="_blank" rel="noopener">Open ${esc(r.account.replace(/ \(.*\)$/, ""))} ↗</a>` : ""}${r.email ? `<button class="btn sm" type="button" data-copy="${esc(r.email)}">Copy our email: ${esc(r.email)}</button>` : ""}<button class="btn sm" type="button" data-grant="${esc(r.id)}">I've given access</button></div>` : ""}</div>`; }).join("")}</section>`;
   }
   V.files = () => {
     const links = [...(P.phase === "build" ? [{ label: "Preview your site", url: P.build.preview, soon: "Shared once the build is far enough along" }] : []), ...P.links];
     return `<div class="grid even"><section class="card"><h2>Files and links</h2><ul class="rows">${links.map((l) => { const u = safeUrl(l.url); return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>` : `<span>${esc(l.label)}</span><span class="hint">${esc(l.soon || "Coming soon")}</span>`}</li>`; }).join("")}</ul></section>
       <section class="card"><h2>Who has access</h2><p class="hint" style="margin:-6px 0 8px">Accounts of yours we can log in to. You can remove our access any time.</p><ul class="rows">${P.access.map((a) => `<li><span class="t">${esc(a.account)}<small>${esc(a.who)} · since ${dayY(a.since)}</small></span><span class="r"><button class="btn sm" data-revoke="${esc(a.account)}">Remove access</button></span></li>`).join("")}</ul>
-      <p class="hint" style="margin-top:12px">We never ask for your passwords here. Add us as a staff member instead.</p></section></div>`;
+      <p class="hint" style="margin-top:12px">Where an account allows it, add us as a staff member rather than sharing a password.</p></section></div>`;
   };
 
   // Example data: the studio's last message shows as unread, so the red number is visible
@@ -912,6 +929,15 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
       if (await sendMessage(`Please remove your access to ${rv.dataset.revoke}.`)) { draw(); toast("Request sent. We'll confirm once our access is removed."); } });
     const cp = e.target.closest("[data-copy]");
     if (cp) { navigator.clipboard.writeText(cp.dataset.copy).then(() => toast("Copied " + cp.dataset.copy), () => toast(cp.dataset.copy)); return; }
+    const eye = e.target.closest("[data-pweye]");
+    if (eye) { const i = eye.previousElementSibling, on = i.type === "password"; i.type = on ? "text" : "password"; eye.textContent = on ? "Hide" : "Show"; return; }
+    const vg = e.target.closest("[data-vforget]");
+    if (vg) { const r = (P.accessReqs || []).find((x) => String(x.id) === vg.dataset.vforget);
+      ask("Delete the stored login for " + r.account + "?", "It's removed for good and we can't open it any more. If we still need access, we'll ask again.", "Delete it", async () => {
+        if (isDemo) { r.deleted = nowIso(); draw(); return toast("Example only: nothing was deleted."); }
+        const { data, error } = await sb.functions.invoke("vault", { body: { action: "forget", request_id: r.id } });
+        if (error || data?.error) return fail({ message: data?.error || "Couldn't delete it. Please message us." });
+        await load(); draw(); toast("Deleted. We can't open it any more."); }); return; }
     const gr = e.target.closest("[data-grant]");
     if (gr) { const r = (P.accessReqs || []).find((x) => String(x.id) === gr.dataset.grant);
       ask("Given us access to " + r.account + "?", "We'll check it works and let you know. If you got stuck on a step, message us instead and we'll help.", "Yes, it's done", async () => {
@@ -932,6 +958,16 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
   document.addEventListener("change", (e) => { if (e.target.name === "type") { REQ = e.target.value; draw(); } });
   document.addEventListener("submit", async (e) => {
     if (e.target.id === "login") { e.preventDefault(); return login(e.target); }
+    const vf = e.target.closest("form[data-vault]");
+    if (vf) { e.preventDefault(); if (READONLY) return toast("You're viewing as staff: the client types their login.");
+      const r = (P.accessReqs || []).find((x) => String(x.id) === vf.dataset.vault), v = { login: vf.login.value.trim(), password: vf.password.value, extra: vf.extra.value.trim() };
+      if (!v.login || !v.password) return toast("Add the email or username and the password.");
+      if (isDemo) { r.status = "granted"; r.saved = nowIso(); draw(); return toast("Example only: nothing was sent or stored."); }
+      const btn = vf.querySelector("button.go"); btn.disabled = true; btn.textContent = "Encrypting…";
+      const { data, error } = await sb.functions.invoke("vault", { body: { action: "save", request_id: r.id, ...v } });
+      vf.password.value = ""; // never left sitting in the page
+      if (error || data?.error) { btn.disabled = false; btn.textContent = "Send securely"; let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} return fail({ message: m }); }
+      await load(); draw(); return toast("Sent securely. We'll let you know once it works."); }
     if (READONLY && (e.target.id === "compose" || e.target.id === "reqform")) { e.preventDefault(); return toast("You're viewing as staff: reply from the admin page."); }
     if (e.target.id === "compose") { e.preventDefault(); const t = $("mtext").value.trim(); if (!t) return;
       if (isDemo) { P.messages.push({ from: "client", name: P.contact, at: nowIso(), text: t }); draw(); return toast("Example only: message wasn't sent anywhere."); }
@@ -1019,7 +1055,7 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
     const bk = await q("bookings", "created_at", false);
     P.bookings = (bk.data || []).map(mapBk);
     const ar = await q("access_requests", "created_at");
-    P.accessReqs = (ar.data || []).map((r) => ({ id: r.id, account: r.account, why: r.why, steps: r.steps, url: r.url, email: r.invite_email, level: r.level, status: r.status, date: r.created_at }));
+    P.accessReqs = (ar.data || []).map((r) => ({ id: r.id, kind: r.kind || "invite", account: r.account, why: r.why, steps: r.steps, url: r.url, email: r.invite_email, level: r.level, status: r.status, date: r.created_at, saved: r.login_saved_at, deleted: r.login_deleted_at }));
   }
   function live() {
     sb.channel("client-" + ME.client_id)
