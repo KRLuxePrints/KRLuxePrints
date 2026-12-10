@@ -16,3 +16,6 @@ verify_jwt = false
 
 [functions.client-email]
 verify_jwt = false
+
+[functions.ai]
+verify_jwt = false

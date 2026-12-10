@@ -36,6 +36,10 @@ header .in{display:flex;align-items:center;gap:16px;height:58px;padding:0 20px}
 .btn.bad{color:var(--red)}
 .btn.sm{min-height:30px;padding:0 10px;font-size:12px}
 .btn[disabled]{opacity:.5;cursor:default}
+.aiwrap{position:relative}.aidrop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.35);max-height:420px;overflow:auto}
+.aidrop .aihd,.aidrop .aift{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}.aidrop .aift{border-bottom:0;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}
+.aidrop ul{list-style:none;margin:0;padding:4px}.aidrop li button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:9px 10px;color:var(--ink);cursor:pointer;font:inherit}
+.aidrop li button:hover,.aidrop li button:focus-visible{background:rgba(0,168,98,.12)}.aidrop li small{color:var(--muted);font-size:12px}.btn.ai{border-color:rgba(0,168,98,.5)}.aibar{margin:6px 0 0;font-size:13px}
 .link{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:inherit}
 .shell{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:calc(100vh - 58px)}
 @media(max-width:860px){.shell{grid-template-columns:1fr}.side{max-height:280px}}
@@ -657,7 +661,7 @@ function chatPop(c, list) {
     <ul class="thread" style="max-height:62vh">${msgLis(list) || `<li class="empty">No messages.</li>`}</ul><div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn" type="button" data-x>Close</button></div>`;
   d.querySelector("[data-x]").onclick = () => d.close(); d.addEventListener("close", () => { d.className = ""; }, { once: true }); d.showModal();
 }
-const replyForm = (ph) => `<form class="compose" id="reply"><textarea id="rtext" placeholder="${ph}" required aria-label="Reply"></textarea><button class="btn go">Send</button></form>`;
+const replyForm = (ph) => `<form class="compose" id="reply"><textarea id="rtext" placeholder="${ph}" required aria-label="Reply"></textarea><button class="btn go">Send</button></form><p class="aibar"><button type="button" class="link" data-aidraft="message" data-target="rtext">✨ Draft a reply with AI</button> <span class="hint">Type a few words first to steer it. You check it before sending.</span></p>`;
 V.messages = () => {
   const who = esc(CUR.contact_name || CUR.name), chatM = D.messages.filter((m) => !isUpd(m)), upd = D.messages.filter(isUpd).slice().reverse();
   const updCard = `<section class="card"><h2>Updates <span class="cnt">${upd.length}</span></h2><p class="hint" style="margin:-6px 0 12px">Automatic notes, kept apart from the chat: finished requests, fixes, approvals, access, outage reports, reminders. Newest first.</p>
@@ -672,6 +676,15 @@ V.messages = () => {
   return `<div class="grid2"><div>${main}<section class="card"><h2>Past chats <span class="cnt">${past.length}</span></h2><p class="hint" style="margin:-6px 0 10px">Closed chats are kept for 90 days for review, then deleted. Open one to read it.</p>
     ${past.length ? `<ul class="rows">${past.map((c) => `<li><span><b>${esc(c.title || "Chat")}</b><small>${day(c.created_at)} to ${day(c.closed_at)} · ${of(c).length} messages · deleted ${kept(c)}</small></span><button class="btn sm" data-pchat="${c.id}">Read</button></li>`).join("")}</ul>` : `<p class="hint">None yet.</p>`}</section></div>${updCard}</div>`;
 };
+// ✨ AI drafts: fills the target box with a draft (using what's typed there as a steer). Nothing is sent until you send it.
+document.addEventListener("click", async (e) => { const b = e.target.closest("[data-aidraft]"); if (!b || !CUR) return; const t = $(b.dataset.target); if (!t) return;
+  const was = b.textContent; b.disabled = true; b.textContent = "✨ Writing…";
+  const body = { action: "draft", client_id: CUR.id, kind: b.dataset.aidraft, hint: t.value.trim() };
+  if (b.dataset.aidraft === "stage_detail") body.stage_id = (D.stages.find((x) => String(x.id) === String(SEL_STAGE)) || D.stages.find((x) => x.status === "current") || D.stages[0])?.id;
+  const { data, error } = await sb.functions.invoke("ai", { body }); b.disabled = false; b.textContent = was;
+  if (error || data?.error) { let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} return fail({ message: m || "Couldn't write a draft" }); }
+  t.value = data.text; t.focus(); t.dispatchEvent(new Event("input", { bubbles: true })); if (t.id !== "rtext") t.dispatchEvent(new Event("change", { bubbles: true })); toast("Draft ready. Check it, then save or send.");
+});
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-pchat]"); if (!b) return; const c = D.chats.find((x) => String(x.id) === b.dataset.pchat); if (c) chatPop(c, D.messages.filter((m) => !isUpd(m) && m.chat_id === c.id)); });
 function closeChat(chatId, clientName) {
   const d = $("dlg");
@@ -987,7 +1000,7 @@ function updateBar() {
     <div class="snapgrid">
       <label><span>Status</span>${phSelect("qphase")}<small>Shown as the "Stage" box. Moving a stage below to current updates this for you.</small></label>
       <label><span>Launch date</span><input type="date" id="qlaunch" value="${CUR.launch || ""}"><small>The "Launch" countdown and the end of their progress bar.${CUR.launch_planned && CUR.phase !== "live" ? " First agreed: " + day(CUR.launch_planned) + "." : ""} A later date shows them "A little behind".</small></label>
-      <label class="wnow"><span>Working on now</span><input type="text" id="qnow" maxlength="200" value="${esc(CUR.working_on || "")}" placeholder="e.g. Product pages and photos"><small>The "Right now we're working on" line above their progress bar. Keep it short and update it as you go.</small></label>
+      <label class="wnow"><span>Working on now</span><input type="text" id="qnow" maxlength="200" value="${esc(CUR.working_on || "")}" placeholder="e.g. Product pages and photos"><button type="button" class="link" data-aidraft="working_on" data-target="qnow" style="justify-self:start">✨ Suggest from the current stage</button><small>The "Right now we're working on" line above their progress bar. Keep it short and update it as you go.</small></label>
     </div></section>`;
 }
 // ---------- stages: five steps with dates, a description for the client and a checklist ----------
@@ -1009,12 +1022,14 @@ function stagesCard() {
   const panel = `<div class="spanel ${esc(sel.status)}"><div class="snaphd"><h3>${si + 1}. <input type="text" id="sname" value="${esc(sel.name)}" maxlength="60" aria-label="Stage name"></h3>
       <span class="acts">${sel.status !== "current" ? `<button class="btn sm go" data-stset="current">Make this the current stage</button>` : ""}${sel.status !== "done" ? `<button class="btn sm" data-stset="done">Mark done</button>` : ""}${sel.status !== "upcoming" ? `<button class="btn sm" data-stset="upcoming">Set to upcoming</button>` : ""}</span></div>
     <div class="sdates"><label>Start<input type="date" id="sstart" value="${sel.start_date || ""}"></label><label>Finish (planned)<input type="date" id="send" value="${sel.end_date || ""}"></label><small class="hint">Start fills itself in when you make a stage current, and Finish when you mark it done.</small></div>
-    <label class="sdet"><span>What happens in this stage <span class="hint" style="font-weight:400">(the client reads this)</span></span><textarea id="sdetail" rows="3" maxlength="2000">${esc(sel.detail || "")}</textarea></label>
+    <label class="sdet"><span>What happens in this stage <span class="hint" style="font-weight:400">(the client reads this)</span> <button type="button" class="link" data-aidraft="stage_detail" data-target="sdetail">✨ Write it for me</button></span><textarea id="sdetail" rows="3" maxlength="2000">${esc(sel.detail || "")}</textarea></label>
     <h4>Steps <span class="hint">${sp.filter((y) => y.s === "done").length} of ${sp.length} done · click a step's status to move it along</span></h4>
     <ul class="ssteps">${sp.map((y, j) => `<li class="${esc(y.s)}"><button type="button" class="pill ${STEP_ST[y.s]?.[1] || ""}" data-stcyc="${j}" title="Click: To do → Doing → Done">${STEP_ST[y.s]?.[0] || "To do"}</button><span>${esc(y.t)}</span><button type="button" class="x" data-strm="${j}" aria-label="Remove step">✕</button></li>`).join("")}</ul>
-    <form id="staddf" class="stadd"><input type="text" name="t" maxlength="120" placeholder="Add a step, e.g. Tier 2 · Product pages" required><button class="btn sm">Add step</button></form></div>`;
+    <div class="aiwrap"><form id="staddf" class="stadd"><input type="text" name="t" maxlength="120" placeholder="Add a step, or type a topic and press Suggest" required autocomplete="off"><button type="button" class="btn sm ai" id="stsugb" title="Suggest steps for this stage, fitted to this client's site">✨ Suggest</button><button class="btn sm">Add step</button></form>
+      <div class="aidrop" id="stsug" hidden></div></div></div>`;
   return head + board + panel + `</section>`;
 }
+const SUGCACHE = {};
 async function saveStage(id, patch, msg) {
   const { error } = await sb.from("stages").update(patch).eq("id", id); if (error) return fail(/start_date|end_date|detail|steps/.test(error.message) ? { message: "Run the stage plan SQL (migration 000014) first." } : error);
   if (msg) toast(msg); await loadClient(); draw();
@@ -1049,6 +1064,24 @@ function bindStages() {
   document.querySelectorAll("[data-stcyc]").forEach((b) => b.onclick = () => { const sp = steps(), y = sp[+b.dataset.stcyc]; y.s = y.s === "todo" ? "doing" : y.s === "doing" ? "done" : "todo"; saveStage(x.id, { steps: sp }, `${y.t}: ${STEP_ST[y.s][0]}`); });
   document.querySelectorAll("[data-strm]").forEach((b) => b.onclick = () => { const sp = steps(); sp.splice(+b.dataset.strm, 1); saveStage(x.id, { steps: sp }); });
   const af = $("staddf"); if (af) af.onsubmit = (e) => { e.preventDefault(); const t = af.t.value.trim(); if (t) saveStage(x.id, { steps: [...steps(), { t, s: "todo" }] }, "Step added"); };
+  // ✨ Suggest: steps that fit this stage and this client's site, in a dropdown. Typing filters them; click to add.
+  const sb2 = $("stsugb"), dd = $("stsug");
+  if (af && sb2 && dd) {
+    let SUG = [], picked = new Set();
+    const paint = () => { const q = af.t.value.trim().toLowerCase(), list = SUG.filter((x) => !picked.has(x.t) && (!q || SUG.length < 4 || x.t.toLowerCase().includes(q) || (x.why || "").toLowerCase().includes(q)));
+      dd.innerHTML = `<div class="aihd"><b>${SUG.source === "ai" ? "✨ Suggested for " + esc(CUR.name) : "Common steps for this stage"}</b><button type="button" class="link" id="stsugx">Close</button></div>` + (list.length ? `<ul>${list.map((x) => `<li><button type="button" data-sug="${esc(x.t)}"><span>${esc(x.t)}</span>${x.why ? `<small>${esc(x.why)}</small>` : ""}</button></li>`).join("")}</ul>` : `<p class="hint" style="padding:10px 12px">No more suggestions. Press Suggest again for new ones.</p>`)
+        + `<div class="aift">${list.length > 1 ? `<button type="button" class="btn sm go" id="stsugall">Add all ${list.length}</button>` : ""}<small class="hint">${SUG.source === "ai" ? "Written by AI from this client's project. Check before adding." : "Switch AI on for suggestions fitted to this client."}</small></div>`;
+      dd.hidden = false; $("stsugx").onclick = () => { dd.hidden = true; };
+      dd.querySelectorAll("[data-sug]").forEach((b) => b.onclick = async () => { picked.add(b.dataset.sug); await saveStage(x.id, { steps: [...steps(), { t: b.dataset.sug, s: "todo" }] }, "Step added"); });
+      const all = $("stsugall"); if (all) all.onclick = () => saveStage(x.id, { steps: [...steps(), ...list.map((y) => ({ t: y.t, s: "todo" }))] }, `${list.length} steps added`); };
+    sb2.onclick = async () => { sb2.disabled = true; sb2.textContent = "✨ Thinking…"; dd.hidden = false; dd.innerHTML = `<p class="hint" style="padding:12px">Looking at ${esc(CUR.name)}'s site and this stage…</p>`;
+      const { data, error } = await sb.functions.invoke("ai", { body: { action: "suggest_steps", stage_id: x.id, hint: af.t.value.trim() } });
+      sb2.disabled = false; sb2.textContent = "✨ Suggest";
+      if (error || data?.error) { dd.hidden = true; return fail({ message: data?.error || "Couldn't get suggestions" }); }
+      SUG = data.suggestions || []; SUG.source = data.source; picked = new Set(); SUGCACHE[x.id] = SUG; paint(); };
+    if (SUGCACHE[x.id]) { SUG = SUGCACHE[x.id]; paint(); }
+    af.t.addEventListener("input", () => { if (SUG.length) paint(); });
+  }
   const nm = $("sname"); if (nm) nm.onchange = () => nm.value.trim() && saveStage(x.id, { name: nm.value.trim() }, "Saved");
   const ss = $("sstart"); if (ss) ss.onchange = () => saveStage(x.id, { start_date: ss.value || null }, "Start date saved");
   const se = $("send"); if (se) se.onchange = () => saveStage(x.id, { end_date: se.value || null }, "Finish date saved");
