@@ -370,35 +370,47 @@ async function put(path: string, data: unknown, type = "application/json") {
   if (error) throw new Error(`${path}: ${error.message}`);
   return body.length;
 }
-async function getText(u: string) { const r = await fetch(u, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(25000) }); if (!r.ok) throw new Error(`${r.status}`); return await r.text(); }
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Fetches a page; when the store says "too many requests" (429), waits and tries again (Shopify limits bursts). */
+async function getText(u: string) {
+  for (let i = 0; ; i++) {
+    const r = await fetch(u, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(25000) });
+    if (r.status === 429 && i < 4) { await r.body?.cancel(); await wait(Math.min(30, Number(r.headers.get("retry-after")) || 4 * 2 ** i) * 1000); continue; }
+    if (!r.ok) { await r.body?.cancel(); throw new Error(r.status === 429 ? "the store kept saying too many requests (429)" : `error ${r.status} for ${u}`); }
+    return await r.text();
+  }
+}
 /** A copy of a client's public site: every page in its sitemap (up to 300) and, for Shopify stores, the full product and collection catalog. */
 async function snapshot(c: { id: string; name: string; site: string; platform: string }, day: string) {
   const base = url(c.site).replace(/\/$/, ""), dir = `clients/${c.id}/${day}`;
   let bytes = 0, products = 0, pages = 0;
   if (/shopify/i.test(c.platform || "")) {
     const all: unknown[] = [];
-    for (let p = 1; p <= 40; p++) { const d = JSON.parse(await getText(`${base}/products.json?limit=250&page=${p}`)); if (!d.products?.length) break; all.push(...d.products); }
+    for (let p = 1; p <= 40; p++) { const d = JSON.parse(await getText(`${base}/products.json?limit=250&page=${p}`)); if (!d.products?.length) break; all.push(...d.products); await wait(1500); }
     products = all.length; bytes += await put(`${dir}/products.json`, all);
     try { bytes += await put(`${dir}/collections.json`, JSON.parse(await getText(`${base}/collections.json?limit=250`)).collections ?? []); } catch { /* not every store shares it */ }
   }
   const urls = new Set<string>([base + "/"]);
   try {
-    const sm = await getText(base + "/sitemap.xml"); bytes += await put(`${dir}/sitemap.xml`, sm, "application/xml");
+    const sm = await getText(base + "/sitemap.xml");
+    if (!/<(urlset|sitemapindex)/i.test(sm)) throw new Error("no sitemap"); // e.g. a site still behind its pre-launch lock
+    bytes += await put(`${dir}/sitemap.xml`, sm, "application/xml");
     const locs = [...sm.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]);
     for (const l of locs.filter((l) => /sitemap[^/]*\.xml/i.test(l)).slice(0, 10)) { try { [...(await getText(l)).matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].forEach((m) => urls.add(m[1])); } catch { /* skip */ } }
     locs.filter((l) => !/\.xml(\?|$)/i.test(l)).forEach((l) => urls.add(l));
   } catch { /* no sitemap: just the home page */ }
   const html: Record<string, string> = {};
-  await pool([...urls].filter((u) => !/\.xml(\?|$)/i.test(u)).slice(0, 300), 6, async (u) => { try { html[u] = await getText(u); } catch { /* skip a page that fails */ } });
+  const shop = /shopify/i.test(c.platform || "");
+  await pool([...urls].filter((u) => !/\.xml(\?|$)/i.test(u)).slice(0, shop ? 150 : 300), shop ? 3 : 6, async (u) => { if (shop) await wait(400); try { html[u] = await getText(u); } catch { /* skip a page that fails */ } });
   pages = Object.keys(html).length; bytes += await put(`${dir}/pages.json`, html);
   return { products, pages, bytes };
 }
-async function nightlyBackup(force = false) {
+async function nightlyBackup(force = false, only = "") {
   const hour = Number(new Date().toLocaleString("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }));
   if (!force && hour !== 0) return { skipped: `not midnight in ${TZ}` };
   const db = admin(), day = new Date().toLocaleDateString("en-CA", { timeZone: TZ }), done: string[] = [], failed: string[] = [];
   // 1. Our own database: every table, as JSON.
-  try {
+  if (!only) try {
     const dump: Record<string, unknown[]> = {};
     for (const t of STUDIO_TABLES) { const rows: unknown[] = []; for (let f = 0; ; f += 1000) { const { data, error } = await db.from(t).select("*").range(f, f + 999); if (error) break; rows.push(...(data ?? [])); if (!data || data.length < 1000) break; } dump[t] = rows; }
     const kb = Math.round(await put(`studio/${day}.json`, dump) / 1024);
@@ -406,14 +418,14 @@ async function nightlyBackup(force = false) {
   } catch (e) { failed.push("KRWebWorks database: " + String((e as Error).message ?? e)); }
   // 2. Every business with a site.
   const { data: clients } = await db.from("clients").select("id, name, site, platform").neq("site", "");
-  for (const c of clients ?? []) {
+  await pool((clients ?? []).filter((c) => !only || c.id === only), 2, async (c) => {
     try {
       const r = await snapshot(c, day), at = new Date().toISOString(), note = `Nightly copy: ${r.pages} pages${r.products ? `, ${r.products} products` : ""}`;
       await db.from("backups").insert({ client_id: c.id, at, source: "automatic", note });
       await db.from("health").upsert({ client_id: c.id, last_backup: at }, { onConflict: "client_id" });
       done.push(`${c.name}: ${note.replace("Nightly copy: ", "")} (${Math.round(r.bytes / 1024)} KB)`);
     } catch (e) { failed.push(`${c.name}: ${String((e as Error).message ?? e).slice(0, 200)}`); }
-  }
+  });
   // 3. Keep 30 days.
   const cut = new Date(Date.now() - KEEP_BACKUP_DAYS * DAY).toLocaleDateString("en-CA", { timeZone: TZ });
   const { data: old } = await db.from("backup_files").select("path").lt("day", cut);
@@ -465,7 +477,7 @@ Deno.serve(async (req) => {
     if (body.action === "sweep" || body.action === "nightly_backup") {
       const cron = req.headers.get("x-cron-secret");
       if (!(cron && cron === env("CRON_SECRET"))) { const me = await caller(req); if (!me || me.role !== "staff") return json({ error: "Not allowed" }, 403); }
-      return json({ ok: true, ...(body.action === "sweep" ? await sweep() : await nightlyBackup(!!body.force)) });
+      return json({ ok: true, ...(body.action === "sweep" ? await sweep() : await nightlyBackup(!!body.force, String(body.client_id ?? ""))) });
     }
 
     if (body.action === "sync") {
