@@ -129,9 +129,12 @@
     msg.className = "";
     if (!name) { msg.textContent = "Please add your name."; return; }
     if (!/^\S+@\S+\.\S+$/.test(email)) { msg.textContent = "Please add an email address we can reply to."; return; }
+    const business = v("q-business");
+    if ($("q-business") && !business) { msg.textContent = "Please add your business name, or N/A if you don't have one yet."; $("q-business").focus(); return; }
     const slotText = picked ? `${dayLabel(picked)} at ${timeLabel(picked)} (${tzName() || myTz})` : "";
     const data = { name, email, phone: v("q-phone"), meet: v("q-meet"), site: v("q-site"), package: v("q-plan"), launch: v("q-when"), about: v("q-about"),
-      slot: picked ? new Date(picked).toISOString() : "", slot_text: slotText, timezone: myTz, company: v("q-company") };
+      slot: picked ? new Date(picked).toISOString() : "", slot_text: slotText, timezone: myTz, company: v("q-company"),
+      business, estimate: window.KR_EST_USED && window.KR_EST && window.KR_EST.items ? { total: window.KR_EST.total, plat: window.KR_EST.plat, items: window.KR_EST.items } : null };
     if (live) {
       const btn = qf.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Sending…";
       try {

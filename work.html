@@ -782,6 +782,7 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
         <div class="two">
           <label for="q-name">Your name<input id="q-name" type="text" autocomplete="name" required></label>
           <label for="q-email">Email<input id="q-email" type="email" autocomplete="email" required></label>
+          <label for="q-business" style="grid-column:1/-1">Business name<input id="q-business" type="text" autocomplete="organization" required placeholder="Your business, or N/A if you don't have one yet"></label>
         </div>
         <div class="two">
           <label for="q-meet">How would you like to meet?<select id="q-meet"><option>Phone call</option><option>Zoom</option><option>Google Meet</option><option>Microsoft Teams</option><option>WhatsApp</option><option>Other (tell us below)</option></select></label>
@@ -1258,7 +1259,18 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
     $("lines").innerHTML = parts.map((p) => `<div class="line"><span>${esc(p.l)}</span><div class="bar"><i style="width:${(p.v / max) * 100}%"></i></div><b>${p.txt || money(p.v)}</b></div>`).join("");
     const feats = chosen.map((f) => f.quote ? f.label + " (to be quoted)" : f.id === "f-img" ? `Product images (${imgs})` : f.id === "f-mig" && prods ? `Move from old site (${prods > 150 ? "150+" : prods} products)` : f.id === "f-copy" && prods ? `Copywriting (${prods > 150 ? "150+" : prods} product descriptions)` : f.id === "f-3pl" ? `Warehouses and 3PL routing (${whBig ? "more than " + WH.max + " locations" : whN + " locations: business + " + (whN - 1) + " 3PL" + (whN > 2 ? "s" : "")})` : f.label);
     if (unl) feats.push("Unlimited staff logins"); else if (extra) feats.push(extra + " extra staff login" + (extra > 1 ? "s" : ""));
-    est = { tier, total, pages, prods: prodLabel(prods), plat: plat.label, feats, quoted };
+    // Every priced line the visitor picked, sent with their inquiry so the studio can start the quote from it.
+    const extraFor = { "f-img": imgExtra, "f-mig": migExtra, "f-copy": copyExtra, "f-cc": staffCost, "f-3pl": whExtra };
+    const items = [
+      { label: store ? "Store design and setup" : "Design and build", detail: `${plat.label} · ${pages} pages included up to ${incl}`, amount: parts[0].v },
+      ...(pages > incl ? [{ label: "Extra pages", detail: `${pages - incl} more page${pages - incl > 1 ? "s" : ""}`, amount: (pages - incl) * 250 }] : []),
+      ...(prods > 50 ? [{ label: "Products over 50", detail: prodLabel(prods) + " products", amount: Math.max(0, Math.min(prods, 150) - 50) * 8 }] : []),
+      ...(plat.cost ? [{ label: "Custom-built platform", amount: plat.cost }] : []),
+      ...chosen.map((f) => ({ label: feats[chosen.indexOf(f)] || f.label, amount: f.quote ? 0 : f.cost + (extraFor[f.id] || 0), quoted: !!f.quote || (f.id === "f-3pl" && whBig) })),
+      ...(big ? [{ label: "Over 150 products", amount: 0, quoted: true }] : []),
+    ];
+    est = { tier, total, pages, prods: prodLabel(prods), plat: plat.label, feats, quoted, items };
+    window.KR_EST = est;
   }
   const mbarObs = new IntersectionObserver((es) => {
     const ctrlsIn = es.find((e) => e.target.classList.contains("ctrls"));
@@ -1318,7 +1330,11 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
   lockOps(); syncImg(); calc();
   document.querySelectorAll('input[name="plat"]').forEach((r) => r.addEventListener("change", () => { lockOps(); syncImg(); calc(); refreshInfo(); }));
   calc();
+  // Only send the estimate with an inquiry if the visitor actually used the estimator.
+  $("estimate").addEventListener("change", () => { window.KR_EST_USED = true; });
+  $("estimate").addEventListener("input", () => { window.KR_EST_USED = true; });
   $("est-cta").addEventListener("click", () => {
+    window.KR_EST_USED = true;
     if (window.track) window.track("estimate_to_quote", { value: est.total, currency: "USD" });
     $("q-plan").value = est.tier;
     $("q-about").value = `Estimate: ${money(est.total)}${est.quoted ? " + quote" : ""} · ${est.plat} · ${est.pages} pages · ${est.prods} products` + (est.feats.length ? ` · ${est.feats.join(", ")}` : "") + "\n\n";

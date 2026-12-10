@@ -41,20 +41,36 @@ Deno.serve(async (req) => {
     // Card deposits are paid at checkout; bank (ACH) deposits clear a few days later ("async_payment_succeeded").
     if (event.type === "checkout.session.async_payment_failed") {
       const cs = event.data.object as Stripe.Checkout.Session;
-      if (cs.metadata?.quote_id) await sendEmail(Deno.env.get("STUDIO_EMAIL") ?? "", "A bank deposit payment failed",
-        [`The bank payment for quote ${cs.metadata.quote_id} didn't go through (e.g. not enough funds). The quote is still unpaid: ask the client to pay again.`],
+      if (cs.metadata?.quote_id) await sendEmail(Deno.env.get("STUDIO_EMAIL") ?? "", "A bank payment failed",
+        [`The bank payment for quote ${cs.metadata.quote_id} (payment ${Number(cs.metadata.payment_index ?? 0) + 1}) didn't go through (e.g. not enough funds). It's still unpaid: ask the client to pay again from their quote link.`],
         { url: `${env("SITE_URL").replace(/\/$/, "")}/control-center#quotes`, label: "Open in admin" });
     }
     if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
       const cs = event.data.object as Stripe.Checkout.Session;
       const quoteId = cs.metadata?.quote_id;
       if (quoteId && cs.payment_status === "paid") {
-        const { data: q } = await db.from("quotes").select("id, status, business, contact_name, title, client_id").eq("id", quoteId).maybeSingle();
-        if (q && q.status !== "paid") {
+        const { data: q } = await db.from("quotes").select("id, status, business, contact_name, title, client_id, payments, deposit_paid").eq("id", quoteId).maybeSingle();
+        // Which payment of the plan this was (older checkouts have none: that's the first one, the deposit).
+        const idx = Number(cs.metadata?.payment_index ?? 0) || 0;
+        const plan = Array.isArray(q?.payments) ? [...q!.payments] : [];
+        const already = plan[idx]?.paid_at || (!plan.length && q?.status === "paid");
+        if (q && !already) {
+          const amount = (cs.amount_total ?? 0) / 100, now = new Date().toISOString();
           const customer = typeof cs.customer === "string" ? cs.customer : cs.customer?.id ?? null;
-          await db.from("quotes").update({ status: "paid", paid_at: new Date().toISOString(), deposit_paid: (cs.amount_total ?? 0) / 100, stripe_session_id: cs.id, stripe_customer_id: customer }).eq("id", q.id);
-          await sendEmail(Deno.env.get("STUDIO_EMAIL") ?? "", `Deposit paid: ${q.business || q.contact_name}`, [`The ${((cs.amount_total ?? 0) / 100).toLocaleString("en-US", { style: "currency", currency: "USD" })} deposit for "${q.title}" is paid.`, "Open the quote in admin and press Create client to set up their dashboard."],
-            { url: `${env("SITE_URL").replace(/\/$/, "")}/control-center#quotes`, label: "Open in admin" });
+          if (plan[idx]) plan[idx] = { ...plan[idx], paid_at: now, amount_paid: amount, session: cs.id };
+          const paidTotal = plan.length ? plan.reduce((a, p) => a + Number(p.amount_paid || 0), 0) : amount;
+          await db.from("quotes").update({
+            ...(plan.length ? { payments: plan } : {}),
+            deposit_paid: paidTotal,
+            ...(idx === 0 ? { status: "paid", paid_at: now, stripe_session_id: cs.id, stripe_customer_id: customer } : {}),
+          }).eq("id", q.id);
+          const label = plan[idx]?.label || "Deposit", of = plan.length > 1 ? ` (payment ${idx + 1} of ${plan.length})` : "";
+          // Already a client: the payment shows on their Billing tab straight away.
+          if (q.client_id) await db.from("invoices").insert({ client_id: q.client_id, label: `${label}${of}, ${q.title}`.slice(0, 200), amount, status: "paid", date: now.slice(0, 10) });
+          await sendEmail(Deno.env.get("STUDIO_EMAIL") ?? "", `${idx === 0 ? "Deposit" : "Payment"} paid: ${q.business || q.contact_name}`, [
+            `The ${amount.toLocaleString("en-US", { style: "currency", currency: "USD" })} ${label.toLowerCase()}${of} for "${q.title}" is paid.`,
+            idx === 0 && !q.client_id ? "Open the quote and press Create client to set up their dashboard." : `Paid so far: ${paidTotal.toLocaleString("en-US", { style: "currency", currency: "USD" })}.`],
+            { url: `${env("SITE_URL").replace(/\/$/, "")}/control-center#quotes/${q.id}`, label: "Open in admin" });
         }
       }
     }
