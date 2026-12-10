@@ -203,7 +203,7 @@ Vercel serves every page at its own clean address on krwebwork.com. The files ke
 | Custom Shopify themes, Health and wellness, Restricted products, Wholesale and B2B | `/custom-shopify-themes`, `/health-wellness-brands`, `/restricted-products`, `/wholesale-b2b` |
 | Vyal case study | `/vyal-case-study` |
 | Client dashboard (feature page) | `/client-dashboard` |
-| Privacy policy | `/privacy` |
+| Privacy policy, Terms of Service | `/privacy`, `/terms` |
 | Client dashboard (sign in) | `/dashboard` (private) |
 | Staff control center | `/control-center` (private) |
 | Onboarding form, quotes, reviews | `/onboarding`, `/quote?q=…`, `/review` (private) |
@@ -224,7 +224,7 @@ To give a page a different address, add it to `RENAME` at the top of `tools/verc
 | `reviews` | Leave empty. Approved reviews come from admin. The section stays hidden until there is at least one |
 | `ga4Id`, `metaPixelId` | Optional Google Analytics 4 (`G-...`) and Meta Pixel IDs. They only load after a visitor accepts the cookie banner |
 
-Have the privacy policy (`privacy.html`, built from `tools/build-pages.py`) checked by a lawyer for the places you sell to before you launch.
+Have the privacy policy and Terms of Service (`privacy.html` and `terms.html`, both built from `tools/build-pages.py`) checked by a lawyer for the places you sell to. The terms are governed by New Jersey law.
 
 After editing `index.html`, run `python3 tools/build-pages.py` to rebuild the other pages.
 

@@ -4,7 +4,7 @@
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = (n) => Number(n || 0).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
   const day = (d) => d ? new Date(d.length > 10 ? d : d + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
-  const TERMS = "https://claude.ai/artifact/MBj3ZtZirV5qPVAcCxwDmQ";
+  const TERMS = "terms.html";
   const qs = new URLSearchParams(location.search), token = qs.get("q") || "";
   const demo = qs.has("demo") || !window.siteLive || !token;
   const in14 = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
