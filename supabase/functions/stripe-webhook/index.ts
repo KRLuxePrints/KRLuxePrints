@@ -64,7 +64,8 @@ Deno.serve(async (req) => {
         } : {
           stripe_subscription_id: sub.id,
           plan_name: plan?.name ?? item?.price?.nickname ?? "Care plan",
-          plan_price: plan?.price ?? (item?.price?.unit_amount ?? 0) / 100,
+          // A plan we give for free (subscription metadata complimentary=true, with a 100%-off coupon) counts as $0.
+          plan_price: sub.metadata?.complimentary === "true" ? 0 : plan?.price ?? (item?.price?.unit_amount ?? 0) / 100,
           plan_hours: plan?.hours ?? 0,
           plan_since: day(sub.start_date),
           cycle_start: day(item?.current_period_start ?? sub.current_period_start),
