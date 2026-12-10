@@ -578,7 +578,7 @@ function statusBar(open) {
   const url = CUR.site ? (/^https?:\/\//.test(CUR.site) ? CUR.site : "https://" + CUR.site) : CUR.preview_url;
   const big = (k, v, sub, warn) => `<div class="big${warn ? " warn" : ""}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${sub}</span></div>`;
   const urgent = D.requests.some((r) => r.status !== "done" && r.urgency === "orders");
-  const freeLeft = CUR.phase === "live" && CUR.free_until ? Math.ceil((new Date(CUR.free_until + "T12:00:00") - Date.now()) / 864e5) : 0;
+  const freeLeft = CUR.phase === "live" && CUR.free_until ? Math.round((Date.parse(CUR.free_until) - Date.parse(today())) / 864e5) : 0;
   const step = CUR.phase === "live" ? (CUR.plan_name ? esc(CUR.plan_name) : "No care plan") + (freeLeft > 0 ? ` · free revisions ${freeLeft} day${freeLeft === 1 ? "" : "s"} left` : "") : cur ? (D.stages.every((s) => s.status === "done") ? "All steps done" : "Step: " + esc(cur.name)) : "No build steps yet";
   return `<div class="bigs">
       ${big("Status", phName(CUR.phase), step)}

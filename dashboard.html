@@ -294,7 +294,7 @@ html:not(:has(.signin)) body{zoom:1.06}
 
   // ---- pieces
   // 30 days of free revisions after delivery (free_until is set when the site goes live).
-  const freeDays = () => { if (!P.freeUntil) return 0; const ms = new Date(P.freeUntil + "T12:00:00") - Date.now(); return ms > 0 ? Math.ceil(ms / 864e5) : 0; };
+  const freeDays = () => { if (!P.freeUntil) return 0; const n = Math.round((Date.parse(P.freeUntil) - Date.parse(todayIso())) / 864e5); return n > 0 ? n : 0; };
   const freeCard = () => { const n = freeDays(); if (!n) return "";
     return `<section class="card you" aria-labelledby="h-free"><h2 id="h-free">Free revisions <span class="count right">${n} day${n === 1 ? "" : "s"} left</span></h2>
       <p>For 30 days after delivery, edits are on us: they don't use any hours. Send them under <a href="#requests">Requests</a> until ${day(P.freeUntil)}.</p>
