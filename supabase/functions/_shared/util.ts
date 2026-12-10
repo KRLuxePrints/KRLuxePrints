@@ -47,11 +47,43 @@ export function plans() {
 const escHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
 /** Sends a short plain email through Resend. Fails quietly (logs) so a mail problem never blocks the dashboard. */
+/** The branded wrapper every email uses: dark header with the logo, a white card, one green button, a footer.
+ *  Tables and inline styles only, so it looks the same in Gmail, Outlook and Apple Mail. */
+export function emailLayout(heading: string, lines: string[], link?: { url: string; label: string }) {
+  const site = (Deno.env.get("SITE_URL") ?? "https://krwebwork.com").replace(/\/$/, "");
+  const studio = Deno.env.get("STUDIO_EMAIL") ?? "";
+  const font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Arial,sans-serif";
+  const para = (l: string) => `<p style="margin:0 0 14px;font:15px/1.6 ${font};color:#2b2f36">${escHtml(l).replace(/\n/g, "<br>")}</p>`;
+  const button = link ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 6px"><tr><td style="border-radius:11px;background:#00a862"><a href="${escHtml(link.url)}" style="display:inline-block;padding:13px 22px;font:600 15px ${font};color:#0e1013;text-decoration:none;border-radius:11px">${escHtml(link.label)}</a></td></tr></table>
+    <p style="margin:10px 0 0;font:12px/1.5 ${font};color:#8a9099">Button not working? Copy this link into your browser:<br><a href="${escHtml(link.url)}" style="color:#5b6068;word-break:break-all">${escHtml(link.url)}</a></p>` : "";
+  return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>
+<body style="margin:0;padding:0;background:#f4f5f7">
+<span style="display:none;max-height:0;overflow:hidden;opacity:0">${escHtml((lines.find((l) => !/^hi\b/i.test(l)) ?? heading).slice(0, 140))}</span>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f7"><tr><td align="center" style="padding:28px 14px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+    <tr><td style="background:#0e1013;border-radius:16px 16px 0 0;padding:18px 26px">
+      <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+        <td style="width:26px;height:26px;background:#00a862;border-radius:7px;font:700 13px ${font};color:#0e1013;text-align:center;vertical-align:middle">KR</td>
+        <td style="padding-left:10px;font:700 17px ${font};color:#ffffff;letter-spacing:-.01em">KRWebWorks</td>
+      </tr></table>
+    </td></tr>
+    <tr><td style="background:#ffffff;padding:30px 26px 26px;border-radius:0 0 16px 16px;border:1px solid #e5e7ea;border-top:0">
+      <h1 style="margin:0 0 18px;font:700 22px/1.3 ${font};color:#0e1013">${escHtml(heading)}</h1>
+      ${lines.map(para).join("")}${button}
+    </td></tr>
+    <tr><td style="padding:18px 26px;text-align:center;font:12px/1.6 ${font};color:#8a9099">
+      KRWebWorks · Custom websites and Shopify stores<br>
+      <a href="${site}" style="color:#5b6068">${site.replace(/^https?:\/\//, "")}</a>${studio ? ` · <a href="mailto:${escHtml(studio)}" style="color:#5b6068">${escHtml(studio)}</a>` : ""}
+    </td></tr>
+  </table>
+</td></tr></table></body></html>`;
+}
+
 export async function sendEmail(to: string, subject: string, lines: string[], link?: { url: string; label: string }) {
   const key = Deno.env.get("RESEND_API_KEY");
   const from = Deno.env.get("EMAIL_FROM");
   if (!key || !from || !to) { console.log("email skipped: not configured"); return; }
-  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#0e1013">${lines.map((l) => `<p>${escHtml(l).replace(/\n/g, "<br>")}</p>`).join("")}${link ? `<p><a href="${escHtml(link.url)}" style="display:inline-block;background:#00a862;color:#0e1013;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:bold">${escHtml(link.label)}</a></p>` : ""}</div>`;
+  const html = emailLayout(subject.replace(/^URGENT: /, ""), lines, link);
   try {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",

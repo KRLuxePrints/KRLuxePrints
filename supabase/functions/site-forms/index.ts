@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
         `${name} (${email}${row.phone ? ", " + row.phone : ""}) asked for an appointment.`,
         `Meet by: ${row.meet || "not said"}\nRequested time: ${row.slot_text || "no time picked"}\nPackage: ${row.package || "not sure"}\nLaunch: ${row.launch || "not said"}\nWebsite: ${row.site || "none"}`,
         row.about,
-      ].filter(Boolean), { url: `${site}/admin.html#bookings`, label: "Open in admin" });
+      ].filter(Boolean), { url: `${site}/control-center#bookings`, label: "Open in admin" });
       await sendEmail(email, "We got your appointment request", [
         `Hi ${name.split(" ")[0]},`,
         `Thanks for getting in touch. ${row.slot_text ? `You asked for ${row.slot_text}. ` : ""}We'll confirm your appointment within one business day.`,
@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
       });
       if (error) throw error;
       await sendEmail(studio, `New review from ${name}`, [`${name}${b.role ? ", " + clean(b.role, 160) : ""} wrote:`, text, "It shows on the website once you approve it."],
-        { url: `${site}/admin.html#reviews`, label: "Review it in admin" });
+        { url: `${site}/control-center#reviews`, label: "Review it in admin" });
       return json({ ok: true });
     }
 

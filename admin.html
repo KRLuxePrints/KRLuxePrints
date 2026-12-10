@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin | KRWebWorks</title>
+<title>Control center | KRWebWorks</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -159,8 +159,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <symbol id="mark" viewBox="0 0 26 26"><rect width="26" height="26" rx="7" fill="#00a862"/><path d="M7 9h12M7 13h8M7 17h5" stroke="#03140b" stroke-width="2.4" stroke-linecap="round"/></symbol>
 </svg>
 <header><div class="in">
-  <a class="logo" href="admin.html"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand">KRWebWorks</span></a>
-  <span class="tag">Admin</span>
+  <a class="logo" href="/control-center"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand">KRWebWorks</span></a>
+  <span class="tag">Control center</span>
   <span class="who" id="who"></span>
 </div><div id="demobar"></div></header>
 <div id="app"></div>
@@ -195,21 +195,63 @@ if (!DEMO) await new Promise((ok, no) => { const sc = document.createElement("sc
 const sb = DEMO ? window.DEMO_SUPABASE : window.supabase.createClient(PORTAL.supabaseUrl, PORTAL.supabaseAnonKey);
 
 // ---------- sign in ----------
+// Staff sign in with email and password at /control-center. Clients use emailed links on dashboard.html.
+// A staff invite or a "set or reset password" email lands here signed in (type=invite / type=recovery): we ask for a new password first.
 let ME = null;
+const linkType = new URLSearchParams(location.hash.slice(1)).get("type");
+const linkErr = new URLSearchParams(location.hash.slice(1)).get("error_description");
 const { data: { session } } = await sb.auth.getSession();
-if (/access_token|error_description/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
-if (!session) {
-  $("app").innerHTML = `<div class="center"><section class="card"><h1 style="font-size:24px;margin-bottom:8px">Studio sign in</h1><p class="hint" style="margin-bottom:14px">We'll email you a sign-in link.</p>
-    <form id="login" class="form" style="grid-template-columns:1fr"><label>Email<input type="email" id="lemail" required autocomplete="email"></label><button class="btn go">Email me a sign-in link</button></form><p class="hint" id="lmsg" role="status" style="margin-top:12px"></p></section></div>`;
+if (/access_token|error_description|type=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+const HERE = location.origin + (location.pathname.endsWith(".html") ? "/control-center" : location.pathname);
+
+function signInScreen(note) {
+  $("app").innerHTML = `<div class="center"><section class="card"><h1 style="font-size:24px;margin-bottom:6px">Control center</h1><p class="hint" style="margin-bottom:16px">Sign in with your staff email and password.</p>
+    <form id="login" class="form" style="grid-template-columns:1fr">
+      <label>Email<input type="email" id="lemail" required autocomplete="username"></label>
+      <label>Password<input type="password" id="lpass" required autocomplete="current-password"></label>
+      <button class="btn go">Sign in</button></form>
+    <p class="hint" id="lmsg" role="status" style="margin-top:12px">${esc(note || "")}</p>
+    <p class="hint" style="margin-top:14px"><button class="link" id="forgot">First time here, or forgot your password?</button></p></section>
+    <p class="hint" style="text-align:center;margin-top:14px">Clients sign in at <a href="/dashboard.html">krwebwork.com/dashboard.html</a>.</p></div>`;
   $("login").onsubmit = async (e) => { e.preventDefault();
-    const { error } = await sb.auth.signInWithOtp({ email: $("lemail").value.trim(), options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
-    $("lmsg").textContent = error ? error.message : "Check your email for the link."; };
+    const b = e.target.querySelector("button"); b.disabled = true; $("lmsg").textContent = "Signing in…";
+    const { error } = await sb.auth.signInWithPassword({ email: $("lemail").value.trim(), password: $("lpass").value });
+    b.disabled = false;
+    if (error) { $("lmsg").textContent = /invalid/i.test(error.message) ? "Wrong email or password. First time here? Set your password with the link below." : error.message; return; }
+    location.reload(); };
+  $("forgot").onclick = async () => {
+    const email = $("lemail").value.trim();
+    if (!email) { $("lmsg").textContent = "Type your email above first, then click this again."; $("lemail").focus(); return; }
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: HERE });
+    $("lmsg").textContent = error ? error.message : "If that's a staff email, a link to set your password is on its way. It works once and expires in an hour."; };
+}
+function setPasswordScreen(first) {
+  return new Promise((done) => {
+    $("app").innerHTML = `<div class="center"><section class="card"><h1 style="font-size:24px;margin-bottom:6px">${first ? "Welcome! Choose your password" : "Choose a new password"}</h1>
+      <p class="hint" style="margin-bottom:16px">At least 10 characters. You'll use it with your email to sign in to the control center.</p>
+      <form id="setpw" class="form" style="grid-template-columns:1fr">
+        <label>New password<input type="password" id="p1" required minlength="10" autocomplete="new-password"></label>
+        <label>Type it again<input type="password" id="p2" required minlength="10" autocomplete="new-password"></label>
+        <button class="btn go">Save password</button></form><p class="hint" id="pmsg" role="status" style="margin-top:12px"></p></section></div>`;
+    $("setpw").onsubmit = async (e) => { e.preventDefault();
+      if ($("p1").value !== $("p2").value) { $("pmsg").textContent = "The two passwords don't match."; return; }
+      const b = e.target.querySelector("button"); b.disabled = true;
+      const { error } = await sb.auth.updateUser({ password: $("p1").value });
+      b.disabled = false;
+      if (error) { $("pmsg").textContent = error.message; return; }
+      toast("Password saved. Use it with your email next time."); done(); };
+  });
+}
+
+if (!session) {
+  signInScreen(linkErr ? "That link has expired or was already used. Ask for a new one below." : "");
 } else {
   const { data: prof } = await sb.from("profiles").select("*").eq("id", session.user.id).single();
   if (!prof || prof.role !== "staff") {
-    $("app").innerHTML = `<div class="center card"><h1 style="font-size:22px;margin-bottom:8px">Staff only</h1><p class="hint">This login isn't a staff account. <a href="dashboard.html">Go to your dashboard</a> or <button class="link" id="so">sign out</button>.</p></div>`;
+    $("app").innerHTML = `<div class="center card"><h1 style="font-size:22px;margin-bottom:8px">Staff only</h1><p class="hint">This login isn't a staff account. <a href="/dashboard.html">Go to your client dashboard</a> or <button class="link" id="so">sign out</button>.</p></div>`;
     $("so").onclick = () => sb.auth.signOut().then(() => location.reload());
   } else {
+    if (!DEMO && (linkType === "invite" || linkType === "recovery")) await setPasswordScreen(linkType === "invite");
     ME = { id: session.user.id, name: prof.full_name || session.user.email.split("@")[0] };
     $("who").innerHTML = `${esc(ME.name)} · <button class="link" style="color:inherit" id="so">Sign out</button>`;
     $("so").onclick = () => sb.auth.signOut().then(() => location.reload());
