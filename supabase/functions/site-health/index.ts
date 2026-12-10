@@ -372,10 +372,10 @@ async function put(path: string, data: unknown, type = "application/json") {
 }
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Fetches a page; when the store says "too many requests" (429), waits and tries again (Shopify limits bursts). */
-async function getText(u: string) {
+async function getText(u: string, retries = 4) {
   for (let i = 0; ; i++) {
     const r = await fetch(u, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(25000) });
-    if (r.status === 429 && i < 4) { await r.body?.cancel(); await wait(Math.min(30, Number(r.headers.get("retry-after")) || 4 * 2 ** i) * 1000); continue; }
+    if (r.status === 429 && i < retries) { await r.body?.cancel(); await wait(Math.min(30, Number(r.headers.get("retry-after")) || 4 * 2 ** i) * 1000); continue; }
     if (!r.ok) { await r.body?.cancel(); throw new Error(r.status === 429 ? "the store kept saying too many requests (429)" : `error ${r.status} for ${u}`); }
     return await r.text();
   }
@@ -383,11 +383,13 @@ async function getText(u: string) {
 /** A copy of a client's public site: every page in its sitemap (up to 300) and, for Shopify stores, the full product and collection catalog. */
 async function snapshot(c: { id: string; name: string; site: string; platform: string }, day: string) {
   const base = url(c.site).replace(/\/$/, ""), dir = `clients/${c.id}/${day}`;
-  let bytes = 0, products = 0, pages = 0;
+  let bytes = 0, products = 0, pages = 0; const files: string[] = [], skipped: string[] = [], until = Date.now() + 110000; // stop well before the 150 s limit
   if (/shopify/i.test(c.platform || "")) {
     const all: unknown[] = [];
-    for (let p = 1; p <= 40; p++) { const d = JSON.parse(await getText(`${base}/products.json?limit=250&page=${p}`)); if (!d.products?.length) break; all.push(...d.products); await wait(1500); }
-    products = all.length; bytes += await put(`${dir}/products.json`, all);
+    try {
+      for (let p = 1; p <= 40 && Date.now() < until - 60000; p++) { const d = JSON.parse(await getText(`${base}/products.json?limit=250&page=${p}`, 2)); if (!d.products?.length) break; all.push(...d.products); await wait(1500); }
+      products = all.length; bytes += await put(`${dir}/products.json`, all);
+    } catch (e) { skipped.push("product list (" + String((e as Error).message ?? e).slice(0, 80) + ")"); }
     try { bytes += await put(`${dir}/collections.json`, JSON.parse(await getText(`${base}/collections.json?limit=250`)).collections ?? []); } catch { /* not every store shares it */ }
   }
   const urls = new Set<string>([base + "/"]);
@@ -399,31 +401,37 @@ async function snapshot(c: { id: string; name: string; site: string; platform: s
     for (const l of locs.filter((l) => /sitemap[^/]*\.xml/i.test(l)).slice(0, 10)) { try { [...(await getText(l)).matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].forEach((m) => urls.add(m[1])); } catch { /* skip */ } }
     locs.filter((l) => !/\.xml(\?|$)/i.test(l)).forEach((l) => urls.add(l));
   } catch { /* no sitemap: just the home page */ }
-  const html: Record<string, string> = {};
-  const shop = /shopify/i.test(c.platform || "");
-  await pool([...urls].filter((u) => !/\.xml(\?|$)/i.test(u)).slice(0, shop ? 150 : 300), shop ? 3 : 6, async (u) => { if (shop) await wait(400); try { html[u] = await getText(u); } catch { /* skip a page that fails */ } });
-  pages = Object.keys(html).length; bytes += await put(`${dir}/pages.json`, html);
-  return { products, pages, bytes };
+  // Pages are saved 20 at a time (pages-001.json, ...) so a big store never has to sit in memory all at once.
+  const shop = /shopify/i.test(c.platform || ""), list = [...urls].filter((u) => !/\.xml(\?|$)/i.test(u)).slice(0, shop ? 150 : 300);
+  for (let i = 0; i < list.length; i += 20) {
+    if (Date.now() > until) { skipped.push(`${list.length - i} pages (out of time)`); break; }
+    const html: Record<string, string> = {};
+    await pool(list.slice(i, i + 20), shop ? 3 : 6, async (u) => { if (shop) await wait(400); try { html[u] = await getText(u, 1); } catch { /* skip a page that fails */ } });
+    pages += Object.keys(html).length; bytes += await put(`${dir}/pages-${String(i / 20 + 1).padStart(3, "0")}.json`, html); files.push(`${dir}/pages-${String(i / 20 + 1).padStart(3, "0")}.json`);
+  }
+  if (!pages && !products) throw new Error(skipped.length ? "nothing could be copied: " + skipped.join("; ") : "no pages could be loaded");
+  return { products, pages, bytes, files, skipped };
 }
 async function nightlyBackup(force = false, only = "") {
   const hour = Number(new Date().toLocaleString("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }));
   if (!force && hour !== 0) return { skipped: `not midnight in ${TZ}` };
-  const db = admin(), day = new Date().toLocaleDateString("en-CA", { timeZone: TZ }), done: string[] = [], failed: string[] = [];
+  const db = admin(), day = new Date().toLocaleDateString("en-CA", { timeZone: TZ }), done: string[] = [], failed: string[] = [], written: string[] = !only || only === "studio" ? [`studio/${day}.json`] : [];
   // 1. Our own database: every table, as JSON.
-  if (!only) try {
+  if (!only || only === "studio") try {
     const dump: Record<string, unknown[]> = {};
     for (const t of STUDIO_TABLES) { const rows: unknown[] = []; for (let f = 0; ; f += 1000) { const { data, error } = await db.from(t).select("*").range(f, f + 999); if (error) break; rows.push(...(data ?? [])); if (!data || data.length < 1000) break; } dump[t] = rows; }
     const kb = Math.round(await put(`studio/${day}.json`, dump) / 1024);
     done.push(`KRWebWorks database: ${Object.values(dump).reduce((a, r) => a + r.length, 0)} rows (${kb} KB)`);
   } catch (e) { failed.push("KRWebWorks database: " + String((e as Error).message ?? e)); }
   // 2. Every business with a site.
-  const { data: clients } = await db.from("clients").select("id, name, site, platform").neq("site", "");
-  await pool((clients ?? []).filter((c) => !only || c.id === only), 2, async (c) => {
+  const { data: clients } = only === "studio" ? { data: [] } : await db.from("clients").select("id, name, site, platform").neq("site", "");
+  await pool((clients ?? []).filter((c) => !only || c.id === only), 1, async (c) => {
     try {
-      const r = await snapshot(c, day), at = new Date().toISOString(), note = `Nightly copy: ${r.pages} pages${r.products ? `, ${r.products} products` : ""}`;
+      const r = await snapshot(c, day), at = new Date().toISOString(), note = `Nightly copy: ${r.pages} pages${r.products ? `, ${r.products} products` : ""}${r.skipped.length ? ` (skipped: ${r.skipped.join("; ")})` : ""}`.slice(0, 200);
       await db.from("backups").insert({ client_id: c.id, at, source: "automatic", note });
       await db.from("health").upsert({ client_id: c.id, last_backup: at }, { onConflict: "client_id" });
       done.push(`${c.name}: ${note.replace("Nightly copy: ", "")} (${Math.round(r.bytes / 1024)} KB)`);
+      written.push(...r.files, ...["products.json", "collections.json", "sitemap.xml"].map((f) => `clients/${c.id}/${day}/${f}`));
     } catch (e) { failed.push(`${c.name}: ${String((e as Error).message ?? e).slice(0, 200)}`); }
   });
   // 3. Keep 30 days.
@@ -431,7 +439,7 @@ async function nightlyBackup(force = false, only = "") {
   const { data: old } = await db.from("backup_files").select("path").lt("day", cut);
   if (old?.length) await db.storage.from(BUCKET).remove(old.map((o) => o.path));
   await db.from("backup_files").delete().lt("day", cut);
-  await db.from("backup_files").insert([{ day, path: `studio/${day}.json` }, ...(clients ?? []).flatMap((c) => ["products.json", "collections.json", "sitemap.xml", "pages.json"].map((f) => ({ day, path: `clients/${c.id}/${day}/${f}` })))]);
+  if (written.length) await db.from("backup_files").insert(written.map((path) => ({ day, path })));
   if (failed.length) await alertTeam(`Backup problem: ${failed.length} of ${failed.length + done.length} didn't back up`, ["Tonight's backup couldn't finish for:", failed.map((f) => "• " + f).join("\n"), "Backed up fine:", done.map((d) => "• " + d).join("\n") || "none"], false);
   return { day, done, failed };
 }
