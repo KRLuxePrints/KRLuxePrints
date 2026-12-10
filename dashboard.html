@@ -427,7 +427,7 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
     return { used, total: P.plan.hours, left: Math.max(0, P.plan.hours - used), extra };
   }
   const openReqs = () => P.requests.filter((r) => r.status !== "done");
-  const dueInv = () => P.invoices.filter((i) => i.status !== "paid");
+  const dueInv = () => P.invoices.filter((i) => i.status === "due");   // "upcoming" balances aren't payable yet
 
   // ---- pieces
   // 30 days of free revisions after delivery (free_until is set when the site goes live).
@@ -716,7 +716,7 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
         ${cur ? `<p class="hint" style="margin-top:14px">${P.plan.cancelAt ? `<b>Your plan ends ${dayY(P.plan.cancelAt)}.</b> ` : ""}Upgrades start straight away, and you only pay the difference for the rest of this month. Downgrades start at your next bill. <button class="link" data-cancel>Cancel plan</button></p>` : ""}
       </section>
       ${P.phase === "build" && P.build.payments.length ? `<section class="card" aria-labelledby="h-bp"><h2 id="h-bp">Build payments</h2><ul class="rows">${P.build.payments.map((x) => `<li><span class="t">${esc(x.label)}${x.date ? `<small>${dayY(x.date)}</small>` : ""}</span><span class="r"><span class="amt">${money(x.amount)}</span>${pill(x.status)}</span></li>`).join("")}</ul><div class="total"><span>Still to pay</span><span>${money(P.build.payments.filter((x) => x.status !== "paid").reduce((a, x) => a + x.amount, 0))}</span></div></section>` : ""}
-      <section class="card" id="invoices" aria-labelledby="h-inv"><h2 id="h-inv">Invoices</h2><ul class="rows">${P.invoices.map((i) => `<li><span class="t">${esc(i.label)}<small>${esc(i.ref || i.id)} · ${dayY(i.date)}${i.status !== "paid" && i.due ? " · due " + day(i.due) : ""}</small></span><span class="r"><span class="amt">${money(i.amount)}</span>${i.status === "paid" ? pill("paid") : `<button class="btn go sm" data-pay="${esc(i.id)}">Pay now</button>`}</span></li>`).join("")}</ul></section>
+      <section class="card" id="invoices" aria-labelledby="h-inv"><h2 id="h-inv">Invoices</h2><ul class="rows">${P.invoices.map((i) => `<li><span class="t">${esc(i.label)}<small>${esc(i.ref || i.id)} · ${dayY(i.date)}${i.status === "upcoming" ? " · " + esc(i.dueWhen || "due later") : i.status !== "paid" && i.due ? " · due " + day(i.due) : ""}</small></span><span class="r"><span class="amt">${money(i.amount)}</span>${i.status === "paid" ? pill("paid") : i.status === "upcoming" ? `<span class="pill">${esc(i.dueWhen || "Due later")}</span>` : `<button class="btn go sm" data-pay="${esc(i.id)}">Pay now</button>`}</span></li>`).join("")}</ul></section>
     </div><div class="col">
       <section class="card" aria-labelledby="h-subs"><h2 id="h-subs">Everything you pay for</h2><p class="hint" style="margin:-6px 0 4px">Every subscription your site runs on, so there are no surprises.</p>
         ${ours.length ? `<div class="sub-h">Paid to us</div><ul class="rows">${ours.map(subRow).join("")}</ul>` : ""}
@@ -1212,7 +1212,7 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
       plan: C.plan_name ? { name: C.plan_name, price: +C.plan_price, hours: +C.plan_hours, cycleStart: C.cycle_start, renews: C.renews, since: C.plan_since, cancelAt: C.cancel_at } : null,
       messages: (msg.data || []).map(mapMsg), requests: (rq.data || []).map(mapReq),
       worklog: (wl.data || []).map((w) => ({ date: w.date, at: w.created_at, req: w.request_id, title: w.title, kind: w.kind, hours: +w.hours, counted: w.counted })),
-      invoices: (inv.data || []).filter((i) => i.status !== "void").map((i) => ({ id: String(i.id), ref: i.number || "Invoice " + i.id, label: i.label, amount: +i.amount, status: i.status, due: i.due, date: i.date, url: i.hosted_url })),
+      invoices: (inv.data || []).filter((i) => i.status !== "void").map((i) => ({ id: String(i.id), ref: i.status === "upcoming" ? "Not invoiced yet" : i.number || "Invoice " + i.id, label: i.label, amount: +i.amount, status: i.status, dueWhen: i.due_when || "", due: i.due, date: i.date, url: i.hosted_url })),
       subscriptions: [...(C.plan_name ? [{ name: C.plan_name, by: "us", price: +C.plan_price, cycle: "month", renews: C.renews }] : []), ...(sv.data || []).map((s) => ({ name: s.name, by: s.provider || "Other", price: s.price == null ? null : +s.price, cycle: s.cycle, note: s.note }))],
       health: H ? { uptime: H.uptime == null ? "–" : +H.uptime, checked: H.checked_at, backup: H.last_backup, speed: { mobile: H.speed_mobile ?? "–", desktop: H.speed_desktop ?? "–" }, incidents: (inc.data || []).map((n) => ({ date: n.date, started: n.started_at, text: n.body, cause: n.cause || "", fix: n.fix || "", minutes: n.minutes })), speedChecked: H.speed_checked_at, days: [], speeds: [] } : null,
       reports: (rp.data || []).map((r) => ({ label: r.label, url: r.url })), access: (ac.data || []).map((a) => ({ account: a.account, who: a.who, since: a.since })), links: (ln.data || []).map((l) => ({ label: l.label, url: l.url })),
