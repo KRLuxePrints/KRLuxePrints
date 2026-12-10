@@ -902,11 +902,23 @@ V.onboarding = () => {
     const v = (O.data || {})[f.k]; return `<dt>${esc(f.label)}</dt><dd>${v ? esc(v) : "<span class=hint>Not answered</span>"}</dd>`;
   }).join("")}</dl></div>`).join("")}</div></details>`;
 };
+// What we built for a client: the same services as the price estimator on the website, plus anything typed in.
+const BUILD_OPTIONS = [
+  ["The site", ["Shopify store", "Custom-built store", "Website (no store)", "Custom-designed pages", "Product catalog and checkout", "Payments, shipping and taxes set up"]],
+  ["Design and content", ["Logo and brand kit", "Product images", "Copywriting", "Blog or content hub", "Terms, privacy, returns pages", "Move from old site"]],
+  ["Selling", ["Subscriptions", "Wholesale portal", "Offers and free gifts", "Automatic review requests", "Order emails from your domain", "Address autocomplete"]],
+  ["Operations", ["Control center", "Inventory tracking", "Warehouses and 3PL routing", "Inbound shipments and deliveries", "Delayed orders and holidays", "Carrier and signature rules", "Pick lists", "Replacements and refunds", "AI order checks and customer service", "AI team assistant", "Low-stock reorder alerts"]]];
+const builtCard = () => { const built = Array.isArray(CUR.built) ? CUR.built : [], known = BUILD_OPTIONS.flatMap(([, l]) => l), other = built.filter((b) => !known.includes(b));
+  return `<section class="card"><h2>What we built <span class="cnt">${built.length}</span></h2><p class="hint" style="margin:-6px 0 12px">Tick everything you built for ${esc(CUR.name)}. It shows on their dashboard under Your website.</p><form id="bform">
+    ${BUILD_OPTIONS.map(([g, list]) => `<h3 style="font-size:14px;margin:14px 0 8px;color:var(--muted)">${g}</h3><div style="display:flex;flex-wrap:wrap;gap:8px">${list.map((n) => `<label style="display:inline-flex;flex-direction:row;gap:8px;align-items:center;font-weight:500;border:1px solid var(--line);border-radius:10px;padding:7px 11px;cursor:pointer"><input type="checkbox" name="b" value="${esc(n)}" style="width:16px;height:16px;margin:0"${built.includes(n) ? " checked" : ""}>${esc(n)}</label>`).join("")}</div>`).join("")}
+    <label style="margin-top:14px;display:flex;flex-direction:column;gap:6px">Anything else (one per line)<textarea name="other" rows="3" placeholder="e.g. Build-a-bundle savings">${esc(other.join("\n"))}</textarea></label>
+    <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn go">Save what we built</button></div></form></section>`; };
 V.settings = () => `<section class="card"><h2>Client details</h2><form id="cform" class="form">
     ${[["name", "Business name"], ["contact_name", "Contact name"], ["email", "Billing email"], ["project", "Project"], ["platform", "Platform"], ["site", "Website (no https)"], ["preview_url", "Preview link"]].map(([k, l]) => `<label>${l}<input type="text" name="${k}" value="${esc(CUR[k] ?? "")}"></label>`).join("")}
     <label>Stage${phSelect("", "phase")}</label>
     <label>Started<input type="date" name="started" value="${CUR.started ?? ""}"></label><label>Launch date<input type="date" name="launch" value="${CUR.launch ?? ""}"></label><label>First agreed launch date<input type="date" name="launch_planned" value="${CUR.launch_planned ?? ""}"></label><label>Delivered on<input type="date" name="delivered_on" value="${CUR.delivered_on ?? ""}" title="Set automatically when marked Live. 30 days of free revisions follow."></label>
     <button class="btn go">Save</button></form><p class="hint" style="margin-top:8px">Switch Stage to Live after launch: their dashboard then shows hours, site health and requests first.</p></section>
+  ${builtCard()}
   <section class="card"><h2>Give someone else at ${esc(CUR.name)} a login</h2><form id="invite" class="form"><label>Name<input type="text" name="name"></label><label>Email<input type="email" name="email" required></label><button class="btn go">Send invite</button></form></section>`;
 
 function draw() {
@@ -1168,6 +1180,9 @@ function bind() {
   const cp = $("copyping"); if (cp) cp.onclick = () => { navigator.clipboard.writeText(cp.previousElementSibling.textContent).then(() => toast("Copied")); };
   const cf = $("cform"); if (cf) cf.onsubmit = async (e) => { e.preventDefault(); const v = Object.fromEntries(new FormData(cf)); ["started", "launch", "launch_planned", "delivered_on"].forEach((k) => { if (!v[k]) v[k] = null; }); if (v.launch && !v.launch_planned) v.launch_planned = CUR.launch || v.launch;
     const { error } = await sb.from("clients").update(v).eq("id", CUR.id); if (error) return fail(error); toast("Saved"); await loadClient(); draw(); loadClients(); };
+  const bf = $("bform"); if (bf) bf.onsubmit = async (e) => { e.preventDefault();
+    const built = [...bf.querySelectorAll("[name=b]:checked")].map((c) => c.value).concat(bf.other.value.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 30).map((l) => l.slice(0, 120)));
+    const { error } = await sb.from("clients").update({ built }).eq("id", CUR.id); if (error) return fail(error); toast("Saved"); await loadClient(); draw(); };
   const iv = $("invite"); if (iv) iv.onsubmit = async (e) => { e.preventDefault();
     const { data, error } = await sb.functions.invoke("admin", { body: { action: "invite", client_id: CUR.id, email: iv.email.value, name: iv.name.value } });
     if (error || data?.error) return fail({ message: data?.error || "Invite failed" }); toast("Invite sent."); iv.reset(); };
