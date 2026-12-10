@@ -45,15 +45,31 @@ async function uptimeMonitors(light = false): Promise<Monitor[]> {
   return out;
 }
 
-async function speed(site: string, strategy: "mobile" | "desktop"): Promise<number | null> {
+type Tip = { title: string; ms: number; note: string };
+
+/** Google's biggest suggestions from one test, largest time saving first. */
+function tipsFrom(audits: Record<string, any> | undefined): Tip[] {
+  const out: Tip[] = [];
+  for (const a of Object.values(audits ?? {})) {
+    if (a?.score == null || a.score >= 0.9) continue;
+    const m = a.metricSavings ?? {};
+    const ms = Math.round(Math.max(+a.details?.overallSavingsMs || 0, +m.LCP || 0, +m.FCP || 0));
+    if (ms < 100) continue;
+    out.push({ title: String(a.title ?? "").slice(0, 120), ms, note: String(a.displayValue ?? "").slice(0, 80) });
+  }
+  return out.sort((x, y) => y.ms - x.ms).slice(0, 5);
+}
+
+async function speed(site: string, strategy: "mobile" | "desktop"): Promise<{ score: number; tips: Tip[] } | null> {
   const q = new URLSearchParams({ url: "https://" + host(site), strategy, category: "performance" });
   const key = Deno.env.get("PAGESPEED_API_KEY");
   if (key) q.set("key", key);
   try {
     const r = await fetch("https://www.googleapis.com/pagespeedonline/v5/runPagespeed?" + q);
     if (!r.ok) return null;
-    const s = (await r.json())?.lighthouseResult?.categories?.performance?.score;
-    return typeof s === "number" ? Math.round(s * 100) : null;
+    const lh = (await r.json())?.lighthouseResult;
+    const s = lh?.categories?.performance?.score;
+    return typeof s === "number" ? { score: Math.round(s * 100), tips: tipsFrom(lh?.audits) } : null;
   } catch {
     return null;
   }
@@ -67,8 +83,11 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
 
 /** Google speed scores for one site: saved on the client's health row and in the 90-day history. */
 async function speedCheck(c: Client, row: Record<string, unknown>) {
-  const [mobile, desktop] = await Promise.all([speed(c.site, "mobile"), speed(c.site, "desktop")]);
-  if (mobile == null && desktop == null) return false;
+  const [m, d] = await Promise.all([speed(c.site, "mobile"), speed(c.site, "desktop")]);
+  if (m == null && d == null) return false;
+  const mobile = m?.score ?? null, desktop = d?.score ?? null;
+  // Phones score lowest, so their suggestions matter most; desktop's fill in if the phone test failed.
+  row.speed_tips = (m ?? d)!.tips;
   if (mobile != null) row.speed_mobile = mobile;
   if (desktop != null) row.speed_desktop = desktop;
   row.speed_checked_at = new Date().toISOString();

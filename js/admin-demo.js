@@ -73,7 +73,11 @@
   ]);
   add("services", [{ client_id: C.nw, name: "Shopify Basic", provider: "Shopify", price: 39, cycle: "month", note: "" }]);
   DB.health.push(
-    { client_id: C.nw, uptime: 99.97, speed_mobile: 84, speed_desktop: 97, last_backup: t(-6), checked_at: t(-6) },
+    { client_id: C.nw, uptime: 99.97, speed_mobile: 84, speed_desktop: 97, last_backup: t(-6), checked_at: t(-6), speed_checked_at: t(-6), speed_tips: [
+      { title: "Properly size images", ms: 1350, note: "Potential savings of 412 KiB" },
+      { title: "Reduce unused JavaScript", ms: 900, note: "Potential savings of 188 KiB" },
+      { title: "Serve images in next-gen formats", ms: 600, note: "Potential savings of 240 KiB" },
+      { title: "Eliminate render-blocking resources", ms: 310, note: "" }] },
     { client_id: C.at, uptime: 99.21, speed_mobile: 61, speed_desktop: 88, last_backup: t(-50), checked_at: t(-6) },
     { client_id: C.ff, uptime: 100, speed_mobile: 92, speed_desktop: 99, last_backup: null, checked_at: t(-6) });
   add("incidents", [{ client_id: C.at, date: d(-2), body: "Site was unreachable (Connection Timeout). We were alerted automatically.", minutes: 42 }]);

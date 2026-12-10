@@ -225,6 +225,7 @@ details.fold>summary::after{content:"Show";margin-left:auto;color:var(--muted);f
 details.fold[open]>summary::after{content:"Hide"}
 details.fold[open]>summary{margin-bottom:14px}
 details.fold>summary .r{margin-left:8px}
+.tips{margin:0;padding-left:22px;display:grid;gap:10px}.tips li b{display:block;font-weight:600}.tips li small{color:var(--muted);font-size:13px}
 </style>
 <script src="js/onboarding-fields.js"></script>
 </head>
@@ -469,7 +470,10 @@ document.addEventListener("click", async (e) => {
 const freeNow = () => !!(CUR.free_until && today() < CUR.free_until); // the 30 free days after delivery: edits don't use hours
 const cycleStart = () => { if (CUR.cycle_start) return CUR.cycle_start; if (CUR.renews) { const d = new Date(CUR.renews + "T12:00:00"); d.setMonth(d.getMonth() - 1); return d.toISOString().slice(0, 10); } return today().slice(0, 8) + "01"; };
 const hoursUsed = () => CUR.plan_name ? Math.round(D.worklog.filter((w) => w.counted && w.date >= cycleStart()).reduce((a, w) => a + +w.hours, 0) * 100) / 100 : 0;
-const hoursLeftMsg = (h) => CUR.plan_name ? ` ${dur(h)} taken off their hours: ${dur(Math.max(0, (+CUR.plan_hours || 0) - hoursUsed()))} left this month${hoursUsed() > +CUR.plan_hours ? ` (${dur(hoursUsed() - CUR.plan_hours)} over)` : ""}.` : "";
+// Hours as people say them: 5 ½, 1 ¼, ¾ (quarter hours, the picker's steps); anything else to 2 decimals.
+const qh = (h) => { const r = Math.round(h * 4) / 4; if (Math.abs(r - h) > 0.01) return String(Math.round(h * 100) / 100); const w = Math.floor(r), f = ["", "¼", "½", "¾"][Math.round((r - w) * 4)]; return w ? w + (f ? " " + f : "") : f || "0"; };
+const hrsTxt = (h) => qh(h) + (h > 0 && h <= 1 ? " hour" : " hours");
+const hoursLeftMsg = (h) => CUR.plan_name ? ` ${dur(h)} taken off their hours: ${hrsTxt(Math.max(0, (+CUR.plan_hours || 0) - hoursUsed()))} left this month${hoursUsed() > +CUR.plan_hours ? ` (${hrsTxt(hoursUsed() - CUR.plan_hours)} over)` : ""}.` : "";
 const V = {};
 // Time picker in 15-minute steps (0.25 h), up to 8 hours, so logging time is one click.
 const dur = (h) => { const m = Math.round(h * 60), hh = Math.floor(m / 60), mm = m % 60; return hh ? hh + " h" + (mm ? " " + mm + " min" : "") : mm + " min"; };
@@ -495,7 +499,7 @@ V.work = () => {
       <label>Time${timeSel(0.5)}</label>
       <label class="wide">What we did<input type="text" name="title" required placeholder="e.g. Added holiday shipping banner"></label>
       <button class="btn go">Add</button></form></section>
-    <section class="card"><h2>Hours this cycle</h2>${CUR.plan_name ? `<p><b>${used}</b> of ${CUR.plan_hours} hours used on ${esc(CUR.plan_name)} (since ${day(cycleStart())}${CUR.renews ? ", resets " + day(CUR.renews) : ""}).</p><div class="meter"><i style="width:${Math.min(100, used / CUR.plan_hours * 100)}%"></i></div>${used > CUR.plan_hours ? `<p class="hint">${used - CUR.plan_hours} hours over: invoice them under Billing at $100 an hour.</p>` : ""}` : `<p class="hint">No care plan yet. Edits are billed at $100 an hour.</p>`}</section></div>
+    <section class="card"><h2>Hours this cycle</h2>${CUR.plan_name ? `<p><b>${qh(used)}</b> of ${CUR.plan_hours} hours used, <b>${hrsTxt(Math.max(0, CUR.plan_hours - used))}</b> left on ${esc(CUR.plan_name)} (since ${day(cycleStart())}${CUR.renews ? ", resets " + day(CUR.renews) : ""}).</p><div class="meter"><i style="width:${Math.min(100, used / CUR.plan_hours * 100)}%"></i></div>${used > CUR.plan_hours ? `<p class="hint">${hrsTxt(used - CUR.plan_hours)} over: invoice them under Billing at $100 an hour.</p>` : ""}` : `<p class="hint">No care plan yet. Edits are billed at $100 an hour.</p>`}</section></div>
     <details class="card fold"><summary><h2>Work log</h2><span class="cnt">${D.worklog.length}</span></summary><ul class="rows">${D.worklog.map((w) => `<li><span>${esc(w.title)}<small>${day(w.date)} · ${w.kind === "fix" ? "Fix, free" : w.kind === "care" ? "Included" : "Edit"} · ${dur(+w.hours)}${w.counted ? " · counts toward hours" : ""}</small></span><button class="btn bad sm" data-del="worklog:${w.id}">Delete</button></li>`).join("") || `<li class="empty">Nothing logged yet.</li>`}</ul></details>`;
 };
 V.build = () => `${editor("stages")}${editor("waiting")}${editor("approvals", true)}${editor("tasks", true)}${editor("updates", true)}${V.onboarding()}`;
@@ -543,6 +547,11 @@ function accessReqCard() {
       <button class="btn go">Send request</button></form>
     <p class="hint" style="margin-top:8px">It shows on their dashboard (Your website, and their To do list) with the link, the email to copy and the steps, and they get an email. When they mark it done you get an email; check it works, then Confirm, and it moves to "Accounts we can access".</p></section>`;
 }
+// Google's biggest speed suggestions from the last nightly check (phone test), biggest saving first.
+const tipsCard = (H) => { const t = Array.isArray(H.speed_tips) ? H.speed_tips : []; if (!t.length || CUR.phase !== "live") return "";
+  const sec = (ms) => ms >= 1000 ? (Math.round(ms / 100) / 10) + " s" : Math.round(ms / 10) * 10 + " ms";
+  return `<section class="card" id="speed-tips"><h2>How to speed it up <span class="pill">${t.length}</span></h2><p class="hint" style="margin:-6px 0 10px">Google's biggest suggestions from the last phone test${H.speed_checked_at ? " (" + when(H.speed_checked_at) + ")" : ""}, biggest time saving first. The full report with the exact files: <a href="${esc(speedUrl(CUR.site, "mobile"))}" target="_blank" rel="noopener">open the test ↗</a></p>
+    <ol class="tips">${t.map((x) => `<li><b>${esc(x.title)}</b><small>could save about ${sec(+x.ms || 0)}${x.note ? " · " + esc(x.note) : ""}</small></li>`).join("")}</ol></section>`; };
 V.site = () => { const H = D.health || {}, M = D.monitoring || {};
   const ping = PORTAL.supabaseUrl.replace(/\/$/, "") + "/functions/v1/site-health";
   const curl = `curl -X POST ${ping} -H "Content-Type: application/json" -d '{"action":"backup","client_id":"${CUR.id}","token":"${M.backup_token || ""}"}'`;
@@ -561,7 +570,8 @@ V.site = () => { const H = D.health || {}, M = D.monitoring || {};
     ${big("Phone speed", H.speed_mobile ?? "—", "Google score · test it ↗", spTier(H.speed_mobile), speedUrl(CUR.site, "mobile") || "#site>ed-incidents")}
     ${big("Desktop speed", H.speed_desktop ?? "—", "Google score · test it ↗", spTier(H.speed_desktop), speedUrl(CUR.site, "desktop") || "#site>ed-incidents")}
     ${big("Last backup", bk == null ? "None" : bk < 1 ? "Just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days", bk == null || bk > 26 ? "should check in daily · setup" : "on track", CUR.phase === "live" ? bkTier(bk) : "", "#site>" + (CUR.phase === "live" ? "backups" : "by-hand"))}</div>
-    ${CUR.phase === "live" ? `<p style="margin:-4px 0 16px"><button class="btn go" type="button" id="hrefresh">Check this site now</button></p>` : `<p class="hint" style="margin:-4px 0 16px">Checks start automatically once the site is marked Live.</p>`}`;
+    ${CUR.phase === "live" ? `<p style="margin:-4px 0 16px"><button class="btn go" type="button" id="hrefresh">Check this site now</button></p>` : `<p class="hint" style="margin:-4px 0 16px">Checks start automatically once the site is marked Live.</p>`}
+    ${tipsCard(H)}`;
   return `<div><div>${sum}${accessReqCard()}${editor("incidents")}${CUR.phase === "live" ? auto : ""}<details class="card fold" id="backups"><summary><h2>Backups</h2><span class="cnt">${(D.backups || []).length}</span></summary><p class="hint" style="margin:-6px 0 10px">Every backup in the last 90 days, as the client sees it under Health, Backups. The backup ping adds these on its own; a time typed under "Type in numbers by hand" adds one too.</p><ul class="rows">${(D.backups || []).slice(0, 60).map((b) => `<li><span>${when(b.at)}<small>${b.source === "manual" ? "Recorded by hand" : "Automatic"}${b.note ? " · " + esc(b.note) : ""}</small></span><button class="btn bad sm" data-del="backups:${b.id}">Delete</button></li>`).join("") || `<li class="empty">None recorded yet.</li>`}</ul></details><details class="card fold" id="by-hand"><summary><h2>Type in numbers by hand</h2></summary><form id="health" class="form">
       <label>Uptime % (30 days)<input type="number" name="uptime" step="0.001" value="${H.uptime ?? ""}"></label>
       <label>Phone speed score<input type="number" name="speed_mobile" value="${H.speed_mobile ?? ""}"></label>
