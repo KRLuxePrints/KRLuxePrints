@@ -257,6 +257,7 @@ details.fold>summary .r{margin-left:8px}
 .bell.ring svg{animation:ring .9s ease}@keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){.bell.ring svg{animation:none}}
 .npanel[hidden]{display:none}
+.big .s .t-good{color:#0aac23}.big .s .t-warn{color:#fbb315}.big .s .t-bad{color:#dc3c3d}
 .npanel{position:absolute;right:0;top:46px;width:min(400px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 80px));display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:20;overflow:hidden}
 .npanel .nh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}.npanel .nh b{font-size:15px}.npanel .nh .r{margin-left:auto;display:flex;gap:6px}
 .npanel .nf{display:flex;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line)}
@@ -270,6 +271,14 @@ details.fold>summary .r{margin-left:8px}
 .npanel li .tx span{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .npanel li .tx small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .npanel .empty{padding:22px 14px;color:var(--muted);font-size:14px}
+.apform{display:grid;gap:12px;margin-bottom:16px}.apform .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.apform button{justify-self:start}
+@media(max-width:640px){.apform .two{grid-template-columns:1fr}}
+.aplist{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.aplist li{display:grid;grid-template-columns:120px 1fr auto;gap:14px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:12px}
+.aplist .th{width:120px;height:80px;border-radius:8px;background:var(--mist);display:grid;place-items:center;overflow:hidden}.aplist .th img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.aplist .bd{display:grid;gap:4px;min-width:0;justify-items:start}.aplist .bd p{margin:2px 0 0;white-space:pre-wrap}.aplist .fb{color:var(--ink);background:var(--amber-bg);border-radius:8px;padding:8px 10px}
+.aplist .ac{display:flex;flex-direction:column;gap:6px}
+@media(max-width:640px){.aplist li{grid-template-columns:1fr}.aplist .ac{flex-direction:row}}
 </style>
 <script src="js/onboarding-fields.js"></script>
 </head>
@@ -511,11 +520,11 @@ addEventListener("hashchange", async () => { if (sview()) return drawStudio(); i
 
 // ---------- generic editor for simple lists ----------
 const ED = {
-  stages: { title: "Stages", fields: [["position", "#", "number", 60], ["name", "Stage", "text"], ["when_text", "Dates shown", "text"], ["status", "Status", ["upcoming", "current", "done"]]] },
-  tasks: { title: "Build checklist", hint: "Grouped on the dashboard by Group (Pages, Store setup, Add-ons, Launch…).", fields: [["position", "#", "number", 60], ["grp", "Group", "text"], ["title", "Item", "text"], ["status", "Status", ["not started", "in progress", "waiting on you", "done"]]] },
+  stages: { title: "Stages", hint: "The big steps of the project, shown to the client as their timeline (Discover, Design, Build, Launch). Mark one \"current\" and the client sees where things are; the Build step picker above does this for you.", fields: [["position", "#", "number", 60], ["name", "Stage", "text"], ["when_text", "Dates shown", "text"], ["status", "Status", ["upcoming", "current", "done"]]] },
+  tasks: { title: "Build checklist", hint: "Every piece of work, grouped (Pages, Store setup, Add-ons, Launch…). Marking items done moves the client's progress bar toward the finish.", fields: [["position", "#", "number", 60], ["grp", "Group", "text"], ["title", "Item", "text"], ["status", "Status", ["not started", "in progress", "waiting on you", "done"]]] },
   waiting: { title: "Waiting on the client", fields: [["task", "What we need", "text"], ["due", "By", "date"], ["done", "Done", "checkbox", 60]] },
   approvals: { title: "Designs to approve", hint: "Clients see an Approve button on anything 'ready for review'.", fields: [["title", "Design", "text"], ["url", "Link to view it", "text"], ["status", "Status", ["ready for review", "approved", "change requested"]], ["date", "Date", "date"]] },
-  updates: { title: "Updates feed", fields: [["date", "Date", "date", 150], ["body", "Update", "text"]] },
+  updates: { title: "Updates feed", hint: "Short news for the client, newest first: what got done and what's next.", fields: [["date", "Date", "date", 150], ["body", "Update", "text"]] },
   services: { title: "Services the client pays others for", hint: "Shopify plan, apps, domain, AI usage… Leave price empty for 'Varies'. Your own care plan is added automatically from Stripe.", fields: [["name", "Service", "text"], ["provider", "Paid to", "text"], ["price", "Price", "number", 100], ["cycle", "Per", ["month", "year"], 100], ["note", "Note", "text"]] },
   incidents: { title: "Outages", hint: "The client sees these under Health, Outages: when it started, how long, the cause and the fix. Outages from UptimeRobot are added on their own; fill in the fix.", fields: [["started_at", "Started", "datetime-local", 200], ["minutes", "Minutes down", "number", 110], ["body", "What happened", "text"], ["cause", "Cause", "text"], ["fix", "How we fixed it", "text"]] },
   reports: { title: "Monthly reports", fields: [["date", "Date", "date", 150], ["label", "Name", "text"], ["url", "Link", "text"]] },
@@ -596,7 +605,34 @@ V.work = () => {
     <section class="card"><h2>Hours this cycle</h2>${CUR.plan_name ? `<p><b>${qh(used)}</b> of ${CUR.plan_hours} hours used, <b>${hrsTxt(Math.max(0, CUR.plan_hours - used))}</b> left on ${esc(CUR.plan_name)} (since ${day(cycleStart())}${CUR.renews ? ", resets " + day(CUR.renews) : ""}).</p><div class="meter"><i style="width:${Math.min(100, used / CUR.plan_hours * 100)}%"></i></div>${used > CUR.plan_hours ? `<p class="hint">${hrsTxt(used - CUR.plan_hours)} over: invoice them under Billing at $100 an hour.</p>` : ""}` : `<p class="hint">No care plan yet. Edits are billed at $100 an hour.</p>`}</section></div>
     <details class="card fold"><summary><h2>Work log</h2><span class="cnt">${D.worklog.length}</span></summary><ul class="rows">${D.worklog.map((w) => `<li><span>${esc(w.title)}<small>${day(w.date)} · ${w.kind === "fix" ? "Fix, free" : w.kind === "care" ? "Included" : "Edit"} · ${dur(+w.hours)}${w.counted ? " · counts toward hours" : ""}</small></span><button class="btn bad sm" data-del="worklog:${w.id}">Delete</button></li>`).join("") || `<li class="empty">Nothing logged yet.</li>`}</ul></details>`;
 };
-V.build = () => `${updateBar()}${editor("stages")}${editor("waiting")}${editor("approvals", true)}${editor("tasks", true)}${editor("updates", true)}${V.onboarding()}`;
+// ---------- approvals: send a screenshot for the client to approve or ask for changes ----------
+const APST = { "ready for review": ["Waiting for the client", "prog"], approved: ["Approved", "ok"], "change requested": ["Changes requested", "you"] };
+function approvalsCard() {
+  const list = [...D.approvals].sort((a, b) => (b.created_at || b.date || "").localeCompare(a.created_at || a.date || ""));
+  const waiting = list.filter((a) => a.status === "ready for review").length;
+  return `<section class="card" id="approvals"><h2>Send for approval ${waiting ? `<span class="pill prog">${waiting} waiting</span>` : ""}</h2>
+    <p class="hint" style="margin:-6px 0 14px">Need a yes from the client? Add a screenshot and say what to check. They get an email, see it on their dashboard, and tap Approve or Request changes.</p>
+    <form id="apform" class="apform"><label>What is it<input type="text" name="title" required maxlength="120" placeholder="e.g. Homepage design, Product page on phones"></label>
+      <label>What should they check<textarea name="note" rows="2" maxlength="3000" placeholder="e.g. Are you happy with the photos and the wording in the banner?"></textarea></label>
+      <div class="two"><label>Screenshot or PDF<input type="file" name="file" accept="image/*,.pdf"></label><label>Link to view it <span class="hint">(optional)</span><input type="text" name="url" placeholder="https://preview…"></label></div>
+      <button class="btn go">Send to client</button></form>
+    ${list.length ? `<ul class="aplist">${list.map((a) => { const st = APST[a.status] || [a.status, ""]; const img = /\.(png|jpe?g|gif|webp)$/i.test(a.image_path || "");
+      return `<li><div class="th">${a.image_path ? img ? `<img data-sign="${esc(a.image_path)}" alt="">` : `<button class="btn sm" data-file="${esc(a.image_path)}">Open PDF</button>` : `<span class="hint">No file</span>`}</div>
+        <div class="bd"><b>${esc(a.title)}</b> <span class="pill ${st[1]}">${st[0]}</span><small class="hint">Sent ${day(a.created_at || a.date)}${a.responded_at ? " · answered " + when(a.responded_at) : ""}${a.url ? ` · <a href="${esc(a.url)}" target="_blank" rel="noopener">link ↗</a>` : ""}</small>
+          ${a.note ? `<p class="hint">${esc(a.note)}</p>` : ""}${a.status === "change requested" && a.feedback ? `<p class="fb"><b>They'd like:</b> ${esc(a.feedback)}</p>` : ""}</div>
+        <div class="ac">${a.status === "change requested" ? `<button class="btn go sm" data-apagain="${a.id}">Send new version</button>` : ""}<button class="btn bad sm" data-del="approvals:${a.id}">Delete</button></div></li>`; }).join("")}</ul>` : ""}
+  </section>`;
+}
+async function signImages() { for (const im of document.querySelectorAll("img[data-sign]")) { const { data } = await sb.storage.from("uploads").createSignedUrl(im.dataset.sign, 3600); if (data) { im.src = data.signedUrl; im.onclick = () => open(data.signedUrl, "_blank", "noopener"); } } }
+async function sendApproval(title, note, url, file) {
+  let image_path = "";
+  if (file) { if (file.size > 10 * 1024 * 1024) { toast("That file is over 10 MB."); return false; }
+    image_path = `${CUR.id}/approvals/${Date.now()}-${file.name.replace(/[^\w.-]+/g, "_").slice(-80)}`;
+    const up = await sb.storage.from("uploads").upload(image_path, file, { contentType: file.type }); if (up.error) { fail(up.error); return false; } }
+  const { data, error } = await sb.from("approvals").insert({ client_id: CUR.id, title, note, url, image_path, status: "ready for review", date: today() }).select().single(); if (error) { fail(error); return false; }
+  sb.functions.invoke("notify", { body: { kind: "approval", id: data.id } }); return true;
+}
+V.build = () => `${updateBar()}${approvalsCard()}${editor("stages")}${editor("waiting")}${editor("tasks", true)}${editor("updates", true)}${V.onboarding()}`;
 V.billing = () => `<div class="grid2"><div>
     <section class="card"><h2>Care plan</h2>${CUR.plan_name ? `<p><b>${esc(CUR.plan_name)}</b>, ${money(CUR.plan_price)}/month since ${day(CUR.plan_since)}. Renews ${day(CUR.renews)}.${CUR.cancel_at ? ` <b>Cancels ${day(CUR.cancel_at)}.</b>` : ""}</p>` : `<p class="hint">No plan. The client chooses one from their dashboard (Plan and billing), which takes them to Stripe checkout.</p>`}
       <p class="hint" style="margin-top:8px">Plans, upgrades and cancellations are handled in Stripe and copied here automatically.${CUR.stripe_customer_id ? ` <a href="https://dashboard.stripe.com/customers/${esc(CUR.stripe_customer_id)}" target="_blank" rel="noopener">Open in Stripe ↗</a>` : ""}</p></section>
@@ -735,7 +771,7 @@ function statusBar(open) {
       ${big("Status", phName(CUR.phase), step, CUR.phase === "live" ? "good" : "", "#build")}
       ${big("Open requests", open, [urgent ? `<span class="busy">one is urgent</span>` : busy ? `<span class="busy">${busy} in progress</span>` : open ? "waiting to start" : "nothing open", `<span class="ok">${fin} completed</span>`].join(" · "), urgent ? "bad" : busy ? "warn" : "", "#requests")}
       ${due.length ? big("Awaiting payment", money(owed), `${due.length} ${due.length === 1 ? "invoice" : "invoices"} · ${late ? "overdue" : "due " + day(due[0].due)}`, late ? "bad" : "warn", "#billing") : big("Awaiting payment", "ALL PAID", "nothing owed", "good", "#billing")}
-      ${CUR.phase === "live" ? big("Uptime · backup", h.uptime != null ? h.uptime + "%" : "—", (bk == null ? "no backup yet" : "backup " + (bk < 1 ? "just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days ago")), bkTier(bk) === "bad" ? "bad" : upTier(h.uptime) === "bad" ? "bad" : (bkTier(bk) === "warn" || upTier(h.uptime) === "warn") ? "warn" : h.uptime != null ? "good" : "", "#site")
+      ${CUR.phase === "live" ? big("Uptime · backup", h.uptime != null ? h.uptime + "%" : "—", `<span class="t-${bkTier(bk)}">${bk == null ? "no backup recorded yet" : "backup " + (bk < 1 ? "just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days ago")}</span>`, upTier(h.uptime), "#site")
         : big("Launch", CUR.launch ? day(CUR.launch).replace(/, \d{4}$/, "") : "—", CUR.launch ? (schedPill(CUR) || "on schedule") : "not set yet", sched(CUR) ? (sched(CUR).cls === "ahead" ? "good" : "warn") : "", "#build")}
     </div>`;
 }
@@ -800,6 +836,12 @@ function bind() {
     const m = await sb.from("messages").insert({ client_id: CUR.id, sender: ME.id, sender_name: ME.name, from_role: "staff", body: `Done: ${req.title}.${did ? " " + did : ""}${req.type === "edit" && h ? ` That took ${dur(h)}.` : " No charge, it didn't use your hours."}` }).select().single();
     if (!m.error) sb.functions.invoke("notify", { body: { kind: "message", id: m.data.id } });
     await loadClient(); toast("Done and the client was told." + (req.type === "edit" && h ? (freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(h)) : "")); draw(); loadClients(); });
+  const apf = $("apform"); if (apf) apf.onsubmit = async (e) => { e.preventDefault(); const btn = apf.querySelector("button.go"); btn.disabled = true; btn.textContent = "Sending…";
+    const ok = await sendApproval(apf.title.value.trim(), apf.note.value.trim(), apf.url.value.trim(), apf.file.files[0]);
+    if (!ok) { btn.disabled = false; btn.textContent = "Send to client"; return; } toast("Sent. The client got an email and sees it on their dashboard."); await loadClient(); draw(); };
+  document.querySelectorAll("[data-apagain]").forEach((b) => b.onclick = () => { const a = D.approvals.find((x) => String(x.id) === b.dataset.apagain); const f = $("apform");
+    f.title.value = a.title.replace(/ \(v\d+\)$/, "") + " (v" + ((+(a.title.match(/\(v(\d+)\)$/) || [0, 1])[1]) + 1) + ")"; f.note.value = "Updated with your changes: " + a.feedback; f.scrollIntoView({ behavior: "smooth", block: "center" }); f.file.focus(); });
+  if (document.querySelector("img[data-sign]")) signImages();
   document.querySelectorAll("[data-file]").forEach((b) => b.onclick = async () => {
     const { data, error } = await sb.storage.from("uploads").createSignedUrl(b.dataset.file, 300); if (error) return fail(error); open(data.signedUrl, "_blank", "noopener"); });
   const wl = $("wlog"); if (wl) wl.onsubmit = async (e) => { e.preventDefault();

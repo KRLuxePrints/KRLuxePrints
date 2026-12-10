@@ -30,7 +30,8 @@ declare
 begin
   cname := coalesce((select name from clients where id = cid), 'A client');
 
-  if TG_TABLE_NAME = 'messages' and TG_OP = 'INSERT' and j->>'from_role' = 'client' then
+  if TG_TABLE_NAME = 'messages' and TG_OP = 'INSERT' and j->>'from_role' = 'client'
+     and j->>'body' not like 'Approved: %' and j->>'body' not like 'Changes requested on %' then -- approvals get their own notification
     k := 'message'; t := 'Message from ' || cname; b := j->>'body'; tb := 'messages';
   elsif TG_TABLE_NAME = 'requests' and TG_OP = 'INSERT' then
     urg := j->>'urgency' = 'orders';

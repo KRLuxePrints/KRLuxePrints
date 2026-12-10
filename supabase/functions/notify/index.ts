@@ -1,5 +1,6 @@
 // Emails the other side when a message or request is sent from a dashboard.
-//   { kind: "message" | "request" | "access" | "booking", id }
+//   { kind: "message" | "request" | "access" | "booking" | "approval", id }
+// "approval": staff sending something to approve emails the client; the client approving or asking for changes emails the studio.
 // "booking": a client booking an appointment from their dashboard emails the studio (marked priority) and confirms to the client.
 // "access": staff asking for access emails the client; the client marking it given emails the studio.
 // A client's message emails the studio; a staff reply emails the client. Only works for rows the caller can see.
@@ -13,23 +14,38 @@ Deno.serve(async (req) => {
     const me = await caller(req);
     if (!me) return json({ error: "Not signed in" }, 401);
     const { kind, id } = await req.json().catch(() => ({}));
-    if (!["message", "request", "access", "booking"].includes(kind)) return json({ error: "Bad kind" }, 400);
+    if (!["message", "request", "access", "booking", "approval"].includes(kind)) return json({ error: "Bad kind" }, 400);
     const db = admin();
-    const { data: row } = await db.from(kind === "message" ? "messages" : kind === "access" ? "access_requests" : kind === "booking" ? "bookings" : "requests").select("*").eq("id", id).single();
+    const { data: row } = await db.from(kind === "message" ? "messages" : kind === "access" ? "access_requests" : kind === "booking" ? "bookings" : kind === "approval" ? "approvals" : "requests").select("*").eq("id", id).single();
     if (!row) return json({ error: "Not found" }, 404);
     if (me.role !== "staff" && row.client_id !== me.client_id) return json({ error: "Not allowed" }, 403);
     // Only notify once, and only for something the caller sent themselves.
-    const mine = kind === "message" ? row.sender === me.id
+    const mine = kind === "approval" ? (me.role === "staff" ? row.status === "ready for review" : row.status !== "ready for review")
+      : kind === "message" ? row.sender === me.id
       : kind === "access" ? (me.role === "staff" ? row.created_by === me.id : row.status === "granted")
       : row.created_by === me.id;
     if (!mine) return json({ error: "Not allowed" }, 403);
-    const age = Date.now() - new Date(kind === "access" && me.role !== "staff" ? row.granted_at : row.created_at).getTime();
+    const age = Date.now() - new Date(kind === "access" && me.role !== "staff" ? row.granted_at : kind === "approval" && me.role !== "staff" ? row.responded_at : row.created_at).getTime();
     if (age > 10 * 60 * 1000) return json({ ok: true, skipped: "old" });
 
     const { data: client } = await db.from("clients").select("name, email, contact_name").eq("id", row.client_id).single();
     const site = env("SITE_URL").replace(/\/$/, "");
     const studio = env("STUDIO_EMAIL");
 
+    if (kind === "approval") {
+      if (me.role === "staff") {
+        await sendEmail(client!.email, `Please review: ${row.title}`, [`Hi ${client!.contact_name || "there"},`,
+          `We've sent you something to look over: ${row.title}.`, row.note || "",
+          "Open your dashboard to see it, then approve it or tell us what you'd like changed."].filter(Boolean),
+          { url: `${site}/dashboard#overview`, label: "Review it" });
+      } else {
+        const ok = row.status === "approved";
+        await sendEmail(studio, `${client!.name} ${ok ? "approved" : "asked for changes on"}: ${row.title}`,
+          [`${me.full_name || me.email} (${client!.name}) ${ok ? "approved" : "asked for changes on"} ${row.title}.`, ok ? "" : `What they'd like changed:\n${row.feedback}`].filter(Boolean),
+          { url: `${site}/control-center?client=${row.client_id}#build`, label: "Open it" });
+      }
+      return json({ ok: true });
+    }
     if (kind === "booking") {
       if (me.role === "staff") return json({ error: "Not allowed" }, 403);
       const when = row.asap ? "As soon as possible" : row.slot_text || "No time picked";

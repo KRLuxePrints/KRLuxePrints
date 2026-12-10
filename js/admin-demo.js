@@ -41,7 +41,9 @@
     { client_id: C.hp, grp: "Launch", title: "Connect domain", status: "waiting on you", position: 4 },
   ]);
   add("waiting", [{ client_id: C.hp, task: "Product photos for the 3 new blends", due: d(1), done: false }, { client_id: C.hp, task: "Domain login so we can connect it", due: d(3), done: false }, { client_id: C.lu, task: "Onboarding form", due: d(2), done: false }]);
-  add("approvals", [{ client_id: C.hp, title: "Product page design", status: "ready for review", date: d(-1), url: "" }, { client_id: C.hp, title: "Homepage design", status: "approved", date: d(-5), url: "" }]);
+  add("approvals", [{ client_id: C.hp, title: "Product page design", note: "Check the photo sizes and the wording under Add to cart.", image_path: "demo/approvals/product.jpg", status: "ready for review", date: d(-1), created_at: t(-20), url: "" },
+    { client_id: C.hp, title: "Shop page on phones", note: "", image_path: "demo/approvals/shop.jpg", status: "change requested", feedback: "Can the filters sit above the products instead of in a menu?", responded_at: t(-30), date: d(-2), created_at: t(-50), url: "" },
+    { client_id: C.hp, title: "Homepage design", note: "", image_path: "", status: "approved", responded_at: t(-100), date: d(-5), created_at: t(-120), url: "" }]);
   add("updates", [{ client_id: C.hp, date: d(-1), body: "Product page design is ready for you to review." }, { client_id: C.hp, date: d(-3), body: "All 24 products loaded with descriptions." }, { client_id: C.lu, date: d(-2), body: "Kickoff done. Quote signed and deposit paid." }]);
 
   // Messages
@@ -218,7 +220,7 @@
       return from(tbl);
     },
     functions: { invoke },
-    storage: { from: () => ({ createSignedUrl: async () => ({ data: { signedUrl: "img/dash-requests-d.jpg" }, error: null }) }) },
+    storage: { from: () => ({ createSignedUrl: async () => ({ data: { signedUrl: "img/dash-requests-d.jpg" }, error: null }), upload: async (path) => ({ data: { path }, error: null }) }) },
     channel: () => chan,
   };
 })();
