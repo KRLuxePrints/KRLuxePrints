@@ -390,8 +390,8 @@ async function openClient(id) {
   CUR = { id }; history.replaceState(null, "", qs("client=" + id) + location.hash);
   await loadClient(); if (tab() === "messages") await markRead(); draw(); drawList();
 }
-const TABLES = ["stages", "tasks", "waiting", "approvals", "updates", "messages", "requests", "worklog", "invoices", "services", "incidents", "reports", "access", "links", "access_requests"];
-const ORDER = { stages: ["position"], tasks: ["position"], waiting: ["due"], approvals: ["date", false], updates: ["date", false], messages: ["created_at"], requests: ["created_at", false], worklog: ["date", false], invoices: ["date", false], services: ["id"], incidents: ["date", false], reports: ["date", false], access: ["since"], links: ["position"] , access_requests: ["created_at", false] };
+const TABLES = ["stages", "tasks", "waiting", "approvals", "updates", "messages", "requests", "worklog", "invoices", "services", "incidents", "reports", "access", "links", "access_requests", "backups"];
+const ORDER = { stages: ["position"], tasks: ["position"], waiting: ["due"], approvals: ["date", false], updates: ["date", false], messages: ["created_at"], requests: ["created_at", false], worklog: ["date", false], invoices: ["date", false], services: ["id"], incidents: ["date", false], reports: ["date", false], access: ["since"], links: ["position"] , access_requests: ["created_at", false], backups: ["at", false] };
 async function loadClient() {
   const id = CUR.id;
   const res = await Promise.all([sb.from("clients").select("*").eq("id", id).single(), sb.from("health").select("*").eq("client_id", id).maybeSingle(),
@@ -421,7 +421,7 @@ const ED = {
   approvals: { title: "Designs to approve", hint: "Clients see an Approve button on anything 'ready for review'.", fields: [["title", "Design", "text"], ["url", "Link to view it", "text"], ["status", "Status", ["ready for review", "approved", "change requested"]], ["date", "Date", "date"]] },
   updates: { title: "Updates feed", fields: [["date", "Date", "date", 150], ["body", "Update", "text"]] },
   services: { title: "Services the client pays others for", hint: "Shopify plan, apps, domain, AI usage… Leave price empty for 'Varies'. Your own care plan is added automatically from Stripe.", fields: [["name", "Service", "text"], ["provider", "Paid to", "text"], ["price", "Price", "number", 100], ["cycle", "Per", ["month", "year"], 100], ["note", "Note", "text"]] },
-  incidents: { title: "Incidents", fields: [["date", "Date", "date", 150], ["body", "What happened", "text"], ["minutes", "Minutes down", "number", 110]] },
+  incidents: { title: "Outages", hint: "The client sees these under Health, Outages: when it started, how long, the cause and the fix. Outages from UptimeRobot are added on their own; fill in the fix.", fields: [["started_at", "Started", "datetime-local", 200], ["minutes", "Minutes down", "number", 110], ["body", "What happened", "text"], ["cause", "Cause", "text"], ["fix", "How we fixed it", "text"]] },
   reports: { title: "Monthly reports", fields: [["date", "Date", "date", 150], ["label", "Name", "text"], ["url", "Link", "text"]] },
   access: { title: "Accounts we can access", fields: [["account", "Account", "text"], ["who", "Who", "text"], ["since", "Since", "date", 150]] },
   links: { title: "Files and links", fields: [["position", "#", "number", 60], ["label", "Name", "text"], ["url", "Link", "text"]] },
@@ -430,7 +430,7 @@ function field(f, v, idp) {
   const [k, label, type] = f, id = idp + k;
   const input = Array.isArray(type) ? `<select id="${id}" data-k="${k}">${type.map((o) => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`
     : type === "checkbox" ? `<input type="checkbox" id="${id}" data-k="${k}"${v ? " checked" : ""} style="width:20px;height:20px">`
-    : `<input type="${type}" id="${id}" data-k="${k}" value="${esc(v ?? "")}"${type === "number" ? ' step="any"' : ""}>`;
+    : `<input type="${type}" id="${id}" data-k="${k}" value="${esc(type === "datetime-local" && v ? new Date(new Date(v) - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : v ?? "")}"${type === "number" ? ' step="any"' : ""}>`;
   return `<label for="${id}">${esc(label)}${input}</label>`;
 }
 function editor(t, fold) {
@@ -444,7 +444,8 @@ function editor(t, fold) {
 document.addEventListener("submit", async (e) => {
   const f = e.target.closest("form[data-ed]"); if (!f) return; e.preventDefault();
   const t = f.dataset.ed, vals = {};
-  f.querySelectorAll("[data-k]").forEach((i) => { const ty = ED[t].fields.find((x) => x[0] === i.dataset.k)[2]; vals[i.dataset.k] = ty === "checkbox" ? i.checked : ty === "number" ? (i.value === "" ? null : +i.value) : i.value.trim() || (ty === "date" ? null : ""); });
+  f.querySelectorAll("[data-k]").forEach((i) => { const ty = ED[t].fields.find((x) => x[0] === i.dataset.k)[2]; vals[i.dataset.k] = ty === "checkbox" ? i.checked : ty === "number" ? (i.value === "" ? null : +i.value) : ty === "datetime-local" ? (i.value ? new Date(i.value).toISOString() : null) : i.value.trim() || (ty === "date" ? null : ""); });
+  if (t === "incidents") { const st = f.querySelector('[data-k="started_at"]'); if (st && st.value) vals.date = st.value.slice(0, 10); vals.minutes = vals.minutes ?? 0; }
   const q = f.dataset.id ? sb.from(t).update(vals).eq("id", f.dataset.id) : sb.from(t).insert({ ...vals, client_id: CUR.id });
   const { error } = await q; if (error) return fail(error);
   toast(f.dataset.id ? "Saved" : "Added"); await loadClient(); draw();
@@ -468,8 +469,8 @@ V.requests = () => {
   const urg = { orders: "Stopping orders", broken: "Something's broken", minor: "Minor" };
   const open = D.requests.filter((r) => r.status !== "done"), done = D.requests.filter((r) => r.status === "done");
   const card = (r) => `<div class="req ${r.urgency === "orders" && r.status !== "done" ? "urgent" : ""}"><div class="hd"><b>${esc(r.title)}</b>${pill(r.status)}<span class="pill ${r.type === "glitch" ? "bad" : "prog"}">${r.type === "glitch" ? "Glitch" : "Edit"}</span>${r.urgency ? `<span class="pill ${r.urgency === "orders" ? "bad" : ""}">${urg[r.urgency]}</span>` : ""}<span class="hint">R-${r.id} · ${when(r.created_at)}</span></div>
-    ${r.detail ? `<p style="white-space:pre-wrap">${esc(r.detail)}</p>` : ""}${r.file_path ? `<p><button class="link" data-file="${esc(r.file_path)}">Open attached file</button></p>` : ""}
-    <form class="ctl" data-req="${r.id}"><label>Status<select name="status">${["new", "in progress", "waiting on you", "done"].map((s) => `<option${s === r.status ? " selected" : ""}>${s}</option>`).join("")}</select></label>
+    ${r.detail ? `<p style="white-space:pre-wrap">${esc(r.detail)}</p>` : ""}${r.started_at || r.done_at ? `<p class="hint">${r.started_at ? "Started " + when(r.started_at) : ""}${r.started_at && r.done_at ? " · " : ""}${r.done_at ? "Done " + when(r.done_at) : ""}</p>` : ""}${r.file_path ? `<p><button class="link" data-file="${esc(r.file_path)}">Open attached file</button></p>` : ""}
+    <form class="ctl" data-req="${r.id}"><label style="flex-basis:100%">What we did <span class="hint">(the client sees this when they open the request)</span><textarea name="resolution" rows="2" placeholder="e.g. Found the gift sets were left out of the discount rules, added them and tested the code on each one.">${esc(r.resolution || "")}</textarea></label><label>Status<select name="status">${["new", "in progress", "waiting on you", "done"].map((s) => `<option${s === r.status ? " selected" : ""}>${s}</option>`).join("")}</select></label>
     <label>Time spent${timeSel(r.hours, true)}</label>
     <button class="btn sm">Save</button>${r.status !== "done" ? `<button class="btn go sm" type="button" data-finish="${r.id}">Mark done and log it</button>` : ""}</form>
     ${r.status !== "done" ? `<p class="hint">"Mark done and log it" adds it to the work log: ${r.type === "glitch" ? "glitch fixes are free and don't use the client's hours" : "edits use the client's monthly hours" + (CUR.free_until && today() < CUR.free_until ? `, except during the 30 free days after delivery (until ${day(CUR.free_until)})` : "")}.</p>` : ""}</div>`;
@@ -548,9 +549,9 @@ V.site = () => { const H = D.health || {}, M = D.monitoring || {};
   const sum = `<div class="bigs">${big("Uptime, 30 days", H.uptime != null ? H.uptime + "%" : "—", H.uptime == null ? "not checked yet" : { good: "healthy", warn: "a few blips · see outages", bad: "too much downtime · see outages" }[upTier(H.uptime)], upTier(H.uptime), "#site>ed-incidents")}
     ${big("Phone speed", H.speed_mobile ?? "—", "Google score · test it ↗", spTier(H.speed_mobile), speedUrl(CUR.site, "mobile") || "#site>ed-incidents")}
     ${big("Desktop speed", H.speed_desktop ?? "—", "Google score · test it ↗", spTier(H.speed_desktop), speedUrl(CUR.site, "desktop") || "#site>ed-incidents")}
-    ${big("Last backup", bk == null ? "None" : bk < 1 ? "Just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days", bk == null || bk > 26 ? "should check in daily · setup" : "on track", CUR.phase === "live" ? bkTier(bk) : "", "#site>" + (CUR.phase === "live" ? "monitoring" : "by-hand"))}</div>
+    ${big("Last backup", bk == null ? "None" : bk < 1 ? "Just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days", bk == null || bk > 26 ? "should check in daily · setup" : "on track", CUR.phase === "live" ? bkTier(bk) : "", "#site>" + (CUR.phase === "live" ? "backups" : "by-hand"))}</div>
     ${CUR.phase === "live" ? `<p style="margin:-4px 0 16px"><button class="btn go" type="button" id="hrefresh">Check this site now</button></p>` : `<p class="hint" style="margin:-4px 0 16px">Checks start automatically once the site is marked Live.</p>`}`;
-  return `<div><div>${sum}${accessReqCard()}${editor("incidents")}${CUR.phase === "live" ? auto : ""}<details class="card fold" id="by-hand"><summary><h2>Type in numbers by hand</h2></summary><form id="health" class="form">
+  return `<div><div>${sum}${accessReqCard()}${editor("incidents")}${CUR.phase === "live" ? auto : ""}<details class="card fold" id="backups"><summary><h2>Backups</h2><span class="cnt">${(D.backups || []).length}</span></summary><p class="hint" style="margin:-6px 0 10px">Every backup in the last 90 days, as the client sees it under Health, Backups. The backup ping adds these on its own; a time typed under "Type in numbers by hand" adds one too.</p><ul class="rows">${(D.backups || []).slice(0, 60).map((b) => `<li><span>${when(b.at)}<small>${b.source === "manual" ? "Recorded by hand" : "Automatic"}${b.note ? " · " + esc(b.note) : ""}</small></span><button class="btn bad sm" data-del="backups:${b.id}">Delete</button></li>`).join("") || `<li class="empty">None recorded yet.</li>`}</ul></details><details class="card fold" id="by-hand"><summary><h2>Type in numbers by hand</h2></summary><form id="health" class="form">
       <label>Uptime % (30 days)<input type="number" name="uptime" step="0.001" value="${H.uptime ?? ""}"></label>
       <label>Phone speed score<input type="number" name="speed_mobile" value="${H.speed_mobile ?? ""}"></label>
       <label>Desktop speed score<input type="number" name="speed_desktop" value="${H.speed_desktop ?? ""}"></label>
@@ -649,15 +650,21 @@ function bind() {
     sb.functions.invoke("notify", { body: { kind: "message", id: data.id } });
     if (!D.messages.some((m) => m.id === data.id)) D.messages.push(data); draw(); };
   document.querySelectorAll("form[data-req]").forEach((f) => f.onsubmit = async (e) => { e.preventDefault();
-    const { error } = await sb.from("requests").update({ status: f.status.value, hours: f.hours.value === "" ? null : +f.hours.value }).eq("id", f.dataset.req);
+    const req = D.requests.find((x) => String(x.id) === f.dataset.req), st = f.status.value, now = new Date().toISOString();
+    const patch = { status: st, hours: f.hours.value === "" ? null : +f.hours.value, resolution: f.resolution.value.trim() };
+    if (st !== "new" && !req.started_at) patch.started_at = now; // when we started and finished, for the client's timeline
+    if (st === "done" && !req.done_at) patch.done_at = now; if (st !== "done") patch.done_at = null;
+    const { error } = await sb.from("requests").update(patch).eq("id", f.dataset.req);
     if (error) return fail(error); toast("Saved"); await loadClient(); draw(); loadClients(); });
   document.querySelectorAll("[data-finish]").forEach((b) => b.onclick = async () => {
     const req = D.requests.find((x) => String(x.id) === b.dataset.finish), f = b.closest("form"), h = +(f.hours.value || 0);
     if (req.type === "edit" && !f.hours.value) return toast("Pick the time spent first.");
-    const u = await sb.from("requests").update({ status: "done", hours: h }).eq("id", req.id); if (u.error) return fail(u.error);
+    const did = f.resolution.value.trim(), now = new Date().toISOString();
+    if (!did && !confirm("Finish without writing what you did? The client sees that note when they open the request.")) return;
+    const u = await sb.from("requests").update({ status: "done", hours: h, resolution: did, done_at: now, started_at: req.started_at || now }).eq("id", req.id); if (u.error) return fail(u.error);
     const w = await sb.from("worklog").insert({ client_id: CUR.id, title: req.title, kind: req.type === "glitch" ? "fix" : "edit", hours: h, counted: req.type === "edit", request_id: req.id, date: today() });
     if (w.error) return fail(w.error);
-    const m = await sb.from("messages").insert({ client_id: CUR.id, sender: ME.id, sender_name: ME.name, from_role: "staff", body: `Done: ${req.title}.${req.type === "edit" && h ? ` That took ${dur(h)}.` : " No charge, it didn't use your hours."}` }).select().single();
+    const m = await sb.from("messages").insert({ client_id: CUR.id, sender: ME.id, sender_name: ME.name, from_role: "staff", body: `Done: ${req.title}.${did ? " " + did : ""}${req.type === "edit" && h ? ` That took ${dur(h)}.` : " No charge, it didn't use your hours."}` }).select().single();
     if (!m.error) sb.functions.invoke("notify", { body: { kind: "message", id: m.data.id } });
     toast("Done, logged and the client was told."); await loadClient(); draw(); loadClients(); });
   document.querySelectorAll("[data-file]").forEach((b) => b.onclick = async () => {
@@ -673,7 +680,9 @@ function bind() {
     if (error || data?.error) { let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} return fail({ message: m }); }
     toast("Invoice created and emailed."); await loadClient(); draw(); };
   const hf = $("health"); if (hf) hf.onsubmit = async (e) => { e.preventDefault(); const n = (v) => v === "" ? null : +v;
-    const { error } = await sb.from("health").upsert({ client_id: CUR.id, uptime: n(hf.uptime.value), speed_mobile: n(hf.speed_mobile.value), speed_desktop: n(hf.speed_desktop.value), last_backup: hf.last_backup.value ? new Date(hf.last_backup.value).toISOString() : null, checked_at: new Date().toISOString() });
+    const lb = hf.last_backup.value ? new Date(hf.last_backup.value).toISOString() : null, prev = D.health && D.health.last_backup;
+    const { error } = await sb.from("health").upsert({ client_id: CUR.id, uptime: n(hf.uptime.value), speed_mobile: n(hf.speed_mobile.value), speed_desktop: n(hf.speed_desktop.value), last_backup: lb, checked_at: new Date().toISOString() });
+    if (!error && lb && (!prev || Date.parse(prev) !== Date.parse(lb))) await sb.from("backups").insert({ client_id: CUR.id, at: lb, source: "manual" }); // shows in the client's backup history
     if (error) return fail(error); toast("Saved"); await loadClient(); draw(); };
   const mf = $("monform"); if (mf) mf.onsubmit = async (e) => { e.preventDefault();
     const { error } = await sb.from("monitoring").update({ uptimerobot_id: mf.uptimerobot_id.value ? +mf.uptimerobot_id.value : null }).eq("client_id", CUR.id);

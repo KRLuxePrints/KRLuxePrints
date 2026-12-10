@@ -22,7 +22,7 @@
       { id: "staff-2", role: "staff", full_name: "Jordan Lee", client_id: null, created_at: t(-90 * 24), email: "jordan@krwebwork.example", last_sign_in_at: t(-5) },
     ],
     stages: [], tasks: [], waiting: [], approvals: [], updates: [], messages: [], requests: [], worklog: [], invoices: [], services: [],
-    health: [], incidents: [], reports: [], access: [], access_requests: [], links: [], monitoring: [], onboarding: [], bookings: [], quotes: [], reviews: [],
+    health: [], incidents: [], reports: [], access: [], access_requests: [], backups: [], links: [], monitoring: [], onboarding: [], bookings: [], quotes: [], reviews: [],
   };
   const add = (tbl, rows) => rows.forEach((r) => DB[tbl].push({ id: ++seq, ...r }));
 

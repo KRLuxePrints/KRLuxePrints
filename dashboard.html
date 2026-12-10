@@ -77,6 +77,41 @@ main{padding:24px 0 56px}
 .pill.you{background:var(--amber-bg);color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 40%,transparent)}
 .pill.bad{background:color-mix(in srgb,#e5484d 14%,transparent);color:var(--red)}
 .rows{list-style:none;margin:0;padding:0}
+/* Health pages: charts drawn with plain HTML so they stay crisp at any width */
+.back{display:inline-block;margin-bottom:12px;color:var(--muted);font-size:14px;text-decoration:none}.back:hover{color:var(--ink)}
+.hpage h2.sec:first-of-type{margin-top:6px}
+.chartbox{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:14px}
+.chartbox h3{font-size:16px;margin:0 0 2px}.chartbox .hint{margin:0 0 12px}
+.clegend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:0 0 12px}
+.clegend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.cstrip{display:flex;gap:2px;height:44px}.cstrip i{flex:1;min-width:1px;border-radius:2px;background:var(--c)}
+.cplot{display:grid;grid-template-columns:auto 1fr;gap:10px}
+.cy{display:flex;flex-direction:column;justify-content:space-between;color:var(--muted);font-size:12px;text-align:right;height:150px}
+.cbars{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line);background:linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat}
+.cbars i{flex:1;min-width:1px;border-radius:4px 4px 0 0;background:var(--c);display:block;min-height:0}
+.cbars i.z{background:transparent}
+.cstrip i:hover,.cbars i:hover{opacity:.7}.cbars i.z:hover{background:var(--line)}
+.caxis{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px}
+.cline{position:relative;height:170px}.cline svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cline .hit{position:absolute;inset:0;display:flex}.cline .hit i{flex:1}.cline .hit i:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.cline .yl{position:absolute;left:-4px;transform:translate(-100%,-50%);color:var(--muted);font-size:12px}
+#tip{position:fixed;z-index:60;pointer-events:none;background:#0e1013;color:#eef0f3;border:1px solid #2c3036;border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.4;white-space:pre-line;max-width:260px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.log{list-style:none;margin:0;padding:0}
+.log>li{padding:14px 0;border-top:1px solid var(--line);display:grid;gap:4px}.log>li:first-child{border-top:0;padding-top:0}
+.log .lt{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.log .lt b{font-size:15px}.log .lt .r{margin-left:auto}
+.log .when{color:var(--muted);font-size:13px}
+.log dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:6px 0 0;font-size:14px}.log dt{color:var(--muted)}.log dd{margin:0}
+/* Requests that open to show what was asked and what we did */
+.rows>li.rq{display:block;padding:0}.rows>li.rq>details>summary{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 0;cursor:pointer;list-style:none}
+.rows>li.rq:first-child>details>summary{padding-top:0}
+.rows>li.rq>details>summary::-webkit-details-marker{display:none}
+.rows>li.rq>details>summary .t::before{content:"▸";display:inline-block;width:14px;color:var(--muted);transition:transform .15s}
+.rows>li.rq>details[open]>summary .t::before{transform:rotate(90deg)}
+.rqb{margin:0 0 14px 14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--mist);display:grid;gap:12px;font-size:14px}
+.rqb h4{margin:0 0 3px;font-size:13px;color:var(--muted);font-weight:600}.rqb p{margin:0;white-space:pre-wrap}
+.steps3{display:flex;gap:0;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.steps3 li{flex:1;min-width:120px;padding:8px 10px;border-left:2px solid var(--line);font-size:13px;color:var(--muted)}
+.steps3 li b{display:block;color:var(--ink);font-size:13px}.steps3 li.on{border-left-color:var(--green)}
 .rows>li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);align-items:center}
 .rows>li:first-child{border-top:0;padding-top:0}
 .rows .r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
@@ -272,6 +307,9 @@ html:not(:has(.signin)) body{zoom:1.06}
   const dayY = (d) => d ? new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
   const when = (d) => new Date(d).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const hrs = (h) => (Math.round(h * 100) / 100) + (h === 1 ? " hour" : " hours");
+  const full = (ts) => new Date(ts).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+  const tm = (ts) => new Date(ts).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const mins = (m) => { m = Math.round(+m || 0); if (m < 60) return m + (m === 1 ? " minute" : " minutes"); const h = Math.floor(m / 60), r = m % 60; return h + " h" + (r ? " " + r + " min" : ""); };
   const safeUrl = (u) => /^https?:\/\//i.test(u || "") || /^[a-z0-9-]+\.html$/.test(u || "") ? u : ""; // web links, or one of our own pages
   const nowIso = () => { const d = new Date(); d.setSeconds(0, 0); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
   const todayIso = () => nowIso().slice(0, 10);
@@ -286,7 +324,14 @@ html:not(:has(.signin)) body{zoom:1.06}
   const TABS = [["overview", "Overview"], ["messages", "Messages"], ["requests", "Requests"], ["health", "Health"], ["billing", "Billing"], ["site", "Your website"]];
   const ALIAS = { work: "health", files: "site" }; // old links still work
   const STAGE = { pre: "Pre-build", build: "Building", final: "Final checks", live: "Live" };
-  const tab = () => { const h = location.hash.slice(1), t = ALIAS[h] || h; return TABS.some((x) => x[0] === t) ? t : "overview"; };
+  const tab = () => { const h = location.hash.slice(1).split("/")[0], t = ALIAS[h] || h; return TABS.some((x) => x[0] === t) ? t : "overview"; };
+  const sub = () => location.hash.slice(1).split("/")[1] || ""; // a detail page inside a tab, e.g. #health/uptime
+  // One tooltip for every chart: anything with data-tip shows it on hover or tap
+  const tipEl = document.createElement("div"); tipEl.id = "tip"; tipEl.hidden = true; document.body.appendChild(tipEl);
+  const showTip = (e) => { const t = e.target.closest && e.target.closest("[data-tip]"); if (!t) { tipEl.hidden = true; return; }
+    tipEl.textContent = t.dataset.tip; tipEl.hidden = false; const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    tipEl.style.left = Math.max(8, Math.min(innerWidth - w - 8, e.clientX - w / 2)) + "px"; tipEl.style.top = Math.max(8, e.clientY - h - 14) + "px"; };
+  document.addEventListener("pointermove", showTip); document.addEventListener("pointerdown", showTip); addEventListener("scroll", () => { tipEl.hidden = true; }, { passive: true });
 
   function toast(t) { const n = document.createElement("div"); n.className = "toast"; n.setAttribute("role", "status"); n.textContent = t; document.body.append(n); setTimeout(() => n.remove(), 4200); }
   const sent = (what) => isDemo ? `Example only: ${what} wasn't sent anywhere.` : `${what[0].toUpperCase() + what.slice(1)} sent. We'll reply by email too.`;
@@ -324,7 +369,21 @@ html:not(:has(.signin)) body{zoom:1.06}
       <a href="#messages"><b>Message us</b><span>Questions, ideas, anything</span></a></div></section>`;
   function reqRows(list) {
     if (!list.length) return `<p class="empty">No requests yet.</p>`;
-    return `<ul class="rows">${list.map((r) => `<li><span class="t">${esc(r.title)}<small>${r.type === "glitch" ? "Glitch" : "Edit"} · ${esc(r.id)} · ${day(r.date)}${r.status === "done" && r.hours != null ? (r.type === "glitch" || !r.hours ? " · free" : " · " + hrs(r.hours)) : ""}</small></span><span class="r">${pill(r.status)}</span></li>`).join("")}</ul>`;
+    return `<ul class="rows">${list.map((r) => `<li class="rq" id="req-${esc(r.id)}"><details><summary><span class="t">${esc(r.title)}<small>${r.type === "glitch" ? "Glitch" : "Edit"} · ${esc(r.id)} · ${day(r.date)}${r.status === "done" && r.hours != null ? (r.type === "glitch" || !r.hours ? " · free" : " · " + hrs(r.hours)) : ""}</small></span><span class="r">${pill(r.status)}</span></summary>${reqBody(r)}</details></li>`).join("")}</ul>`;
+  }
+  // What they asked for, what we did, and when each step happened
+  const URG = { orders: "Stopping orders", broken: "Something's broken", minor: "Minor" };
+  function reqBody(r) {
+    const sent = r.created || r.date, did = r.resolution && r.resolution.trim();
+    const now = r.status === "done" ? (did ? esc(r.resolution) : `Done${r.done ? " on " + full(r.done) : ""}. We'll add notes here on future requests.`)
+      : r.status === "in progress" ? "We're working on it now. We'll write what we did here when it's finished."
+      : r.status === "waiting on you" ? `We need something from you first. <a href="#messages">See messages</a>.` : "We've got it and will start soon. You'll get a message when it's done.";
+    const time = r.status === "done" && r.hours != null ? (r.type === "glitch" ? "Free: glitch fixes never use your hours" + (r.hours ? ` (took ${hrs(r.hours)})` : "") : r.hours ? hrs(r.hours) + " from your edit hours" : "No charge") : "";
+    return `<div class="rqb">
+      <div><h4>What you asked for</h4><p>${r.detail ? esc(r.detail) : esc(r.title)}</p>${r.urgency ? `<p class="hint" style="margin-top:4px">How bad: ${URG[r.urgency] || esc(r.urgency)}</p>` : ""}</div>
+      <div><h4>What we did</h4><p>${now}</p>${time ? `<p class="hint" style="margin-top:4px">${time}</p>` : ""}</div>
+      <ol class="steps3"><li class="on"><b>Sent</b>${sent ? (String(sent).length > 10 ? full(sent) : dayY(sent)) : ""}</li><li class="${r.started || r.status !== "new" ? "on" : ""}"><b>Started</b>${r.started ? full(r.started) : r.status === "new" ? "not yet" : "yes"}</li><li class="${r.status === "done" ? "on" : ""}"><b>Done</b>${r.done ? full(r.done) : r.status === "done" ? "yes" : "not yet"}</li></ol>
+    </div>`;
   }
   function msgList(list) {
     return list.map((m) => `<li class="msg ${m.from === "client" ? "me" : ""}"><div class="b">${esc(m.text)}</div><small>${m.from === "client" ? "You" : esc(m.name) + ", " + esc(CONFIG.brand)} · ${when(m.at)}</small></li>`).join("");
@@ -372,7 +431,7 @@ html:not(:has(.signin)) body{zoom:1.06}
         (() => { const busy = reqs.filter((r) => r.status === "in progress").length, fin = P.requests.filter((r) => r.status === "done").length;
           const bits = [busy ? `<span class="busy">${busy} in progress</span>` : reqs.length ? "waiting to start" : "nothing open", `<span class="ok">${fin} completed</span>`];
           return stat("Open requests", reqs.length, bits.join(" · "), busy ? "warn" : "", "#requests>your-requests"); })(),
-        P.health ? stat("Uptime", P.health.uptime + (typeof P.health.uptime === "number" ? "%" : ""), "last 30 days · see site health", upTier(P.health.uptime), "#health") : stat("Uptime", "—", "checks start soon", "", "#health"),
+        P.health ? stat("Uptime", P.health.uptime + (typeof P.health.uptime === "number" ? "%" : ""), "last 30 days · see the chart", upTier(P.health.uptime), "#health/uptime") : stat("Uptime", "—", "checks start soon", "", "#health"),
         payStat(inv, owed, late)];
     } else {
       const B = P.build, all = B.work.flatMap((g) => g.items), done = all.filter((i) => i.s === "done").length, pct = all.length ? Math.round(done / all.length * 100) : 0;
@@ -458,25 +517,125 @@ html:not(:has(.signin)) body{zoom:1.06}
       <section class="card"><h2>Payment details</h2><p class="hint" style="margin-bottom:14px">Update your card or billing email securely.</p><button class="btn sm" data-card>Update payment method</button></section>
     </div></div>`;
   };
-  // Health: how the site is doing, then everything we've done on it.
+  // Health: how the site is doing, then everything we've done on it. Each card opens its own page (#health/uptime and so on).
+  let speedBusy = false, speedTried = false;
+  function freshSpeed() { // new Google speed scores when the last check is over a day old (the server allows one a day)
+    const H = P.health; if (speedTried || isDemo || !sb || P.phase !== "live" || !P.site) return;
+    if (H && H.speedChecked && Date.now() - Date.parse(H.speedChecked) < 864e5) return;
+    speedTried = speedBusy = true;
+    sb.functions.invoke("site-health", { body: { action: "speed" } }).then(async ({ data }) => {
+      speedBusy = false;
+      if (data && data.ok && data.mobile != null) { await load(); }
+      if (tab() === "health") draw();
+    }, () => { speedBusy = false; if (tab() === "health") draw(); });
+  }
+  const H90 = () => { // the last 90 days, oldest first, filled in from what's stored
+    const byDay = new Map(((P.health && P.health.days) || []).map((d) => [d.day, d]));
+    return Array.from({ length: 90 }, (_, i) => { const d = new Date(Date.now() - (90 - i) * 864e5).toISOString().slice(0, 10); return byDay.get(d) || { day: d, uptime: null, down: 0 }; });
+  };
+  const VIZ = { good: "#0aac23", warn: "#fbb315", bad: "#dc3c3d", none: "#2a2e34", down: "#f18a59", phone: "#338ced", desk: "#e76624" };
+  const dayTier = (u) => u == null ? "none" : u >= 99.9 ? "good" : u >= 99 ? "warn" : "bad";
+  const back = () => `<a class="back" href="#health">← Back to site health</a>`;
+  const kindName = { fix: "Fixes", edit: "Edits", care: "Upkeep" };
+
   V.health = () => {
-    const H = P.health, live = P.phase === "live";
+    const H = P.health, live = P.phase === "live", sp = sub();
+    if (live) freshSpeed();
+    if (sp && HP[sp]) return `<div class="hpage">${back()}${HP[sp]()}</div>`;
+    const lastB = (P.backups && P.backups[0] && P.backups[0].at) || (H && H.backup);
     const top = H ? `<div class="stats">
-        ${stat("Uptime, 30 days", H.uptime + (typeof H.uptime === "number" ? "%" : ""), typeof H.uptime === "number" ? ({ good: "healthy", warn: "a few short blips, see outages below", bad: "more downtime than we like, see outages below" })[upTier(H.uptime)] : "not checked yet", upTier(H.uptime), "#health>" + (H.incidents.length ? "outages" : "work-log"))}
-        ${stat("Phone speed", H.speed.mobile, "Google score out of 100 · test it ↗", spTier(H.speed.mobile), speedUrl("mobile"))}
-        ${stat("Desktop speed", H.speed.desktop, "Google score out of 100 · test it ↗", spTier(H.speed.desktop), speedUrl("desktop"))}
-        ${stat("Last backup", H.backup ? day(H.backup) : "—", H.backup ? "backed up daily" : "not recorded yet", H.backup ? "good" : "warn", "#health>work-log")}</div>
+        ${stat("Uptime, 30 days", H.uptime + (typeof H.uptime === "number" ? "%" : ""), typeof H.uptime === "number" ? ({ good: "healthy", warn: "a few short blips", bad: "more downtime than we like" })[upTier(H.uptime)] + " · see the chart" : "not checked yet", upTier(H.uptime), "#health/uptime")}
+        ${stat("Phone speed", speedBusy && typeof H.speed.mobile !== "number" ? "…" : H.speed.mobile, speedBusy ? "checking with Google now…" : "Google score out of 100" + (H.speedChecked ? " · " + day(H.speedChecked) : ""), spTier(H.speed.mobile), "#health/speed")}
+        ${stat("Desktop speed", speedBusy && typeof H.speed.desktop !== "number" ? "…" : H.speed.desktop, speedBusy ? "checking with Google now…" : "Google score out of 100" + (H.speedChecked ? " · " + day(H.speedChecked) : ""), spTier(H.speed.desktop), "#health/speed")}
+        ${stat("Last backup", lastB ? day(lastB) : "—", lastB ? tm(lastB) + " · see every backup" : "not recorded yet", lastB ? (Date.now() - Date.parse(lastB) < 26 * 36e5 ? "good" : "warn") : "warn", "#health/backups")}</div>
       <p class="hint" style="margin-top:10px">${H.checked ? "Last checked " + when(H.checked) + ". " : ""}We watch your site around the clock and get an alert the moment it goes down.</p>`
       : `<div class="list"><div class="lrow"><span class="t">${live ? "Your first health check is on its way." : "Health checks start the day your site goes live."}<small>Uptime, speed scores and daily backups will show here${live ? " within a day" : ""}. Until then, here's everything we've done so far.</small></span></div></div>`;
     const inc = H && H.incidents.length ? H.incidents : [];
     const fixes = P.worklog.filter((w) => w.kind === "fix").length, care = P.worklog.filter((w) => w.kind === "care").length, edits = P.worklog.filter((w) => w.kind === "edit");
     return `${top}
-      ${live || P.worklog.length ? `<div class="stats" style="margin-top:22px">${stat("Fixes", fixes, "glitches fixed, free", "", "#health>work-log")}${stat("Edits", edits.length, hrs(edits.reduce((a, w) => a + w.hours, 0)) + " in total", "", "#health>work-log")}${stat("Upkeep", care, "updates, checks and tune-ups", "", "#health>work-log")}${stat("Outages", inc.length, inc.length ? inc.reduce((a, n) => a + (+n.minutes || 0), 0) + " minutes in total" : "none recorded", inc.length ? "warn" : "good", "#health>" + (inc.length ? "outages" : "work-log"))}</div>` : ""}
+      ${live || P.worklog.length ? `<div class="stats" style="margin-top:22px">${stat("Fixes", fixes, "glitches fixed, free · see each one", "", "#health/fixes")}${stat("Edits", edits.length, hrs(edits.reduce((a, w) => a + w.hours, 0)) + " in total · see each one", "", "#health/edits")}${stat("Upkeep", care, "updates, checks and tune-ups", "", "#health/upkeep")}${stat("Outages", inc.length, inc.length ? mins(inc.reduce((a, n) => a + (+n.minutes || 0), 0)) + " in total · details" : "none recorded", inc.length ? "warn" : "good", "#health/outages")}</div>` : ""}
       <h2 class="sec" id="work-log">Everything we've done</h2>
       ${P.worklog.length ? V.work().replace(/^<section class="card"><h2>Work log<\/h2>/, '<section class="card">') : !live && P.updates.length ? `<div class="list">${P.updates.map((u) => row(esc(u.text), day(u.date))).join("")}</div>` : `<div class="list"><div class="lrow"><span class="t empty">Every fix, edit and update we make will be listed here, with the date and the time it took.</span></div></div>`}
-      ${inc.length ? `<h2 class="sec" id="outages">Outages</h2><div class="list">${inc.map((n) => row(esc(n.text), day(n.date) + (n.minutes ? " · " + n.minutes + " minutes down" : ""))).join("")}</div>` : ""}
       ${P.reports.length ? `<h2 class="sec">Monthly reports</h2><div class="list">${P.reports.map((r) => { const u = safeUrl(r.url); return u ? row(`<b>${esc(r.label)}</b>`, "", "↗", { href: esc(u), data: ' target="_blank" rel="noopener"' }) : row(esc(r.label), "Coming soon"); }).join("")}</div>` : ""}`;
   };
+
+  // The Health detail pages
+  const axis = (days) => `<div class="caxis"><span>${day(days[0].day)}</span><span>${day(days[Math.floor(days.length / 2)].day)}</span><span>${day(days[days.length - 1].day)}</span></div>`;
+  const HP = {
+    uptime() {
+      const H = P.health || { incidents: [] }, days = H90(), known = days.filter((d) => d.uptime != null);
+      const avg = known.length ? known.reduce((a, d) => a + d.uptime, 0) / known.length : null, downT = days.reduce((a, d) => a + d.down, 0);
+      const bad = days.filter((d) => d.down > 0 || (d.uptime != null && d.uptime < 100)).reverse();
+      const maxD = Math.max(1, ...days.map((d) => d.down)), top = maxD <= 5 ? 5 : maxD <= 10 ? 10 : maxD <= 30 ? 30 : maxD <= 60 ? 60 : Math.ceil(maxD / 60) * 60;
+      const tip = (d) => `${dayY(d.day)}\n${d.uptime == null ? "Not checked" : d.uptime + "% up"}${d.down ? "\nDown " + mins(d.down) : ""}`;
+      return `<h2 class="sec">Uptime</h2>
+        <div class="stats">${stat("Last 30 days", typeof H.uptime === "number" ? H.uptime + "%" : "—", "share of time your site was up", upTier(H.uptime))}${stat("Last 90 days", avg == null ? "—" : (Math.round(avg * 1000) / 1000) + "%", known.length ? `average of ${known.length} days checked` : "fills in nightly", upTier(avg))}${stat("Time down, 90 days", mins(downT), downT ? "added up across every outage" : "no downtime recorded", downT ? "warn" : "good")}${stat("Outages", H.incidents.length, "see the details", H.incidents.length ? "warn" : "good", "#health/outages")}</div>
+        <div class="chartbox"><h3>Uptime each day, last 90 days</h3><p class="hint">One bar per day. Hover or tap a bar for that day.</p>
+          <div class="clegend"><span style="--c:${VIZ.good}">Up all day (99.9% or more)</span><span style="--c:${VIZ.warn}">Short blips (99 to 99.9%)</span><span style="--c:${VIZ.bad}">Down a while (under 99%)</span><span style="--c:${VIZ.none}">Not checked yet</span></div>
+          <div class="cstrip" role="img" aria-label="Uptime for each of the last 90 days">${days.map((d) => `<i style="--c:${VIZ[dayTier(d.uptime)]}" data-tip="${esc(tip(d))}"></i>`).join("")}</div>${axis(days)}</div>
+        <div class="chartbox"><h3>Minutes down each day, last 90 days</h3><p class="hint">${downT ? "Taller bars mean longer outages that day." : "No downtime in the last 90 days."}</p>
+          <div class="cplot"><div class="cy"><span>${top} min</span><span>${top / 2}</span><span>0</span></div>
+          <div><div class="cbars" role="img" aria-label="Minutes down for each of the last 90 days">${days.map((d) => d.down ? `<i style="--c:${VIZ.down};height:${Math.max(2, Math.min(100, d.down / top * 100))}%" data-tip="${esc(tip(d))}"></i>` : `<i class="z" style="height:100%" data-tip="${esc(tip(d))}"></i>`).join("")}</div>${axis(days)}</div></div></div>
+        ${known.length ? "" : `<p class="hint" style="margin-top:10px">The day-by-day bars fill in from the nightly check. Until then they show as not checked.</p>`}
+        <h2 class="sec">Days with downtime</h2>
+        <div class="list">${bad.map((d) => row(dayY(d.day), d.uptime == null ? "" : d.uptime + "% up that day", `<b>${d.down ? mins(d.down) : "under a minute"}</b>`)).join("") || `<div class="lrow"><span class="t empty">None in the last 90 days.</span></div>`}</div>`;
+    },
+    speed() {
+      const H = P.health || { speed: {} }, S = ((H.speeds) || []).filter((x) => x.mobile != null || x.desktop != null);
+      const pts = (k) => S.map((x, i) => x[k] == null ? null : `${S.length === 1 ? 50 : i / (S.length - 1) * 100},${100 - x[k]}`).filter(Boolean).join(" ");
+      return `<h2 class="sec">Speed</h2>
+        <div class="stats">${stat("Phone", H.speed.mobile ?? "—", "Google score out of 100", spTier(H.speed.mobile))}${stat("Desktop", H.speed.desktop ?? "—", "Google score out of 100", spTier(H.speed.desktop))}${stat("Last checked", H.speedChecked ? day(H.speedChecked) : "—", H.speedChecked ? tm(H.speedChecked) + " · checked daily" : "checked daily", "")}${P.site ? stat("Test it yourself", "Google", "run the same test now ↗", "", speedUrl("mobile")) : ""}</div>
+        <p class="hint" style="margin-top:10px">Google scores 90 and up as fast (green), 50 to 89 as needs work (yellow) and under 50 as slow (red). Phones always score lower than computers.</p>
+        <div class="chartbox"><h3>Speed scores, last 90 days</h3><p class="hint">${S.length > 1 ? "Hover or tap for each check." : "The line fills in as daily checks come in."}</p>
+          <div class="clegend"><span style="--c:${VIZ.phone}">Phone${H.speed.mobile != null ? " · now " + H.speed.mobile : ""}</span><span style="--c:${VIZ.desk}">Desktop${H.speed.desktop != null ? " · now " + H.speed.desktop : ""}</span></div>
+          <div style="padding-left:30px"><div class="cline">
+            <span class="yl" style="top:0">100</span><span class="yl" style="top:10%">90</span><span class="yl" style="top:50%">50</span><span class="yl" style="top:100%">0</span>
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="0" x2="100" y1="10" y2="10" stroke="${VIZ.good}" stroke-opacity=".45" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
+              <line x1="0" x2="100" y1="50" y2="50" stroke="${VIZ.warn}" stroke-opacity=".45" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
+              <line x1="0" x2="100" y1="100" y2="100" stroke="var(--line)" vector-effect="non-scaling-stroke"/>
+              ${S.length ? `<polyline points="${pts("mobile")}" fill="none" stroke="${VIZ.phone}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><polyline points="${pts("desktop")}" fill="none" stroke="${VIZ.desk}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` : ""}
+            </svg>
+            <div class="hit">${S.map((x) => `<i data-tip="${esc(full(x.at) + "\nPhone " + (x.mobile ?? "–") + " · Desktop " + (x.desktop ?? "–"))}"></i>`).join("")}</div>
+          </div>${S.length ? `<div class="caxis"><span>${day(S[0].at)}</span><span>${day(S[S.length - 1].at)}</span></div>` : ""}</div></div>
+        <h2 class="sec">Every check</h2>
+        <div class="list">${S.slice().reverse().slice(0, 30).map((x) => row(full(x.at), "", `<b>Phone ${x.mobile ?? "–"} · Desktop ${x.desktop ?? "–"}</b>`)).join("") || `<div class="lrow"><span class="t empty">No checks stored yet. Your site is checked every day.</span></div>`}</div>
+        ${S.length > 30 ? `<p class="hint" style="margin-top:8px">Showing the latest 30 of ${S.length} checks. The chart covers all of them.</p>` : ""}`;
+    },
+    backups() {
+      const B = (P.backups || []).slice(), H = P.health;
+      if (!B.length && H && H.backup) B.push({ at: H.backup, source: "automatic" });
+      const days = H90(), have = new Set(B.map((b) => new Date(b.at).toISOString().slice(0, 10)));
+      const last30 = days.slice(-30).filter((d) => have.has(d.day)).length;
+      return `<h2 class="sec">Backups</h2>
+        <div class="stats">${stat("Last backup", B[0] ? day(B[0].at) : "—", B[0] ? tm(B[0].at) : "none recorded yet", B[0] ? (Date.now() - Date.parse(B[0].at) < 26 * 36e5 ? "good" : "warn") : "warn")}${stat("Last 30 days", last30 + " of 30", "days with a backup", last30 >= 28 ? "good" : last30 ? "warn" : "")}${stat("Stored here", B.length, "backups in the last 90 days")}</div>
+        <p class="hint" style="margin-top:10px">Your site is backed up every day. If anything goes wrong we can put it back the way it was on any of these days.</p>
+        <div class="chartbox"><h3>Backups each day, last 90 days</h3>
+          <div class="clegend"><span style="--c:${VIZ.good}">Backed up</span><span style="--c:${VIZ.none}">No backup recorded</span></div>
+          <div class="cstrip" role="img" aria-label="Days with a backup in the last 90 days">${days.map((d) => `<i style="--c:${have.has(d.day) ? VIZ.good : VIZ.none}" data-tip="${esc(dayY(d.day) + "\n" + (have.has(d.day) ? "Backed up" : "No backup recorded"))}"></i>`).join("")}</div>${axis(days)}</div>
+        <h2 class="sec">Every backup</h2>
+        <div class="list">${B.map((b) => row(full(b.at), b.source === "manual" ? "Recorded by our team" + (b.note ? " · " + esc(b.note) : "") : "Automatic daily backup" + (b.note ? " · " + esc(b.note) : ""), `<span class="pill ok">done</span>`)).join("") || `<div class="lrow"><span class="t empty">No backups recorded yet.</span></div>`}</div>`;
+    },
+    fixes() { return workPage("fix"); }, edits() { return workPage("edit"); }, upkeep() { return workPage("care"); },
+    outages() {
+      const inc = (P.health && P.health.incidents) || [], tot = inc.reduce((a, n) => a + (+n.minutes || 0), 0), longest = Math.max(0, ...inc.map((n) => +n.minutes || 0));
+      return `<h2 class="sec">Outages</h2>
+        <div class="stats">${stat("Outages", inc.length, "recorded", inc.length ? "warn" : "good")}${stat("Time down", mins(tot), "all outages added up", tot ? "warn" : "good")}${stat("Longest", mins(longest), "single outage", longest > 60 ? "bad" : longest ? "warn" : "good")}${stat("Uptime, 30 days", P.health && typeof P.health.uptime === "number" ? P.health.uptime + "%" : "—", "see the chart", upTier(P.health && P.health.uptime), "#health/uptime")}</div>
+        <section class="card" style="margin-top:20px">${inc.length ? `<ul class="log">${inc.map((n) => `<li><div class="lt"><b>${n.started ? full(n.started) : dayY(n.date)}</b><span class="r">${+n.minutes ? `<span class="pill ${+n.minutes > 60 ? "bad" : "you"}">down ${mins(n.minutes)}</span>` : `<span class="pill ok">site stayed up</span>`}</span></div>
+          <dl><dt>What happened</dt><dd>${esc(n.text)}</dd><dt>Started</dt><dd>${n.started ? full(n.started) : dayY(n.date) + " (time not recorded)"}</dd><dt>Back up</dt><dd>${n.started && +n.minutes ? full(new Date(Date.parse(n.started) + n.minutes * 6e4).toISOString()) : "—"}</dd><dt>Down for</dt><dd>${+n.minutes ? mins(n.minutes) : "Your website stayed up"}</dd><dt>Cause</dt><dd>${n.cause ? esc(n.cause) : "Being looked into"}</dd><dt>Fix</dt><dd>${n.fix ? esc(n.fix) : "We'll note the fix here once it's confirmed."}</dd></dl></li>`).join("")}</ul>` : `<p class="empty">No outages recorded. Your site has stayed up.</p>`}</section>`;
+    },
+  };
+  function workPage(kind) {
+    const list = P.worklog.filter((w) => w.kind === kind), reqs = new Map(P.requests.map((r) => [r.dbid, r]));
+    const total = list.reduce((a, w) => a + w.hours, 0);
+    const blurb = { fix: "Glitches and problems we fixed. Fixes are always free and never use your hours.", edit: "Changes and new things we made on your site, and the time each one took.", care: "Updates, checks and tune-ups we do to keep your site healthy. Included in your plan." }[kind];
+    return `<h2 class="sec">${kindName[kind]}</h2>
+      <div class="stats">${stat(kindName[kind], list.length, "in total")}${stat("Time spent", hrs(total), kind === "edit" ? "from your edit hours" : "free to you", kind === "edit" ? "" : "good")}${stat("Latest", list[0] ? day(list[0].date) : "—", list[0] ? esc(list[0].title).slice(0, 40) : "nothing yet")}</div>
+      <p class="hint" style="margin-top:10px">${blurb}</p>
+      <section class="card" style="margin-top:20px">${list.length ? `<ul class="log">${list.map((w) => { const r = w.req != null ? reqs.get(w.req) : null;
+        return `<li><div class="lt"><b>${esc(w.title)}</b><span class="r">${kindPill(w)}</span></div><span class="when">${w.at ? full(w.at) : dayY(w.date)}</span>
+          <dl>${r ? `<dt>You asked</dt><dd>${esc(r.detail || r.title)}</dd>` : ""}<dt>What we did</dt><dd>${r && r.resolution ? esc(r.resolution) : esc(w.title)}</dd><dt>Time</dt><dd>${hrs(w.hours)}${kind === "edit" ? (w.counted ? ", from your edit hours" : ", free") : ", free"}</dd>${r ? `<dt>Request</dt><dd><a href="#requests" data-to="req-${esc(r.id)}">${esc(r.id)}</a></dd>` : ""}</dl></li>`; }).join("")}</ul>` : `<p class="empty">Nothing here yet.</p>`}</section>`;
+  }
   // Your website: the key facts, handy links, what the site runs on, then access, designs and files.
   const ADMIN = { shopify: ["Shopify admin", () => "https://admin.shopify.com"], wordpress: ["WordPress admin", (d) => d ? `https://${d}/wp-admin` : ""], woocommerce: ["WordPress admin", (d) => d ? `https://${d}/wp-admin` : ""],
     squarespace: ["Squarespace", () => "https://account.squarespace.com"], wix: ["Wix dashboard", () => "https://manage.wix.com"], webflow: ["Webflow dashboard", () => "https://webflow.com/dashboard"] };
@@ -523,14 +682,38 @@ html:not(:has(.signin)) body{zoom:1.06}
   };
 
   // Example data: the studio's last message shows as unread, so the red number is visible
-  function demoP() { const p = structuredClone(DEMOS[demoKey]), l = p.messages[p.messages.length - 1]; if (l && l.from === "studio") l.unread = true; return p; }
+  function demoP() { const p = structuredClone(DEMOS[demoKey]), l = p.messages[p.messages.length - 1]; if (l && l.from === "studio") l.unread = true; demoHistory(p); return p; }
+  // Example history for the Health pages and requests (90 days, built around today's date so it always looks current)
+  function demoHistory(p) {
+    const iso = (n, hh, mm) => { const d = new Date(Date.now() - n * 864e5); d.setHours(hh, mm, 0, 0); return d.toISOString(); };
+    const dOf = (ts) => new Date(ts).toISOString().slice(0, 10);
+    p.requests.forEach((r, i) => { r.dbid = 900 + i; r.created = r.date + "T" + ["09:14", "16:02", "11:40"][i % 3] + ":00";
+      if (r.status !== "new") r.started = r.date + "T" + ["10:05", "16:30", "14:55"][i % 3] + ":00";
+      if (r.status === "done") r.done = r.date + "T" + ["11:20", "18:45", "16:05"][i % 3] + ":00"; });
+    const res = { "R-117": "The gift sets were in a collection the discount rules skipped. We added them to the eligible products and tested WINTER10 on every gift set.", "R-116": "Made customer notes on the packing screen twice the size, bold and yellow-highlighted so packers can't miss them." };
+    p.requests.forEach((r) => { if (res[r.id]) r.resolution = res[r.id]; });
+    p.worklog.forEach((w, i) => { w.at = w.date + "T" + ["11:20", "18:45", "07:40", "09:30", "15:10", "13:00", "10:25"][i % 7] + ":00"; });
+    const map = { "Packing screen: customer notes in large text": 902, "Fixed discount codes not applying to gift sets": 901 };
+    p.worklog.forEach((w) => { if (map[w.title]) w.req = map[w.title]; });
+    p.backups = [];
+    if (!p.health) return;
+    const H = p.health;
+    H.incidents[0].started = H.incidents[0].date + "T05:52:00"; H.incidents[0].cause = "The warehouse label printer lost its network connection overnight (the website itself stayed up)."; H.incidents[0].fix = "We restarted the print service and reconnected the printer remotely at 7:40 AM, before packing started.";
+    H.incidents[1].started = H.incidents[1].date + "T14:03:00"; H.incidents[1].cause = "Shopify had a platform-wide slowdown that affected many stores."; H.incidents[1].fix = "Nothing to fix on your site. Shopify resolved it on their side and we watched until pages loaded normally again.";
+    const down = new Map([[H.incidents[1].date, 12]]);
+    H.days = Array.from({ length: 90 }, (_, i) => { const d = dOf(iso(90 - i, 12, 0)), m = down.get(d) || 0; return { day: d, uptime: Math.round((100 - m / 1440 * 100) * 1000) / 1000, down: m }; });
+    H.speeds = Array.from({ length: 90 }, (_, i) => ({ at: iso(90 - i, 4, 0), mobile: i === 89 ? 84 : 75 + ((i * 37) % 11) + (i > 60 ? 3 : 0), desktop: i === 89 ? 97 : 92 + ((i * 13) % 6) }));
+    H.speedChecked = H.speeds[89].at;
+    p.backups = Array.from({ length: 90 }, (_, i) => ({ at: iso(i + 1, 3, (i * 7) % 20), source: i === 33 ? "manual" : "automatic", note: i === 33 ? "Extra backup before the Black Friday changes" : "" }));
+    H.backup = p.backups[0].at;
+  }
   // Clickable cards: go to the tab, then scroll to (and open) the part the card is about
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-to]"); if (!a) return;
     e.preventDefault(); const id = a.dataset.to, h = a.getAttribute("href");
     if (location.hash !== h && !(h === "#overview" && !location.hash)) location.hash = h;
     let n = 0; const go = () => { const el = document.getElementById(id); if (!el) { if (++n < 20) setTimeout(go, 50); return; }
-      if (el.tagName === "DETAILS") el.open = true; el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); };
+      if (el.tagName === "DETAILS") el.open = true; else { const d = el.querySelector(":scope > details"); if (d) d.open = true; } el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); };
     setTimeout(go, 30);
   });
   let REQ = "glitch";
@@ -646,7 +829,7 @@ html:not(:has(.signin)) body{zoom:1.06}
 
   // ---- live data
   const mapMsg = (m) => ({ dbid: m.id, from: m.from_role === "client" ? "client" : "studio", name: m.sender_name, at: m.created_at, text: m.body, unread: m.from_role === "staff" && !m.read_at });
-  const mapReq = (r) => ({ id: "R-" + r.id, type: r.type, title: r.title, detail: r.detail, urgency: r.urgency, status: r.status, date: r.created_at.slice(0, 10), hours: r.hours == null ? null : +r.hours });
+  const mapReq = (r) => ({ dbid: r.id, created: r.created_at, resolution: r.resolution || "", started: r.started_at, done: r.done_at, id: "R-" + r.id, type: r.type, title: r.title, detail: r.detail, urgency: r.urgency, status: r.status, date: r.created_at.slice(0, 10), hours: r.hours == null ? null : +r.hours });
   async function load() {
     const id = ME.client_id, q = (t, order, asc = true) => sb.from(t).select("*").eq("client_id", id).order(order, { ascending: asc });
     const [c, st, tk, wt, ap, upd, msg, rq, wl, inv, sv, hl, inc, rp, ac, ln, ob] = await Promise.all([
@@ -667,12 +850,17 @@ html:not(:has(.signin)) body{zoom:1.06}
       freeUntil: C.phase === "live" ? C.free_until : null,
       plan: C.plan_name ? { name: C.plan_name, price: +C.plan_price, hours: +C.plan_hours, cycleStart: C.cycle_start, renews: C.renews, since: C.plan_since, cancelAt: C.cancel_at } : null,
       messages: (msg.data || []).map(mapMsg), requests: (rq.data || []).map(mapReq),
-      worklog: (wl.data || []).map((w) => ({ date: w.date, title: w.title, kind: w.kind, hours: +w.hours, counted: w.counted })),
+      worklog: (wl.data || []).map((w) => ({ date: w.date, at: w.created_at, req: w.request_id, title: w.title, kind: w.kind, hours: +w.hours, counted: w.counted })),
       invoices: (inv.data || []).filter((i) => i.status !== "void").map((i) => ({ id: String(i.id), ref: i.number || "Invoice " + i.id, label: i.label, amount: +i.amount, status: i.status, due: i.due, date: i.date, url: i.hosted_url })),
       subscriptions: [...(C.plan_name ? [{ name: C.plan_name, by: "us", price: +C.plan_price, cycle: "month", renews: C.renews }] : []), ...(sv.data || []).map((s) => ({ name: s.name, by: s.provider || "Other", price: s.price == null ? null : +s.price, cycle: s.cycle, note: s.note }))],
-      health: H ? { uptime: H.uptime == null ? "–" : +H.uptime, checked: H.checked_at, backup: H.last_backup, speed: { mobile: H.speed_mobile ?? "–", desktop: H.speed_desktop ?? "–" }, incidents: (inc.data || []).map((n) => ({ date: n.date, text: n.body, minutes: n.minutes })) } : null,
+      health: H ? { uptime: H.uptime == null ? "–" : +H.uptime, checked: H.checked_at, backup: H.last_backup, speed: { mobile: H.speed_mobile ?? "–", desktop: H.speed_desktop ?? "–" }, incidents: (inc.data || []).map((n) => ({ date: n.date, started: n.started_at, text: n.body, cause: n.cause || "", fix: n.fix || "", minutes: n.minutes })), speedChecked: H.speed_checked_at, days: [], speeds: [] } : null,
       reports: (rp.data || []).map((r) => ({ label: r.label, url: r.url })), access: (ac.data || []).map((a) => ({ account: a.account, who: a.who, since: a.since })), links: (ln.data || []).map((l) => ({ label: l.label, url: l.url })),
     };
+    // 90 days of history for the Health pages
+    const since = new Date(Date.now() - 90 * 864e5).toISOString();
+    const [ud, sc, bu] = await Promise.all([q("uptime_days", "day").gte("day", since.slice(0, 10)), q("speed_checks", "checked_at").gte("checked_at", since), q("backups", "at", false).gte("at", since)]);
+    if (P.health) { P.health.days = (ud.data || []).map((d) => ({ day: d.day, uptime: d.uptime == null ? null : +d.uptime, down: d.down_minutes || 0 })); P.health.speeds = (sc.data || []).map((x) => ({ at: x.checked_at, mobile: x.mobile, desktop: x.desktop })); }
+    P.backups = (bu.data || []).map((b) => ({ at: b.at, source: b.source, note: b.note }));
     const ar = await q("access_requests", "created_at");
     P.accessReqs = (ar.data || []).map((r) => ({ id: r.id, account: r.account, why: r.why, steps: r.steps, url: r.url, email: r.invite_email, level: r.level, status: r.status, date: r.created_at }));
   }
