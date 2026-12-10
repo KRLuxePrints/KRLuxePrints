@@ -20,6 +20,7 @@ const urlPath = (name) => "/" + slug(name);
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT);
 for (const dir of ["js", "img"]) fs.cpSync(path.join(ROOT, dir), path.join(OUT, dir), { recursive: true });
+fs.copyFileSync(path.join(ROOT, "favicon.ico"), path.join(OUT, "favicon.ico")); // browsers ask for /favicon.ico on their own
 
 // "pricing.html", "/pricing.html", "pricing.html#x", "dashboard.html?demo", `onboarding.html${…}` → clean paths
 const names = pages.map((n) => n.replace(/[-]/g, "\\-")).join("|");
