@@ -15,7 +15,7 @@ Deno.serve(async (req) => {
     const { data: client } = await db.from("clients").select("*").eq("id", me.client_id).single();
     if (!client) return json({ error: "No client" }, 404);
     const s = stripe();
-    const back = env("SITE_URL").replace(/\/$/, "") + "/dashboard.html#billing";
+    const back = env("SITE_URL").replace(/\/$/, "") + "/dashboard#billing";
 
     let customer = client.stripe_customer_id as string | null;
     if (!customer) {

@@ -2,54 +2,24 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "rm -rf _site && mkdir _site && cp *.html _site/ && cp -r js img _site/",
+  "buildCommand": "node tools/vercel-build.mjs",
   "outputDirectory": "_site",
-  "cleanUrls": false,
+  "cleanUrls": true,
+  "trailingSlash": false,
   "headers": [
     {
-      "source": "/(dashboard|admin|onboarding|quote|client-dashboard).html",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex"
-        }
-      ]
-    },
-    {
-      "source": "/control-center",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex"
-        }
-      ]
+      "source": "/(control-center|dashboard|onboarding|quote|review)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     },
     {
       "source": "/js/config.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache"
-        }
-      ]
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/control-center",
-      "destination": "/admin.html"
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     }
   ],
   "redirects": [
-    {
-      "source": "/admin.html",
-      "destination": "/control-center",
-      "permanent": true
-    },
-    {
-      "source": "/admin",
-      "destination": "/control-center",
-      "permanent": true
-    }
+    { "source": "/admin", "destination": "/control-center", "permanent": true },
+    { "source": "/admin.html", "destination": "/control-center", "permanent": true },
+    { "source": "/case-vyal", "destination": "/vyal-case-study", "permanent": true },
+    { "source": "/case-vyal.html", "destination": "/vyal-case-study", "permanent": true }
   ]
 }

@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
       if (!isEmail(q.email)) return json({ error: "Add the client's email to the quote first" }, 400);
       if (!(q.items as unknown[]).length) return json({ error: "Add at least one line to the quote first" }, 400);
       if (q.status === "draft") await db.from("quotes").update({ status: "sent" }).eq("id", q.id);
-      const url = `${site}/quote.html?q=${q.token}`;
+      const url = `${site}/quote?q=${q.token}`;
       await sendEmail(q.email, `Your quote: ${q.title}`, [
         `Hi ${q.contact_name || "there"},`,
         `Here's your quote for ${q.title}. You can read it, accept it and pay the ${q.deposit_pct}% deposit online.`,

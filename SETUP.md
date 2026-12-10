@@ -191,6 +191,27 @@ If you set up cPanel hosting earlier, you can cancel it once krwebwork.com shows
 
 9. Make sure `js/config.js` has your Supabase URL and anon key, committed and pushed. Vercel redeploys by itself after every push.
 
+## 5a. Page addresses
+
+Vercel serves every page at its own clean address on krwebwork.com. The files keep their `.html` names; `tools/vercel-build.mjs` does the conversion on every deploy, rewrites the links, gives each public page its canonical krwebwork.com address, and writes `sitemap.xml` and `robots.txt`. Old `.html` links redirect permanently, so links already sent still work.
+
+| Page | Address |
+| --- | --- |
+| Home | `krwebwork.com/` |
+| Services, Pricing, Our work, Process, Timelines, FAQ, Industries | `/services`, `/pricing`, `/work`, `/process`, `/timelines`, `/faq`, `/industries` |
+| Build your own package | `/build-your-own` |
+| Custom Shopify themes, Health and wellness, Restricted products, Wholesale and B2B | `/custom-shopify-themes`, `/health-wellness-brands`, `/restricted-products`, `/wholesale-b2b` |
+| Vyal case study | `/vyal-case-study` |
+| Client dashboard (feature page) | `/client-dashboard` |
+| Privacy policy | `/privacy` |
+| Client dashboard (sign in) | `/dashboard` (private) |
+| Staff control center | `/control-center` (private) |
+| Onboarding form, quotes, reviews | `/onboarding`, `/quote?q=…`, `/review` (private) |
+
+Private pages are kept out of Google. After the site is live, add `https://krwebwork.com/sitemap.xml` in Google Search Console (Sitemaps) so Google finds every public page.
+
+To give a page a different address, add it to `RENAME` at the top of `tools/vercel-build.mjs`, and add a redirect from the old address in `vercel.json`.
+
 ## 5b. Fill in `js/config.js`
 
 | Setting | What it does |
@@ -219,7 +240,7 @@ After editing `index.html`, run `python3 tools/build-pages.py` to rebuild the ot
 
 3. Go to `https://krwebwork.com/control-center`, type your email and click **First time here, or forgot your password?**. Set your password from the email, then sign in with email and password.
 
-Staff sign in with a password at `/control-center`. Clients never get a password: they sign in on `dashboard.html` with an emailed link, and the first time they see a short welcome tour.
+Staff sign in with a password at `/control-center`. Clients never get a password: they sign in at `krwebwork.com/dashboard` with an emailed link, and the first time they see a short welcome tour.
 
 **Email templates:** the branded Invite, Magic link and Reset password emails are in `supabase/templates/`. Paste each into Supabase → **Authentication → Emails → Templates** (subjects: "You're invited to KRWebWorks", "Your KRWebWorks sign-in link", "Set your KRWebWorks password").
 
@@ -246,7 +267,7 @@ When everything works, switch Stripe to **Live mode**: repeat steps 3.2–3.5 wi
 - **Appointment requests:** they appear in Admin → Appointment requests, with an email to you. Set status and notes, or press **Make a quote**.
 - **Quotes:** fill in line items, timeline, deposit % and valid until, press **Save**, then **Send to client**. They get a link to their quote page, accept it with their name, and pay the deposit on Stripe. The quote turns *paid* by itself. Then press **Create client**: it reuses the Stripe customer and adds the deposit to their billing as paid.
 - **Onboarding:** new clients see "Your onboarding form" on their dashboard during the build. Answers and uploads appear in the client's **Onboarding** tab, and you get a message when they send it.
-- **Reviews:** send happy clients the link `https://krwebwork.com/review.html`. Reviews wait in Admin → Reviews until you approve them. Only approved ones show on the site.
+- **Reviews:** send happy clients the link `https://krwebwork.com/review`. Reviews wait in Admin → Reviews until you approve them. Only approved ones show on the site.
 
 - **New client:** Admin → New client. This creates their dashboard and Stripe customer, and emails them a sign-in link. Their 4 build stages are added for you.
 - **During the build:** fill in Build (waiting on the client, designs to approve, checklist, updates) and set dates under Client details.

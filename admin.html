@@ -265,7 +265,7 @@ function signInScreen(note) {
       <button class="btn go">Sign in</button></form>
     <p class="hint" id="lmsg" role="status" style="margin-top:12px">${esc(note || "")}</p>
     <p class="hint" style="margin-top:14px"><button class="link" id="forgot">First time here, or forgot your password?</button></p></section>
-    <p class="hint" style="text-align:center;margin-top:14px">Clients sign in at <a href="/dashboard.html">krwebwork.com/dashboard.html</a>.</p></div>`;
+    <p class="hint" style="text-align:center;margin-top:14px">Clients sign in at <a href="/dashboard.html">krwebwork.com/dashboard</a>.</p></div>`;
   $("login").onsubmit = async (e) => { e.preventDefault();
     const b = e.target.querySelector("button"); b.disabled = true; $("lmsg").textContent = "Signing in…";
     const { error } = await sb.auth.signInWithPassword({ email: $("lemail").value.trim(), password: $("lpass").value });
@@ -510,7 +510,7 @@ V.site = () => { const H = D.health || {}, M = D.monitoring || {};
       <button class="btn go">Save</button></form><p class="hint" style="margin-top:8px">${H.checked_at ? "Last updated " + when(H.checked_at) + ". Filled in automatically every night for live sites; saving here overrides until the next check." : "Not filled in yet. Live sites fill in automatically every night; you can also type values here."}</p></details>
     ${editor("reports", true)}${editor("access", true)}${editor("links", true)}</div></div>`; };
 V.onboarding = () => {
-  const O = D.onboarding, link = location.origin + location.pathname.replace(/admin\.html$/, "") + "onboarding.html";
+  const O = D.onboarding, link = pageUrl("onboarding");
   if (!O) return `<section class="card"><h2>Onboarding answers</h2><p class="hint">Not started yet. The client finds it on their dashboard, or send them this link (they need to be signed in): <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p></section>`;
   const fields = (window.ONBOARDING || []);
   return `<details class="card fold"><summary><h2>Onboarding answers</h2>${O.submitted_at ? pill("sent " + day(O.submitted_at)) : pill("draft, not sent yet")}<span class="r hint">Last saved ${when(O.updated_at)}</span></summary><div class="ans">${fields.map((sec) => `<h3>${esc(sec.title)}</h3><div class="item"><dl>${sec.fields.map((f) => {
@@ -629,7 +629,8 @@ async function loadCounts() {
     sb.from("reviews").select("id", { count: "exact", head: true }).eq("approved", false)]);
   [["bookings", b.count], ["quotes", q.count], ["reviews", r.count]].forEach(([k, n]) => { const e = $("sv-" + k); if (e) { e.hidden = !n; e.textContent = n || ""; } });
 }
-const siteBase = () => location.origin + location.pathname.replace(/admin\.html$/, "");
+// A page's full address to send to clients: krwebwork.com/review on the live site, review.html in previews.
+const pageUrl = (n) => location.origin + location.pathname.replace(/[^/]*$/, "") + n + (/\.html$/.test(location.pathname) ? ".html" : "");
 async function drawStudio() {
   const v = sview(), sub = location.hash.split("/")[1];
   document.querySelectorAll("[data-sv]").forEach((a) => a.setAttribute("aria-current", String(a.dataset.sv === v)));
@@ -660,7 +661,7 @@ async function drawStudio() {
   }
   if (v === "reviews") {
     const { data, error } = await sb.from("reviews").select("*").order("created_at", { ascending: false }); if (error) return fail(error);
-    const link = siteBase() + "review.html";
+    const link = pageUrl("review");
     M.innerHTML = `<div class="chead"><div><h1>Reviews</h1><p class="sub">Approved reviews show on your homepage. Send happy clients this link: <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p></div></div><section class="card">${data.map((r) => `<article class="item"><div class="top"><b>${esc(r.name)}</b>${r.role ? `<span class="hint">${esc(r.role)}</span>` : ""}${r.rating ? `<span style="color:#f2b04a">${"★".repeat(r.rating)}</span>` : ""}${r.approved ? pill("approved") : pill("waiting for approval")}<span class="r"><button class="btn ${r.approved ? "" : "go"} sm" data-rv="${r.id}" data-on="${!r.approved}">${r.approved ? "Hide from website" : "Approve"}</button><button class="btn bad sm" data-del-rv="${r.id}">Delete</button></span></div><p>${esc(r.body)}</p><p class="hint">${esc(r.email)}${r.project ? " · " + esc(r.project) : ""} · ${when(r.created_at)}</p></article>`).join("") || `<p class="empty">No reviews yet.</p>`}</section>`;
     M.querySelectorAll("[data-rv]").forEach((b) => b.onclick = async () => { const { error } = await sb.from("reviews").update({ approved: b.dataset.on === "true" }).eq("id", b.dataset.rv); if (error) return fail(error); toast("Saved"); loadCounts(); drawStudio(); });
     M.querySelectorAll("[data-del-rv]").forEach((b) => b.onclick = async () => { if (!confirm("Delete this review?")) return; const { error } = await sb.from("reviews").delete().eq("id", b.dataset.delRv); if (error) return fail(error); loadCounts(); drawStudio(); });
@@ -765,7 +766,7 @@ async function drawTeam(M) {
 
 async function drawQuote(id) {
   const { data: q, error } = await sb.from("quotes").select("*").eq("id", id).single(); if (error) return fail(error);
-  const link = siteBase() + "quote.html?q=" + q.token, dep = Math.round(q.total * q.deposit_pct) / 100;
+  const link = pageUrl("quote") + "?q=" + q.token, dep = Math.round(q.total * q.deposit_pct) / 100;
   const line = (i = {}) => `<div class="qline"><label>Item<input type="text" name="label" value="${esc(i.label || "")}"></label><label>Details<input type="text" name="detail" value="${esc(i.detail || "")}"></label><label>Amount ($)<input type="number" name="amount" step="any" value="${i.amount ?? ""}"></label><button type="button" class="btn bad sm" data-rmline>Remove</button></div>`;
   const locked = q.status === "paid";
   $("main").innerHTML = `<div class="chead"><div><h1>${esc(q.business || q.contact_name || "New quote")}</h1><p class="sub">${pill(q.status)} · Total ${money(q.total)} · Deposit ${money(dep)}${q.accepted_name ? ` · Accepted by ${esc(q.accepted_name)} ${day(q.accepted_at)}` : ""}${q.paid_at ? ` · Paid ${money(q.deposit_paid)} on ${day(q.paid_at)}` : ""}</p></div>

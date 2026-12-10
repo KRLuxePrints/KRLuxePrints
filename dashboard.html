@@ -638,7 +638,7 @@ html:not(:has(.signin)) body{zoom:1.06}
     $("lemail").oninput = () => show("", false);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return show("That doesn't look like an email address. Check it and try again.", true);
     btn.disabled = true;
-    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + (/\.html$/.test(location.pathname) ? location.pathname : "/dashboard" + ".html") } });
     btn.disabled = false;
     if (error) show(/signup|not found|not allowed/i.test(error.message) ? "We couldn't find that email. Use the one we invited you with, or message us." : error.message, true);
     else show("Check your email for a sign-in link. You can close this tab.", false);

@@ -41,8 +41,8 @@ Deno.serve(async (req) => {
         line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: Math.round(deposit * 100), product_data: { name: `Deposit (${q.deposit_pct}%): ${q.title}` } } }],
         metadata: { quote_id: q.id },
         payment_intent_data: { metadata: { quote_id: q.id } },
-        success_url: `${site}/quote.html?q=${token}&paid=1`,
-        cancel_url: `${site}/quote.html?q=${token}`,
+        success_url: `${site}/quote?q=${token}&paid=1`,
+        cancel_url: `${site}/quote?q=${token}`,
       });
       return json({ url: s.url });
     }
