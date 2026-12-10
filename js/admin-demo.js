@@ -33,7 +33,17 @@
     { client_id: C.at, kind: "login", account: "Hosting account (SiteGround)", level: "Login", url: "", invite_email: "", why: "Their host can't add extra users, so we need the login to renew the SSL certificate.", steps: "", status: "granted", created_at: t(-30), granted_at: t(-2), login_saved_at: t(-2), login_viewed_at: null, login_deleted_at: null }]);
 
   // Build-stage clients
-  [[C.hp, 2], [C.lu, 0]].forEach(([c, cur]) => add("stages", ["Discover", "Design", "Build", "Launch and hand over"].map((name, i) => ({ client_id: c, name, position: i, when_text: "", status: i < cur ? "done" : i === cur ? "current" : "upcoming" }))));
+  // The 5-stage plan (the same text as the database's stage_template)
+  const PLAN = [["Discovery", "We get to know your business and the site you are picturing: who it is for, what it needs to do, the look you like and how you want it built. We also gather every account we will need, so nothing holds up the build.", ["Kickoff call: your goals, customers and ideas", "Sites you like and the look and feel you want", "Pages and features agreed", "Accounts gathered: domain, hosting or Shopify, email, payments", "Content plan: logo, photos and text"]],
+    ["Design", "We build a rough design concept showing the basic layout of your key pages. You tell us what you like and what you would change, and we refine it until it feels right.", ["Rough layout of the homepage", "Layouts for the other key pages", "Your feedback: what you like and what to change", "Design approved"]],
+    ["Build", "We build the real site from the approved design, in three tiers.", ["Tier 1 · Foundation: pages, structure and theme", "Tier 2 · Features and content: products, forms, payments and connections", "Tier 3 · Polish: phone layouts, speed and finishing touches"]],
+    ["Final checks", "Before anything goes live we test everything, and you get a last look.", ["Tested on phones, tablets and computers", "Forms, checkout and emails tested", "Speed and Google (SEO) checks", "Your final review and sign-off"]],
+    ["Launch and hand over", "We put your site live on your domain and hand it over: how it works, your logins and what happens next.", ["Domain connected and site live", "Walkthrough of your site", "Logins and files handed over", "Your 30 free days of edits start"]]];
+  const plan = (c, cur, start, doing = 0) => PLAN.map(([name, detail, steps], i) => ({ client_id: c, name, position: i, when_text: "", detail,
+    status: i < cur ? "done" : i === cur ? "current" : "upcoming",
+    start_date: start != null && i <= cur ? d(start + [0, 5, 12, 26, 33][i]) : null, end_date: start != null ? d(start + [4, 11, 25, 32, 36][i]) : null,
+    steps: steps.map((t, j) => ({ t, s: i < cur || (i === cur && j < doing) ? "done" : i === cur && j === doing ? "doing" : "todo" })) }));
+  add("stages", plan(C.hp, 2, -16, 1)); add("stages", plan(C.lu, 0, -2, 2));
   add("tasks", [
     { client_id: C.hp, grp: "Pages", title: "Homepage", status: "done", position: 0 },
     { client_id: C.hp, grp: "Pages", title: "Shop and product pages", status: "in progress", position: 1 },
@@ -201,7 +211,7 @@
       case "create_client": {
         const c = { id: uid(), name: body.name, contact_name: body.contact_name || "", email: body.email, project: body.project || "", platform: body.platform || "Shopify", site: "", phase: "pre", started: d(0), launch: null, preview_url: "", plan_name: null, created_at: new Date().toISOString() };
         DB.clients.push(c);
-        add("stages", ["Discover", "Design", "Build", "Launch and hand over"].map((n, i) => ({ client_id: c.id, name: n, position: i, when_text: "", status: i === 0 ? "current" : "upcoming" })));
+        add("stages", plan(c.id, 0, 0));
         if (body.quote_id) { const q = DB.quotes.find((x) => String(x.id) === String(body.quote_id)); if (q) { q.client_id = c.id; if (q.status === "paid") add("invoices", [{ client_id: c.id, number: "", label: `Deposit (${q.deposit_pct}%), ${q.title}`, amount: q.deposit_paid, status: "paid", due: null, date: d(0) }]); } }
         return ok({ id: c.id });
       }
@@ -242,6 +252,8 @@
     },
     functions: { invoke },
     rpc: async (fn, a) => {
+      if (fn === "use_stage_plan") { const old = DB.stages.filter((x) => x.client_id === a.client), cur = Math.max(0, old.findIndex((x) => x.status === "current"));
+        DB.stages = DB.stages.filter((x) => x.client_id !== a.client); add("stages", plan(a.client, cur, 0)); return { data: null, error: null }; }
       if (fn === "close_chat") { const c = DB.chats.find((x) => x.id === +a.chat); if (!c || c.status === "closed") return { data: null, error: null };
         const m = { id: ++seq, client_id: c.client_id, chat_id: c.id, sender: "staff-1", sender_name: "You", from_role: "staff", body: (a.note || "").trim() || "We've closed this chat. Need anything else? Start a new chat any time.", read_at: null, created_at: new Date().toISOString() };
         DB.messages.push(m); Object.assign(c, { status: "closed", closed_at: new Date().toISOString() }); return { data: m.id, error: null }; }

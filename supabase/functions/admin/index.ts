@@ -57,7 +57,9 @@ Deno.serve(async (req) => {
         }
       }
       // Standard four stages, so the dashboard isn't empty on day one.
-      await db.from("stages").insert(["Discover", "Design", "Build", "Launch and hand over"].map((name, i) => ({ client_id: client.id, name, position: i, status: i === 0 ? "current" : "upcoming" })));
+      // The 5-stage plan (Discovery, Design, Build, Final checks, Launch). Older databases: the four basic stages.
+      const plan = await db.rpc("apply_stage_plan", { client: client.id, cur: 0 });
+      if (plan.error) await db.from("stages").insert(["Discover", "Design", "Build", "Launch and hand over"].map((name, i) => ({ client_id: client.id, name, position: i, status: i === 0 ? "current" : "upcoming" })));
       await invite(client.id, email, clean(body.contact_name));
       return json({ id: client.id });
     }

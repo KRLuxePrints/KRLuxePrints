@@ -259,6 +259,26 @@ details.fold>summary .r{margin-left:8px}
 @media (prefers-reduced-motion:reduce){.bell.ring svg{animation:none}}
 .npanel[hidden]{display:none}
 .form [hidden]{display:none!important}
+.snaphd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.snaphd h2,.snaphd h3{margin:0}.snaphd .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.snapgrid{display:grid;grid-template-columns:180px 180px minmax(0,1fr);gap:14px}.snapgrid label{display:grid;gap:6px;align-content:start}.snapgrid label>span{font-weight:600;font-size:13px}.snapgrid small{color:var(--muted);font-size:12px;line-height:1.4}
+@media(max-width:900px){.snapgrid{grid-template-columns:1fr}}
+.sboard{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.sb>button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;min-height:150px;display:flex;flex-direction:column;gap:5px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);transition:box-shadow .2s,border-color .2s}
+.sb .num{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--mist);color:var(--muted)}
+.sb b{font-size:15px;line-height:1.25}.sb small{color:var(--muted);font-size:12px}.sb .pill{align-self:flex-start;margin-top:auto}
+.sb .mini{display:block;height:4px;border-radius:4px;background:var(--mist);overflow:hidden}.sb .mini i{display:block;height:100%;background:#0aac23}
+.sb.done>button{border-color:color-mix(in srgb,#0aac23 45%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,#0aac23 20%,transparent),0 6px 22px -8px color-mix(in srgb,#0aac23 55%,transparent)}.sb.done .num{background:#0aac23;color:#0b0c0e}
+.sb.current>button{border-color:#4c8dff;box-shadow:0 0 0 1px color-mix(in srgb,#4c8dff 40%,transparent),0 8px 28px -6px color-mix(in srgb,#4c8dff 70%,transparent)}.sb.current .num{background:#4c8dff;color:#0b0c0e}
+.sb.upcoming>button{opacity:.85}
+.sb.sel>button{outline:2px solid var(--ink);outline-offset:2px}
+.spanel{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}.spanel.current{border-color:color-mix(in srgb,#4c8dff 50%,var(--line))}.spanel.done{border-color:color-mix(in srgb,#0aac23 40%,var(--line))}
+.spanel h3 input{font:inherit;font-size:18px;font-weight:700;background:transparent;border:1px dashed transparent;border-radius:8px;padding:2px 6px;color:var(--ink);width:min(320px,60vw)}.spanel h3 input:hover,.spanel h3 input:focus{border-color:var(--line)}
+.sdates{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.sdates label{display:grid;gap:6px;font-size:13px;font-weight:600}.sdates small{flex:1 1 220px}
+.sdet{display:grid;gap:6px;font-size:13px;font-weight:600}.spanel h4{margin:4px 0 0;font-size:14px}
+.ssteps{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ssteps li{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.ssteps li span{flex:1}.ssteps li.done span{color:var(--muted);text-decoration:line-through}.ssteps .pill{cursor:pointer;border:0;min-width:58px;text-align:center}.ssteps .x{all:unset;cursor:pointer;color:var(--muted);padding:0 4px}
+.stadd{display:flex;gap:8px}.stadd input{flex:1}
+@media(max-width:900px){.sboard{grid-template-columns:1fr 1fr!important}.sb>button{min-height:120px}}
 .chathd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.chathd h2{margin:0}
 .pastchat{border-top:1px solid var(--line);padding:10px 0}.pastchat summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}.pastchat summary::-webkit-details-marker{display:none}
 .pastchat summary small{display:block;margin-top:2px}.pastchat .thread{margin-top:12px}
@@ -533,7 +553,7 @@ addEventListener("hashchange", async () => { if (sview()) return drawStudio(); i
 const ED = {
   stages: { title: "Stages", hint: "The big steps of the project, shown to the client as their timeline (Discover, Design, Build, Launch). Mark one \"current\" and the client sees where things are; the Build step picker above does this for you.", fields: [["position", "#", "number", 60], ["name", "Stage", "text"], ["when_text", "Dates shown", "text"], ["status", "Status", ["upcoming", "current", "done"]]] },
   tasks: { title: "Build checklist", hint: "Every piece of work, grouped (Pages, Store setup, Add-ons, Launch…). Marking items done moves the client's progress bar toward the finish.", fields: [["position", "#", "number", 60], ["grp", "Group", "text"], ["title", "Item", "text"], ["status", "Status", ["not started", "in progress", "waiting on you", "done"]]] },
-  waiting: { title: "Waiting on the client", fields: [["task", "What we need", "text"], ["due", "By", "date"], ["done", "Done", "checkbox", 60]] },
+  waiting: { title: "Waiting on the client", hint: "Anything you need from the client to keep the build moving: photos, wording, an approval, a payment detail. Each one shows on their Overview under To do, with the date you need it by. Tick Done when you have it and it disappears from their list. If it isn't ticked, their To do keeps reminding them.", fields: [["task", "What we need", "text"], ["due", "By", "date"], ["done", "Done", "checkbox", 60]] },
   approvals: { title: "Designs to approve", hint: "Clients see an Approve button on anything 'ready for review'.", fields: [["title", "Design", "text"], ["url", "Link to view it", "text"], ["status", "Status", ["ready for review", "approved", "change requested"]], ["date", "Date", "date"]] },
   updates: { title: "Updates feed", hint: "Short news for the client, newest first: what got done and what's next.", fields: [["date", "Date", "date", 150], ["body", "Update", "text"]] },
   services: { title: "Services the client pays others for", hint: "Shopify plan, apps, domain, AI usage… Leave price empty for 'Varies'. Your own care plan is added automatically from Stripe.", fields: [["name", "Service", "text"], ["provider", "Paid to", "text"], ["price", "Price", "number", 100], ["cycle", "Per", ["month", "year"], 100], ["note", "Note", "text"]] },
@@ -730,7 +750,7 @@ async function sendApproval(title, note, url, file) {
   const { data, error } = await sb.from("approvals").insert({ client_id: CUR.id, title, note, url, image_path, status: "ready for review", date: today() }).select().single(); if (error) { fail(error); return false; }
   sb.functions.invoke("notify", { body: { kind: "approval", id: data.id } }); return true;
 }
-V.build = () => `${updateBar()}${completeCard()}${approvalsCard()}${editor("stages")}${editor("waiting")}${editor("tasks", true)}${editor("updates", true)}${V.onboarding()}`;
+V.build = () => `${updateBar()}${stagesCard()}${completeCard()}${editor("waiting")}${approvalsCard()}${editor("tasks", true)}${editor("updates", true)}${V.onboarding()}`;
 V.billing = () => `<div class="grid2"><div>
     <section class="card"><h2>Care plan</h2>${CUR.plan_name ? `<p><b>${esc(CUR.plan_name)}</b>, ${money(CUR.plan_price)}/month since ${day(CUR.plan_since)}. Renews ${day(CUR.renews)}.${CUR.cancel_at ? ` <b>Cancels ${day(CUR.cancel_at)}.</b>` : ""}</p>` : `<p class="hint">No plan. The client chooses one from their dashboard (Plan and billing), which takes them to Stripe checkout.</p>`}
       <p class="hint" style="margin-top:8px">Plans, upgrades and cancellations are handled in Stripe and copied here automatically.${CUR.stripe_customer_id ? ` <a href="https://dashboard.stripe.com/customers/${esc(CUR.stripe_customer_id)}" target="_blank" rel="noopener">Open in Stripe ↗</a>` : ""}</p>
@@ -814,7 +834,7 @@ V.site = () => { const H = D.health || {}, M = D.monitoring || {};
   const sum = `<div class="bigs" id="hsum">${big("Uptime, 30 days", H.uptime != null ? H.uptime + "%" : "—", H.uptime == null ? "not checked yet" : { good: "healthy", warn: "a few blips · see outages", bad: "too much downtime · see outages" }[upTier(H.uptime)], upTier(H.uptime), "#site>ed-incidents")}
     ${big("Phone speed", H.speed_mobile ?? "—", "Google score · test it ↗", spTier(H.speed_mobile), speedUrl(CUR.site, "mobile") || "#site>ed-incidents")}
     ${big("Desktop speed", H.speed_desktop ?? "—", "Google score · test it ↗", spTier(H.speed_desktop), speedUrl(CUR.site, "desktop") || "#site>ed-incidents")}
-    ${big("Last backup", bk == null ? "None" : bk < 1 ? "Just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days", bk == null || bk > 26 ? "should check in daily · setup" : "on track", CUR.phase === "live" ? bkTier(bk) : "", "#site>" + (CUR.phase === "live" ? "backups" : "by-hand"))}</div>
+    ${big("Last backup", bk == null ? "None" : bk < 1 ? "Just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days", bk == null && bkNew(CUR) ? "first one due within 3 days of launch" : bk == null || bk > 26 ? "should check in daily · setup" : "on track", CUR.phase === "live" ? bkTierC(bk, CUR) : "", "#site>" + (CUR.phase === "live" ? "backups" : "by-hand"))}</div>
     ${CUR.phase === "live" ? `<p style="margin:-4px 0 16px"><button class="btn go" type="button" id="hrefresh">Check this site now</button></p>` : `<p class="hint" style="margin:-4px 0 16px">Checks start automatically once the site is marked Live.</p>`}
     ${tipsCard(H)}`;
   return `<div><div>${sum}${accessReqCard()}${editor("incidents")}${CUR.phase === "live" ? auto : ""}<details class="card fold" id="backups"><summary><h2>Backups</h2><span class="cnt">${(D.backups || []).length}</span></summary><p class="hint" style="margin:-6px 0 10px">Every backup in the last 90 days, as the client sees it under Health, Backups. The backup ping adds these on its own; a time typed under "Type in numbers by hand" adds one too.</p><ul class="rows">${(D.backups || []).slice(0, 60).map((b) => `<li><span>${when(b.at)}<small>${b.source === "manual" ? "Recorded by hand" : "Automatic"}${b.note ? " · " + esc(b.note) : ""}</small></span><button class="btn bad sm" data-del="backups:${b.id}">Delete</button></li>`).join("") || `<li class="empty">None recorded yet.</li>`}</ul></details><details class="card fold" id="by-hand"><summary><h2>Type in numbers by hand</h2></summary><form id="health" class="form">
@@ -863,6 +883,11 @@ function big(k, v, sub, cls, to) {
 const upTier = (u) => u == null || u === "" ? "" : +u >= 99.9 ? "good" : +u >= 99 ? "warn" : "bad";
 const spTier = (v) => v == null || v === "" ? "" : +v >= 90 ? "good" : +v >= 50 ? "warn" : "bad";
 const bkTier = (h) => h == null ? "bad" : h <= 26 ? "good" : h <= 48 ? "warn" : "bad";
+// A new site gets 3 days to record its first backup (setting up and finishing the first one takes time). Until then: no red.
+const BK_GRACE_DAYS = 3;
+const bkNew = (c) => { const l = c && (c.delivered_on || c.launch); return !!l && Date.now() - Date.parse(l + "T12:00:00") < BK_GRACE_DAYS * 864e5; };
+const bkTierC = (h, c) => h == null && bkNew(c) ? "" : bkTier(h);
+const bkNote = (h, c) => h == null ? (bkNew(c) ? "first backup due in the first 3 days" : "no backup recorded yet") : "backup " + (h < 1 ? "just now" : h < 48 ? Math.round(h) + " h ago" : Math.round(h / 24) + " days ago");
 const speedUrl = (site, ff) => site ? `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(/^https?:\/\//.test(site) ? site : "https://" + site)}&form_factor=${ff}` : "";
 // Clicking a card with data-to: switch tab, then scroll to and open the part it's about
 document.addEventListener("click", (e) => {
@@ -886,22 +911,85 @@ function statusBar(open) {
       ${big("Status", phName(CUR.phase), step, CUR.phase === "live" ? "good" : "", "#build")}
       ${big("Open requests", open, [urgent ? `<span class="busy">one is urgent</span>` : busy ? `<span class="busy">${busy} in progress</span>` : open ? "waiting to start" : "nothing open", `<span class="ok">${fin} completed</span>`].join(" · "), urgent ? "bad" : busy ? "warn" : "", "#requests")}
       ${due.length ? big("Awaiting payment", money(owed), `${due.length} ${due.length === 1 ? "invoice" : "invoices"} · ${late ? "overdue" : "due " + day(due[0].due)}`, late ? "bad" : "warn", "#billing") : big("Awaiting payment", "ALL PAID", "nothing owed", "good", "#billing")}
-      ${CUR.phase === "live" ? big("Uptime · backup", h.uptime != null ? h.uptime + "%" : "—", `<span class="t-${bkTier(bk)}">${bk == null ? "no backup recorded yet" : "backup " + (bk < 1 ? "just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days ago")}</span>`, upTier(h.uptime), "#site")
+      ${CUR.phase === "live" ? big("Uptime · backup", h.uptime != null ? h.uptime + "%" : "—", `<span class="t-${bkTierC(bk, CUR) || "none"}">${bkNote(bk, CUR)}</span>`, upTier(h.uptime), "#site")
         : big("Launch", CUR.launch ? day(CUR.launch).replace(/, \d{4}$/, "") : "—", CUR.launch ? (schedPill(CUR) || "on schedule") : "not set yet", sched(CUR) ? (sched(CUR).cls === "ahead" ? "good" : "warn") : "", "#build")}
     </div>`;
 }
 // Status, build step, launch date and the site links: kept in the Build progress tab, where the build is managed.
+// What the client sees at the top of their dashboard, with where each part shows up.
 function updateBar() {
-  const cur = D.stages.find((s) => s.status === "current") || [...D.stages].reverse().find((s) => s.status === "done");
   const url = CUR.site ? (/^https?:\/\//.test(CUR.site) ? CUR.site : "https://" + CUR.site) : CUR.preview_url;
-  return `<div class="sbar"><span class="lead">Update</span>
-    <label>Status${phSelect("qphase")}</label>
-    ${CUR.phase !== "live" && D.stages.length ? `<label>Build step<select id="qstage">${D.stages.map((s) => `<option value="${s.id}"${cur && cur.id === s.id ? " selected" : ""}>${esc(s.name)}</option>`).join("")}<option value="all"${D.stages.every((s) => s.status === "done") ? " selected" : ""}>All steps done</option></select></label>` : ""}
-    <label>Launch date<input type="date" id="qlaunch" value="${CUR.launch || ""}"></label>
-    <label class="wnow">Working on now <span class="hint">(the client sees this)</span><input type="text" id="qnow" maxlength="200" value="${esc(CUR.working_on || "")}" placeholder="e.g. Product pages and photos"></label>
-    ${CUR.launch_planned && CUR.phase !== "live" ? `<span class="hint" style="align-self:center">First agreed: ${day(CUR.launch_planned)}</span>` : ""}
-    <span class="acts">${url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">${CUR.site ? "Visit site" : "Preview"} ↗</a>` : ""}<a class="btn sm" href="${DEMO ? "dashboard.html?demo" : "dashboard.html?client=" + CUR.id}" target="_blank" rel="noopener">View as client ↗</a></span>
-  </div>`;
+  return `<section class="card snap"><div class="snaphd"><h2>Project snapshot</h2><span class="acts">${url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">${CUR.site ? "Visit site" : "Preview"} ↗</a>` : ""}<a class="btn sm" href="${DEMO ? "dashboard.html?demo" : "dashboard.html?client=" + CUR.id}" target="_blank" rel="noopener">View as client ↗</a></span></div>
+    <p class="hint" style="margin:-4px 0 14px">These three show at the top of the client's dashboard, on the Overview tab. Changes show for them straight away.</p>
+    <div class="snapgrid">
+      <label><span>Status</span>${phSelect("qphase")}<small>Shown as the "Stage" box. Moving a stage below to current updates this for you.</small></label>
+      <label><span>Launch date</span><input type="date" id="qlaunch" value="${CUR.launch || ""}"><small>The "Launch" countdown and the end of their progress bar.${CUR.launch_planned && CUR.phase !== "live" ? " First agreed: " + day(CUR.launch_planned) + "." : ""} A later date shows them "A little behind".</small></label>
+      <label class="wnow"><span>Working on now</span><input type="text" id="qnow" maxlength="200" value="${esc(CUR.working_on || "")}" placeholder="e.g. Product pages and photos"><small>The "Right now we're working on" line above their progress bar. Keep it short and update it as you go.</small></label>
+    </div></section>`;
+}
+// ---------- stages: five steps with dates, a description for the client and a checklist ----------
+const STEP_ST = { todo: ["To do", ""], doing: ["Doing", "prog"], done: ["Done", "ok"] };
+let SEL_STAGE = null;
+const stageDates = (x) => x.start_date || x.end_date ? `${x.start_date ? day(x.start_date).replace(/, \d{4}$/, "") : "?"} – ${x.end_date ? day(x.end_date).replace(/, \d{4}$/, "") : "?"}` : x.when_text || "No dates yet";
+function stagesCard() {
+  const st = D.stages, cur = st.find((x) => x.status === "current");
+  const sel = st.find((x) => String(x.id) === String(SEL_STAGE)) || cur || st[0];
+  const old = st.length !== 5 || st.some((x) => !x.detail);
+  const steps = (x) => Array.isArray(x.steps) ? x.steps : [];
+  const head = `<section class="card" id="stages"><div class="snaphd"><h2>Stages</h2>${old ? `<button class="btn sm go" id="useplan">Use the 5-stage plan</button>` : ""}</div>
+    <p class="hint" style="margin:-4px 0 14px">The client sees these five boxes on their Overview, with the current one highlighted. Click a stage to fill it in: dates, what happens, and the steps inside it. Tick steps as you go: the client sees each one move from To do to Doing to Done.</p>`;
+  if (!st.length) return head + `<p class="hint">No stages yet. Press "Use the 5-stage plan" to add Discovery, Design, Build, Final checks and Launch.</p></section>`;
+  const board = `<ol class="sboard" style="grid-template-columns:repeat(${st.length},minmax(0,1fr))">${st.map((x, i) => { const sp = steps(x), d = sp.filter((y) => y.s === "done").length;
+    return `<li class="sb ${esc(x.status)}${sel && sel.id === x.id ? " sel" : ""}"><button type="button" data-stsel="${x.id}"><span class="num">${x.status === "done" ? "✓" : i + 1}</span><b>${esc(x.name)}</b><small>${esc(stageDates(x))}</small>
+      <span class="pill ${x.status === "done" ? "ok" : x.status === "current" ? "prog" : ""}">${x.status === "current" ? "Current" : x.status === "done" ? "Done" : "Upcoming"}</span>${sp.length ? `<span class="mini"><i style="width:${Math.round(d / sp.length * 100)}%"></i></span><small>${d} of ${sp.length} steps</small>` : ""}</button></li>`; }).join("")}</ol>`;
+  const sp = steps(sel), si = st.indexOf(sel);
+  const panel = `<div class="spanel ${esc(sel.status)}"><div class="snaphd"><h3>${si + 1}. <input type="text" id="sname" value="${esc(sel.name)}" maxlength="60" aria-label="Stage name"></h3>
+      <span class="acts">${sel.status !== "current" ? `<button class="btn sm go" data-stset="current">Make this the current stage</button>` : ""}${sel.status !== "done" ? `<button class="btn sm" data-stset="done">Mark done</button>` : ""}${sel.status !== "upcoming" ? `<button class="btn sm" data-stset="upcoming">Set to upcoming</button>` : ""}</span></div>
+    <div class="sdates"><label>Start<input type="date" id="sstart" value="${sel.start_date || ""}"></label><label>Finish (planned)<input type="date" id="send" value="${sel.end_date || ""}"></label><small class="hint">Start fills itself in when you make a stage current, and Finish when you mark it done.</small></div>
+    <label class="sdet"><span>What happens in this stage <span class="hint" style="font-weight:400">(the client reads this)</span></span><textarea id="sdetail" rows="3" maxlength="2000">${esc(sel.detail || "")}</textarea></label>
+    <h4>Steps <span class="hint">${sp.filter((y) => y.s === "done").length} of ${sp.length} done · click a step's status to move it along</span></h4>
+    <ul class="ssteps">${sp.map((y, j) => `<li class="${esc(y.s)}"><button type="button" class="pill ${STEP_ST[y.s]?.[1] || ""}" data-stcyc="${j}" title="Click: To do → Doing → Done">${STEP_ST[y.s]?.[0] || "To do"}</button><span>${esc(y.t)}</span><button type="button" class="x" data-strm="${j}" aria-label="Remove step">✕</button></li>`).join("")}</ul>
+    <form id="staddf" class="stadd"><input type="text" name="t" maxlength="120" placeholder="Add a step, e.g. Tier 2 · Product pages" required><button class="btn sm">Add step</button></form></div>`;
+  return head + board + panel + `</section>`;
+}
+async function saveStage(id, patch, msg) {
+  const { error } = await sb.from("stages").update(patch).eq("id", id); if (error) return fail(/start_date|end_date|detail|steps/.test(error.message) ? { message: "Run the stage plan SQL (migration 000014) first." } : error);
+  if (msg) toast(msg); await loadClient(); draw();
+}
+// Making a stage current marks the ones before it done and the ones after upcoming, fills in dates, and keeps the Status in step.
+async function setStage(x, status) {
+  const st = D.stages, i = st.indexOf(x), t = today();
+  for (const [j, y] of st.entries()) {
+    let s2 = y.status, p = {};
+    if (status === "current") s2 = j < i ? "done" : j === i ? "current" : "upcoming";
+    else if (j === i) s2 = status;
+    if (s2 === y.status && j !== i) continue;
+    p.status = s2;
+    if (s2 === "current" && !y.start_date) p.start_date = t;
+    if (s2 === "done" && !y.end_date) p.end_date = t;
+    if (s2 === "done" && Array.isArray(y.steps) && y.steps.length) p.steps = y.steps.map((z) => ({ ...z, s: "done" }));
+    const { error } = await sb.from("stages").update(p).eq("id", y.id); if (error) { const { error: e2 } = await sb.from("stages").update({ status: s2 }).eq("id", y.id); if (e2) return fail(e2); }
+  }
+  if (status === "current" && CUR.phase !== "live") { const ph = i <= 1 ? "pre" : i === 2 ? "build" : "final"; if (CUR.phase !== ph) await sb.from("clients").update({ phase: ph }).eq("id", CUR.id); }
+  toast(status === "current" ? `${x.name} is now the current stage. The client sees it highlighted.` : status === "done" ? `${x.name} marked done.` : `${x.name} set to upcoming.`);
+  await loadClient(); draw(); loadClients();
+}
+function bindStages() {
+  const x = D.stages.find((y) => String(y.id) === String(SEL_STAGE)) || D.stages.find((y) => y.status === "current") || D.stages[0];
+  const up = $("useplan"); if (up) up.onclick = async () => { if (!confirm("Replace this client's stages with the 5-stage plan (Discovery, Design, Build, Final checks, Launch and hand over)? Where the project is now is kept.")) return;
+    const { error } = await sb.rpc("use_stage_plan", { client: CUR.id }); if (error) return fail(/use_stage_plan/.test(error.message) ? { message: "Run the stage plan SQL (migration 000014) first." } : error);
+    toast("5-stage plan added. Click a stage to fill in its dates."); SEL_STAGE = null; await loadClient(); draw(); };
+  document.querySelectorAll("[data-stsel]").forEach((b) => b.onclick = () => { SEL_STAGE = b.dataset.stsel; draw(); document.querySelector(".spanel")?.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+  if (!x) return;
+  document.querySelectorAll("[data-stset]").forEach((b) => b.onclick = () => setStage(x, b.dataset.stset));
+  const steps = () => (Array.isArray(x.steps) ? x.steps : []).map((y) => ({ ...y }));
+  document.querySelectorAll("[data-stcyc]").forEach((b) => b.onclick = () => { const sp = steps(), y = sp[+b.dataset.stcyc]; y.s = y.s === "todo" ? "doing" : y.s === "doing" ? "done" : "todo"; saveStage(x.id, { steps: sp }, `${y.t}: ${STEP_ST[y.s][0]}`); });
+  document.querySelectorAll("[data-strm]").forEach((b) => b.onclick = () => { const sp = steps(); sp.splice(+b.dataset.strm, 1); saveStage(x.id, { steps: sp }); });
+  const af = $("staddf"); if (af) af.onsubmit = (e) => { e.preventDefault(); const t = af.t.value.trim(); if (t) saveStage(x.id, { steps: [...steps(), { t, s: "todo" }] }, "Step added"); };
+  const nm = $("sname"); if (nm) nm.onchange = () => nm.value.trim() && saveStage(x.id, { name: nm.value.trim() }, "Saved");
+  const ss = $("sstart"); if (ss) ss.onchange = () => saveStage(x.id, { start_date: ss.value || null }, "Start date saved");
+  const se = $("send"); if (se) se.onchange = () => saveStage(x.id, { end_date: se.value || null }, "Finish date saved");
+  const sd = $("sdetail"); if (sd) sd.onchange = () => saveStage(x.id, { detail: sd.value.trim() }, "Saved. The client reads this under the stage.");
 }
 async function quickSave(patch, msg) {
   const { error } = await sb.from("clients").update(patch).eq("id", CUR.id); if (error) return fail(error);
@@ -912,13 +1000,7 @@ function bind() {
   const qn = $("qnow"); if (qn) qn.onchange = () => quickSave({ working_on: qn.value.trim(), working_on_at: new Date().toISOString() }, qn.value.trim() ? "Saved. The client sees what you're working on now." : "Cleared");
   const ql = $("qlaunch"); if (ql) ql.onchange = () => { const p = launchPatch(ql.value), pl = p.launch_planned || CUR.launch_planned;
     quickSave(p, !p.launch || !pl || p.launch === pl ? "Launch date saved" : p.launch < pl ? "Launch date saved. The client sees: Ahead of schedule." : "Launch date saved. The client sees: A little behind."); };
-  const qs2 = $("qstage"); if (qs2) qs2.onchange = async () => {
-    const idx = qs2.value === "all" ? D.stages.length : D.stages.findIndex((s) => String(s.id) === qs2.value);
-    for (const [i, s] of D.stages.entries()) {
-      const status = i < idx ? "done" : i === idx ? "current" : "upcoming";
-      if (s.status !== status) { const { error } = await sb.from("stages").update({ status }).eq("id", s.id); if (error) return fail(error); }
-    }
-    toast(qs2.value === "all" ? "All build steps marked done" : "Build step updated. The client sees it now."); await loadClient(); draw(); };
+  bindStages();
   const r = $("reply"); if (r) r.onsubmit = async (e) => { e.preventDefault(); const body = $("rtext").value.trim(); if (!body) return;
     const { data, error } = await sb.from("messages").insert({ client_id: CUR.id, sender: ME.id, sender_name: ME.name, from_role: "staff", body }).select().single();
     if (error) return fail(error);
@@ -1046,24 +1128,25 @@ async function loadCounts() {
     sb.from("messages").select("id", { count: "exact", head: true }).eq("from_role", "client").is("read_at", null),
     sb.from("requests").select("urgency").neq("status", "done"),
     sb.from("invoices").select("due").eq("status", "due"),
-    sb.from("health").select("*"), sb.from("monitoring").select("client_id,last_error"), sb.from("clients").select("id,phase,site")]);
+    sb.from("health").select("*"), sb.from("monitoring").select("client_id,last_error"), sb.from("clients").select("id,phase,site,launch,delivered_on")]);
   const late = (inv.data || []).filter((i) => i.due && i.due < today()).length;
-  const sites = siteRows(cl.data || [], hl.data || [], mo.data || []).filter((x) => x.problems.length).length;
+  const sr = siteRows(cl.data || [], hl.data || [], mo.data || []), sites = sr.filter((x) => x.problems.length).length, sitesW = sr.filter((x) => x.warns.length).length;
   const set = (k, n, cls) => { const e = $("sv-" + k); if (e) { e.hidden = !n; e.textContent = n || ""; e.className = "n" + (cls ? " " + cls : ""); } };
   set("bookings", b.count); set("quotes", q.count); set("reviews", r.count); set("inbox", m.count, "red");
   set("work", (rq.data || []).length, (rq.data || []).some((x) => x.urgency === "orders") ? "red" : "");
-  set("invoices", (inv.data || []).length, late ? "red" : "amber"); set("sites", sites, "red");
+  set("invoices", (inv.data || []).length, late ? "red" : "amber"); set("sites", sites || sitesW, sites ? "red" : "amber"); // red only for real errors
 }
 // Every live site with its numbers and what's wrong, for the Site health view and its count.
 function siteRows(C, H, Mo) {
   return C.filter((c) => c.phase === "live").map((c) => {
     const h = H.find((x) => x.client_id === c.id) || {}, m = Mo.find((x) => x.client_id === c.id) || {};
-    const bk = h.last_backup ? (Date.now() - new Date(h.last_backup)) / 36e5 : null, problems = [];
-    if (upTier(h.uptime) === "bad" || upTier(h.uptime) === "warn") problems.push(`Uptime ${h.uptime}%`);
-    if (bkTier(bk) !== "good") problems.push(bk == null ? "No backup recorded" : `Backup ${Math.round(bk)} h old`);
-    if (spTier(h.speed_mobile) === "bad") problems.push(`Phone speed ${h.speed_mobile}`);
-    if (m.last_error) problems.push(m.last_error);
-    return { c, h, bk, problems };
+    // problems: real errors (red). warns: worth a look, not broken (amber). A new site's missing first backup is neither.
+    const bk = h.last_backup ? (Date.now() - new Date(h.last_backup)) / 36e5 : null, problems = [], warns = [], bt = bkTierC(bk, c);
+    if (upTier(h.uptime) === "bad") problems.push(`Uptime ${h.uptime}%`); else if (upTier(h.uptime) === "warn") warns.push(`Uptime ${h.uptime}%`);
+    if (bt === "bad") problems.push(bk == null ? "No backup recorded" : `Backup ${Math.round(bk / 24)} days old`); else if (bt === "warn") warns.push(`Backup ${Math.round(bk)} h old`);
+    if (spTier(h.speed_mobile) === "bad") warns.push(`Phone speed ${h.speed_mobile}`);
+    if (m.last_error) warns.push(m.last_error);
+    return { c, h, bk, problems, warns, waiting: bk == null && bt === "" };
   });
 }
 // Opens a client on a given tab from a studio view.
@@ -1134,12 +1217,12 @@ async function drawDaily(v, M) {
   }
   if (v === "sites") {
     const [hl, mo] = await Promise.all([sb.from("health").select("*"), sb.from("monitoring").select("client_id,last_error,synced_at")]);
-    const rows = siteRows(C || [], hl.data || [], mo.data || []).sort((a, b) => b.problems.length - a.problems.length);
+    const rows = siteRows(C || [], hl.data || [], mo.data || []).sort((a, b) => b.problems.length - a.problems.length || b.warns.length - a.warns.length);
     const pct = (v) => v == null || v === "" ? "—" : v + "%";
     M.innerHTML = `<div class="chead"><div><h1>Site health</h1><p class="sub">Every live site: uptime, speed and backups. Sites with something wrong are at the top. Checked automatically every night.</p></div><div class="acts"><button class="btn go" id="sitesync">Check all sites</button></div></div>
       <section class="card"><div class="twrap"><table class="dtable"><thead><tr><th>Site</th><th>Uptime</th><th>Phone</th><th>Desktop</th><th>Last backup</th><th>Checked</th><th>Needs attention</th></tr></thead><tbody>
-      ${rows.map(({ c, h, bk, problems }) => `<tr class="go" data-go="${c.id}:site"><td><b>${esc(c.name)}</b><br><small class="hint">${esc((c.site || "").replace(/^https?:\/\//, ""))}</small></td><td class="${upTier(h.uptime)}">${pct(h.uptime)}</td><td class="${spTier(h.speed_mobile)}">${h.speed_mobile ?? "—"}</td><td class="${spTier(h.speed_desktop)}">${h.speed_desktop ?? "—"}</td>
-        <td class="${bkTier(bk)}">${bk == null ? "None" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days ago"}</td><td>${h.checked_at ? ago(h.checked_at) : "never"}</td><td>${problems.length ? `<span class="bad">${problems.map(esc).join(" · ")}</span>` : '<span class="good">All good</span>'}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">No live sites yet. Mark a client Live and its checks start.</td></tr>`}</tbody></table></div></section>`;
+      ${rows.map(({ c, h, bk, problems, warns, waiting }) => `<tr class="go" data-go="${c.id}:site"><td><b>${esc(c.name)}</b><br><small class="hint">${esc((c.site || "").replace(/^https?:\/\//, ""))}</small></td><td class="${upTier(h.uptime)}">${pct(h.uptime)}</td><td class="${spTier(h.speed_mobile)}">${h.speed_mobile ?? "—"}</td><td class="${spTier(h.speed_desktop)}">${h.speed_desktop ?? "—"}</td>
+        <td class="${bkTierC(bk, c)}">${bk == null ? (waiting ? "Not yet (new site)" : "None") : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days ago"}</td><td>${h.checked_at ? ago(h.checked_at) : "never"}</td><td>${problems.length ? `<span class="bad">${problems.map(esc).join(" · ")}</span>` : ""}${warns.length ? `${problems.length ? " · " : ""}<span class="warn">${warns.map(esc).join(" · ")}</span>` : ""}${!problems.length && !warns.length ? `<span class="good">All good</span>${waiting ? ' <span class="hint">· first backup due within 3 days of launch</span>' : ""}` : ""}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">No live sites yet. Mark a client Live and its checks start.</td></tr>`}</tbody></table></div></section>`;
     $("sitesync").onclick = async () => { const b = $("sitesync"); b.disabled = true; b.innerHTML = "Checking " + DOTS;
       M.querySelectorAll("tbody td:nth-child(n+2):not(:last-child)").forEach((td) => { td.className = ""; td.innerHTML = DOTS; });
       const { data, error } = await sb.functions.invoke("site-health", { body: { action: "sync" } });
@@ -1230,7 +1313,7 @@ async function drawOverview(M) {
   live.forEach((x) => {
     const h = (hl.data || []).find((r) => r.client_id === x.id), m = (mo.data || []).find((r) => r.client_id === x.id);
     const b = h && h.last_backup ? (Date.now() - new Date(h.last_backup)) / 36e5 : null;
-    if (b == null || b > 26) site.push([x.id, b == null ? "No backup recorded yet" : `Last backup ${ago(h.last_backup)}`]);
+    if (b == null ? !bkNew(x) : b > 26) site.push([x.id, b == null ? "No backup recorded yet" : `Last backup ${ago(h.last_backup)}`]); // new sites get 3 days for the first one
     if (h && h.uptime != null && h.uptime < 99.5) site.push([x.id, `Uptime ${h.uptime}% over 30 days`]);
     if (m && m.last_error) site.push([x.id, "Monitoring needs setting up"]);
   });
