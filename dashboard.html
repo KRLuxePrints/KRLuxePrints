@@ -682,7 +682,7 @@ html:not(:has(.signin)) body{zoom:1.06}
   };
 
   // Example data: the studio's last message shows as unread, so the red number is visible
-  function demoP() { const p = structuredClone(DEMOS[demoKey]), l = p.messages[p.messages.length - 1]; if (l && l.from === "studio") l.unread = true; demoHistory(p); return p; }
+  function demoP() { const p = structuredClone(DEMOS[demoKey]), l = p.messages[p.messages.length - 1]; if (l && l.from === "studio" && !localStorage.getItem("krww-seen-demo")) l.unread = true; demoHistory(p); return p; }
   // Example history for the Health pages and requests (90 days, built around today's date so it always looks current)
   function demoHistory(p) {
     const iso = (n, hh, mm) => { const d = new Date(Date.now() - n * 864e5); d.setHours(hh, mm, 0, 0); return d.toISOString(); };
@@ -720,7 +720,14 @@ html:not(:has(.signin)) body{zoom:1.06}
   function draw() {
     const t = tab();
     // Red number on Messages for studio messages not opened yet. Opening the tab marks them read.
-    if (t === "messages" && P.messages.some((m) => m.unread)) { P.messages.forEach((m) => { m.unread = false; }); if (!isDemo && !READONLY && sb) sb.rpc("mark_messages_read").then(() => {}, () => {}); }
+    // The browser also remembers the newest message the client has seen, so the number never comes back for messages already read.
+    const seenKey = "krww-seen-" + (isDemo ? "demo" : ME && ME.client_id), seen = +(localStorage.getItem(seenKey) || 0);
+    P.messages.forEach((m) => { if (m.unread && m.dbid && m.dbid <= seen) m.unread = false; });
+    if (t === "messages" && !READONLY) {
+      const had = P.messages.some((m) => m.unread); P.messages.forEach((m) => { m.unread = false; });
+      const top = Math.max(0, ...P.messages.map((m) => +m.dbid || 0)); try { localStorage.setItem(seenKey, String(isDemo ? 1 : Math.max(seen, top))); } catch (e) {}
+      if (had && !isDemo && sb) sb.rpc("mark_messages_read").then(() => {}, () => {});
+    }
     const unread = P.messages.filter((m) => m.unread).length;
     const live = P.phase === "live";
     document.title = P.client + " · " + TABS.find((x) => x[0] === t)[1];
