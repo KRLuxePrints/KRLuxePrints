@@ -176,6 +176,9 @@ dialog.tour::backdrop{background:rgba(0,0,0,.25)}
 .stat .s{color:var(--muted);font-size:13px}
 .stat .s a{color:var(--ink)}
 .stat.warn{border-color:color-mix(in srgb,var(--amber) 55%,var(--line))}.stat.warn .v{color:var(--amber)}
+.stat.good{border-color:color-mix(in srgb,var(--green) 55%,var(--line))}.stat.good .v{color:var(--green-ink)}
+.stat.bad{border-color:color-mix(in srgb,#e5484d 55%,var(--line))}.stat.bad .v{color:var(--red)}
+.stat .s .ok{color:var(--green-ink);font-weight:600}.stat .s .busy{color:var(--amber);font-weight:600}
 .stat.ahead{border-color:color-mix(in srgb,#00a862 55%,var(--line))}
 .stat.behind{border-color:color-mix(in srgb,#f97316 55%,var(--line))}
 .pill.ahead{background:color-mix(in srgb,#00a862 16%,transparent);color:#3fd893}
@@ -331,6 +334,11 @@ html:not(:has(.signin)) body{zoom:1.06}
   function schedNote() { const B = P.build; if (!B.launch || !B.planned || B.launch === B.planned) return null;
     const n = Math.abs(Math.round((new Date(B.launch) - new Date(B.planned)) / 864e5)), ahead = B.launch < B.planned;
     return { cls: ahead ? "ahead" : "behind", text: ahead ? "Ahead of schedule" : "A little behind", sub: `${n} ${n === 1 ? "day" : "days"} ${ahead ? "earlier" : "later"} than first planned (${day(B.planned)})` }; }
+  // Uptime in three tiers: green from 99.9%, yellow from 99%, red below
+  const upTier = (u) => typeof u !== "number" ? "" : u >= 99.9 ? "good" : u >= 99 ? "warn" : "bad";
+  const payStat = (inv, owed, late) => inv.length
+    ? stat("Invoices awaiting payment", money(owed), `${inv.length} ${inv.length === 1 ? "invoice" : "invoices"} · ${late ? "overdue" : "due " + day(inv[0].due)} · <a href="#billing">pay</a>`, late ? "bad" : "warn")
+    : stat("Invoices awaiting payment", "ALL PAID", "nothing waiting on you", "good");
   V.overview = () => {
     const live = P.phase === "live", reqs = openReqs(), inv = dueInv(), owed = inv.reduce((a, i) => a + Number(i.amount || 0), 0);
     const late = inv.some((i) => i.due && i.due < todayIso());
@@ -338,9 +346,11 @@ html:not(:has(.signin)) body{zoom:1.06}
     if (live) {
       const h = hoursInfo();
       stats = [h ? stat("Edit hours left", (Math.round(h.left * 100) / 100) + (h.left === 1 ? " hour" : " hours"), `of ${h.total} on ${esc(P.plan.name)} · resets ${day(P.plan.renews)}`, h.extra ? "warn" : "") : stat("Care plan", "None yet", `<a href="#billing">Choose a plan</a>`),
-        stat("Open requests", reqs.length, reqs.length ? reqs.filter((r) => r.status === "in progress").length + " in progress" : "nothing open"),
-        P.health ? stat("Uptime", P.health.uptime + "%", `last 30 days · <a href="#health">site health</a>`) : stat("Uptime", "—", "checks start soon"),
-        stat("To pay", money(owed), inv.length ? (late ? "overdue" : "due " + day(inv[0].due)) : "all paid", late ? "warn" : "")];
+        (() => { const busy = reqs.filter((r) => r.status === "in progress").length, fin = P.requests.filter((r) => r.status === "done").length;
+          const bits = [busy ? `<span class="busy">${busy} in progress</span>` : reqs.length ? "waiting to start" : "nothing open", `<span class="ok">${fin} completed</span>`];
+          return stat("Open requests", reqs.length, bits.join(" · "), busy ? "warn" : ""); })(),
+        P.health ? stat("Uptime", P.health.uptime + (typeof P.health.uptime === "number" ? "%" : ""), `last 30 days · <a href="#health">site health</a>`, upTier(P.health.uptime)) : stat("Uptime", "—", "checks start soon"),
+        payStat(inv, owed, late)];
     } else {
       const B = P.build, all = B.work.flatMap((g) => g.items), done = all.filter((i) => i.s === "done").length, pct = all.length ? Math.round(done / all.length * 100) : 0;
       const cur = B.stages.find((s) => s.status === "current"), sn = schedNote();
@@ -348,7 +358,7 @@ html:not(:has(.signin)) body{zoom:1.06}
       stats = [stat("Stage", STAGE[P.stage] || "Building", cur ? "now: " + esc(cur.name) : "timeline coming soon"),
         stat("Progress", pct + "%", `${done} of ${all.length} items done`),
         stat("Launch", left == null ? "Not set" : left > 0 ? left + (left === 1 ? " day" : " days") : "Today", left == null ? "we'll agree a date with you" : sn ? `<span class="pill ${sn.cls}">${sn.text}</span>` : "on schedule · " + day(B.launch), sn ? sn.cls : ""),
-        stat("To pay", money(owed), inv.length ? (late ? "overdue" : "due " + day(inv[0].due)) : "all paid", late ? "warn" : "")];
+        payStat(inv, owed, late)];
     }
     // Everything waiting on the client, with the button to do it right there
     const todo = [
@@ -430,7 +440,7 @@ html:not(:has(.signin)) body{zoom:1.06}
     const H = P.health, live = P.phase === "live";
     const sc = (v, good, ok) => typeof v !== "number" ? "" : v >= good ? "" : v >= ok ? "warn" : "warn";
     const top = H ? `<div class="stats">
-        ${stat("Uptime, 30 days", H.uptime + (typeof H.uptime === "number" ? "%" : ""), typeof H.uptime === "number" ? (H.uptime >= 99.5 ? "healthy" : "below 99.5%, see outages below") : "not checked yet", typeof H.uptime === "number" && H.uptime < 99.5 ? "warn" : "")}
+        ${stat("Uptime, 30 days", H.uptime + (typeof H.uptime === "number" ? "%" : ""), typeof H.uptime === "number" ? ({ good: "healthy", warn: "a few short blips, see outages below", bad: "more downtime than we like, see outages below" })[upTier(H.uptime)] : "not checked yet", upTier(H.uptime))}
         ${stat("Phone speed", H.speed.mobile, "Google score out of 100", sc(H.speed.mobile, 50, 0))}
         ${stat("Desktop speed", H.speed.desktop, "Google score out of 100", sc(H.speed.desktop, 50, 0))}
         ${stat("Last backup", H.backup ? day(H.backup) : "—", H.backup ? "backed up daily" : "not recorded yet", H.backup ? "" : "warn")}</div>
