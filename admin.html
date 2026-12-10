@@ -154,6 +154,49 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .sbar .st b{font-size:15px;color:var(--ink)}
 .sbar .st b.warn{color:var(--amber)}
 .sbar .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+/* Simple control center: big numbers, a to-do list with counts, folded extras */
+.chead h1{font-size:30px}
+.bigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:6px 0 18px}
+.big{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:2px}
+.big .k{color:var(--muted);font-size:13px}
+.big .v{font:700 28px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em}
+.big .s{color:var(--muted);font-size:12.5px}
+.big.warn{border-color:color-mix(in srgb,var(--amber) 55%,var(--line))}
+.big.warn .v{color:var(--amber)}
+.alert{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:12px;padding:13px 16px;margin-bottom:10px;text-decoration:none}
+.alert span{margin-left:auto;color:var(--muted);font-size:12px}
+h2.sec{font-size:19px;margin:26px 0 10px}
+.jobs{background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.job{display:flex;align-items:center;gap:14px;padding:15px 20px;border-top:1px solid var(--line);text-decoration:none;color:inherit;font-size:15px}
+.jobs>.job:first-child{border-top:0}
+a.job:hover,details.job>summary:hover{background:var(--mist)}
+.job>span:first-child{flex:1}
+.cnt{font-size:18px;font-weight:700;min-width:28px;text-align:right}
+.cnt.warn{color:var(--amber)}
+details.job{display:block;padding:0}
+details.job>summary{display:flex;align-items:center;gap:14px;padding:15px 20px;cursor:pointer;list-style:none}
+details.job>summary::-webkit-details-marker{display:none}
+details.job>summary>span{flex:1}
+details.job>summary::after{content:"▾";color:var(--muted);font-size:12px;transition:transform .15s}
+details.job[open]>summary::after{transform:rotate(180deg)}
+details.job ul{list-style:none;margin:0;padding:0 12px 10px}
+details.job li a{display:flex;gap:12px;align-items:baseline;padding:10px 10px;border-radius:10px;text-decoration:none;color:inherit;flex-wrap:wrap}
+details.job li a:hover{background:var(--mist)}
+details.job li a span{flex:1;color:var(--muted)}
+details.job li a i,.job.cl>i{font-style:normal;color:var(--muted);font-size:13px}
+.job.cl small{display:block;color:var(--muted);font-size:12.5px}
+.job.cl .nx{width:190px;flex:none}
+.job.cl .badges{display:flex;gap:6px;width:64px;justify-content:flex-end}
+@media(max-width:640px){.job.cl .nx{width:auto}.job.cl{flex-wrap:wrap}}
+.sbar .lead{font-weight:700;font-size:13px;align-self:center;color:var(--muted)}
+details.fold>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary h2{font-size:17px;margin:0}
+details.fold>summary .cnt{font-size:13px;color:var(--muted);font-weight:600;min-width:0;text-align:left}
+details.fold>summary::after{content:"Show";margin-left:auto;color:var(--muted);font-size:12px;font-weight:600}
+details.fold[open]>summary::after{content:"Hide"}
+details.fold[open]>summary{margin-bottom:14px}
+details.fold>summary .r{margin-left:8px}
 </style>
 <script src="js/onboarding-fields.js"></script>
 </head>
@@ -264,11 +307,12 @@ if (!session) {
 
 // ---------- state ----------
 let CLIENTS = [], CUR = null, D = {};
-const TABS = [["messages", "Messages"], ["requests", "Requests"], ["work", "Work log"], ["build", "Build"], ["onboarding", "Onboarding"], ["billing", "Billing"], ["site", "Site"], ["settings", "Client details"]];
+const TABS = [["messages", "Messages"], ["requests", "Requests and hours"], ["build", "Build progress"], ["billing", "Billing"], ["site", "Website"], ["settings", "Details"]];
+const ALIAS = { work: "requests", onboarding: "build" }; // old links still land somewhere sensible
 // Studio-wide views, not tied to one client: #overview, #bookings, #quotes (or #quotes/<id>), #reviews, #team
-const SVIEWS = [["overview", "Overview"], ["bookings", "Appointment requests"], ["quotes", "Quotes"], ["reviews", "Reviews"], ["team", "Team"]];
+const SVIEWS = [["overview", "Overview"], ["bookings", "Appointments"], ["quotes", "Quotes"], ["reviews", "Reviews"], ["team", "Team"]];
 const sview = () => { const t = location.hash.slice(1).split("/")[0]; return SVIEWS.some((x) => x[0] === t) ? t : null; };
-const tab = () => { const t = location.hash.slice(1); return TABS.some((x) => x[0] === t) ? t : "messages"; };
+const tab = () => { const h = location.hash.slice(1), t = ALIAS[h] || h; return TABS.some((x) => x[0] === t) ? t : "messages"; };
 const params = new URLSearchParams(location.search);
 
 async function start() {
@@ -356,11 +400,13 @@ function field(f, v, idp) {
     : `<input type="${type}" id="${id}" data-k="${k}" value="${esc(v ?? "")}"${type === "number" ? ' step="any"' : ""}>`;
   return `<label for="${id}">${esc(label)}${input}</label>`;
 }
-function editor(t) {
+function editor(t, fold) {
   const spec = ED[t], cols = spec.fields.map((f) => f[3] ? f[3] + "px" : "minmax(0,1fr)").join(" ") + " auto";
   const row = (r, isNew) => `<form class="row${isNew ? " new" : ""}" data-ed="${t}" data-id="${isNew ? "" : r.id}" style="grid-template-columns:${cols}">${spec.fields.map((f) => field(f, r[f[0]], `${t}-${isNew ? "n" : r.id}-`)).join("")}<span class="acts">${isNew ? `<button class="btn go sm">Add</button>` : `<button class="btn sm">Save</button><button class="btn bad sm" type="button" data-del="${t}:${r.id}">Delete</button>`}</span></form>`;
   const blank = {}; spec.fields.forEach(([k, , ty]) => { blank[k] = ty === "date" ? today() : Array.isArray(ty) ? ty[0] : ty === "number" ? (k === "position" ? D[t].length : "") : ""; });
-  return `<section class="card"><h2>${esc(spec.title)}</h2>${spec.hint ? `<p class="hint" style="margin:-6px 0 10px">${esc(spec.hint)}</p>` : ""}<div class="ed">${D[t].map((r) => row(r)).join("")}${row(blank, true)}</div></section>`;
+  const body = `${spec.hint ? `<p class="hint" style="margin:-6px 0 10px">${esc(spec.hint)}</p>` : ""}<div class="ed">${D[t].map((r) => row(r)).join("")}${row(blank, true)}</div>`;
+  if (fold) return `<details class="card fold"><summary><h2>${esc(spec.title)}</h2><span class="cnt">${D[t].length}</span></summary>${body}</details>`;
+  return `<section class="card"><h2>${esc(spec.title)}</h2>${body}</section>`;
 }
 document.addEventListener("submit", async (e) => {
   const f = e.target.closest("form[data-ed]"); if (!f) return; e.preventDefault();
@@ -391,20 +437,20 @@ V.requests = () => {
     <label>Hours spent<input type="number" name="hours" step="0.25" min="0" value="${r.hours ?? ""}"></label>
     <button class="btn sm">Save</button>${r.status !== "done" ? `<button class="btn go sm" type="button" data-finish="${r.id}">Mark done and log it</button>` : ""}</form>
     ${r.status !== "done" ? `<p class="hint">"Mark done and log it" adds it to the work log: ${r.type === "glitch" ? "glitch fixes are free and don't use the client's hours" : "edits use the client's monthly hours"}.</p>` : ""}</div>`;
-  return `<section class="card"><h2>Open requests <span class="pill">${open.length}</span></h2>${open.map(card).join("") || `<p class="empty">Nothing open.</p>`}</section><section class="card"><h2>Done</h2>${done.map(card).join("") || `<p class="empty">None yet.</p>`}</section>`;
+  return `<section class="card"><h2>Open requests <span class="pill">${open.length}</span></h2>${open.map(card).join("") || `<p class="empty">Nothing open.</p>`}</section>${V.work()}<details class="card fold"><summary><h2>Finished requests</h2><span class="cnt">${done.length}</span></summary>${done.map(card).join("") || `<p class="empty">None yet.</p>`}</details>`;
 };
 V.work = () => {
   const used = hoursUsed();
-  return `<div class="grid2"><section class="card"><h2>Add to work log</h2><form id="wlog" class="form">
+  return `<div class="grid2"><section class="card"><h2>Log time</h2><form id="wlog" class="form">
       <label>Date<input type="date" name="date" value="${today()}" required></label>
       <label>Type<select name="kind"><option value="edit">Edit (uses hours)</option><option value="fix">Fix (free)</option><option value="care">Care work (included)</option></select></label>
       <label>Hours<input type="number" name="hours" step="0.25" min="0" value="0.5"></label>
       <label class="wide">What we did<input type="text" name="title" required placeholder="e.g. Added holiday shipping banner"></label>
       <button class="btn go">Add</button></form></section>
     <section class="card"><h2>Hours this cycle</h2>${CUR.plan_name ? `<p><b>${used}</b> of ${CUR.plan_hours} hours used on ${esc(CUR.plan_name)} (since ${day(CUR.cycle_start)}, resets ${day(CUR.renews)}).</p><div class="meter"><i style="width:${Math.min(100, used / CUR.plan_hours * 100)}%"></i></div>${used > CUR.plan_hours ? `<p class="hint">${used - CUR.plan_hours} hours over: invoice them under Billing at $100 an hour.</p>` : ""}` : `<p class="hint">No care plan yet. Edits are billed at $100 an hour.</p>`}</section></div>
-    <section class="card"><h2>Work log</h2><ul class="rows">${D.worklog.map((w) => `<li><span>${esc(w.title)}<small>${day(w.date)} · ${w.kind === "fix" ? "Fix, free" : w.kind === "care" ? "Included" : "Edit"} · ${+w.hours} h${w.counted ? " · counts toward hours" : ""}</small></span><button class="btn bad sm" data-del="worklog:${w.id}">Delete</button></li>`).join("") || `<li class="empty">Nothing logged yet.</li>`}</ul></section>`;
+    <details class="card fold"><summary><h2>Work log</h2><span class="cnt">${D.worklog.length}</span></summary><ul class="rows">${D.worklog.map((w) => `<li><span>${esc(w.title)}<small>${day(w.date)} · ${w.kind === "fix" ? "Fix, free" : w.kind === "care" ? "Included" : "Edit"} · ${+w.hours} h${w.counted ? " · counts toward hours" : ""}</small></span><button class="btn bad sm" data-del="worklog:${w.id}">Delete</button></li>`).join("") || `<li class="empty">Nothing logged yet.</li>`}</ul></details>`;
 };
-V.build = () => `${editor("waiting")}${editor("approvals")}${editor("tasks")}${editor("stages")}${editor("updates")}`;
+V.build = () => `${editor("stages")}${editor("waiting")}${editor("approvals", true)}${editor("tasks", true)}${editor("updates", true)}${V.onboarding()}`;
 V.billing = () => `<div class="grid2"><div>
     <section class="card"><h2>Care plan</h2>${CUR.plan_name ? `<p><b>${esc(CUR.plan_name)}</b>, ${money(CUR.plan_price)}/month since ${day(CUR.plan_since)}. Renews ${day(CUR.renews)}.${CUR.cancel_at ? ` <b>Cancels ${day(CUR.cancel_at)}.</b>` : ""}</p>` : `<p class="hint">No plan. The client chooses one from their dashboard (Plan and billing), which takes them to Stripe checkout.</p>`}
       <p class="hint" style="margin-top:8px">Plans, upgrades and cancellations are handled in Stripe and copied here automatically.${CUR.stripe_customer_id ? ` <a href="https://dashboard.stripe.com/customers/${esc(CUR.stripe_customer_id)}" target="_blank" rel="noopener">Open in Stripe ↗</a>` : ""}</p></section>
@@ -412,36 +458,43 @@ V.billing = () => `<div class="grid2"><div>
       <div class="form" style="margin-top:10px"><label>Due in (days)<input type="number" name="days" value="7" min="0" max="60"></label><button class="btn sm" type="button" id="addline">Add line</button><button class="btn go">Create and email invoice</button></div>
       <p class="hint" style="margin-top:8px">Stripe emails it to ${esc(CUR.email)} with a pay link, and it appears on their dashboard.</p></form></section>
     </div>
-  <section class="card"><h2>Invoices</h2><ul class="rows">${D.invoices.map((i) => `<li><span>${esc(i.label)}<small>${esc(i.number || "")} · ${day(i.date)}${i.due && i.status === "due" ? " · due " + day(i.due) : ""}</small></span><span style="display:flex;gap:8px;align-items:center"><b>${money(i.amount)}</b>${pill(i.status)}${i.stripe_invoice_id ? `<a class="btn sm" href="https://dashboard.stripe.com/invoices/${esc(i.stripe_invoice_id)}" target="_blank" rel="noopener">Stripe ↗</a>` : ""}</span></li>`).join("") || `<li class="empty">No invoices yet.</li>`}</ul></section></div>${editor("services")}`;
+  <section class="card"><h2>Invoices</h2><ul class="rows">${D.invoices.map((i) => `<li><span>${esc(i.label)}<small>${esc(i.number || "")} · ${day(i.date)}${i.due && i.status === "due" ? " · due " + day(i.due) : ""}</small></span><span style="display:flex;gap:8px;align-items:center"><b>${money(i.amount)}</b>${pill(i.status)}${i.stripe_invoice_id ? `<a class="btn sm" href="https://dashboard.stripe.com/invoices/${esc(i.stripe_invoice_id)}" target="_blank" rel="noopener">Stripe ↗</a>` : ""}</span></li>`).join("") || `<li class="empty">No invoices yet.</li>`}</ul></section></div>${editor("services", true)}`;
 const line = () => `<div class="row" style="grid-template-columns:minmax(0,1fr) 120px"><label>Description<input type="text" name="desc" required placeholder="e.g. Balance (50%), store build"></label><label>Amount ($)<input type="number" name="amt" min="0" step="0.01" required></label></div>`;
 V.site = () => { const H = D.health || {}, M = D.monitoring || {};
   const ping = PORTAL.supabaseUrl.replace(/\/$/, "") + "/functions/v1/site-health";
   const curl = `curl -X POST ${ping} -H "Content-Type: application/json" -d '{"action":"backup","client_id":"${CUR.id}","token":"${M.backup_token || ""}"}'`;
-  const auto = `<section class="card"><h2>Automatic checks</h2>
+  const auto = `<details class="card fold"><summary><h2>Monitoring setup</h2><span class="cnt">${M.last_error ? "needs setup" : M.uptimerobot_id ? "on" : "off"}</span></summary>
       <ul class="rows"><li><span>UptimeRobot monitor<small>Matched by the website address in Settings, or set an id below</small></span><b>${M.uptimerobot_id ? "#" + esc(M.uptimerobot_id) : "Not found yet"}</b></li>
       <li><span>Last automatic check</span><b>${M.synced_at ? when(M.synced_at) : "Never"}</b></li>
       ${M.last_error ? `<li><span>Problem</span><b style="color:var(--amber,#f2b04a)">${esc(M.last_error)}</b></li>` : ""}</ul>
-      <form id="monform" class="form" style="margin-top:12px"><label>UptimeRobot monitor id (optional)<input type="number" name="uptimerobot_id" value="${M.uptimerobot_id ?? ""}"></label><button class="btn">Save id</button><button class="btn go" type="button" id="hrefresh">Refresh now</button></form>
-      <p class="hint" style="margin-top:8px">Runs every night for live sites: uptime and outages from UptimeRobot, speed scores from Google. Refresh now takes up to a minute.</p>
+      <form id="monform" class="form" style="margin-top:12px"><label>UptimeRobot monitor id (optional)<input type="number" name="uptimerobot_id" value="${M.uptimerobot_id ?? ""}"></label><button class="btn">Save id</button></form>
+      <p class="hint" style="margin-top:8px">Runs every night for live sites: uptime and outages from UptimeRobot, speed scores from Google.</p>
       <h3 style="margin-top:18px;font-size:16px">Backup ping</h3>
       <p class="hint">Have this site's backup job run this when a backup finishes. "Last backup" updates, and you get an email if a day goes by without one. For Shopify backup apps that can't send it, set Last backup by hand.</p>
       <pre class="code" style="white-space:pre-wrap;word-break:break-all;font-size:12px;background:var(--mist,#15181c);padding:12px;border-radius:10px;margin-top:8px">${esc(curl)}</pre>
-      <button class="btn sm" type="button" id="copyping">Copy</button></section>`;
-  return `<div><div>${CUR.phase === "live" ? auto : ""}<section class="card"><h2>Site health</h2><form id="health" class="form">
+      <button class="btn sm" type="button" id="copyping">Copy</button></details>`;
+  const bk = H.last_backup ? (Date.now() - new Date(H.last_backup)) / 36e5 : null;
+  const big = (k, v, sub, warn) => `<div class="big${warn ? " warn" : ""}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${sub}</span></div>`;
+  const sum = `<div class="bigs">${big("Uptime, 30 days", H.uptime != null ? H.uptime + "%" : "—", H.uptime == null ? "not checked yet" : H.uptime < 99.5 ? "below 99.5%" : "healthy", H.uptime != null && H.uptime < 99.5)}
+    ${big("Phone speed", H.speed_mobile ?? "—", "Google score out of 100", H.speed_mobile != null && H.speed_mobile < 50)}
+    ${big("Desktop speed", H.speed_desktop ?? "—", "Google score out of 100", H.speed_desktop != null && H.speed_desktop < 50)}
+    ${big("Last backup", bk == null ? "None" : bk < 1 ? "Just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days", bk == null || bk > 26 ? "should check in daily" : "on track", CUR.phase === "live" && (bk == null || bk > 26))}</div>
+    ${CUR.phase === "live" ? `<p style="margin:-4px 0 16px"><button class="btn go" type="button" id="hrefresh">Check this site now</button></p>` : `<p class="hint" style="margin:-4px 0 16px">Checks start automatically once the site is marked Live.</p>`}`;
+  return `<div><div>${sum}${editor("incidents")}${CUR.phase === "live" ? auto : ""}<details class="card fold"><summary><h2>Type in numbers by hand</h2></summary><form id="health" class="form">
       <label>Uptime % (30 days)<input type="number" name="uptime" step="0.001" value="${H.uptime ?? ""}"></label>
       <label>Phone speed score<input type="number" name="speed_mobile" value="${H.speed_mobile ?? ""}"></label>
       <label>Desktop speed score<input type="number" name="speed_desktop" value="${H.speed_desktop ?? ""}"></label>
       <label>Last backup<input type="datetime-local" name="last_backup" value="${H.last_backup ? new Date(new Date(H.last_backup) - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : ""}"></label>
-      <button class="btn go">Save</button></form><p class="hint" style="margin-top:8px">${H.checked_at ? "Last updated " + when(H.checked_at) + ". Filled in automatically every night for live sites; saving here overrides until the next check." : "Not filled in yet. Live sites fill in automatically every night; you can also type values here."}</p></section>
-    ${editor("incidents")}${editor("reports")}${editor("access")}${editor("links")}</div></div>`; };
+      <button class="btn go">Save</button></form><p class="hint" style="margin-top:8px">${H.checked_at ? "Last updated " + when(H.checked_at) + ". Filled in automatically every night for live sites; saving here overrides until the next check." : "Not filled in yet. Live sites fill in automatically every night; you can also type values here."}</p></details>
+    ${editor("reports", true)}${editor("access", true)}${editor("links", true)}</div></div>`; };
 V.onboarding = () => {
   const O = D.onboarding, link = location.origin + location.pathname.replace(/admin\.html$/, "") + "onboarding.html";
-  if (!O) return `<section class="card"><h2>Onboarding form</h2><p class="hint">Not started yet. The client finds it on their dashboard, or send them this link (they need to be signed in): <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p></section>`;
+  if (!O) return `<section class="card"><h2>Onboarding answers</h2><p class="hint">Not started yet. The client finds it on their dashboard, or send them this link (they need to be signed in): <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p></section>`;
   const fields = (window.ONBOARDING || []);
-  return `<section class="card"><h2>Onboarding form ${O.submitted_at ? pill("sent " + day(O.submitted_at)) : pill("draft, not sent yet")}<span class="r hint">Last saved ${when(O.updated_at)}</span></h2><div class="ans">${fields.map((sec) => `<h3>${esc(sec.title)}</h3><div class="item"><dl>${sec.fields.map((f) => {
+  return `<details class="card fold"><summary><h2>Onboarding answers</h2>${O.submitted_at ? pill("sent " + day(O.submitted_at)) : pill("draft, not sent yet")}<span class="r hint">Last saved ${when(O.updated_at)}</span></summary><div class="ans">${fields.map((sec) => `<h3>${esc(sec.title)}</h3><div class="item"><dl>${sec.fields.map((f) => {
     if (f.type === "file") { const fl = (O.files || []).filter((x) => x.kind === f.kind); return `<dt>${esc(f.label)}</dt><dd>${fl.length ? fl.map((x) => `<button class="btn sm" data-file="${esc(x.path)}">${esc(x.name)}</button>`).join(" ") : "<span class=hint>None</span>"}</dd>`; }
     const v = (O.data || {})[f.k]; return `<dt>${esc(f.label)}</dt><dd>${v ? esc(v) : "<span class=hint>Not answered</span>"}</dd>`;
-  }).join("")}</dl></div>`).join("")}</div></section>`;
+  }).join("")}</dl></div>`).join("")}</div></details>`;
 };
 V.settings = () => `<section class="card"><h2>Client details</h2><form id="cform" class="form">
     ${[["name", "Business name"], ["contact_name", "Contact name"], ["email", "Billing email"], ["project", "Project"], ["platform", "Platform"], ["site", "Website (no https)"], ["preview_url", "Preview link"]].map(([k, l]) => `<label>${l}<input type="text" name="${k}" value="${esc(CUR[k] ?? "")}"></label>`).join("")}
@@ -466,15 +519,20 @@ function statusBar(open) {
   const cur = D.stages.find((s) => s.status === "current") || [...D.stages].reverse().find((s) => s.status === "done");
   const h = D.health || {}, bk = h.last_backup ? (Date.now() - new Date(h.last_backup)) / 36e5 : null;
   const url = CUR.site ? (/^https?:\/\//.test(CUR.site) ? CUR.site : "https://" + CUR.site) : CUR.preview_url;
-  const st = (k, v, warn) => `<span class="st">${k}<b class="${warn ? "warn" : ""}">${v}</b></span>`;
-  return `<div class="sbar">
+  const big = (k, v, sub, warn) => `<div class="big${warn ? " warn" : ""}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${sub}</span></div>`;
+  const urgent = D.requests.some((r) => r.status !== "done" && r.urgency === "orders");
+  const step = CUR.phase === "live" ? (CUR.plan_name ? esc(CUR.plan_name) : "No care plan") : cur ? (D.stages.every((s) => s.status === "done") ? "All steps done" : "Step: " + esc(cur.name)) : "No build steps yet";
+  return `<div class="bigs">
+      ${big("Status", CUR.phase === "live" ? "Live" : "In build", step)}
+      ${big("Open requests", open, urgent ? "one is urgent" : open ? "none urgent" : "all done", urgent)}
+      ${big("Unpaid", money(owed), late ? "overdue" : due.length ? due.length + " waiting" : "all paid", late)}
+      ${CUR.phase === "live" ? big("Last backup", bk == null ? "None" : bk < 1 ? "Just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days", h.uptime != null ? "uptime " + h.uptime + "%" : "uptime not checked yet", bk == null || bk > 26)
+        : big("Launch", CUR.launch ? day(CUR.launch).replace(/, \d{4}$/, "") : "—", CUR.launch ? "planned launch date" : "not set yet")}
+    </div>
+    <div class="sbar"><span class="lead">Update</span>
     <label>Status<select id="qphase"><option value="build"${CUR.phase === "build" ? " selected" : ""}>In build</option><option value="live"${CUR.phase === "live" ? " selected" : ""}>Live</option></select></label>
     ${CUR.phase === "build" && D.stages.length ? `<label>Build step<select id="qstage">${D.stages.map((s) => `<option value="${s.id}"${cur && cur.id === s.id ? " selected" : ""}>${esc(s.name)}</option>`).join("")}<option value="all"${D.stages.every((s) => s.status === "done") ? " selected" : ""}>All steps done</option></select></label>` : ""}
     <label>Launch date<input type="date" id="qlaunch" value="${CUR.launch || ""}"></label>
-    ${st("Plan", CUR.plan_name ? esc(CUR.plan_name) : CUR.phase === "live" ? "No plan" : "—")}
-    ${st("Open requests", open, D.requests.some((r) => r.status !== "done" && r.urgency === "orders"))}
-    ${st("Unpaid", due.length ? money(owed) + (late ? " · late" : "") : "$0", late)}
-    ${CUR.phase === "live" ? st("Uptime", h.uptime != null ? h.uptime + "%" : "—", h.uptime != null && h.uptime < 99.5) + st("Last backup", bk == null ? "None yet" : bk < 1 ? "Just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days ago", bk == null || bk > 26) : ""}
     <span class="acts">${url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">${CUR.site ? "Visit site" : "Preview"} ↗</a>` : ""}<a class="btn sm" href="${DEMO ? "dashboard.html?demo" : "dashboard.html?client=" + CUR.id}" target="_blank" rel="noopener">View as client ↗</a></span>
   </div>`;
 }
@@ -529,7 +587,7 @@ function bind() {
     if (error) return fail(error); toast("Saved"); await loadClient(); draw(); };
   const hr = $("hrefresh"); if (hr) hr.onclick = async () => { hr.disabled = true; hr.textContent = "Checking…";
     const { data, error } = await sb.functions.invoke("site-health", { body: { action: "sync", client_id: CUR.id } });
-    if (error || data?.error) { let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} hr.disabled = false; hr.textContent = "Refresh now"; return fail({ message: m }); }
+    if (error || data?.error) { let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} hr.disabled = false; hr.textContent = "Check this site now"; return fail({ message: m }); }
     toast("Updated: " + (Object.values(data.report || {})[0] || "ok")); await loadClient(); draw(); };
   const cp = $("copyping"); if (cp) cp.onclick = () => { navigator.clipboard.writeText(cp.previousElementSibling.textContent).then(() => toast("Copied")); };
   const cf = $("cform"); if (cf) cf.onsubmit = async (e) => { e.preventDefault(); const v = Object.fromEntries(new FormData(cf)); ["started", "launch"].forEach((k) => { if (!v[k]) v[k] = null; });
@@ -586,7 +644,7 @@ async function drawStudio() {
 }
 // ---------- overview: every client at a glance, what needs doing, and what just happened ----------
 async function drawOverview(M) {
-  const [c, rq, ms, inv, hl, mo, wt, rm, rr, rw, ri] = await Promise.all([
+  const [c, rq, ms, inv, hl, mo, wt, bk, qt, rv] = await Promise.all([
     sb.from("clients").select("*").order("name"),
     sb.from("requests").select("*").neq("status", "done"),
     sb.from("messages").select("client_id,created_at").eq("from_role", "client").is("read_at", null),
@@ -594,10 +652,9 @@ async function drawOverview(M) {
     sb.from("health").select("*"),
     sb.from("monitoring").select("client_id,last_error"),
     sb.from("waiting").select("*").eq("done", false),
-    sb.from("messages").select("client_id,sender_name,from_role,body,created_at").order("created_at", { ascending: false }).limit(12),
-    sb.from("requests").select("client_id,type,title,urgency,created_at").order("created_at", { ascending: false }).limit(12),
-    sb.from("worklog").select("client_id,title,hours,date").order("date", { ascending: false }).limit(12),
-    sb.from("invoices").select("client_id,label,amount,status,date").order("date", { ascending: false }).limit(12)]);
+    sb.from("bookings").select("id,name,created_at").eq("status", "new"),
+    sb.from("quotes").select("id", { count: "exact", head: true }).in("status", ["accepted", "paid"]).is("client_id", null),
+    sb.from("reviews").select("id", { count: "exact", head: true }).eq("approved", false)]);
   if (c.error) return fail(c.error);
   if (sview() !== "overview") return; // moved on while loading
   const C = c.data || [], by = (rows, id) => (rows.data || []).filter((r) => r.client_id === id);
@@ -608,60 +665,55 @@ async function drawOverview(M) {
   const urgent = (rq.data || []).filter((r) => r.urgency === "orders");
   const mrr = live.reduce((a, x) => a + (x.plan_name ? Number(x.plan_price || 0) : 0), 0);
 
-  // What needs someone's attention, worst first
-  const A = [];
-  urgent.forEach((r) => A.push([2, r.client_id, `Urgent: ${esc(r.title)}`, "Losing orders. Reported " + ago(r.created_at), "#requests"]));
-  (rq.data || []).filter((r) => r.status === "new" && r.urgency !== "orders" && Date.now() - new Date(r.created_at) > 864e5).forEach((r) => A.push([1, r.client_id, `New ${esc(r.type)} not started: ${esc(r.title)}`, "Sent " + ago(r.created_at), "#requests"]));
-  C.forEach((x) => { const n = by(ms, x.id).length; if (n) A.push([1, x.id, `${n} unread ${n === 1 ? "message" : "messages"}`, "Oldest " + ago(by(ms, x.id).map((m) => m.created_at).sort()[0]), "#messages"]); });
-  late.forEach((i) => A.push([1, i.client_id, `Invoice overdue: ${money(i.amount)}`, `${esc(i.label)} · was due ${day(i.due)}`, "#billing"]));
+  // Site problems on live sites: missing backups, low uptime, monitoring not set up
+  const site = [];
   live.forEach((x) => {
     const h = (hl.data || []).find((r) => r.client_id === x.id), m = (mo.data || []).find((r) => r.client_id === x.id);
-    const bk = h && h.last_backup ? (Date.now() - new Date(h.last_backup)) / 36e5 : null;
-    if (bk == null || bk > 26) A.push([1, x.id, bk == null ? "No backup recorded yet" : `Last backup ${ago(h.last_backup)}`, "Daily backups should check in every day", "#site"]);
-    if (h && h.uptime != null && h.uptime < 99.5) A.push([1, x.id, `Uptime ${h.uptime}% over 30 days`, "Check the incidents on the Site tab", "#site"]);
-    if (m && m.last_error) A.push([0, x.id, "Monitoring needs setting up", esc(m.last_error), "#site"]);
+    const b = h && h.last_backup ? (Date.now() - new Date(h.last_backup)) / 36e5 : null;
+    if (b == null || b > 26) site.push([x.id, b == null ? "No backup recorded yet" : `Last backup ${ago(h.last_backup)}`]);
+    if (h && h.uptime != null && h.uptime < 99.5) site.push([x.id, `Uptime ${h.uptime}% over 30 days`]);
+    if (m && m.last_error) site.push([x.id, "Monitoring needs setting up"]);
   });
-  build.forEach((x) => { if (x.launch && x.launch >= today() && x.launch <= new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10)) A.push([0, x.id, `Launches ${day(x.launch)}`, "Under a week to go", "#build"]); });
-  (wt.data || []).filter((w) => w.due && w.due < today()).forEach((w) => A.push([0, w.client_id, `Client is late: ${esc(w.task)}`, "Was due " + day(w.due) + ". Send a nudge?", "#messages"]));
-  A.sort((a, b) => b[0] - a[0]);
+  const unreadBy = C.filter((x) => by(ms, x.id).length).map((x) => [x.id, `${by(ms, x.id).length} unread · oldest ${ago(by(ms, x.id).map((m) => m.created_at).sort()[0])}`]);
+  const lateWait = (wt.data || []).filter((w) => w.due && w.due < today());
 
-  // Recent activity across every client
-  const F = [
-    ...(rm.data || []).map((m) => [m.created_at, m.client_id, `<b>${esc(m.sender_name || (m.from_role === "client" ? "Client" : "Team"))}</b>: ${esc(String(m.body).slice(0, 110))}${String(m.body).length > 110 ? "…" : ""}`, "#messages"]),
-    ...(rr.data || []).map((r) => [r.created_at, r.client_id, `New ${esc(r.type)}${r.urgency === "orders" ? " (urgent)" : ""}: ${esc(r.title)}`, "#requests"]),
-    ...(rw.data || []).map((w) => [w.date + "T12:00:00", w.client_id, `Work logged: ${esc(w.title)}${w.hours ? ` · ${w.hours} h` : ""}`, "#work"]),
-    ...(ri.data || []).map((i) => [i.date + "T12:00:00", i.client_id, `Invoice ${esc(i.status)}: ${money(i.amount)} · ${esc(i.label)}`, "#billing"])]
-    .sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 14);
+  // One row per kind of job, with the count on the right. Open a row to see who.
+  const jobs = [
+    ["Messages to answer", unreadBy.length && (ms.data || []).length, unreadBy.map(([id, t]) => [id, t, "#messages"])],
+    ["Requests to work on", (rq.data || []).length, (rq.data || []).map((r) => [r.client_id, `${r.urgency === "orders" ? "Urgent: " : ""}${esc(r.title)} · ${esc(r.status)}`, "#requests"])],
+    ["Overdue invoices", late.length, late.map((i) => [i.client_id, `${money(i.amount)} · was due ${day(i.due)}`, "#billing"])],
+    ["Site problems", site.length, site.map(([id, t]) => [id, t, "#site"])],
+    ["Clients late on something we need", lateWait.length, lateWait.map((w) => [w.client_id, `${esc(w.task)} · was due ${day(w.due)}`, "#messages"])],
+    ["New appointment requests", (bk.data || []).length, null, "#bookings"],
+    ["Accepted quotes to set up", qt.count || 0, null, "#quotes"],
+    ["Reviews to approve", rv.count || 0, null, "#reviews"]];
 
-  const tile = (k, v, s, warn, href) => `<a class="tile${warn ? " warn" : ""}" href="${href || "#overview"}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></a>`;
-  const row = (x) => {
-    const h = (hl.data || []).find((r) => r.client_id === x.id), op = by(rq, x.id), un = by(ms, x.id).length, du = by(inv, x.id).reduce((a, i) => a + Number(i.amount || 0), 0);
-    const bk = h && h.last_backup ? (Date.now() - new Date(h.last_backup)) / 36e5 : null;
-    return `<tr data-go="${x.id}"><td class="nm"><b>${esc(x.name)}</b><br><span class="hint">${esc(x.project || "")}</span></td>
-      <td>${x.phase === "live" ? pill("live") : pill("in build")}</td><td>${esc(x.plan_name || "—")}</td><td>${day(x.launch) || "—"}</td>
-      <td>${op.length ? `<span class="n${op.some((r) => r.urgency === "orders") ? " warn" : ""}">${op.length}</span>` : "—"}</td><td>${un ? `<span class="n">${un}</span>` : "—"}</td>
-      <td>${du ? money(du) : "—"}</td><td>${x.phase === "live" && h && h.uptime != null ? h.uptime + "%" : "—"}</td>
-      <td>${x.phase !== "live" ? "—" : bk == null ? `<span class="pill you">none</span>` : bk > 26 ? `<span class="pill you">${Math.round(bk)} h ago</span>` : Math.round(bk) + " h ago"}</td></tr>`;
+  const card = (k, v, s, warn) => `<div class="big${warn ? " warn" : ""}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`;
+  const banner = urgent.map((r) => `<a class="alert" href="${qs("client=" + r.client_id)}#requests" data-go="${r.client_id}" data-tab="#requests"><b>Urgent: ${nm(r.client_id)}</b> · ${esc(r.title)} · losing orders, reported ${ago(r.created_at)}<span>Open →</span></a>`).join("");
+  const job = ([label, n, items, href]) => items && n ? `<details class="job"><summary><span>${label}</span><b class="cnt warn">${n}</b></summary><ul>${items.map(([id, t, tab]) => `<li><a href="${qs("client=" + id)}${tab}" data-go="${id}" data-tab="${tab}"><b>${nm(id)}</b><span>${t}</span><i>Open →</i></a></li>`).join("")}</ul></details>`
+    : href ? `<a class="job" href="${href}"><span>${label}</span><b class="cnt${n ? " warn" : ""}">${n}</b></a>` : `<div class="job"><span>${label}</span><b class="cnt">0</b></div>`;
+  const next = (x) => {
+    if (x.phase === "live") return x.plan_name ? esc(x.plan_name) : "No care plan";
+    return x.launch ? "Launches " + day(x.launch) : "No launch date yet";
   };
-  M.innerHTML = `<div class="chead"><div><h1>Overview</h1><p class="sub">Every client at a glance. Click a client to open their account.</p></div><div class="acts"><button class="btn" id="ovsync">Check all sites now</button><button class="btn go" id="ovnew">New client</button></div></div>
-    <div class="tiles">
-      ${tile("In build", build.length, build.filter((x) => x.launch).length + " with a launch date")}
-      ${tile("Live sites", live.length, live.filter((x) => x.plan_name).length + " on a care plan")}
-      ${tile("Open requests", (rq.data || []).length, urgent.length ? urgent.length + " urgent" : "none urgent", urgent.length)}
-      ${tile("Unread", (ms.data || []).length, "client messages", false)}
-      ${tile("Unpaid", money(owed), late.length ? late.length + " overdue" : (inv.data || []).length + " waiting", late.length)}
-      ${tile("Care plans", money(mrr), "a month in plan fees")}
+  M.innerHTML = `<div class="chead"><div><h1>Overview</h1><p class="sub">Everything that needs a decision today.</p></div><div class="acts"><button class="btn" id="ovsync">Check all sites</button><button class="btn go" id="ovnew">New client</button></div></div>
+    ${banner}
+    <div class="bigs">
+      ${card("Money owed to you", money(owed), late.length ? late.length + " overdue" : (inv.data || []).length + " unpaid invoices", late.length)}
+      ${card("In build", build.length, build.length === 1 ? "project in progress" : "projects in progress")}
+      ${card("Live sites", live.length, live.filter((x) => x.plan_name).length + " on a care plan")}
+      ${card("Care plans", money(mrr), "coming in each month")}
     </div>
-    <div class="ov">
-      <div><section class="card"><h2>Needs attention${A.length ? ` <span class="n warn">${A.length}</span>` : ""}</h2>${A.length ? `<ul class="att">${A.map(([sev, id, t, s, tab]) => `<li><span class="sev${sev === 2 ? " hi" : ""}"></span><span class="why"><b>${nm(id)}</b> · ${t}<small>${s}</small></span><a class="btn sm" href="${qs("client=" + id)}${tab}" data-go="${id}" data-tab="${tab}">Open</a></li>`).join("")}</ul>` : `<p class="empty">All caught up. Nothing needs you right now.</p>`}</section></div>
-      <section class="card"><h2>Recent activity</h2>${F.length ? `<ul class="att feed">${F.map(([ts, id, t, tab]) => `<li><span class="why"><a href="${qs("client=" + id)}${tab}" data-go="${id}" data-tab="${tab}" style="color:inherit;text-decoration:none"><b>${nm(id)}</b> · ${t}</a><small>${ago(ts)}</small></span></li>`).join("")}</ul>` : `<p class="empty">Nothing yet.</p>`}</section>
-    </div>
-    <section class="card"><h2>All clients</h2><div class="tw"><table class="qtable ctab"><thead><tr><th>Client</th><th>Status</th><th>Plan</th><th>Launch</th><th>Requests</th><th>Unread</th><th>Unpaid</th><th>Uptime</th><th>Backup</th></tr></thead><tbody>${C.map(row).join("") || `<tr><td colspan="9" class="empty">No clients yet. Add your first with New client.</td></tr>`}</tbody></table></div></section>`;
+    <h2 class="sec">To do</h2>
+    <div class="jobs">${jobs.map(job).join("")}</div>
+    <h2 class="sec">Clients</h2>
+    <div class="jobs">${C.map((x) => { const o = by(rq, x.id).length, u = by(ms, x.id).length;
+      return `<a class="job cl" href="${qs("client=" + x.id)}#messages" data-go="${x.id}" data-tab="#messages"><span><b>${esc(x.name)}</b><small>${esc(x.project || "")}</small></span><span class="nx">${x.phase === "live" ? pill("live") : pill("in build")}<small>${next(x)}</small></span><span class="badges">${u ? `<span class="n" title="Unread messages">${u}</span>` : ""}${o ? `<span class="n warn" title="Open requests">${o}</span>` : ""}</span><i>→</i></a>`; }).join("") || `<div class="job"><span class="empty">No clients yet. Add your first with New client.</span></div>`}</div>`;
   M.querySelectorAll("[data-go]").forEach((el) => el.onclick = (e) => { e.preventDefault(); history.replaceState(null, "", location.pathname + location.search + (el.dataset.tab || "#messages")); openClient(el.dataset.go); });
   $("ovnew").onclick = newClient;
   $("ovsync").onclick = async () => { const b = $("ovsync"); b.disabled = true; b.textContent = "Checking…";
     const { data, error } = await sb.functions.invoke("site-health", { body: { action: "sync" } });
-    b.disabled = false; b.textContent = "Check all sites now";
+    b.disabled = false; b.textContent = "Check all sites";
     if (error || data?.error) { let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} return fail({ message: m || "Check failed" }); }
     toast("Uptime, speed and backups updated."); drawOverview(M); };
 }
