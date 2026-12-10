@@ -232,6 +232,11 @@ dialog.tour::backdrop{background:rgba(0,0,0,.25)}
 .tour .dots i.on{background:var(--green)}
 .tour input{font:16px Inter,sans-serif;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--mist);color:var(--ink);width:100%;box-sizing:border-box;margin-top:6px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:var(--on-deep);padding:12px 18px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50;max-width:calc(100% - 32px)}
+.toast.err{top:20px;bottom:auto;background:#dc3c3d;color:#fff;font-size:15px;font-weight:600;padding:14px 46px 14px 18px;border:2px solid #ff8a8a;box-shadow:0 0 0 6px rgba(220,60,61,.25),0 16px 40px rgba(0,0,0,.5);display:flex;gap:10px;align-items:flex-start;max-width:min(560px,calc(100% - 32px));width:max-content;animation:errin .35s ease-out}
+.toast.err::before{content:"⚠";font-size:18px;line-height:1.1}
+.toast.err button{position:absolute;right:10px;top:9px;background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:6px}.toast.err button:hover{background:rgba(255,255,255,.18)}
+@keyframes errin{0%{transform:translate(-50%,-30px);opacity:0}60%{transform:translate(-50%,4px);opacity:1}80%{transform:translate(calc(-50% - 6px),0)}90%{transform:translate(calc(-50% + 6px),0)}100%{transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){.toast.err{animation:none}}
 .note{color:var(--muted);font-size:13px;margin-top:22px}
 .err{padding:80px 0;text-align:center}
 /* Simple overview, like the studio control center */
@@ -408,7 +413,9 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
     tipEl.style.left = Math.max(8, Math.min(innerWidth - w - 8, e.clientX - w / 2)) + "px"; tipEl.style.top = Math.max(8, e.clientY - h - 14) + "px"; };
   document.addEventListener("pointermove", showTip); document.addEventListener("pointerdown", showTip); addEventListener("scroll", () => { tipEl.hidden = true; }, { passive: true });
 
-  function toast(t) { const n = document.createElement("div"); n.className = "toast"; n.setAttribute("role", "status"); n.textContent = t; document.body.append(n); setTimeout(() => n.remove(), 4200); }
+  function toast(t, err) { const n = document.createElement("div"); n.className = "toast" + (err ? " err" : ""); n.setAttribute("role", err ? "alert" : "status"); const s = document.createElement("span"); s.textContent = t; n.append(s);
+    if (err) { document.querySelectorAll(".toast.err").forEach((x) => x.remove()); const x = document.createElement("button"); x.type = "button"; x.setAttribute("aria-label", "Dismiss"); x.textContent = "×"; x.onclick = () => n.remove(); n.append(x); }
+    (document.querySelector("dialog[open]") || document.body).append(n); setTimeout(() => n.remove(), err ? Math.max(9000, t.length * 90) : Math.max(4200, t.length * 70)); }
   const sent = (what) => isDemo ? `Example only: ${what} wasn't sent anywhere.` : `${what[0].toUpperCase() + what.slice(1)} sent. We'll reply by email too.`;
 
   // ---- derived numbers
@@ -1009,7 +1016,7 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
     d.onclose = () => { if (d.returnValue === "ok") onOk(); };
     d.showModal();
   }
-  const fail = (err) => toast((err && (err.message || err.error)) || "Something went wrong. Please try again or message us.");
+  const fail = (err) => { console.error(err); toast((err && (err.message || err.error)) || "Something went wrong. Please try again or message us.", true); };
   async function billing(body) {
     const { data, error } = await sb.functions.invoke("client-billing", { body });
     if (error || !data || !data.url) {
@@ -1021,7 +1028,6 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
   // Emergency: any time of day, for serious problems only. Sent as a top-priority glitch, and the studio is alerted straight away.
   const SOS = [["down", "My website is down", "It won't load, or shows an error page"], ["checkout", "Checkout or orders stopped", "Customers can't pay or orders aren't coming through"], ["bug", "A major glitch or bug", "Something serious is broken and hurting the business"]];
   function sosDialog() {
-    if (READONLY) return toast("You're viewing as staff: actions are switched off.");
     const d = $("dlg") || document.body.appendChild(Object.assign(document.createElement("dialog"), { id: "dlg" })), ph = window.PORTAL && PORTAL.emergencyPhone;
     d.className = "chatpop"; d.innerHTML = `<h2 style="font-size:20px;margin-bottom:4px">🚨 Emergency</h2><p class="hint" style="margin-bottom:12px">Reach us any time, day or night, weekends too. We're alerted straight away.</p>
       <div class="soswarn"><b>For serious problems only:</b> your site is down, checkout has stopped, or a major bug is hurting sales. For anything else, send a message or a request and we'll reply on the next weekday.</div>
@@ -1029,9 +1035,9 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
         <label class="f">What's happening? <textarea name="detail" rows="3" required maxlength="3000" placeholder="e.g. Since about 2pm, the checkout page shows a blank screen on phones and computers."></textarea></label>
         <label class="f">Best number to reach you right now <input type="tel" name="phone" maxlength="40" placeholder="So we can call you back"></label>
         ${ph ? `<p class="hint" style="margin:-4px 0 12px">Can't wait? Call or text <a href="tel:${esc(String(ph).replace(/[^\d+]/g, ""))}"><b>${esc(ph)}</b></a>.</p>` : ""}
-        <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" data-x>Cancel</button><button class="btn sos">Send emergency</button></div></form>`;
+        <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" data-x>Cancel</button><button class="btn sos"${READONLY ? " disabled" : ""}>Send emergency</button></div>${READONLY ? `<p class="hint" style="margin-top:10px;text-align:right">Staff preview: this is what your client sees. Sending is switched off.</p>` : ""}</form>`;
     d.querySelector("[data-x]").onclick = () => d.close(); d.addEventListener("close", () => { d.className = ""; }, { once: true }); d.showModal();
-    $("sosf").onsubmit = async (ev) => { ev.preventDefault(); const f = ev.target, btn = f.querySelector("button.sos"), w = SOS.find((x) => x[0] === f.what.value);
+    $("sosf").onsubmit = async (ev) => { ev.preventDefault(); if (READONLY) return; const f = ev.target, btn = f.querySelector("button.sos"), w = SOS.find((x) => x[0] === f.what.value);
       const row = { type: "glitch", urgency: "orders", title: "EMERGENCY: " + w[1], detail: f.detail.value.trim() + (f.phone.value.trim() ? "\n\nCall back on: " + f.phone.value.trim() : "") };
       if (isDemo) { const n = Math.max(100, ...P.requests.map((r) => +r.id.slice(2) || 0)) + 1; P.requests.unshift({ id: "R-" + n, ...row, status: "new", date: todayIso(), hours: null }); d.close(); draw(); return toast("Example only: the emergency wasn't sent."); }
       btn.disabled = true; btn.textContent = "Sending…";
@@ -1138,7 +1144,7 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
     if (e.target.id === "talkform") { e.preventDefault(); const f = e.target;
       if (READONLY) return toast("You're viewing as staff: actions are switched off.");
       const meet = f.tmeet.value, phone = $("tphone").value.trim(), pick = TALK.when === "pick";
-      if (pick && !TALK.t) return toast("Pick a time, or choose \"As soon as you can\".");
+      if (pick && !TALK.t) return toast("Pick a time, or choose \"As soon as you can\".", true);
       if (meet === "Phone" && !phone) { $("tphone").focus(); return toast("Add the number we should ring."); }
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
       const row = { topic: $("ttopic").value, meet, phone, about: $("tabout").value.trim(), asap: !pick, slot: pick ? new Date(TALK.t).toISOString() : null,
@@ -1158,7 +1164,7 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
       const btn = f.querySelector("button.go"); btn.disabled = true; btn.textContent = "Sending…";
       const file = $("rfile").files[0];
       if (file) {
-        if (file.size > 10 * 1024 * 1024) { btn.disabled = false; draw(); return toast("That file is over 10 MB. Please send a smaller screenshot."); }
+        if (file.size > 10 * 1024 * 1024) { btn.disabled = false; draw(); return toast("That file is over 10 MB. Please send a smaller screenshot.", true); }
         const path = `${ME.client_id}/${Date.now()}-${file.name.replace(/[^\w.-]+/g, "_").slice(-80)}`;
         const up = await sb.storage.from("uploads").upload(path, file, { contentType: file.type });
         if (up.error) { draw(); return fail(up.error); }

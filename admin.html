@@ -127,6 +127,11 @@ label{font-weight:600;font-size:12px;color:var(--muted);display:flex;flex-direct
 dialog{border:1px solid var(--line);border-radius:16px;padding:22px;max-width:520px;width:calc(100% - 32px);background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:var(--on-deep);padding:11px 16px;border-radius:11px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50;max-width:calc(100% - 32px)}
+.toast.err{top:20px;bottom:auto;background:#dc3c3d;color:#fff;font-size:15px;font-weight:600;padding:14px 46px 14px 18px;border:2px solid #ff8a8a;box-shadow:0 0 0 6px rgba(220,60,61,.25),0 16px 40px rgba(0,0,0,.5);display:flex;gap:10px;align-items:flex-start;max-width:min(560px,calc(100% - 32px));width:max-content;animation:errin .35s ease-out}
+.toast.err::before{content:"⚠";font-size:18px;line-height:1.1}
+.toast.err button{position:absolute;right:10px;top:9px;background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:6px}.toast.err button:hover{background:rgba(255,255,255,.18)}
+@keyframes errin{0%{transform:translate(-50%,-30px);opacity:0}60%{transform:translate(-50%,4px);opacity:1}80%{transform:translate(calc(-50% - 6px),0)}90%{transform:translate(calc(-50% + 6px),0)}100%{transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){.toast.err{animation:none}}
 .center{max-width:440px;margin:56px auto;padding:0 16px}
 .empty{color:var(--muted)}
 .sv{display:flex;flex-direction:column;padding:8px 6px;border-bottom:1px solid var(--line)}
@@ -349,8 +354,10 @@ const day = (d) => d ? new Date(d.length > 10 ? d : d + "T12:00:00").toLocaleDat
 const when = (d) => new Date(d).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const pill = (s) => { const k = String(s); const c = /^(done|approved|paid)/.test(k) ? "ok" : /^(in progress|ready for review|new)/.test(k) ? "prog" : /^(waiting on you|due|change requested)/.test(k) ? "you" : ""; return `<span class="pill ${c}">${esc(s)}</span>`; };
-function toast(t) { const n = document.createElement("div"); n.className = "toast"; n.setAttribute("role", "status"); n.textContent = t; document.body.append(n); setTimeout(() => n.remove(), Math.max(4000, t.length * 70)); }
-const fail = (e) => { console.error(e); toast((e && e.message) || "Something went wrong"); };
+function toast(t, err) { const n = document.createElement("div"); n.className = "toast" + (err ? " err" : ""); n.setAttribute("role", err ? "alert" : "status"); const s = document.createElement("span"); s.textContent = t; n.append(s);
+    if (err) { document.querySelectorAll(".toast.err").forEach((x) => x.remove()); const x = document.createElement("button"); x.type = "button"; x.setAttribute("aria-label", "Dismiss"); x.textContent = "×"; x.onclick = () => n.remove(); n.append(x); }
+    (document.querySelector("dialog[open]") || document.body).append(n); setTimeout(() => n.remove(), err ? Math.max(9000, t.length * 90) : Math.max(4200, t.length * 70)); }
+const fail = (e) => { console.error(e); toast((e && e.message) || "Something went wrong. Please try again.", true); };
 
 // admin.html?demo runs on made-up example data kept in memory (js/admin-demo.js). Nothing is saved.
 // It also runs the demo until the database is connected in js/config.js.
@@ -786,7 +793,7 @@ function approvalsCard() {
 async function signImages() { for (const im of document.querySelectorAll("img[data-sign]")) { const { data } = await sb.storage.from("uploads").createSignedUrl(im.dataset.sign, 3600); if (data) { im.src = data.signedUrl; im.onclick = () => open(data.signedUrl, "_blank", "noopener"); } } }
 async function sendApproval(title, note, url, file) {
   let image_path = "";
-  if (file) { if (file.size > 10 * 1024 * 1024) { toast("That file is over 10 MB."); return false; }
+  if (file) { if (file.size > 10 * 1024 * 1024) { toast("That file is over 10 MB.", true); return false; }
     image_path = `${CUR.id}/approvals/${Date.now()}-${file.name.replace(/[^\w.-]+/g, "_").slice(-80)}`;
     const up = await sb.storage.from("uploads").upload(image_path, file, { contentType: file.type }); if (up.error) { fail(up.error); return false; } }
   const { data, error } = await sb.from("approvals").insert({ client_id: CUR.id, title, note, url, image_path, status: "ready for review", date: today() }).select().single(); if (error) { fail(error); return false; }
@@ -1053,7 +1060,7 @@ function bind() {
   document.querySelectorAll("form[data-req]").forEach((f) => f.onsubmit = async (e) => { e.preventDefault();
     const req = D.requests.find((x) => String(x.id) === f.dataset.req), st = f.status.value, now = new Date().toISOString();
     const ph = pickedHours(f), free = !!(f.free && f.free.checked);
-    if (Number.isNaN(ph)) return toast("Type the custom time in hours, e.g. 12.5");
+    if (Number.isNaN(ph)) return toast("Type the custom time in hours, e.g. 12.5", true);
     const patch = { status: st, hours: ph, resolution: f.resolution.value.trim() };
     if (st !== "new" && !req.started_at) patch.started_at = now; // when we started and finished, for the client's timeline
     if (st === "done" && !req.done_at) patch.done_at = now; if (st !== "done") patch.done_at = null;
@@ -1074,8 +1081,8 @@ function bind() {
     toast(msg); draw(); loadClients(); });
   document.querySelectorAll("[data-finish]").forEach((b) => b.onclick = async () => {
     const req = D.requests.find((x) => String(x.id) === b.dataset.finish), f = b.closest("form"), ph = pickedHours(f), h = ph || 0, free = !!(f.free && f.free.checked);
-    if (Number.isNaN(ph)) return toast("Type the custom time in hours, e.g. 12.5");
-    if (req.type === "edit" && ph == null && !free) return toast("Pick the time spent first, or tick Free.");
+    if (Number.isNaN(ph)) return toast("Type the custom time in hours, e.g. 12.5", true);
+    if (req.type === "edit" && ph == null && !free) return toast("Pick the time spent first, or tick Free.", true);
     const did = f.resolution.value.trim(), now = new Date().toISOString();
     if (!did && !confirm("Finish without writing what you did? The client sees that note when they open the request.")) return;
     const u = await sb.from("requests").update({ status: "done", hours: h, resolution: did, done_at: now, started_at: req.started_at || now }).eq("id", req.id); if (u.error) return fail(u.error);
@@ -1098,7 +1105,7 @@ function bind() {
   document.querySelectorAll("[data-file]").forEach((b) => b.onclick = async () => {
     const { data, error } = await sb.storage.from("uploads").createSignedUrl(b.dataset.file, 300); if (error) return fail(error); open(data.signedUrl, "_blank", "noopener"); });
   const wl = $("wlog"); if (wl) wl.onsubmit = async (e) => { e.preventDefault();
-    const hw = pickedHours(wl); if (Number.isNaN(hw)) return toast("Type the custom time in hours, e.g. 12.5");
+    const hw = pickedHours(wl); if (Number.isNaN(hw)) return toast("Type the custom time in hours, e.g. 12.5", true);
     const free = wl.kind.value === "free", kind = free ? "edit" : wl.kind.value, counted = kind === "edit" && !freeNow() && !free, bill = overage(hw || 0, counted);
     const { data: row, error } = await sb.from("worklog").insert({ client_id: CUR.id, date: wl.date.value, title: wl.title.value.trim(), kind, hours: hw || 0, counted, billable_hours: bill }).select().single();
     if (error) return fail(error); if (bill > 0) draftFrom([row]); await loadClient(); toast("Logged." + (free ? " Free: no charge." : kind === "edit" ? (freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(hw || 0) + billMsg(bill)) : "")); draw(); };
