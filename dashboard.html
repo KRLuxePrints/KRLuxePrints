@@ -167,6 +167,35 @@ dialog.tour::backdrop{background:rgba(0,0,0,.25)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:var(--on-deep);padding:12px 18px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50;max-width:calc(100% - 32px)}
 .note{color:var(--muted);font-size:13px;margin-top:22px}
 .err{padding:80px 0;text-align:center}
+/* Simple overview, like the studio control center */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:3px}
+.stat .k{color:var(--muted);font-size:13px}
+.stat .v{font:700 28px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em}
+.stat .s{color:var(--muted);font-size:13px}
+.stat .s a{color:var(--ink)}
+.stat.warn{border-color:color-mix(in srgb,var(--amber) 55%,var(--line))}.stat.warn .v{color:var(--amber)}
+.stat.ahead{border-color:color-mix(in srgb,#00a862 55%,var(--line))}
+.stat.behind{border-color:color-mix(in srgb,#f97316 55%,var(--line))}
+.pill.ahead{background:color-mix(in srgb,#00a862 16%,transparent);color:#3fd893}
+.pill.behind{background:color-mix(in srgb,#f97316 18%,transparent);color:#fb923c}
+h2.sec{font-size:20px;margin:30px 0 12px;display:flex;align-items:center;gap:10px}
+h2.sec .r{margin-left:auto;font:500 14px Inter,sans-serif}
+.cnt{font:700 13px Inter,sans-serif;background:var(--mist);border-radius:99px;padding:2px 9px;color:var(--muted)}
+.cnt.warn{background:var(--amber-bg);color:var(--amber)}
+.list{background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.list.pad{padding:6px 20px 18px}
+.lrow{display:flex;align-items:center;gap:14px;padding:15px 20px;border-top:1px solid var(--line);text-decoration:none;color:inherit;font-size:15px}
+.list>.lrow:first-child{border-top:0}
+a.lrow:hover{background:var(--mist)}
+.lrow .t{flex:1}
+.lrow .t small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.lrow .r{display:flex;gap:10px;align-items:center;color:var(--muted);flex:none}
+.lrow .amt{color:var(--ink)}
+details.more{margin-top:16px}
+details.more>summary{cursor:pointer;font-weight:600;display:flex;gap:10px;align-items:center}
+@media(max-width:560px){.lrow{flex-wrap:wrap}}
 /* Roomier dashboard: everything scaled up (text, cards, buttons, spacing) except the sign-in box, which has its own sizes */
 html:not(:has(.signin)) body{zoom:1.06}
 @media(min-width:760px){html:not(:has(.signin)) body{zoom:1.16}}
@@ -227,8 +256,10 @@ html:not(:has(.signin)) body{zoom:1.06}
   document.querySelectorAll(".brand").forEach((n) => { n.textContent = CONFIG.brand; });
 
   let P, isDemo = false, demoKey = "live";
-  const TABS = [["overview", "Overview"], ["messages", "Messages"], ["requests", "Requests"], ["work", "Work log"], ["billing", "Plan and billing"], ["health", "Site health"], ["files", "Files and access"]];
-  const tab = () => { const t = location.hash.slice(1); return TABS.some((x) => x[0] === t) ? t : "overview"; };
+  const TABS = [["overview", "Overview"], ["messages", "Messages"], ["requests", "Requests"], ["billing", "Billing"], ["site", "Your website"]];
+  const ALIAS = { work: "requests", health: "site", files: "site" }; // old links still work
+  const STAGE = { pre: "Pre-build", build: "Building", final: "Final checks", live: "Live" };
+  const tab = () => { const h = location.hash.slice(1), t = ALIAS[h] || h; return TABS.some((x) => x[0] === t) ? t : "overview"; };
 
   function toast(t) { const n = document.createElement("div"); n.className = "toast"; n.setAttribute("role", "status"); n.textContent = t; document.body.append(n); setTimeout(() => n.remove(), 4200); }
   const sent = (what) => isDemo ? `Example only: ${what} wasn't sent anywhere.` : `${what[0].toUpperCase() + what.slice(1)} sent. We'll reply by email too.`;
@@ -279,17 +310,52 @@ html:not(:has(.signin)) body{zoom:1.06}
 
   // ---- tabs
   const V = {};
+  // Overview: four big numbers, what needs you, how we can help, and the latest news. Same look as the studio's control center.
+  const stat = (k, v, sub, cls) => `<div class="stat${cls ? " " + cls : ""}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${sub}</span></div>`;
+  const row = (main, sub, right, attrs) => `<${attrs && attrs.href ? `a href="${attrs.href}"${attrs.data || ""}` : "div"} class="lrow"><span class="t">${main}${sub ? `<small>${sub}</small>` : ""}</span><span class="r">${right || ""}</span></${attrs && attrs.href ? "a" : "div"}>`;
+  function schedNote() { const B = P.build; if (!B.launch || !B.planned || B.launch === B.planned) return null;
+    const n = Math.abs(Math.round((new Date(B.launch) - new Date(B.planned)) / 864e5)), ahead = B.launch < B.planned;
+    return { cls: ahead ? "ahead" : "behind", text: ahead ? "Ahead of schedule" : "A little behind", sub: `${n} ${n === 1 ? "day" : "days"} ${ahead ? "earlier" : "later"} than first planned (${day(B.planned)})` }; }
   V.overview = () => {
-    const live = P.phase === "live", reqs = openReqs(), inv = dueInv();
-    const left = live
-      ? hoursCard() + quick() + `<section class="card"><h2>Open requests <span class="count">${reqs.length}</span><a class="link right" href="#requests">All requests</a></h2>${reqRows(reqs)}</section>` + `<section class="card"><h2>Latest messages<a class="link right" href="#messages">Open messages</a></h2><ul class="thread">${msgList(P.messages.slice(-2))}</ul></section>`
-      : (P.onboarded ? "" : `<section class="card you"><h2>Your onboarding form</h2><p style="margin-bottom:12px">Tell us about your business, brand and products, and upload your logo and product list. About 15 minutes, and you can save and come back.</p><a class="btn go" href="onboarding.html${isDemo ? "?demo" : ""}">${P.onboardStarted ? "Continue the form" : "Start the form"}</a></section>`)
-      + (P.build.waiting.length ? `<section class="card you"><h2>Waiting on you <span class="count">${P.build.waiting.length}</span></h2><ul class="rows">${P.build.waiting.map((w) => `<li><span>${esc(w.task)}</span><span class="r"><span class="pill you">by ${day(w.due)}</span></span></li>`).join("")}</ul></section>` : "") + tracker() + quick();
-    const right = (inv.length ? `<section class="card you"><h2>Invoice due</h2><ul class="rows">${inv.map((i) => `<li><span class="t">${esc(i.label)}<small>${esc(i.ref || i.id)}${i.due ? " · due " + day(i.due) : ""}</small></span><span class="r"><span class="amt">${money(i.amount)}</span><button class="btn go sm" data-pay="${esc(i.id)}">Pay now</button></span></li>`).join("")}</ul></section>` : "")
-      + (live && P.health ? `<section class="card"><h2>Site health<a class="link right" href="#health">Details</a></h2><ul class="rows"><li><span>Uptime, last 30 days</span><b>${P.health.uptime}%</b></li><li><span>Last backup</span><b>${when(P.health.backup)}</b></li><li><span>Phone speed score</span><b>${P.health.speed.mobile}/100</b></li></ul></section>` : "")
-      + `<section class="card"><h2>Recent work and updates<a class="link right" href="#work">Work log</a></h2><ul class="rows">${(live ? P.worklog.slice(0, 4).map((w) => `<li><span class="t">${esc(w.title)}<small>${day(w.date)}</small></span><span class="r">${kindPill(w)}</span></li>`) : P.updates.slice(0, 4).map((u) => `<li><span class="t">${esc(u.text)}<small>${day(u.date)}</small></span></li>`)).join("")}</ul></section>`
-      + (!live ? `<section class="card"><h2>Designs and approvals</h2><ul class="rows">${P.build.approvals.map((a) => `<li><span class="t">${esc(a.t)}<small>${day(a.date)}</small></span><span class="r">${a.s === "ready for review" ? `<button class="btn go sm" data-approve="${esc(a.id ?? a.t)}">Approve</button>` : pill(a.s)}</span></li>`).join("")}</ul></section>` : "");
-    return `<div class="grid"><div class="col">${left}</div><div class="col">${right}</div></div>`;
+    const live = P.phase === "live", reqs = openReqs(), inv = dueInv(), owed = inv.reduce((a, i) => a + Number(i.amount || 0), 0);
+    const late = inv.some((i) => i.due && i.due < todayIso());
+    let stats;
+    if (live) {
+      const h = hoursInfo();
+      stats = [h ? stat("Edit hours left", (Math.round(h.left * 100) / 100) + (h.left === 1 ? " hour" : " hours"), `of ${h.total} on ${esc(P.plan.name)} · resets ${day(P.plan.renews)}`, h.extra ? "warn" : "") : stat("Care plan", "None yet", `<a href="#billing">Choose a plan</a>`),
+        stat("Open requests", reqs.length, reqs.length ? reqs.filter((r) => r.status === "in progress").length + " in progress" : "nothing open"),
+        P.health ? stat("Uptime", P.health.uptime + "%", "last 30 days · backed up " + day(P.health.backup)) : stat("Uptime", "—", "checks start soon"),
+        stat("To pay", money(owed), inv.length ? (late ? "overdue" : "due " + day(inv[0].due)) : "all paid", late ? "warn" : "")];
+    } else {
+      const B = P.build, all = B.work.flatMap((g) => g.items), done = all.filter((i) => i.s === "done").length, pct = all.length ? Math.round(done / all.length * 100) : 0;
+      const cur = B.stages.find((s) => s.status === "current"), sn = schedNote();
+      const left = B.launch ? Math.ceil((new Date(B.launch + "T12:00:00") - new Date(todayIso() + "T12:00:00")) / 864e5) : null;
+      stats = [stat("Stage", STAGE[P.stage] || "Building", cur ? "now: " + esc(cur.name) : "timeline coming soon"),
+        stat("Progress", pct + "%", `${done} of ${all.length} items done`),
+        stat("Launch", left == null ? "Not set" : left > 0 ? left + (left === 1 ? " day" : " days") : "Today", left == null ? "we'll agree a date with you" : sn ? `<span class="pill ${sn.cls}">${sn.text}</span>` : "on schedule · " + day(B.launch), sn ? sn.cls : ""),
+        stat("To pay", money(owed), inv.length ? (late ? "overdue" : "due " + day(inv[0].due)) : "all paid", late ? "warn" : "")];
+    }
+    // Everything waiting on the client, with the button to do it right there
+    const todo = [
+      ...(!live && !P.onboarded ? [row("Fill in your onboarding form", "Your business, brand and products. About 15 minutes, and you can save and come back.", `<a class="btn go sm" href="onboarding.html${isDemo ? "?demo" : ""}">${P.onboardStarted ? "Continue" : "Start"}</a>`)] : []),
+      ...inv.map((i) => row("Pay " + esc(i.label), `${esc(i.ref || i.id)}${i.due ? " · due " + day(i.due) : ""}`, `<b class="amt">${money(i.amount)}</b><button class="btn go sm" data-pay="${esc(i.id)}">Pay</button>`)),
+      ...(live ? [] : P.build.approvals.filter((a) => a.s === "ready for review").map((a) => { const u = safeUrl(a.url); return row("Approve: " + esc(a.t), u ? `<a href="${esc(u)}" target="_blank" rel="noopener">View it ↗</a>` : "Ready for your review", `<button class="btn go sm" data-approve="${esc(a.id ?? a.t)}">Approve</button>`); })),
+      ...(live ? [] : P.build.waiting.map((w) => row(esc(w.task), "", `<span class="pill you">by ${day(w.due)}</span>`)))];
+    const help = [["glitch", "#requests", "Report a glitch", "Something broken or not working. Fixes in our work are free."], ["edit", "#requests", "Request an edit", "A change or something new"], ["", "#messages", "Message us", "Questions, ideas, anything"]];
+    const news = live ? P.worklog.slice(0, 4).map((w) => row(esc(w.title), day(w.date), kindPill(w))) : P.updates.slice(0, 4).map((u) => row(esc(u.text), day(u.date)));
+    const B = P.build, chk = live ? [] : B.work.flatMap((g) => g.items), pctB = chk.length ? Math.round(chk.filter((i) => i.s === "done").length / chk.length * 100) : 0;
+    return `<div class="stats">${stats.join("")}</div>
+      <h2 class="sec">To do ${todo.length ? `<span class="cnt warn">${todo.length}</span>` : ""}</h2>
+      <div class="list">${todo.join("") || `<div class="lrow"><span class="t empty">Nothing needs you right now. We'll let you know when it does.</span></div>`}</div>
+      ${live ? "" : `<h2 class="sec">Your build</h2><div class="list pad">
+        <div class="bar" role="progressbar" aria-label="Build progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pctB}"><i style="width:${pctB}%"></i></div>
+        ${B.stages.length ? `<ol class="stages">${B.stages.map((s, i) => `<li class="${esc(s.status)}"${s.status === "current" ? ' aria-current="step"' : ""}><span class="dot">${s.status === "done" ? "✓" : i + 1}</span><span><b>${esc(s.name)}</b><small>${esc(s.when)}</small></span></li>`).join("")}</ol>` : `<p class="hint" style="margin-top:12px">Your timeline appears here after your kickoff appointment.</p>`}
+        ${B.work.length ? `<details class="more"><summary>See every item <span class="hint">${chk.filter((i) => i.s === "done").length} of ${chk.length} done</span></summary>${B.work.map((g) => { const d = g.items.filter((i) => i.s === "done").length; return `<div class="group"><h3><span>${esc(g.group)}</span><span>${d} of ${g.items.length}</span></h3><ul class="items">${g.items.map((i) => `<li><span>${esc(i.t)}</span>${pill(i.s)}</li>`).join("")}</ul></div>`; }).join("")}</details>` : ""}
+      </div>`}
+      <h2 class="sec">How can we help?</h2>
+      <div class="list">${help.map(([k, h, t, d]) => row(`<b>${t}</b>`, d, "→", { href: h, data: k ? ` data-req="${k}"` : "" })).join("")}</div>
+      <h2 class="sec">${live ? "Recent work" : "Latest updates"} ${live ? `<a class="link r" href="#requests">Everything we've done</a>` : ""}</h2>
+      <div class="list">${news.join("") || `<div class="lrow"><span class="t empty">Nothing yet.</span></div>`}</div>`;
   };
   V.messages = () => `<div class="grid"><section class="card" aria-labelledby="h-msg"><h2 id="h-msg">Messages</h2>
       <ul class="thread" id="thread">${msgList(P.messages)}</ul>
@@ -308,7 +374,7 @@ html:not(:has(.signin)) body{zoom:1.06}
         ${REQ === "glitch" ? `<div class="f"><span style="font-weight:600;font-size:14px" id="urg-l">How bad is it?</span><div class="urg" role="radiogroup" aria-labelledby="urg-l"><label><input type="radio" name="urg" value="orders" required> Stopping orders</label><label><input type="radio" name="urg" value="broken"> Something's broken</label><label><input type="radio" name="urg" value="minor"> Minor</label></div></div>` : ""}
         <button class="btn go">${REQ === "glitch" ? "Send glitch report" : "Send edit request"}</button>
       </form></section>
-    <div class="col">${P.plan ? hoursCard() : ""}<section class="card"><h2>Your requests <span class="count">${P.requests.length}</span></h2>${reqRows(P.requests)}</section></div></div>`;
+    <div class="col">${P.plan ? hoursCard() : ""}<section class="card"><h2>Your requests <span class="count">${P.requests.length}</span></h2>${reqRows(P.requests)}</section></div></div>${P.phase === "live" ? `<div style="margin-top:20px">${V.work()}</div>` : ""}`;
   function kindPill(w) { return w.kind === "fix" ? `<span class="pill ok">Fix · free</span>` : w.kind === "care" ? `<span class="pill">Included</span>` : `<span class="pill prog">Edit · ${hrs(w.hours)}</span>`; }
   V.work = () => {
     if (!P.worklog.length) return `<section class="card"><h2>Work log</h2><p class="empty">Every fix, edit and update we make after launch will be listed here, with the time it took.</p></section>`;
@@ -354,6 +420,7 @@ html:not(:has(.signin)) body{zoom:1.06}
       <div class="grid even"><section class="card"><h2>Incidents</h2>${H.incidents.length ? `<ul class="rows">${H.incidents.map((n) => `<li><span class="t">${esc(n.text)}<small>${day(n.date)}${n.minutes ? " · " + n.minutes + " minutes" : ""}</small></span></li>`).join("")}</ul>` : `<p class="empty">No incidents.</p>`}</section>
       <section class="card"><h2>Monthly reports</h2>${P.reports.length ? `<ul class="rows">${P.reports.map((r) => { const u = safeUrl(r.url); return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(r.label)} ↗</a>` : `<span>${esc(r.label)}</span><span class="hint">Coming soon</span>`}</li>`; }).join("")}</ul>` : `<p class="empty">${P.plan && P.plan.name === "Care Plus" ? "Your first report arrives at the end of the month." : "Monthly reports come with Care Plus."}</p>`}</section></div></div>`;
   };
+  V.site = () => `${P.phase === "live" ? V.health() : P.build.approvals.length ? `<section class="card" style="margin-bottom:20px"><h2>Designs</h2><ul class="rows">${P.build.approvals.map((a) => { const u = safeUrl(a.url); return `<li><span class="t">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(a.t)} ↗</a>` : esc(a.t)}<small>${day(a.date)}</small></span><span class="r">${a.s === "ready for review" ? `<button class="btn go sm" data-approve="${esc(a.id ?? a.t)}">Approve</button>` : pill(a.s)}</span></li>`; }).join("")}</ul></section>` : ""}<div style="margin-top:${P.phase === "live" ? 20 : 0}px">${V.files()}</div>`;
   V.files = () => {
     const links = [...(P.phase === "build" ? [{ label: "Preview your site", url: P.build.preview, soon: "Shared once the build is far enough along" }] : []), ...P.links];
     return `<div class="grid even"><section class="card"><h2>Files and links</h2><ul class="rows">${links.map((l) => { const u = safeUrl(l.url); return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>` : `<span>${esc(l.label)}</span><span class="hint">${esc(l.soon || "Coming soon")}</span>`}</li>`; }).join("")}</ul></section>
@@ -369,7 +436,7 @@ html:not(:has(.signin)) body{zoom:1.06}
     if (isDemo) $("who").textContent = "Signed in as " + P.contact;
     $("app").innerHTML = `<section class="top"><div class="wrap">
         <div class="row"><div><h1>${esc(P.client)}</h1><p class="sub">${esc(P.project)} · ${esc(P.platform)}${P.site ? ` · <a href="https://${esc(P.site)}" target="_blank" rel="noopener">${esc(P.site)}</a>` : ""}</p></div>
-        <span class="badge"><i style="${live ? "" : "background:#f2b04a"}"></i>${live ? "Live" + (P.plan ? " · " + esc(P.plan.name) : "") : "In build"}</span></div>
+        <span class="badge"><i style="${live ? "" : "background:#f2b04a"}"></i>${live ? "Live" + (P.plan ? " · " + esc(P.plan.name) : "") : STAGE[P.stage] || "Building"}</span></div>
         <nav class="tabs" aria-label="Dashboard">${TABS.map(([k, n]) => `<a href="#${k}"${k === t ? ' aria-current="page"' : ""}>${n}${k === "requests" && openReqs().length ? `<span class="n">${openReqs().length}</span>` : ""}${k === "billing" && dueInv().length ? `<span class="n">${dueInv().length}</span>` : ""}</a>`).join("")}</nav>
       </div></section>
       <main><div class="wrap">${V[t]()}<p class="note">${isDemo ? "This is an example project: nothing you do here is sent." : READONLY ? "Staff preview: this is what your client sees." : "Signed-in dashboard. Questions? Message us any time."}</p></div></main>`;
@@ -500,13 +567,11 @@ html:not(:has(.signin)) body{zoom:1.06}
 
   // ---- first visit: welcome form + tour (once per person; replay from the header)
   const TOUR = [
-    ["overview", "Overview", "Your home page. While we build, it shows the stages, what we're working on, and anything we're <b>waiting on you</b> for. After launch it shows your monthly edit hours and open requests."],
+    ["overview", "Overview", "Your home page: the big numbers at the top, then a <b>To do</b> list with anything we need from you, each with its button right there."],
     ["messages", "Messages", "Talk to us here instead of email. Everything stays in one thread, and you'll get an email when we reply."],
-    ["requests", "Requests", "Something broken, a change you'd like, or a new idea? Send it as a request and follow its status until it's done."],
-    ["work", "Work log", "Every fix and edit we make after launch, with the time it took, so you always know where your hours went."],
-    ["billing", "Plan and billing", "Invoices, your care plan and everything your site runs on. Pay or update your card here; we never see your card details."],
-    ["health", "Site health", "After launch: uptime, speed scores and backups, checked for you every day."],
-    ["files", "Files and access", "Links to your designs and documents, and the accounts of yours we can log in to. You can remove our access any time."],
+    ["requests", "Requests", "Something broken, a change you'd like, or a new idea? Send it as a request and follow it until it's done. After launch, every fix and edit we make is listed here too, with the time it took."],
+    ["billing", "Billing", "Invoices, your care plan and everything your site runs on. Pay or update your card here; we never see your card details."],
+    ["site", "Your website", "Your preview link, files, and the accounts of yours we can log in to. After launch: uptime, speed scores and backups, checked every day."],
   ];
   function tour(fromInvite) {
     const d = $("dlg"), start = location.hash;
