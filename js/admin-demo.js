@@ -12,8 +12,8 @@
   const DB = {
     clients: [
       { id: C.nw, name: "Northwind Botanicals", contact_name: "Sam", email: "sam@northwind.example", project: "Shopify store with control center", platform: "Shopify", site: "northwindbotanicals.com", phase: "live", started: d(-80), launch: d(-41), preview_url: "", plan_name: "Care Plus", plan_price: 650, plan_hours: 6, plan_since: d(-41), cycle_start: d(-8), renews: d(22), cancel_at: null, stripe_customer_id: "cus_demo1", created_at: t(-80 * 24) },
-      { id: C.hp, name: "Harbor & Pine Coffee", contact_name: "Maya", email: "maya@harborpine.example", project: "Online store", platform: "Shopify", site: "", phase: "build", started: d(-9), launch: d(6), preview_url: "https://preview.example/harbor", plan_name: null, plan_price: null, plan_hours: null, created_at: t(-9 * 24) },
-      { id: C.lu, name: "Lumen Skin Studio", contact_name: "Priya", email: "priya@lumenskin.example", project: "Custom build with subscriptions", platform: "Custom built", site: "", phase: "build", started: d(-2), launch: d(30), preview_url: "", plan_name: null, created_at: t(-2 * 24) },
+      { id: C.hp, name: "Harbor & Pine Coffee", contact_name: "Maya", email: "maya@harborpine.example", project: "Online store", platform: "Shopify", site: "", phase: "final", started: d(-9), launch: d(6), launch_planned: d(3), preview_url: "https://preview.example/harbor", plan_name: null, plan_price: null, plan_hours: null, created_at: t(-9 * 24) },
+      { id: C.lu, name: "Lumen Skin Studio", contact_name: "Priya", email: "priya@lumenskin.example", project: "Custom build with subscriptions", platform: "Custom built", site: "", phase: "build", started: d(-2), launch: d(30), launch_planned: d(34), preview_url: "", plan_name: null, created_at: t(-2 * 24) },
       { id: C.at, name: "Atlas Supply Co.", contact_name: "Derek", email: "derek@atlassupply.example", project: "Custom wholesale store", platform: "Custom built", site: "atlassupply.example", phase: "live", started: d(-140), launch: d(-95), plan_name: "Care", plan_price: 350, plan_hours: 3, plan_since: d(-95), cycle_start: d(-20), renews: d(10), created_at: t(-140 * 24) },
       { id: C.ff, name: "Fern & Fable Kids", contact_name: "Jo", email: "jo@fernfable.example", project: "Launch site", platform: "Shopify", site: "fernandfable.example", phase: "live", started: d(-60), launch: d(-44), plan_name: null, created_at: t(-60 * 24) },
     ],
@@ -162,7 +162,7 @@
     if (name !== "admin") return ok({ ok: true });
     switch (body.action) {
       case "create_client": {
-        const c = { id: uid(), name: body.name, contact_name: body.contact_name || "", email: body.email, project: body.project || "", platform: body.platform || "Shopify", site: "", phase: "build", started: d(0), launch: null, preview_url: "", plan_name: null, created_at: new Date().toISOString() };
+        const c = { id: uid(), name: body.name, contact_name: body.contact_name || "", email: body.email, project: body.project || "", platform: body.platform || "Shopify", site: "", phase: "pre", started: d(0), launch: null, preview_url: "", plan_name: null, created_at: new Date().toISOString() };
         DB.clients.push(c);
         add("stages", ["Discover", "Design", "Build", "Launch and hand over"].map((n, i) => ({ client_id: c.id, name: n, position: i, when_text: "", status: i === 0 ? "current" : "upcoming" })));
         if (body.quote_id) { const q = DB.quotes.find((x) => String(x.id) === String(body.quote_id)); if (q) { q.client_id = c.id; if (q.status === "paid") add("invoices", [{ client_id: c.id, number: "", label: `Deposit (${q.deposit_pct}%), ${q.title}`, amount: q.deposit_paid, status: "paid", due: null, date: d(0) }]); } }

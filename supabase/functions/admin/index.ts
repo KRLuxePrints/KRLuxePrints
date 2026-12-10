@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
       if (!clean(body.name) || !isEmail(email)) return json({ error: "Name and a valid email are needed" }, 400);
       const { data: client, error } = await db.from("clients").insert({
         name: clean(body.name), contact_name: clean(body.contact_name), email,
-        project: clean(body.project), platform: clean(body.platform) || "Shopify", phase: "build",
+        project: clean(body.project), platform: clean(body.platform) || "Shopify", phase: "pre",
       }).select().single();
       if (error) throw error;
       const { data: quote } = body.quote_id ? await db.from("quotes").select("*").eq("id", body.quote_id).maybeSingle() : { data: null };
