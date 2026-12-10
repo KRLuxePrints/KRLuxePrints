@@ -75,8 +75,9 @@ Deno.serve(async (req) => {
       }
     } else if (me.role === "staff") {
       if (kind === "message") {
-        await sendEmail(client!.email, "New message about your website", [`Hi ${client!.contact_name || "there"},`, "You have a new message:", row.body],
-          { url: `${site}/dashboard#messages`, label: "Reply in your dashboard" });
+        // Just the message: no heading or greeting around it.
+        await sendEmail(client!.email, "New message about your website", [row.body],
+          { url: `${site}/dashboard#messages`, label: "Reply in your dashboard" }, { heading: false });
       }
     } else if (kind === "message") {
       await sendEmail(studio, `Message from ${client!.name}`, [`${me.full_name || me.email} (${client!.name}) wrote:`, row.body],

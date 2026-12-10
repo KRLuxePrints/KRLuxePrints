@@ -68,7 +68,7 @@ export function emailLayout(heading: string, lines: string[], link?: { url: stri
       </tr></table>
     </td></tr>
     <tr><td style="background:#ffffff;padding:30px 26px 26px;border-radius:0 0 16px 16px;border:1px solid #e5e7ea;border-top:0">
-      <h1 style="margin:0 0 18px;font:700 22px/1.3 ${font};color:#0e1013">${escHtml(heading)}</h1>
+      ${heading ? `<h1 style="margin:0 0 18px;font:700 22px/1.3 ${font};color:#0e1013">${escHtml(heading)}</h1>` : ""}
       ${lines.map(para).join("")}${button}
     </td></tr>
     <tr><td style="padding:18px 26px;text-align:center;font:12px/1.6 ${font};color:#8a9099">
@@ -79,11 +79,12 @@ export function emailLayout(heading: string, lines: string[], link?: { url: stri
 </td></tr></table></body></html>`;
 }
 
-export async function sendEmail(to: string, subject: string, lines: string[], link?: { url: string; label: string }) {
+/** opts.heading: false leaves out the big heading, so the email is just the lines (used for chat messages). */
+export async function sendEmail(to: string, subject: string, lines: string[], link?: { url: string; label: string }, opts: { heading?: boolean } = {}) {
   const key = Deno.env.get("RESEND_API_KEY");
   const from = Deno.env.get("EMAIL_FROM");
   if (!key || !from || !to) { console.log("email skipped: not configured"); return; }
-  const html = emailLayout(subject.replace(/^URGENT: /, ""), lines, link);
+  const html = emailLayout(opts.heading === false ? "" : subject.replace(/^URGENT: /, ""), lines, link);
   try {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
