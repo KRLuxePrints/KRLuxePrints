@@ -299,7 +299,14 @@ html:not(:has(.signin)) body{zoom:1.06}
   const dueInv = () => P.invoices.filter((i) => i.status !== "paid");
 
   // ---- pieces
+  // 30 days of free revisions after delivery (free_until is set when the site goes live).
+  const freeDays = () => { if (!P.freeUntil) return 0; const n = Math.round((Date.parse(P.freeUntil) - Date.parse(todayIso())) / 864e5); return n > 0 ? n : 0; };
+  const freeCard = () => { const n = freeDays(); if (!n) return "";
+    return `<section class="card you" aria-labelledby="h-free"><h2 id="h-free">Free revisions <span class="count right">${n} day${n === 1 ? "" : "s"} left</span></h2>
+      <p>For 30 days after delivery, edits are on us: they don't use any hours. Send them under <a href="#requests">Requests</a> until ${day(P.freeUntil)}.</p>
+      <p class="hint" style="margin-top:8px">${P.plan ? `Your ${esc(P.plan.name)} plan starts on ${day(P.freeUntil)}, and that's your first charge.` : `Choose a care plan any time under <a href="#billing">Plan and billing</a>: it starts on ${day(P.freeUntil)}, and you won't be charged until then.`}</p></section>`; };
   function hoursCard() {
+    if (freeDays()) return freeCard();
     const h = hoursInfo();
     if (!h) return `<section class="card"><h2>Monthly edit hours</h2><p class="hint">Your care plan starts when your site launches. Choose Care or Care Plus under <a href="#billing">Plan and billing</a>.</p></section>`;
     const pct = Math.min(100, h.used / h.total * 100);
@@ -357,7 +364,8 @@ html:not(:has(.signin)) body{zoom:1.06}
     let stats;
     if (live) {
       const h = hoursInfo();
-      stats = [h ? stat("Edit hours left", (Math.round(h.left * 100) / 100) + (h.left === 1 ? " hour" : " hours"), `of ${h.total} on ${esc(P.plan.name)} · resets ${day(P.plan.renews)}`, h.extra || h.left <= 0 ? "bad" : h.left / h.total < 0.25 ? "warn" : "good", "#requests>hours") : stat("Care plan", "None yet", "choose a plan", "", "#billing"),
+      const fd = freeDays();
+      stats = [fd ? stat("Free revisions", fd + (fd === 1 ? " day left" : " days left"), `edits are free until ${day(P.freeUntil)} · ${P.plan ? esc(P.plan.name) + " starts then" : "plan starts then"}`, "good", P.plan ? "#requests" : "#billing") : h ? stat("Edit hours left", (Math.round(h.left * 100) / 100) + (h.left === 1 ? " hour" : " hours"), `of ${h.total} on ${esc(P.plan.name)} · resets ${day(P.plan.renews)}`, h.extra || h.left <= 0 ? "bad" : h.left / h.total < 0.25 ? "warn" : "good", "#requests>hours") : stat("Care plan", "None yet", "choose a plan", "", "#billing"),
         (() => { const busy = reqs.filter((r) => r.status === "in progress").length, fin = P.requests.filter((r) => r.status === "done").length;
           const bits = [busy ? `<span class="busy">${busy} in progress</span>` : reqs.length ? "waiting to start" : "nothing open", `<span class="ok">${fin} completed</span>`];
           return stat("Open requests", reqs.length, bits.join(" · "), busy ? "warn" : "", "#requests>your-requests"); })(),
@@ -429,7 +437,7 @@ html:not(:has(.signin)) body{zoom:1.06}
     const monthly = (l) => l.reduce((a, s) => a + (s.price == null ? 0 : s.cycle === "year" ? s.price / 12 : s.price), 0);
     const subRow = (s) => `<li><span class="t">${esc(s.name)}<small>${s.by === "us" ? "Billed by " + esc(CONFIG.brand) + (s.renews ? " · renews " + day(s.renews) : "") : esc(s.by) + (s.note ? " · " + esc(s.note) : "")}</small></span><span class="r"><span class="amt">${s.price == null ? "Varies" : money(s.price) + (s.cycle === "year" ? "/yr" : "/mo")}</span></span></li>`;
     return `<div class="grid"><div class="col">
-      <section class="card" aria-labelledby="h-plan"><h2 id="h-plan">Your care plan</h2>${cur ? `<p class="hint" style="margin:-6px 0 14px">On ${esc(cur)} since ${dayY(P.plan.since)}. Next bill ${day(P.plan.renews)}.</p>` : `<p class="hint" style="margin:-6px 0 14px">Pick a plan to start when your site launches. You can change it any time.</p>`}
+      <section class="card" aria-labelledby="h-plan"><h2 id="h-plan">Your care plan</h2>${cur ? `<p class="hint" style="margin:-6px 0 14px">${freeDays() ? `${esc(cur)} starts on ${day(P.freeUntil)}, after your free revisions. First charge ${day(P.plan.renews)}, then monthly.` : `On ${esc(cur)} since ${dayY(P.plan.since)}. Next bill ${day(P.plan.renews)}.`}</p>` : `<p class="hint" style="margin:-6px 0 14px">${freeDays() ? `Your free revisions run until ${day(P.freeUntil)}. Pick a plan now and it starts then: no charge until ${day(P.freeUntil)}, then monthly. You can change it any time.` : "Pick a plan to start when your site launches. You can change it any time."}</p>`}
         <div class="plans">${PLANS.map((pl) => {
           const isCur = pl.name === cur, up = cur && pl.price > P.plan.price;
           return `<div class="plan ${isCur ? "cur" : ""}"><b>${esc(pl.name)}</b><div class="p">${money(pl.price)}<small> / month</small></div><ul>${pl.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>${isCur ? `<span class="pill ok" style="align-self:flex-start">Current plan</span>` : `<button class="btn ${up || !cur ? "go" : ""} sm" data-plan="${esc(pl.name)}">${!cur ? "Choose " + esc(pl.name) : up ? "Upgrade" : "Downgrade"}</button>`}</div>`;
@@ -653,6 +661,7 @@ html:not(:has(.signin)) body{zoom:1.06}
         waiting: (wt.data || []).filter((w) => !w.done).map((w) => ({ task: w.task, due: w.due })), work: groups,
         approvals: (ap.data || []).map((a) => ({ id: a.id, t: a.title, s: a.status, date: a.date, url: a.url })), payments: [] },
       updates: (upd.data || []).map((u) => ({ date: u.date, text: u.body })),
+      freeUntil: C.phase === "live" ? C.free_until : null,
       plan: C.plan_name ? { name: C.plan_name, price: +C.plan_price, hours: +C.plan_hours, cycleStart: C.cycle_start, renews: C.renews, since: C.plan_since, cancelAt: C.cancel_at } : null,
       messages: (msg.data || []).map(mapMsg), requests: (rq.data || []).map(mapReq),
       worklog: (wl.data || []).map((w) => ({ date: w.date, title: w.title, kind: w.kind, hours: +w.hours, counted: w.counted })),
