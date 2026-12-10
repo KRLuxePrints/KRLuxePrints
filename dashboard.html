@@ -164,14 +164,16 @@ dialog.tour::backdrop{background:rgba(0,0,0,.25)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:var(--on-deep);padding:12px 18px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50;max-width:calc(100% - 32px)}
 .note{color:var(--muted);font-size:13px;margin-top:22px}
 .err{padding:80px 0;text-align:center}
-.signin{max-width:640px;margin:0 auto;padding:clamp(40px,10vh,110px) 20px 64px;min-height:calc(100vh - 70px);box-sizing:border-box}
-.signin .card{padding:clamp(28px,5vw,48px);border-radius:22px}
-.signin h1{font-size:clamp(28px,4vw,38px);line-height:1.15;margin-bottom:12px}
-.signin .lead{color:var(--muted);font-size:17px;line-height:1.55;margin-bottom:28px}
+.signin{max-width:700px;margin:0 auto;padding:clamp(40px,10vh,110px) 20px 64px;min-height:calc(100vh - 70px);box-sizing:border-box}
+.signin .card{padding:clamp(30px,5.5vw,54px);border-radius:22px}
+.signin h1{font-size:clamp(30px,4.4vw,42px);line-height:1.15;margin-bottom:12px}
+.signin .lead{color:var(--muted);font-size:18px;line-height:1.55;margin-bottom:28px}
 .signin .f label{font-size:15px}
-.signin input[type=text]{font-size:17px;padding:15px 16px;border-radius:13px}
-.signin .btn.go{width:100%;min-height:54px;font-size:16px;margin-top:6px}
+.signin input[type=text]{font-size:18px;padding:17px 18px;border-radius:13px}
+.signin .btn.go{width:100%;min-height:58px;font-size:17px;margin-top:6px}
 .signin #lmsg{margin-top:16px;font-size:15px}
+.signin #lmsg.bad{color:#ff6b6b;font-weight:600}
+.signin input.bad{border-color:#ff6b6b;box-shadow:0 0 0 3px rgba(255,107,107,.18)}
 .signin .note{text-align:center;font-size:15px;margin-top:20px}
 </style>
 </head>
@@ -556,10 +558,16 @@ dialog.tour::backdrop{background:rgba(0,0,0,.25)}
       <p class="note">Dashboards are for active clients and are set up by invite. Not a client yet? <a href="index.html#quote">Schedule an appointment</a>.</p></div>`;
   }
   async function login(f) {
-    const email = $("lemail").value.trim(), btn = f.querySelector("button"); btn.disabled = true;
+    const email = $("lemail").value.trim(), btn = f.querySelector("button"), msg = $("lmsg");
+    // Red for anything wrong with the email, normal colour once they start typing again.
+    const show = (text, bad) => { msg.textContent = text; msg.classList.toggle("bad", bad); $("lemail").classList.toggle("bad", bad); if (bad) $("lemail").setAttribute("aria-invalid", "true"); else $("lemail").removeAttribute("aria-invalid"); };
+    $("lemail").oninput = () => show("", false);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return show("That doesn't look like an email address. Check it and try again.", true);
+    btn.disabled = true;
     const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
     btn.disabled = false;
-    $("lmsg").textContent = error ? (/signup|not found|not allowed/i.test(error.message) ? "We couldn't find that email. Use the one we invited, or message us." : error.message) : "Check your email for a sign-in link. You can close this tab.";
+    if (error) show(/signup|not found|not allowed/i.test(error.message) ? "We couldn't find that email. Use the one we invited you with, or message us." : error.message, true);
+    else show("Check your email for a sign-in link. You can close this tab.", false);
   }
 
   // ---- start
