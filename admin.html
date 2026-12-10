@@ -228,6 +228,8 @@ button.big[aria-expanded=true]{border-color:var(--ink)}button.big[aria-expanded=
 .alert span{margin-left:auto;color:var(--muted);font-size:12px}
 h2.sec{font-size:19px;margin:26px 0 10px}
 .jobs{background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.paycols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}.paysub{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin:0 2px 8px}.paysub b{font-size:20px}
+.amt-late{color:#ff8a80}.amt-now{color:var(--amber)}.amt-up{color:#fbb042}
 .job{display:flex;align-items:center;gap:14px;padding:15px 20px;border-top:1px solid var(--line);text-decoration:none;color:inherit;font-size:15px}
 .jobs>.job:first-child{border-top:0}
 a.job:hover,details.job>summary:hover{background:var(--mist)}
@@ -1412,7 +1414,7 @@ async function drawOverview(M) {
     sb.from("clients").select("*").order("name"),
     sb.from("requests").select("*").neq("status", "done"),
     sb.from("messages").select("client_id,created_at").eq("from_role", "client").is("read_at", null),
-    sb.from("invoices").select("*").eq("status", "due"),
+    sb.from("invoices").select("*").in("status", ["due", "upcoming"]),
     sb.from("health").select("*"),
     sb.from("monitoring").select("client_id,last_error"),
     sb.from("waiting").select("*").eq("done", false),
@@ -1426,7 +1428,18 @@ async function drawOverview(M) {
   const nm = (id) => esc(C.find((x) => x.id === id)?.name || "A client");
   const ago = (ts) => { const h = (Date.now() - new Date(ts)) / 36e5; if (h < 1) return "just now"; if (h < 24) return Math.round(h) + " h ago"; const n = Math.round(h / 24); return n === 1 ? "yesterday" : n + " days ago"; };
   const live = C.filter((x) => x.phase === "live"), build = C.filter((x) => x.phase !== "live");
-  const owed = (inv.data || []).reduce((a, i) => a + Number(i.amount || 0), 0), late = (inv.data || []).filter((i) => i.due && i.due < today());
+  // Payments: due now (sent invoices and requested quote payments; red once late) and upcoming (balances due later, quote payments not requested yet).
+  const qp = (await sb.from("quotes").select("id,business,title,total,payments,status,client_id").in("status", ["accepted", "paid"])).data || [];
+  const upInv = (inv.data || []).filter((i) => i.status === "upcoming"); inv.data = (inv.data || []).filter((i) => i.status === "due");
+  const late = inv.data.filter((i) => i.due && i.due < today());
+  const WHEN = { before: "due before work starts", during: "due during the build", delivery: "due on delivery" };
+  const qRows = qp.flatMap((q) => (Array.isArray(q.payments) ? q.payments : []).filter((p) => !p.paid_at).map((p) => ({ q, p, amt: Math.round(Number(q.total || 0) * Number(p.pct || 0)) / 100 }))).filter((r) => r.amt > 0);
+  const NOW = [...inv.data.map((i) => ({ cid: i.client_id, what: esc(i.label || i.number || "Invoice"), when: i.due ? (i.due < today() ? "was due " : "due ") + day(i.due) : "sent", amt: +i.amount, late: !!(i.due && i.due < today()), tab: "#billing" })),
+    ...qRows.filter((r) => r.p.requested_at).map((r) => ({ cid: r.q.client_id, biz: r.q.business, qid: r.q.id, what: `${esc(r.p.label || "Payment")} · ${esc(r.q.title || "quote")}`, when: "requested " + day(r.p.requested_at), amt: r.amt, late: false, tab: "#billing" }))]
+    .sort((a, b) => (b.late - a.late) || b.amt - a.amt);
+  const LATER = [...upInv.map((i) => ({ cid: i.client_id, what: esc(i.label || "Balance"), when: esc(i.due_when || "due later"), amt: +i.amount, tab: "#billing" })),
+    ...qRows.filter((r) => !r.p.requested_at).map((r) => ({ cid: r.q.client_id, biz: r.q.business, qid: r.q.id, what: `${esc(r.p.label || "Payment")} · ${esc(r.q.title || "quote")}`, when: WHEN[r.p.due] || "due later", amt: r.amt, tab: "#billing" }))].sort((a, b) => b.amt - a.amt);
+  const sum = (rows) => rows.reduce((a, r) => a + r.amt, 0), nowT = sum(NOW), laterT = sum(LATER), owed = nowT + laterT, lateT = sum(NOW.filter((r) => r.late));
   const urgent = (rq.data || []).filter((r) => r.urgency === "orders");
   const mrr = live.reduce((a, x) => a + (x.plan_name ? Number(x.plan_price || 0) : 0), 0);
 
@@ -1458,6 +1471,7 @@ async function drawOverview(M) {
   const card = (key, k, v, s, cls) => `<button type="button" class="big${cls ? " " + cls : ""}" data-panel="${key}" aria-expanded="false"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></button>`;
   const prow = (id, main, side, tab) => `<a class="job cl" href="${qs("client=" + id)}${tab}" data-go="${id}" data-tab="${tab}"><span><b>${nm(id)}</b><small>${main}</small></span><span class="nx">${side}</span><i>→</i></a>`;
   const none = (t) => `<div class="job"><span class="empty">${t}</span></div>`;
+  const PROW = (r) => `<a class="job cl" href="${r.cid ? qs("client=" + r.cid) + r.tab : "#quotes/" + r.qid}"${r.cid ? ` data-go="${r.cid}" data-tab="${r.tab}"` : ""}><span><b>${r.cid ? nm(r.cid) : esc(r.biz || "Quote")}</b><small>${r.what} · ${r.when}</small></span><span class="nx"><b class="${r.late ? "amt-late" : r.late === false ? "amt-now" : "amt-up"}">${money(r.amt)}</b>${r.late ? ' <span class="pill behind">past due</span>' : ""}</span><i>→</i></a>`;
   const PANELS = {
     owed: (inv.data || []).slice().sort((a, b) => String(a.due || "9").localeCompare(String(b.due || "9"))).map((i) => prow(i.client_id, `${esc(i.label || i.ref || "Invoice")}${i.due ? " · due " + day(i.due) : ""}`, `<b class="${i.due && i.due < today() ? "cnt warn" : ""}">${money(i.amount)}</b>${i.due && i.due < today() ? ' <span class="pill behind">overdue</span>' : ""}`, "#billing")).join("") || none("Nothing owed. Every invoice is paid."),
     build: build.map((x) => prow(x.id, x.launch ? "Launches " + day(x.launch) : "No launch date yet", `${phPill(x.phase)} ${schedPill(x)}`, "#build")).join("") || none("No builds in progress."),
@@ -1473,12 +1487,17 @@ async function drawOverview(M) {
   M.innerHTML = `<div class="chead"><div><h1>Overview</h1><p class="sub">Everything that needs a decision today.</p></div><div class="acts"><button class="btn" id="ovsync">Check all sites</button><button class="btn go" id="ovnew">New client</button></div></div>
     ${banner}
     <div class="bigs">
-      ${owed ? card("owed", "Money owed to you", money(owed), late.length ? `<span class="busy">${late.length} overdue</span> · ${(inv.data || []).length} unpaid` : (inv.data || []).length + " unpaid invoices", late.length ? "bad" : "warn") : card("owed", "Money owed to you", "ALL PAID", "nothing outstanding", "good")}
+      ${owed ? card("owed", "Money owed to you", money(owed), `${money(nowT)} due now${lateT ? ` · <span class="busy" style="color:#ff8a80">${money(lateT)} past due</span>` : ""} · ${money(laterT)} upcoming`, lateT ? "bad" : "warn") : card("owed", "Money owed to you", "ALL PAID", "nothing outstanding", "good")}
       ${card("build", "In progress", build.length, PHASES.slice(0, 3).map(([k, n]) => `${build.filter((x) => x.phase === k).length} ${n.toLowerCase()}`).join(" · "), build.length ? "warn" : "")}
       ${card("live", "Live sites", live.length, `<span class="ok">${live.filter((x) => x.plan_name).length} on a care plan</span>`, live.length ? "good" : "")}
       ${card("plans", "Care plans", money(mrr), "coming in each month", mrr ? "good" : "")}
     </div>
     <div class="jobs ovpanel" id="ovpanel" hidden></div>
+    <h2 class="sec">Payments <span class="hint" style="font-weight:400;font-size:14px">${owed ? `${money(owed)} still to come in` : "nothing outstanding"}</span></h2>
+    <div class="paycols">
+      <div><h3 class="paysub"><span>Due now</span><b class="${lateT ? "amt-late" : "amt-now"}">${money(nowT)}</b></h3><div class="jobs">${NOW.map(PROW).join("") || none("Nothing due right now.")}</div>${lateT ? `<p class="hint" style="margin-top:6px"><b style="color:#ff8a80">${money(lateT)}</b> of it is past due.</p>` : ""}</div>
+      <div><h3 class="paysub"><span>Upcoming and remaining</span><b class="amt-up">${money(laterT)}</b></h3><div class="jobs">${LATER.map(PROW).join("") || none("Nothing coming up.")}</div><p class="hint" style="margin-top:6px">Balances due later and quote payments not asked for yet. Send them from the client's Billing tab when they're due.</p></div>
+    </div>
     ${(bk.data || []).length ? `<h2 class="sec">New inquiries <b class="cnt warn">${(bk.data || []).length}</b></h2>
     <div class="jobs">${(bk.data || []).map((b) => `<div class="job inq"><span><b>${esc(b.name)}${b.business && !/^n\/?a$/i.test(b.business) ? ` · ${esc(b.business)}` : ""}</b><small>${esc(b.package || "Package not chosen")}${b.estimate ? ` · estimate ${money(b.estimate.total)} (${(b.estimate.items || []).length} items)` : ""} · ${b.asap ? "wants a call ASAP" : b.slot_text ? "asked for " + esc(b.slot_text) : "no time picked"} · ${ago(b.created_at)}</small></span><span class="nx"><a class="btn sm" href="#bookings">Open</a><button type="button" class="btn go sm" data-ovq="${b.id}">Make a quote</button></span></div>`).join("")}</div>` : ""}
     <h2 class="sec">To do</h2>
