@@ -546,9 +546,11 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
     return { cls: ahead ? "ahead" : "behind", text: ahead ? "Ahead of schedule" : "A little behind", sub: `${n} ${n === 1 ? "day" : "days"} ${ahead ? "earlier" : "later"} than first planned (${day(B.planned)})` }; }
   // Uptime in three tiers: green from 99.9%, yellow from 99%, red below
   const upTier = (u) => typeof u !== "number" ? "" : u >= 99.9 ? "good" : u >= 99 ? "warn" : "bad";
-  const payStat = (inv, owed, late) => inv.length
-    ? stat("Invoices awaiting payment", money(owed), `${inv.length} ${inv.length === 1 ? "invoice" : "invoices"} · ${late ? "overdue" : "due " + day(inv[0].due)}`, late ? "bad" : "warn", "#billing>invoices")
-    : stat("Invoices awaiting payment", "ALL PAID", "nothing waiting on you", "good", "#billing>invoices");
+  // Open invoices, plus balances agreed for later (orange); red once an invoice is past due.
+  const payStat = (inv, owed, late) => { const up = P.invoices.filter((i) => i.status === "upcoming"), total = owed + up.reduce((a, i) => a + Number(i.amount || 0), 0);
+    const sub = [inv.length ? `${inv.length} ${inv.length === 1 ? "invoice" : "invoices"} · ${late ? "past due" : "due " + day(inv[0].due)}` : "", up.length ? (up.length === 1 ? esc(up[0].dueWhen || "due later") : up.length + " coming up") : ""].filter(Boolean).join(" · ");
+    return total > 0 ? stat("Awaiting payment", money(total), sub, late ? "bad" : "warn", "#billing>invoices")
+      : stat("Awaiting payment", "ALL PAID", "nothing waiting on you", "good", "#billing>invoices"); };
   // ✨ Ask about your project: answers from this client's own dashboard data (stages, requests, invoices, plan).
   const ASKS = ["When will my site be finished?", "What are you working on right now?", "What do I owe, and when?", "How do my free days work?"];
   const askCard = () => `<section class="card askcard" aria-labelledby="h-ask"><h2 id="h-ask">✨ Ask about your project</h2><p class="hint" style="margin:-4px 0 12px">Quick answers from your dashboard, any time. For changes or fixes, use Requests so we can get on it.</p>

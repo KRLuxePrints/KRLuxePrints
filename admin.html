@@ -556,6 +556,7 @@ async function loadClient() {
     ...TABLES.map((t) => sb.from(t).select("*").eq("client_id", id).order(ORDER[t][0], { ascending: ORDER[t][1] !== false }))]);
   if (res[0].error) return fail(res[0].error);
   CUR = res[0].data; D = { health: res[1].data, onboarding: (await sb.from("onboarding").select("*").eq("client_id", id).maybeSingle()).data };
+  D.quotes = (await sb.from("quotes").select("id,title,total,payments,status").eq("client_id", id)).data || []; // payment-plan payments still to come
   // Staff-only monitoring settings (backup ping token, UptimeRobot match). Created on first view.
   let mon = (await sb.from("monitoring").select("*").eq("client_id", id).maybeSingle()).data;
   if (!mon) mon = (await sb.from("monitoring").upsert({ client_id: id }, { onConflict: "client_id" }).select().single()).data;
@@ -975,7 +976,12 @@ document.addEventListener("click", (e) => {
   setTimeout(go, 30);
 });
 function statusBar(open) {
-  const due = D.invoices.filter((i) => i.status === "due"), owed = due.reduce((a, i) => a + Number(i.amount || 0), 0), late = due.some((i) => i.due && i.due < today());
+  // Everything still to be paid: open invoices (red once past due), plus balances due later and unpaid quote payments (orange).
+  const due = D.invoices.filter((i) => i.status === "due"), late = due.some((i) => i.due && i.due < today());
+  const upc = D.invoices.filter((i) => i.status === "upcoming").map((i) => ({ amt: +i.amount, when: i.due_when || "due later" }))
+    .concat((D.quotes || []).flatMap((q) => (Array.isArray(q.payments) ? q.payments : []).filter((p) => !p.paid_at).map((p) => ({ amt: Math.round(Number(q.total || 0) * Number(p.pct || 0)) / 100, when: p.requested_at ? (p.label || "payment") + " requested" : ({ before: "due before work starts", during: "due during the build", delivery: "due on delivery" })[p.due] || "due later" }))).filter((p) => p.amt > 0));
+  const owed = due.reduce((a, i) => a + Number(i.amount || 0), 0) + upc.reduce((a, p) => a + p.amt, 0);
+  const paySub = [due.length ? `${due.length} ${due.length === 1 ? "invoice" : "invoices"} ${late ? "<b>past due</b>" : "due " + day(due[0].due)}` : "", upc.length ? (upc.length === 1 ? upc[0].when.replace(/^due on/i, "on") : upc.length + " upcoming") : ""].filter(Boolean).join(" · ");
   const cur = D.stages.find((s) => s.status === "current") || [...D.stages].reverse().find((s) => s.status === "done");
   const h = D.health || {}, bk = h.last_backup ? (Date.now() - new Date(h.last_backup)) / 36e5 : null;
   const url = CUR.site ? (/^https?:\/\//.test(CUR.site) ? CUR.site : "https://" + CUR.site) : CUR.preview_url;
@@ -986,7 +992,7 @@ function statusBar(open) {
   return `<div class="bigs">
       ${big("Status", phName(CUR.phase), step, CUR.phase === "live" ? "good" : "", "#build")}
       ${big("Open requests", open, [urgent ? `<span class="busy">one is urgent</span>` : busy ? `<span class="busy">${busy} in progress</span>` : open ? "waiting to start" : "nothing open", `<span class="ok">${fin} completed</span>`].join(" · "), urgent ? "bad" : busy ? "warn" : "", "#requests")}
-      ${due.length ? big("Awaiting payment", money(owed), `${due.length} ${due.length === 1 ? "invoice" : "invoices"} · ${late ? "overdue" : "due " + day(due[0].due)}`, late ? "bad" : "warn", "#billing") : big("Awaiting payment", "ALL PAID", "nothing owed", "good", "#billing")}
+      ${owed > 0 ? big("Awaiting payment", money(owed), paySub, late ? "bad" : "warn", "#billing") : big("Awaiting payment", "ALL PAID", "nothing owed", "good", "#billing")}
       ${CUR.phase === "live" ? big("Uptime · backup", h.uptime != null ? h.uptime + "%" : "—", `<span class="t-${bkTierC(bk, CUR) || "none"}">${bkNote(bk, CUR)}</span>`, upTier(h.uptime), "#site")
         : big("Launch", CUR.launch ? day(CUR.launch).replace(/, \d{4}$/, "") : "—", CUR.launch ? (schedPill(CUR) || "on schedule") : "not set yet", sched(CUR) ? (sched(CUR).cls === "ahead" ? "good" : "warn") : "", "#build")}
     </div>`;
