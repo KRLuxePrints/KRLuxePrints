@@ -1057,7 +1057,8 @@ function bind() {
     const w = await sb.from("worklog").insert({ client_id: CUR.id, title: req.title, kind: req.type === "glitch" ? "fix" : "edit", hours: h, counted, billable_hours: bill, request_id: req.id, date: today() }).select().single();
     if (w.error) return fail(w.error);
     if (bill > 0) draftFrom([w.data]);
-    const m = await sb.from("messages").insert({ client_id: CUR.id, sender: ME.id, sender_name: ME.name, from_role: "staff", body: `Done: ${req.title}.${did ? " " + did : ""}${req.type === "edit" && h && counted ? ` That took ${dur(h)}.` : req.type === "edit" && free ? ` No charge for this one${h ? ` (it took ${dur(h)})` : ""}, it didn't use your hours.` : " No charge, it didn't use your hours."}` }).select().single();
+    const m = await sb.from("messages").insert({ client_id: CUR.id, sender: ME.id, sender_name: ME.name, from_role: "staff", body: [`Done: "${req.title.replace(/[."]+$/, "")}"`, did, // one part per line: what was done, what we did, the time
+      req.type === "edit" && h && counted ? `That took ${dur(h)}.` : req.type === "edit" && free ? `No charge for this one${h ? ` (it took ${dur(h)})` : ""}, it didn't use your hours.` : "No charge, it didn't use your hours."].filter(Boolean).join("\n") }).select().single();
     if (!m.error) sb.functions.invoke("notify", { body: { kind: "message", id: m.data.id } });
     await loadClient(); toast("Done and the client was told." + (req.type === "edit" ? (free ? " Free: no charge." : !h ? "" : freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(h) + billMsg(bill)) : "")); draw(); loadClients(); });
   const cpl = $("complete"); if (cpl) cpl.onclick = completeOrder;
