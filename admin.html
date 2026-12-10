@@ -173,6 +173,13 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .big .s{color:var(--muted);font-size:12.5px}
 .big.warn{border-color:color-mix(in srgb,var(--amber) 55%,var(--line))}
 .big.warn .v{color:var(--amber)}
+.dots{display:inline-flex;gap:5px;align-items:center;vertical-align:middle;height:1em}
+.dots i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:dots 1.2s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.12s}.dots i:nth-child(3){animation-delay:.24s}.dots i:nth-child(4){animation-delay:.36s}.dots i:nth-child(5){animation-delay:.48s}
+.v .dots i{width:9px;height:9px}
+@keyframes dots{0%,70%,100%{opacity:.25;transform:translateY(0)}35%{opacity:1;transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.6}}
+
 .big.good{border-color:color-mix(in srgb,var(--green) 55%,var(--line))}.big.good .v{color:#3fd893}
 .big.bad{border-color:color-mix(in srgb,#e5484d 60%,var(--line))}.big.bad .v{color:#ff8a80}
 .big .s .ok{color:#3fd893;font-weight:600}.big .s .busy{color:var(--amber);font-weight:600}
@@ -546,7 +553,7 @@ V.site = () => { const H = D.health || {}, M = D.monitoring || {};
       <pre class="code" style="white-space:pre-wrap;word-break:break-all;font-size:12px;background:var(--mist,#15181c);padding:12px;border-radius:10px;margin-top:8px">${esc(curl)}</pre>
       <button class="btn sm" type="button" id="copyping">Copy</button></details>`;
   const bk = H.last_backup ? (Date.now() - new Date(H.last_backup)) / 36e5 : null;
-  const sum = `<div class="bigs">${big("Uptime, 30 days", H.uptime != null ? H.uptime + "%" : "—", H.uptime == null ? "not checked yet" : { good: "healthy", warn: "a few blips · see outages", bad: "too much downtime · see outages" }[upTier(H.uptime)], upTier(H.uptime), "#site>ed-incidents")}
+  const sum = `<div class="bigs" id="hsum">${big("Uptime, 30 days", H.uptime != null ? H.uptime + "%" : "—", H.uptime == null ? "not checked yet" : { good: "healthy", warn: "a few blips · see outages", bad: "too much downtime · see outages" }[upTier(H.uptime)], upTier(H.uptime), "#site>ed-incidents")}
     ${big("Phone speed", H.speed_mobile ?? "—", "Google score · test it ↗", spTier(H.speed_mobile), speedUrl(CUR.site, "mobile") || "#site>ed-incidents")}
     ${big("Desktop speed", H.speed_desktop ?? "—", "Google score · test it ↗", spTier(H.speed_desktop), speedUrl(CUR.site, "desktop") || "#site>ed-incidents")}
     ${big("Last backup", bk == null ? "None" : bk < 1 ? "Just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days", bk == null || bk > 26 ? "should check in daily · setup" : "on track", CUR.phase === "live" ? bkTier(bk) : "", "#site>" + (CUR.phase === "live" ? "backups" : "by-hand"))}</div>
@@ -586,6 +593,8 @@ function draw() {
 }
 // The bar at the top of every client: change their status in one click and see the numbers that matter.
 // Big number cards. cls: good (green), warn (yellow), bad (red). to: "#tab", "#tab>element id" or a web address.
+// Five dots that bounce while something is being checked
+const DOTS = '<span class="dots" role="status" aria-label="Checking"><i></i><i></i><i></i><i></i><i></i></span>';
 function big(k, v, sub, cls, to) {
   const c = "big" + (cls ? " " + cls : ""), inner = `<span class="k">${k}</span><span class="v">${v}</span><span class="s">${sub}</span>`;
   if (!to) return `<div class="${c}">${inner}</div>`;
@@ -687,7 +696,8 @@ function bind() {
   const mf = $("monform"); if (mf) mf.onsubmit = async (e) => { e.preventDefault();
     const { error } = await sb.from("monitoring").update({ uptimerobot_id: mf.uptimerobot_id.value ? +mf.uptimerobot_id.value : null }).eq("client_id", CUR.id);
     if (error) return fail(error); toast("Saved"); await loadClient(); draw(); };
-  const hr = $("hrefresh"); if (hr) hr.onclick = async () => { hr.disabled = true; hr.textContent = "Checking…";
+  const hr = $("hrefresh"); if (hr) hr.onclick = async () => { hr.disabled = true; hr.innerHTML = "Checking " + DOTS;
+    document.querySelectorAll("#hsum .big").forEach((c) => { c.classList.remove("good", "warn", "bad"); c.querySelector(".v").innerHTML = DOTS; c.querySelector(".s").textContent = "checking now…"; }); // Google's speed test takes 20-30 seconds
     const { data, error } = await sb.functions.invoke("site-health", { body: { action: "sync", client_id: CUR.id } });
     if (error || data?.error) { let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} hr.disabled = false; hr.textContent = "Check this site now"; return fail({ message: m }); }
     toast("Updated: " + (Object.values(data.report || {})[0] || "ok")); await loadClient(); draw(); };
@@ -844,7 +854,7 @@ async function drawOverview(M) {
     b.setAttribute("aria-expanded", "true"); P.innerHTML = PANELS[b.dataset.panel]; P.hidden = false;
     P.querySelectorAll("[data-go]").forEach((el) => el.onclick = (e) => { e.preventDefault(); history.replaceState(null, "", location.pathname + location.search + (el.dataset.tab || "#messages")); openClient(el.dataset.go); });
   });
-  $("ovsync").onclick = async () => { const b = $("ovsync"); b.disabled = true; b.textContent = "Checking…";
+  $("ovsync").onclick = async () => { const b = $("ovsync"); b.disabled = true; b.innerHTML = "Checking " + DOTS;
     const { data, error } = await sb.functions.invoke("site-health", { body: { action: "sync" } });
     b.disabled = false; b.textContent = "Check all sites";
     if (error || data?.error) { let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} return fail({ message: m || "Check failed" }); }
