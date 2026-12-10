@@ -353,7 +353,7 @@ html:not(:has(.signin)) body{zoom:1.06}
     if (live) {
       const h = hoursInfo();
       const fd = freeDays();
-      stats = [fd ? stat("Free revisions", fd + (fd === 1 ? " day left" : " days left"), `edits are free until ${day(P.freeUntil)} · ${P.plan ? esc(P.plan.name) + " starts then" : `<a href="#billing">plan starts then</a>`}`, "ok") : h ? stat("Edit hours left", (Math.round(h.left * 100) / 100) + (h.left === 1 ? " hour" : " hours"), `of ${h.total} on ${esc(P.plan.name)} · resets ${day(P.plan.renews)}`, h.extra ? "warn" : "") : stat("Care plan", "None yet", `<a href="#billing">Choose a plan</a>`),
+      stats = [fd ? stat("Free revisions", fd + (fd === 1 ? " day left" : " days left"), `edits are free until ${day(P.freeUntil)} · ${P.plan ? esc(P.plan.name) + " starts then" : `<a href="#billing">plan starts then</a>`}`, "good") : h ? stat("Edit hours left", (Math.round(h.left * 100) / 100) + (h.left === 1 ? " hour" : " hours"), `of ${h.total} on ${esc(P.plan.name)} · resets ${day(P.plan.renews)}`, h.extra ? "warn" : "") : stat("Care plan", "None yet", `<a href="#billing">Choose a plan</a>`),
         (() => { const busy = reqs.filter((r) => r.status === "in progress").length, fin = P.requests.filter((r) => r.status === "done").length;
           const bits = [busy ? `<span class="busy">${busy} in progress</span>` : reqs.length ? "waiting to start" : "nothing open", `<span class="ok">${fin} completed</span>`];
           return stat("Open requests", reqs.length, bits.join(" · "), busy ? "warn" : ""); })(),
