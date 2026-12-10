@@ -4,14 +4,9 @@
   "installCommand": "",
   "buildCommand": "rm -rf _site && mkdir _site && cp *.html _site/ && cp -r js img _site/",
   "outputDirectory": "_site",
+  "cleanUrls": false,
   "headers": [
-    {
-      "source": "/(dashboard|admin|onboarding|quote|client-dashboard).html",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
-    },
-    {
-      "source": "/js/config.js",
-      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
-    }
+    { "source": "/(dashboard|admin|onboarding|quote|client-dashboard).html", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/js/config.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
   ]
 }
