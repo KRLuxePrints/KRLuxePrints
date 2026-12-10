@@ -22,7 +22,7 @@
       { id: "staff-2", role: "staff", full_name: "Jordan Lee", client_id: null, created_at: t(-90 * 24), email: "jordan@krwebwork.example", last_sign_in_at: t(-5) },
     ],
     stages: [], tasks: [], waiting: [], approvals: [], updates: [], messages: [], requests: [], worklog: [], invoices: [], services: [],
-    health: [], incidents: [], reports: [], access: [], access_requests: [], backups: [], links: [], monitoring: [], onboarding: [], bookings: [], quotes: [], reviews: [],
+    health: [], incidents: [], reports: [], access: [], access_requests: [], backups: [], links: [], monitoring: [], onboarding: [], bookings: [], quotes: [], reviews: [], notifications: [],
   };
   const add = (tbl, rows) => rows.forEach((r) => DB[tbl].push({ id: ++seq, ...r }));
 
@@ -91,6 +91,13 @@
     { name: "Chris Alvarez", email: "chris@example.com", phone: "", meet: "Zoom", slot: t(26), slot_text: "Tomorrow, 2:00 PM", timezone: "America/New_York", site: "", package: "Online store", launch: "In 1–2 months", about: "Selling handmade candles, about 40 products.", status: "new", notes: "", created_at: t(-4) },
     { name: "Dana Whitfield", email: "dana@example.com", phone: "", meet: "Phone", slot: null, slot_text: "", timezone: "", site: "oldsite.example", package: "Custom build", launch: "Not sure yet", about: "Wholesale supplements, need a portal.", status: "confirmed", notes: "Booked for Friday", created_at: t(-40) },
   ]);
+  add("notifications", [
+    { kind: "booking", title: "Priority appointment: Northwind Botanicals", body: "Growing the site: new pages or features · as soon as possible", client_id: C.nw, tab: "bookings", urgent: true, read_at: null, created_at: t(-1) },
+    { kind: "request", title: "Glitch from Atlas Supply Co.", body: "Search results show out-of-stock items", client_id: C.at, tab: "requests", urgent: false, read_at: null, created_at: t(-3) },
+    { kind: "booking", title: "Appointment request: Chris Alvarez", body: "Tomorrow, 2:00 PM · Online store", client_id: null, tab: "bookings", urgent: false, read_at: null, created_at: t(-4) },
+    { kind: "invoice", title: "Invoice paid: Harbor & Pine Coffee", body: "$2,500.00 · Build, second half", client_id: C.hp, tab: "billing", urgent: false, read_at: t(-20), created_at: t(-22) },
+    { kind: "review", title: "New review from Sam", body: "They built exactly what we needed…", client_id: null, tab: "reviews", urgent: false, read_at: t(-25), created_at: t(-26) },
+    { kind: "outage", title: "Outage: Atlas Supply Co. site went down", body: "Server error (500)", client_id: C.at, tab: "site", urgent: true, read_at: t(-40), created_at: t(-48) }]);
   add("quotes", [{ token: "demo", business: "Golden Hour Candles", contact_name: "Chris Alvarez", email: "chris@example.com", title: "Online store", intro: "", items: [{ label: "Online store package", detail: "Custom storefront, 40 products", amount: 10000 }], total: 10000, deposit_pct: 50, timeline: "About 2 weeks", valid_until: d(12), status: "paid", accepted_at: t(-20), accepted_name: "Chris Alvarez", paid_at: t(-18), deposit_paid: 5000, client_id: null, created_at: t(-30) }]);
   add("reviews", [{ name: "Sam", role: "Founder, Northwind Botanicals", project: "Shopify store", body: "They built exactly what we needed and the dashboard means I never have to chase anyone for updates.", rating: 5, email: "", approved: false, created_at: t(-26) }]);
 
@@ -167,7 +174,7 @@
     if (name === "site-health") {
       const ids = body.client_id ? [body.client_id] : DB.clients.filter((c) => c.phase === "live").map((c) => c.id);
       ids.forEach((id) => { const h = DB.health.find((x) => x.client_id === id); if (h) h.checked_at = new Date().toISOString(); const m = DB.monitoring.find((x) => x.client_id === id); if (m) m.synced_at = new Date().toISOString(); });
-      return ok({ ok: true, report: { demo: "ok (example data)" } });
+      return ok({ ok: true, report: Object.fromEntries(ids.map((id) => { const c = DB.clients.find((x) => x.id === id), m = DB.monitoring.find((x) => x.client_id === id); return [c.name, (m && m.last_error) || "ok"]; })) });
     }
     if (name !== "admin") return ok({ ok: true });
     switch (body.action) {

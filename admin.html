@@ -116,6 +116,14 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .sv{display:flex;flex-direction:column;padding:8px 6px;border-bottom:1px solid var(--line)}
 .sv a{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:10px;text-decoration:none;font-weight:600}
 .sv a:hover{background:var(--mist)}
+.sv a:nth-child(5){margin-bottom:6px}.sv a:nth-child(6){margin-top:6px;position:relative}.sv a:nth-child(6)::before{content:"";position:absolute;left:10px;right:10px;top:-7px;border-top:1px solid var(--line)}
+.sv .n.red{background:#dc3c3d;color:#fff}.sv .n.amber{background:#fbb315;color:#0e1013}
+.dtable{width:100%;border-collapse:collapse;font-size:14px}.dtable th{text-align:left;font:600 12px Inter,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;border-bottom:1px solid var(--line)}
+.dtable td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}.dtable tr.go{cursor:pointer}.dtable tr.go:hover td{background:var(--mist)}
+.dtable .good{color:#0aac23;font-weight:600}.dtable .warn{color:#fbb315;font-weight:600}.dtable .bad{color:#dc3c3d;font-weight:600}
+.twrap{overflow-x:auto}.filt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.filt button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:6px 12px;font:500 13px Inter,sans-serif;cursor:pointer}.filt button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.thr{display:grid;gap:6px}.thr .last{color:var(--muted);font-size:14px;white-space:pre-wrap;word-break:break-word}.thr .qr{display:flex;gap:8px;align-items:flex-end}.thr .qr textarea{flex:1;min-height:42px;height:42px}
+.sumrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.sumrow .big{flex:1;min-width:150px}
 .sv a[aria-current=true]{background:var(--mist);box-shadow:inset 3px 0 0 var(--green)}
 .side h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:12px 16px 0;margin:0}
 .item{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;display:grid;gap:8px}
@@ -226,6 +234,27 @@ details.fold[open]>summary::after{content:"Hide"}
 details.fold[open]>summary{margin-bottom:14px}
 details.fold>summary .r{margin-left:8px}
 .tips{margin:0;padding-left:22px;display:grid;gap:10px}.tips li b{display:block;font-weight:600}.tips li small{color:var(--muted);font-size:13px}
+.bellw{position:relative}
+.bell{position:relative;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid #2c3036;background:transparent;color:var(--on-deep);cursor:pointer}
+.bell:hover,.bell[aria-expanded=true]{background:#1d2126}
+.bell svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bell .n{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#dc3c3d;color:#fff;font:700 11px/19px Inter,sans-serif;text-align:center}
+.bell.ring svg{animation:ring .9s ease}@keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.bell.ring svg{animation:none}}
+.npanel[hidden]{display:none}
+.npanel{position:absolute;right:0;top:46px;width:min(400px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 80px));display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:20;overflow:hidden}
+.npanel .nh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}.npanel .nh b{font-size:15px}.npanel .nh .r{margin-left:auto;display:flex;gap:6px}
+.npanel .nf{display:flex;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line)}
+.npanel .nf button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:4px 10px;font:500 12px Inter,sans-serif;cursor:pointer}.npanel .nf button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.npanel ul{list-style:none;margin:0;padding:0;overflow-y:auto}
+.npanel li button{display:flex;gap:10px;width:100%;text-align:left;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.npanel li button:hover{background:var(--mist,#1a1d21)}
+.npanel li .ic{flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:transparent}
+.npanel li.un .ic{background:#338ced}.npanel li.urg .ic{background:#dc3c3d}
+.npanel li .tx{min-width:0;flex:1}.npanel li .tx b{display:block;font-size:14px;font-weight:500;color:var(--muted)}.npanel li.un .tx b{color:var(--ink);font-weight:600}
+.npanel li .tx span{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.npanel li .tx small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.npanel .empty{padding:22px 14px;color:var(--muted);font-size:14px}
 </style>
 <script src="js/onboarding-fields.js"></script>
 </head>
@@ -237,6 +266,8 @@ details.fold>summary .r{margin-left:8px}
   <a class="logo" href="/control-center"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand">KRWebWorks</span></a>
   <span class="tag">Control center</span>
   <span class="who" id="who"></span>
+  <div class="bellw" id="bellw" hidden><button class="bell" id="bell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="npanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 13 6 8Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><span class="n red" id="belln" hidden></span></button>
+    <div class="npanel" id="npanel" hidden></div></div>
 </div><div id="demobar"></div></header>
 <div id="app"></div>
 <dialog id="dlg"></dialog>
@@ -252,7 +283,7 @@ const day = (d) => d ? new Date(d.length > 10 ? d : d + "T12:00:00").toLocaleDat
 const when = (d) => new Date(d).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const pill = (s) => { const k = String(s); const c = /^(done|approved|paid)/.test(k) ? "ok" : /^(in progress|ready for review|new)/.test(k) ? "prog" : /^(waiting on you|due|change requested)/.test(k) ? "you" : ""; return `<span class="pill ${c}">${esc(s)}</span>`; };
-function toast(t) { const n = document.createElement("div"); n.className = "toast"; n.setAttribute("role", "status"); n.textContent = t; document.body.append(n); setTimeout(() => n.remove(), 4000); }
+function toast(t) { const n = document.createElement("div"); n.className = "toast"; n.setAttribute("role", "status"); n.textContent = t; document.body.append(n); setTimeout(() => n.remove(), Math.max(4000, t.length * 70)); }
 const fail = (e) => { console.error(e); toast((e && e.message) || "Something went wrong"); };
 
 // admin.html?demo runs on made-up example data kept in memory (js/admin-demo.js). Nothing is saved.
@@ -349,9 +380,10 @@ const sched = (c) => { if (!c || c.phase === "live" || !c.launch || !c.launch_pl
 const schedPill = (c) => { const x = sched(c); return x ? `<span class="pill ${x.cls}" title="Planned ${day(c.launch_planned)}, now ${day(c.launch)}">${x.text}</span>` : ""; };
 // Changing the launch date keeps the first agreed date, so the schedule badge has something to compare with.
 const launchPatch = (v) => ({ launch: v || null, ...(!CUR.launch_planned && (CUR.launch || v) ? { launch_planned: CUR.launch || v } : {}) });
-const ALIAS = { work: "requests", onboarding: "build" }; // old links still land somewhere sensible
+const ALIAS = { onboarding: "build" }; // old links still land somewhere sensible
 // Studio-wide views, not tied to one client: #overview, #bookings, #quotes (or #quotes/<id>), #reviews, #team
-const SVIEWS = [["overview", "Overview"], ["bookings", "Appointments"], ["quotes", "Quotes"], ["reviews", "Reviews"], ["team", "Team"]];
+// The first five are the daily checks across every client: messages, requests, money and site health.
+const SVIEWS = [["overview", "Overview"], ["inbox", "Inbox"], ["work", "All requests"], ["invoices", "Invoices"], ["sites", "Site health"], ["bookings", "Appointments"], ["quotes", "Quotes"], ["reviews", "Reviews"], ["team", "Team"]];
 const sview = () => { const t = location.hash.slice(1).split("/")[0]; return SVIEWS.some((x) => x[0] === t) ? t : null; };
 const tab = () => { const h = location.hash.slice(1), t = ALIAS[h] || h; return TABS.some((x) => x[0] === t) ? t : "messages"; };
 const params = new URLSearchParams(location.search);
@@ -363,6 +395,7 @@ async function start() {
   $("newc").onclick = newClient;
   await loadClients();
   loadCounts();
+  bellStart();
   if (sview()) drawStudio();
   else if (params.get("client")) await openClient(params.get("client"));
   else location.hash = "#overview"; // the studio home page
@@ -393,6 +426,46 @@ function drawList() {
 }
 document.addEventListener("click", (e) => { const a = e.target.closest("[data-client]"); if (a) { e.preventDefault(); openClient(a.dataset.client); } });
 
+// ---------- notifications bell: everything that happens, in one list (rows come from database triggers) ----------
+let NOTES = [], NFILTER = "all", NREADY = true;
+const NKIND = { message: "Message", request: "Request", booking: "Appointment", review: "Review", quote: "Quote", invoice: "Payment", approval: "Approval", access: "Access", outage: "Outage", onboarding: "Onboarding" };
+const ago = (d) => { const m = Math.round((Date.now() - Date.parse(d)) / 6e4); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : m < 2880 ? "yesterday" : day(d); };
+async function bellStart() {
+  $("bellw").hidden = false;
+  const { data, error } = await sb.from("notifications").select("*").order("created_at", { ascending: false }).limit(100);
+  NREADY = !error; NOTES = data || []; bellDraw();
+  $("bell").onclick = (e) => { e.stopPropagation(); const p = $("npanel"), open = p.hidden; p.hidden = !open; $("bell").setAttribute("aria-expanded", open); if (open) bellDraw(); };
+  document.addEventListener("click", (e) => { if (!$("npanel").hidden && !e.target.closest("#bellw")) { $("npanel").hidden = true; $("bell").setAttribute("aria-expanded", "false"); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("npanel").hidden) { $("npanel").hidden = true; $("bell").setAttribute("aria-expanded", "false"); $("bell").focus(); } });
+  sb.channel("bell").on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications" }, (p) => {
+    if (NOTES.some((n) => n.id === p.new.id)) return; NOTES.unshift(p.new); bellDraw(); loadCounts(); if (["inbox", "work", "invoices", "sites"].includes(sview())) drawStudio();
+    const b = $("bell"); b.classList.remove("ring"); void b.offsetWidth; b.classList.add("ring");
+    if (!["message", "request", "booking"].includes(p.new.kind)) toast(p.new.title); // those three already pop up on their own
+  }).on("postgres_changes", { event: "UPDATE", schema: "public", table: "notifications" }, (p) => { const i = NOTES.findIndex((n) => n.id === p.new.id); if (i >= 0) { NOTES[i] = p.new; bellDraw(); } }).subscribe();
+}
+function bellDraw() {
+  const un = NOTES.filter((n) => !n.read_at).length, badge = $("belln");
+  badge.hidden = !un; badge.textContent = un > 99 ? "99+" : un; $("bell").setAttribute("aria-label", un ? `Notifications, ${un} unread` : "Notifications");
+  document.title = (un ? `(${un}) ` : "") + document.title.replace(/^\(\d+\+?\) /, "");
+  const p = $("npanel"); if (p.hidden) return;
+  const list = NOTES.filter((n) => NFILTER === "all" || (NFILTER === "unread" ? !n.read_at : n.urgent));
+  p.innerHTML = `<div class="nh"><b>Notifications</b>${un ? `<span class="pill">${un} new</span>` : ""}<span class="r">${un ? `<button class="btn sm" type="button" id="nall">Mark all read</button>` : ""}</span></div>
+    <div class="nf" role="group" aria-label="Show">${[["all", "All"], ["unread", "Unread"], ["urgent", "Urgent"]].map(([k, n]) => `<button type="button" data-nf="${k}" aria-pressed="${NFILTER === k}">${n}</button>`).join("")}</div>
+    ${!NREADY ? `<p class="empty">Notifications aren't switched on yet. Run <b>20261210000008_notifications.sql</b> in Supabase's SQL Editor.</p>`
+      : list.length ? `<ul>${list.map((n) => `<li class="${n.read_at ? "" : "un"}${n.urgent && !n.read_at ? " urg" : ""}"><button type="button" data-note="${n.id}"><span class="ic"></span><span class="tx"><b>${esc(n.title)}</b>${n.body ? `<span>${esc(n.body)}</span>` : ""}<small>${NKIND[n.kind] || "Update"} · ${ago(n.created_at)}</small></span></button></li>`).join("")}</ul>`
+      : `<p class="empty">${NFILTER === "all" ? "Nothing yet. Messages, requests, appointments, payments, reviews and outages all show up here." : "Nothing here."}</p>`}`;
+  p.querySelectorAll("[data-nf]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); NFILTER = b.dataset.nf; bellDraw(); });
+  const all = $("nall"); if (all) all.onclick = async (e) => { e.stopPropagation(); const at = new Date().toISOString();
+    const { error } = await sb.from("notifications").update({ read_at: at }).is("read_at", null); if (error) return fail(error); NOTES.forEach((n) => { n.read_at = n.read_at || at; }); bellDraw(); };
+  p.querySelectorAll("[data-note]").forEach((b) => b.onclick = async () => { const n = NOTES.find((x) => String(x.id) === b.dataset.note);
+    if (!n.read_at) { n.read_at = new Date().toISOString(); sb.from("notifications").update({ read_at: n.read_at }).eq("id", n.id).then(() => {}); }
+    p.hidden = true; $("bell").setAttribute("aria-expanded", "false"); bellDraw(); bellGo(n); });
+}
+async function bellGo(n) {
+  const studio = SVIEWS.some(([k]) => k === n.tab.split("/")[0]);
+  if (studio || !n.client_id) { const h = "#" + (n.tab || "overview"); if (location.hash === h) drawStudio(); else location.hash = h; return; }
+  history.replaceState(null, "", location.pathname + location.search + "#" + n.tab); await openClient(n.client_id);
+}
 async function openClient(id) {
   if (sview()) history.replaceState(null, "", location.pathname + "#messages");
   CUR = { id }; history.replaceState(null, "", qs("client=" + id) + location.hash);
@@ -502,7 +575,7 @@ V.work = () => {
     <section class="card"><h2>Hours this cycle</h2>${CUR.plan_name ? `<p><b>${qh(used)}</b> of ${CUR.plan_hours} hours used, <b>${hrsTxt(Math.max(0, CUR.plan_hours - used))}</b> left on ${esc(CUR.plan_name)} (since ${day(cycleStart())}${CUR.renews ? ", resets " + day(CUR.renews) : ""}).</p><div class="meter"><i style="width:${Math.min(100, used / CUR.plan_hours * 100)}%"></i></div>${used > CUR.plan_hours ? `<p class="hint">${hrsTxt(used - CUR.plan_hours)} over: invoice them under Billing at $100 an hour.</p>` : ""}` : `<p class="hint">No care plan yet. Edits are billed at $100 an hour.</p>`}</section></div>
     <details class="card fold"><summary><h2>Work log</h2><span class="cnt">${D.worklog.length}</span></summary><ul class="rows">${D.worklog.map((w) => `<li><span>${esc(w.title)}<small>${day(w.date)} · ${w.kind === "fix" ? "Fix, free" : w.kind === "care" ? "Included" : "Edit"} · ${dur(+w.hours)}${w.counted ? " · counts toward hours" : ""}</small></span><button class="btn bad sm" data-del="worklog:${w.id}">Delete</button></li>`).join("") || `<li class="empty">Nothing logged yet.</li>`}</ul></details>`;
 };
-V.build = () => `${editor("stages")}${editor("waiting")}${editor("approvals", true)}${editor("tasks", true)}${editor("updates", true)}${V.onboarding()}`;
+V.build = () => `${updateBar()}${editor("stages")}${editor("waiting")}${editor("approvals", true)}${editor("tasks", true)}${editor("updates", true)}${V.onboarding()}`;
 V.billing = () => `<div class="grid2"><div>
     <section class="card"><h2>Care plan</h2>${CUR.plan_name ? `<p><b>${esc(CUR.plan_name)}</b>, ${money(CUR.plan_price)}/month since ${day(CUR.plan_since)}. Renews ${day(CUR.renews)}.${CUR.cancel_at ? ` <b>Cancels ${day(CUR.cancel_at)}.</b>` : ""}</p>` : `<p class="hint">No plan. The client chooses one from their dashboard (Plan and billing), which takes them to Stripe checkout.</p>`}
       <p class="hint" style="margin-top:8px">Plans, upgrades and cancellations are handled in Stripe and copied here automatically.${CUR.stripe_customer_id ? ` <a href="https://dashboard.stripe.com/customers/${esc(CUR.stripe_customer_id)}" target="_blank" rel="noopener">Open in Stripe ↗</a>` : ""}</p></section>
@@ -638,13 +711,18 @@ function statusBar(open) {
   const freeLeft = CUR.phase === "live" && CUR.free_until ? Math.round((Date.parse(CUR.free_until) - Date.parse(today())) / 864e5) : 0;
   const step = CUR.phase === "live" ? (CUR.plan_name ? esc(CUR.plan_name) : "No care plan") + (freeLeft > 0 ? ` · free revisions ${freeLeft} day${freeLeft === 1 ? "" : "s"} left` : "") : cur ? (D.stages.every((s) => s.status === "done") ? "All steps done" : "Step: " + esc(cur.name)) : "No build steps yet";
   return `<div class="bigs">
-      ${big("Status", phName(CUR.phase), step, CUR.phase === "live" ? "good" : "", CUR.phase === "live" ? "#billing" : "#build")}
+      ${big("Status", phName(CUR.phase), step, CUR.phase === "live" ? "good" : "", "#build")}
       ${big("Open requests", open, [urgent ? `<span class="busy">one is urgent</span>` : busy ? `<span class="busy">${busy} in progress</span>` : open ? "waiting to start" : "nothing open", `<span class="ok">${fin} completed</span>`].join(" · "), urgent ? "bad" : busy ? "warn" : "", "#requests")}
       ${due.length ? big("Awaiting payment", money(owed), `${due.length} ${due.length === 1 ? "invoice" : "invoices"} · ${late ? "overdue" : "due " + day(due[0].due)}`, late ? "bad" : "warn", "#billing") : big("Awaiting payment", "ALL PAID", "nothing owed", "good", "#billing")}
       ${CUR.phase === "live" ? big("Uptime · backup", h.uptime != null ? h.uptime + "%" : "—", (bk == null ? "no backup yet" : "backup " + (bk < 1 ? "just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days ago")), bkTier(bk) === "bad" ? "bad" : upTier(h.uptime) === "bad" ? "bad" : (bkTier(bk) === "warn" || upTier(h.uptime) === "warn") ? "warn" : h.uptime != null ? "good" : "", "#site")
         : big("Launch", CUR.launch ? day(CUR.launch).replace(/, \d{4}$/, "") : "—", CUR.launch ? (schedPill(CUR) || "on schedule") : "not set yet", sched(CUR) ? (sched(CUR).cls === "ahead" ? "good" : "warn") : "", "#build")}
-    </div>
-    <div class="sbar"><span class="lead">Update</span>
+    </div>`;
+}
+// Status, build step, launch date and the site links: kept in the Build progress tab, where the build is managed.
+function updateBar() {
+  const cur = D.stages.find((s) => s.status === "current") || [...D.stages].reverse().find((s) => s.status === "done");
+  const url = CUR.site ? (/^https?:\/\//.test(CUR.site) ? CUR.site : "https://" + CUR.site) : CUR.preview_url;
+  return `<div class="sbar"><span class="lead">Update</span>
     <label>Status${phSelect("qphase")}</label>
     ${CUR.phase !== "live" && D.stages.length ? `<label>Build step<select id="qstage">${D.stages.map((s) => `<option value="${s.id}"${cur && cur.id === s.id ? " selected" : ""}>${esc(s.name)}</option>`).join("")}<option value="all"${D.stages.every((s) => s.status === "done") ? " selected" : ""}>All steps done</option></select></label>` : ""}
     <label>Launch date<input type="date" id="qlaunch" value="${CUR.launch || ""}"></label>
@@ -748,12 +826,118 @@ function bind() {
 
 // ---------- studio views: appointment requests, quotes, reviews ----------
 async function loadCounts() {
-  const [b, q, r] = await Promise.all([
+  const [b, q, r, m, rq, inv, hl, mo, cl] = await Promise.all([
     sb.from("bookings").select("id", { count: "exact", head: true }).eq("status", "new"),
     sb.from("quotes").select("id", { count: "exact", head: true }).in("status", ["accepted", "paid"]).is("client_id", null),
-    sb.from("reviews").select("id", { count: "exact", head: true }).eq("approved", false)]);
-  [["bookings", b.count], ["quotes", q.count], ["reviews", r.count]].forEach(([k, n]) => { const e = $("sv-" + k); if (e) { e.hidden = !n; e.textContent = n || ""; } });
+    sb.from("reviews").select("id", { count: "exact", head: true }).eq("approved", false),
+    sb.from("messages").select("id", { count: "exact", head: true }).eq("from_role", "client").is("read_at", null),
+    sb.from("requests").select("urgency").neq("status", "done"),
+    sb.from("invoices").select("due").eq("status", "due"),
+    sb.from("health").select("*"), sb.from("monitoring").select("client_id,last_error"), sb.from("clients").select("id,phase,site")]);
+  const late = (inv.data || []).filter((i) => i.due && i.due < today()).length;
+  const sites = siteRows(cl.data || [], hl.data || [], mo.data || []).filter((x) => x.problems.length).length;
+  const set = (k, n, cls) => { const e = $("sv-" + k); if (e) { e.hidden = !n; e.textContent = n || ""; e.className = "n" + (cls ? " " + cls : ""); } };
+  set("bookings", b.count); set("quotes", q.count); set("reviews", r.count); set("inbox", m.count, "red");
+  set("work", (rq.data || []).length, (rq.data || []).some((x) => x.urgency === "orders") ? "red" : "");
+  set("invoices", (inv.data || []).length, late ? "red" : "amber"); set("sites", sites, "red");
 }
+// Every live site with its numbers and what's wrong, for the Site health view and its count.
+function siteRows(C, H, Mo) {
+  return C.filter((c) => c.phase === "live").map((c) => {
+    const h = H.find((x) => x.client_id === c.id) || {}, m = Mo.find((x) => x.client_id === c.id) || {};
+    const bk = h.last_backup ? (Date.now() - new Date(h.last_backup)) / 36e5 : null, problems = [];
+    if (upTier(h.uptime) === "bad" || upTier(h.uptime) === "warn") problems.push(`Uptime ${h.uptime}%`);
+    if (bkTier(bk) !== "good") problems.push(bk == null ? "No backup recorded" : `Backup ${Math.round(bk)} h old`);
+    if (spTier(h.speed_mobile) === "bad") problems.push(`Phone speed ${h.speed_mobile}`);
+    if (m.last_error) problems.push(m.last_error);
+    return { c, h, bk, problems };
+  });
+}
+// Opens a client on a given tab from a studio view.
+async function goClient(id, t) { history.replaceState(null, "", location.pathname + location.search + "#" + (t || "messages")); await openClient(id); }
+document.addEventListener("click", (e) => { const a = e.target.closest("[data-go]"); if (!a || e.target.closest("button:not([data-go]),textarea,select,input,a:not([data-go])")) return; e.preventDefault(); const [id, t] = a.dataset.go.split(":"); goClient(id, t); });
+let SF = { inbox: "waiting", work: "open", invoices: "due" };
+const filt = (v, opts) => `<div class="filt" role="group" aria-label="Show">${opts.map(([k, n]) => `<button type="button" data-sf="${v}:${k}" aria-pressed="${SF[v] === k}">${n}</button>`).join("")}</div>`;
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-sf]"); if (!b) return; const [v, k] = b.dataset.sf.split(":"); SF[v] = k; drawStudio(); });
+
+async function drawDaily(v, M) {
+  const { data: C } = await sb.from("clients").select("*").order("name");
+  const nm = (id) => esc((C || []).find((x) => x.id === id)?.name || "A client");
+  if (v === "inbox") {
+    const since = new Date(Date.now() - 60 * 864e5).toISOString();
+    const { data, error } = await sb.from("messages").select("*").gte("created_at", since).order("created_at", { ascending: false }).limit(500); if (error) return fail(error);
+    const th = new Map(); (data || []).forEach((m) => { if (!th.has(m.client_id)) th.set(m.client_id, []); th.get(m.client_id).push(m); });
+    let list = [...th.entries()].map(([id, ms]) => ({ id, ms, last: ms[0], unread: ms.filter((m) => m.from_role === "client" && !m.read_at).length }));
+    const waiting = list.filter((t) => t.last.from_role === "client");
+    list = SF.inbox === "waiting" ? waiting : SF.inbox === "unread" ? list.filter((t) => t.unread) : list;
+    M.innerHTML = `<div class="chead"><div><h1>Inbox</h1><p class="sub">Every client conversation in one place, newest first. Reply right here; it goes to their dashboard and their email.</p></div></div>
+      ${filt("inbox", [["waiting", `Waiting on you (${waiting.length})`], ["unread", "Unread"], ["all", "All, last 60 days"]])}
+      <section class="card">${list.map((t) => `<article class="item thr"><div class="top"><b>${nm(t.id)}</b>${t.unread ? `<span class="n red" style="background:#dc3c3d;color:#fff">${t.unread} new</span>` : ""}<span class="hint">${t.last.from_role === "client" ? esc(t.last.sender_name || "Client") : "You"} · ${ago(t.last.created_at)}</span><span class="r"><button class="btn sm" data-go="${t.id}:messages">Open thread</button></span></div>
+        <p class="last">${esc(t.last.body.length > 400 ? t.last.body.slice(0, 400) + "…" : t.last.body)}</p>
+        <form class="qr" data-qr="${t.id}"><textarea name="body" placeholder="Quick reply to ${nm(t.id)}…" required></textarea><button class="btn go sm">Send</button></form></article>`).join("") || `<p class="empty">${SF.inbox === "waiting" ? "Nobody is waiting on a reply. Nice." : "No messages."}</p>`}</section>`;
+    M.querySelectorAll("form[data-qr]").forEach((f) => f.onsubmit = async (e) => { e.preventDefault(); const id = f.dataset.qr, body = f.body.value.trim(); if (!body) return; f.querySelector("button").disabled = true;
+      const { data: m, error } = await sb.from("messages").insert({ client_id: id, sender: ME.id, sender_name: ME.name, from_role: "staff", body }).select().single(); if (error) return fail(error);
+      sb.functions.invoke("notify", { body: { kind: "message", id: m.id } });
+      const ids = (th.get(id) || []).filter((x) => x.from_role === "client" && !x.read_at).map((x) => x.id); if (ids.length) await sb.from("messages").update({ read_at: new Date().toISOString() }).in("id", ids);
+      toast("Sent. They'll get an email too."); loadClients(); loadCounts(); drawStudio(); });
+    return;
+  }
+  if (v === "work") {
+    const { data, error } = await sb.from("requests").select("*").order("created_at", { ascending: false }).limit(400); if (error) return fail(error);
+    const rank = (r) => (r.urgency === "orders" ? 0 : 10) + ({ new: 0, "in progress": 1, "waiting on you": 2, done: 3 }[r.status] ?? 4);
+    const open = (data || []).filter((r) => r.status !== "done").sort((a, b) => rank(a) - rank(b) || (a.created_at < b.created_at ? -1 : 1));
+    const wk = new Date(Date.now() - 7 * 864e5).toISOString(), done = (data || []).filter((r) => r.status === "done" && (r.done_at || r.created_at) >= wk);
+    const list = SF.work === "open" ? open : done;
+    M.innerHTML = `<div class="chead"><div><h1>All requests</h1><p class="sub">Glitches and edits from every client. Urgent ones first, then oldest.</p></div></div>
+      ${filt("work", [["open", `Open (${open.length})`], ["done", `Done this week (${done.length})`]])}
+      <section class="card"><div class="twrap"><table class="dtable"><thead><tr><th>Client</th><th>Request</th><th>Status</th><th>Sent</th>${SF.work === "open" ? "<th>Change status</th>" : "<th>Time</th>"}</tr></thead><tbody>
+      ${list.map((r) => `<tr class="go" data-go="${r.client_id}:requests"><td>${nm(r.client_id)}</td><td><b>${esc(r.title)}</b><br><small class="hint">${r.type === "glitch" ? "Glitch" + (r.urgency === "orders" ? ' · <span class="bad">stopping orders</span>' : r.urgency === "broken" ? " · something's broken" : "") : "Edit"} · R-${r.id}</small></td><td>${pill(r.status)}</td><td>${ago(r.created_at)}</td>
+        <td>${SF.work === "open" ? `<select data-rs="${r.id}" aria-label="Status">${["new", "in progress", "waiting on you", "done"].map((o) => `<option${o === r.status ? " selected" : ""}>${o}</option>`).join("")}</select>` : r.hours != null ? dur(+r.hours) : "—"}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">${SF.work === "open" ? "Nothing open." : "Nothing finished this week yet."}</td></tr>`}</tbody></table></div>
+      <p class="hint" style="margin-top:10px">To log time or write what you did, open the request: click its row.</p></section>`;
+    M.querySelectorAll("[data-rs]").forEach((sel) => sel.onchange = async () => { const r = data.find((x) => String(x.id) === sel.dataset.rs);
+      if (sel.value === "done") { sel.value = r.status; toast("Opening it so you can log the time and say what you did."); return goClient(r.client_id, "requests"); }
+      const patch = { status: sel.value }; if (sel.value === "in progress" && !r.started_at) patch.started_at = new Date().toISOString();
+      const { error } = await sb.from("requests").update(patch).eq("id", r.id); if (error) return fail(error); toast("Saved"); loadClients(); loadCounts(); drawStudio(); });
+    return;
+  }
+  if (v === "invoices") {
+    const { data, error } = await sb.from("invoices").select("*").neq("status", "void").order("date", { ascending: false }).limit(400); if (error) return fail(error);
+    const due = (data || []).filter((i) => i.status === "due").sort((a, b) => String(a.due || "9").localeCompare(String(b.due || "9"))), late = due.filter((i) => i.due && i.due < today());
+    const m30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), paid = (data || []).filter((i) => i.status === "paid" && (i.paid_at || i.date || "") >= m30);
+    const sum = (l) => money(l.reduce((a, i) => a + +i.amount, 0)), list = SF.invoices === "due" ? due : SF.invoices === "late" ? late : paid;
+    M.innerHTML = `<div class="chead"><div><h1>Invoices</h1><p class="sub">Who owes what, across every client. Overdue first.</p></div></div>
+      <div class="sumrow">${big("Waiting to be paid", sum(due), `${due.length} invoice${due.length === 1 ? "" : "s"}`, due.length ? "warn" : "good")}${big("Overdue", sum(late), late.length ? `${late.length} past the due date` : "none", late.length ? "bad" : "good")}${big("Paid, last 30 days", sum(paid), `${paid.length} invoice${paid.length === 1 ? "" : "s"}`, "good")}</div>
+      ${filt("invoices", [["due", `Unpaid (${due.length})`], ["late", `Overdue (${late.length})`], ["paid", "Paid, 30 days"]])}
+      <section class="card"><div class="twrap"><table class="dtable"><thead><tr><th>Client</th><th>Invoice</th><th>Amount</th><th>${SF.invoices === "paid" ? "Date" : "Due"}</th><th></th></tr></thead><tbody>
+      ${list.map((i) => { const isLate = i.status === "due" && i.due && i.due < today(); return `<tr class="go" data-go="${i.client_id}:billing"><td>${nm(i.client_id)}</td><td>${esc(i.label || "Invoice")}<br><small class="hint">${esc(i.number || "Invoice " + i.id)}</small></td><td><b>${money(i.amount)}</b></td><td class="${isLate ? "bad" : ""}">${SF.invoices === "paid" ? day(i.date) : i.due ? day(i.due) + (isLate ? " · overdue" : "") : "—"}</td>
+        <td>${i.status === "due" ? `<button class="btn sm" data-remind="${i.id}">Send reminder</button>` : pill("paid")}</td></tr>`; }).join("") || `<tr><td colspan="5" class="empty">${SF.invoices === "paid" ? "Nothing paid in the last 30 days." : "All paid up."}</td></tr>`}</tbody></table></div></section>`;
+    M.querySelectorAll("[data-remind]").forEach((b) => b.onclick = async () => { const i = data.find((x) => String(x.id) === b.dataset.remind);
+      if (!confirm(`Send ${(C || []).find((x) => x.id === i.client_id)?.name || "the client"} a reminder about ${money(i.amount)}?`)) return;
+      const body = `A friendly reminder: ${i.label || "your invoice"} (${i.number || "invoice " + i.id}) for ${money(i.amount)} ${i.due && i.due < today() ? "was due on " + day(i.due) : i.due ? "is due on " + day(i.due) : "is waiting to be paid"}. You can pay it in your dashboard under Billing. Thank you!`;
+      const { data: m, error } = await sb.from("messages").insert({ client_id: i.client_id, sender: ME.id, sender_name: ME.name, from_role: "staff", body }).select().single(); if (error) return fail(error);
+      sb.functions.invoke("notify", { body: { kind: "message", id: m.id } }); b.textContent = "Reminder sent"; b.disabled = true; toast("Reminder sent to their dashboard and email."); });
+    return;
+  }
+  if (v === "sites") {
+    const [hl, mo] = await Promise.all([sb.from("health").select("*"), sb.from("monitoring").select("client_id,last_error,synced_at")]);
+    const rows = siteRows(C || [], hl.data || [], mo.data || []).sort((a, b) => b.problems.length - a.problems.length);
+    const pct = (v) => v == null || v === "" ? "—" : v + "%";
+    M.innerHTML = `<div class="chead"><div><h1>Site health</h1><p class="sub">Every live site: uptime, speed and backups. Sites with something wrong are at the top. Checked automatically every night.</p></div><div class="acts"><button class="btn go" id="sitesync">Check all sites</button></div></div>
+      <section class="card"><div class="twrap"><table class="dtable"><thead><tr><th>Site</th><th>Uptime</th><th>Phone</th><th>Desktop</th><th>Last backup</th><th>Checked</th><th>Needs attention</th></tr></thead><tbody>
+      ${rows.map(({ c, h, bk, problems }) => `<tr class="go" data-go="${c.id}:site"><td><b>${esc(c.name)}</b><br><small class="hint">${esc((c.site || "").replace(/^https?:\/\//, ""))}</small></td><td class="${upTier(h.uptime)}">${pct(h.uptime)}</td><td class="${spTier(h.speed_mobile)}">${h.speed_mobile ?? "—"}</td><td class="${spTier(h.speed_desktop)}">${h.speed_desktop ?? "—"}</td>
+        <td class="${bkTier(bk)}">${bk == null ? "None" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days ago"}</td><td>${h.checked_at ? ago(h.checked_at) : "never"}</td><td>${problems.length ? `<span class="bad">${problems.map(esc).join(" · ")}</span>` : '<span class="good">All good</span>'}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">No live sites yet. Mark a client Live and its checks start.</td></tr>`}</tbody></table></div></section>`;
+    $("sitesync").onclick = async () => { const b = $("sitesync"); b.disabled = true; b.innerHTML = "Checking " + DOTS;
+      M.querySelectorAll("tbody td:nth-child(n+2):not(:last-child)").forEach((td) => { td.className = ""; td.innerHTML = DOTS; });
+      const { data, error } = await sb.functions.invoke("site-health", { body: { action: "sync" } });
+      b.disabled = false; b.textContent = "Check all sites";
+      if (error || data?.error) { let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} drawStudio(); return fail({ message: m || "Check failed" }); }
+      const rep = Object.entries(data?.report || {}), bad = rep.filter(([, x]) => x !== "ok");
+      toast(!rep.length ? "No live sites to check yet." : !bad.length ? `All ${rep.length} site${rep.length > 1 ? "s" : ""} checked.` : `Checked ${rep.length}. ` + bad.map(([n, x]) => `${n}: ${x}`).join(" · "));
+      loadCounts(); drawStudio(); };
+    return;
+  }
+}
+
 // A page's full address to send to clients: krwebwork.com/review on the live site, review.html in previews.
 const pageUrl = (n) => location.origin + location.pathname.replace(/[^/]*$/, "") + n + (/\.html$/.test(location.pathname) ? ".html" : "");
 async function drawStudio() {
@@ -763,6 +947,7 @@ async function drawStudio() {
   const M = $("main");
   if (v === "overview") return drawOverview(M);
   if (v === "team") return drawTeam(M);
+  if (["inbox", "work", "invoices", "sites"].includes(v)) return drawDaily(v, M);
   if (v === "bookings") {
     const { data: raw, error } = await sb.from("bookings").select("*").order("created_at", { ascending: false }).limit(200); if (error) return fail(error);
     // Current clients go first while they wait for a confirmation.
@@ -893,7 +1078,10 @@ async function drawOverview(M) {
     const { data, error } = await sb.functions.invoke("site-health", { body: { action: "sync" } });
     b.disabled = false; b.textContent = "Check all sites";
     if (error || data?.error) { let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} return fail({ message: m || "Check failed" }); }
-    toast("Uptime, speed and backups updated."); drawOverview(M); };
+    // Say how each site went, not just "done": a site with a problem names it.
+    const rep = Object.entries(data?.report || {}), bad = rep.filter(([, v]) => v !== "ok");
+    toast(!rep.length ? "No live sites to check yet." : !bad.length ? `All ${rep.length} site${rep.length > 1 ? "s" : ""} checked: uptime, speed and backups updated.` : `Checked ${rep.length}. ` + bad.map(([n, v]) => `${n}: ${v}`).join(" · "));
+    loadClients(); drawOverview(M); };
 }
 
 // ---------- team: who has a staff login ----------

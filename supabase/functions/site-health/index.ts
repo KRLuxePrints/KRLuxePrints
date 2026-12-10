@@ -95,6 +95,18 @@ async function speedCheck(c: Client, row: Record<string, unknown>) {
   return true;
 }
 
+/** Saves a client's health row. If the speed_tips column isn't there yet (migration not run), saves the rest without it. */
+async function saveHealth(row: Record<string, unknown>): Promise<string> {
+  const db = admin();
+  let { error } = await db.from("health").upsert(row, { onConflict: "client_id" });
+  if (error && "speed_tips" in row && /speed_tips/.test(error.message)) {
+    const { speed_tips: _t, ...rest } = row;
+    ({ error } = await db.from("health").upsert(rest, { onConflict: "client_id" }));
+    if (!error) return "speed suggestions not saved: run the speed_tips SQL";
+  }
+  return error ? "couldn't save: " + error.message : "";
+}
+
 async function sync(onlyClient?: string) {
   const db = admin();
   let qc = db.from("clients").select("id, name, site").eq("phase", "live").neq("site", "");
@@ -146,7 +158,8 @@ async function sync(onlyClient?: string) {
 
     if (!(await speedCheck(c, row))) notes.push("PageSpeed check failed");
 
-    await db.from("health").upsert(row, { onConflict: "client_id" });
+    const saved = await saveHealth(row);
+    if (saved) notes.push(saved);
     await db.from("monitoring").upsert({ client_id: c.id, uptimerobot_id: mon?.id ?? m.uptimerobot_id ?? null, synced_at: new Date().toISOString(), last_error: notes.join("; ") }, { onConflict: "client_id" });
     report[c.name] = notes.length ? notes.join("; ") : "ok";
   });
@@ -245,7 +258,8 @@ Deno.serve(async (req) => {
       if (h?.speed_checked_at && Date.now() - Date.parse(h.speed_checked_at) < DAY) return json({ ok: true, skipped: "checked today" });
       const row: Record<string, unknown> = { client_id: id };
       if (!(await speedCheck(c as Client, row))) return json({ ok: false, error: "Google's speed test didn't answer. Try again later." });
-      await db.from("health").upsert(row, { onConflict: "client_id" });
+      const saved = await saveHealth(row);
+      if (saved.startsWith("couldn't")) return json({ ok: false, error: saved });
       return json({ ok: true, mobile: row.speed_mobile, desktop: row.speed_desktop });
     }
 
