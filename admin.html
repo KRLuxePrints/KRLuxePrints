@@ -259,6 +259,10 @@ details.fold>summary .r{margin-left:8px}
 @media (prefers-reduced-motion:reduce){.bell.ring svg{animation:none}}
 .npanel[hidden]{display:none}
 .form [hidden]{display:none!important}
+.tsel{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.tsel select{flex:1 1 130px}.tsel input{flex:0 1 120px}.tsel [hidden]{display:none}.tsel input{width:150px}
+.req .row label.free{display:flex!important;flex-direction:row!important;width:auto!important;gap:8px;align-items:center;cursor:pointer;padding:6px 10px;border:1px solid var(--line);border-radius:10px;align-self:end}
+.req .row label.free input{width:18px!important;height:18px;flex:none;margin:0;accent-color:#0aac23}.req label.free span{display:grid}.req label.free small{color:var(--muted);font-size:11px;font-weight:400}
+.req label.free:has(input:checked){border-color:#0aac23;background:color-mix(in srgb,#0aac23 10%,transparent)}
 .snaphd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.snaphd h2,.snaphd h3{margin:0}.snaphd .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .snapgrid{display:grid;grid-template-columns:180px 180px minmax(0,1fr);gap:14px}.snapgrid label{display:grid;gap:6px;align-content:start}.snapgrid label>span{font-weight:600;font-size:13px}.snapgrid small{color:var(--muted);font-size:12px;line-height:1.4}
 @media(max-width:900px){.snapgrid{grid-template-columns:1fr}}
@@ -610,7 +614,16 @@ const hoursLeftMsg = (h) => CUR.plan_name ? ` ${dur(h)} taken off their hours: $
 const V = {};
 // Time picker in 15-minute steps (0.25 h), up to 8 hours, so logging time is one click.
 const dur = (h) => { const m = Math.round(h * 60), hh = Math.floor(m / 60), mm = m % 60; return hh ? hh + " h" + (mm ? " " + mm + " min" : "") : mm + " min"; };
-const timeSel = (v, blank) => `<select name="hours">${blank ? `<option value=""${v == null || v === "" ? " selected" : ""}>Not logged yet</option>` : ""}${Array.from({ length: 32 }, (_, i) => (i + 1) / 4).concat(v != null && v !== "" && (+v * 4) % 1 ? [+v] : []).sort((a, b) => a - b).map((h) => `<option value="${h}"${v != null && v !== "" && +v === h ? " selected" : ""}>${dur(h)}</option>`).join("")}</select>`;
+// Time picker: quarter hours up to 8 h, or "Custom…" for anything longer or odd (typed in hours, e.g. 12.5).
+const QUARTERS = Array.from({ length: 32 }, (_, i) => (i + 1) / 4);
+const timeSel = (v, blank) => { const has = v != null && v !== "", custom = has && +v > 0 && !QUARTERS.includes(+v);
+  return `<span class="tsel"><select name="hours" data-tsel>${blank ? `<option value=""${!has ? " selected" : ""}>Not logged yet</option>` : ""}${QUARTERS.map((h) => `<option value="${h}"${has && +v === h ? " selected" : ""}>${dur(h)}</option>`).join("")}<option value="custom"${custom ? " selected" : ""}>Custom…</option></select>
+    <input type="number" name="hours_custom" min="0.25" max="500" step="0.25" placeholder="hours, e.g. 12.5" value="${custom ? +v : ""}"${custom ? "" : " hidden"} aria-label="Custom time in hours"></span>`; };
+// Reads the picked time in hours from a form (null when "Not logged yet").
+const pickedHours = (f) => { const v = f.hours.value; if (v === "") return null; if (v !== "custom") return +v;
+  const c = parseFloat(f.hours_custom.value); return c > 0 ? Math.round(c * 4) / 4 : NaN; };
+document.addEventListener("change", (e) => { const s2 = e.target.closest("[data-tsel]"); if (!s2) return; const c = s2.parentElement.querySelector('[name="hours_custom"]');
+  c.hidden = s2.value !== "custom"; if (!c.hidden) c.focus(); });
 // Chats: the client starts one, you talk until you close it, then they start a new one. Closed chats are kept 90 days.
 const msgLis = (list) => list.map((m) => `<li class="msg ${m.from_role === "staff" ? "me" : ""}"><div class="b">${esc(m.body)}</div><small>${esc(m.sender_name || (m.from_role === "staff" ? "Studio" : "Client"))} · ${when(m.created_at)}</small></li>`).join("");
 const hasChats = () => D.chats.length > 0 || D.messages.some((m) => "chat_id" in m);
@@ -638,6 +651,8 @@ function closeChat(chatId, clientName) {
     if (note && data) sb.functions.invoke("notify", { body: { kind: "message", id: data } });
     d.close(); toast(data ? "Chat closed." : "That chat was already closed."); done(true); }; });
 }
+// An edit marked Free: its work-log entry doesn't count against the client's hours.
+const reqFree = (r) => { const w = D.worklog.find((x) => x.request_id === r.id); return !!w && w.kind === "edit" && !w.counted && !freeNow(); };
 V.requests = () => {
   const urg = { orders: "Stopping orders", broken: "Something's broken", minor: "Minor" };
   const open = D.requests.filter((r) => r.status !== "done"), done = D.requests.filter((r) => r.status === "done");
@@ -651,6 +666,7 @@ V.requests = () => {
       <label class="wide"><span class="lb">What we did</span><span class="hint">The client sees this when they open the request.</span><textarea name="resolution" rows="3" placeholder="e.g. Found the gift sets were left out of the discount rules, added them and tested the code on each one.">${esc(r.resolution || "")}</textarea></label>
       <div class="row"><label><span class="lb">Status</span><select name="status">${["new", "in progress", "waiting on you", "done"].map((s) => `<option${s === r.status ? " selected" : ""}>${s}</option>`).join("")}</select></label>
         <label><span class="lb">Time spent</span>${timeSel(r.hours, true)}</label>
+        ${r.type === "edit" ? `<label class="free"><input type="checkbox" name="free"${reqFree(r) ? " checked" : ""}><span><b>Free</b><small>no charge, doesn't use their hours</small></span></label>` : ""}
         <span class="btns"><button class="btn sm">Save</button>${r.status !== "done" ? `<button class="btn go sm" type="button" data-finish="${r.id}">Mark done and log it</button>` : ""}</span></div></form>
     ${r.status !== "done" ? `<p class="hint foot">"Mark done and log it" adds it to the work log: ${r.type === "glitch" ? "glitch fixes are free and don't use the client's hours" : "edits use the client's monthly hours" + (CUR.free_until && today() < CUR.free_until ? `, except during the 30 free days after delivery (until ${day(CUR.free_until)})` : "")}.</p>` : ""}</article>`;
   return `<section class="card"><h2>Open requests <span class="pill">${open.length}</span></h2>${open.map(card).join("") || `<p class="empty">Nothing open.</p>`}</section>${V.work()}<details class="card fold"><summary><h2>Finished requests</h2><span class="cnt">${done.length}</span></summary>${done.map(card).join("") || `<p class="empty">None yet.</p>`}</details>`;
@@ -659,7 +675,7 @@ V.work = () => {
   const used = hoursUsed();
   return `<div class="grid2"><section class="card"><h2>Log time</h2><form id="wlog" class="form">
       <label>Date<input type="date" name="date" value="${today()}" required></label>
-      <label>Type<select name="kind"><option value="edit">Edit (uses hours)</option><option value="fix">Fix (free)</option><option value="care">Care work (included)</option></select></label>
+      <label>Type<select name="kind"><option value="edit">Edit (uses hours)</option><option value="free">Edit, free (no charge)</option><option value="fix">Fix (free)</option><option value="care">Care work (included)</option></select></label>
       <label>Time${timeSel(0.5)}</label>
       <label class="wide">What we did<input type="text" name="title" required placeholder="e.g. Added holiday shipping banner"></label>
       <button class="btn go">Add</button></form></section>
@@ -1010,7 +1026,9 @@ function bind() {
   const cc = $("closechat"); if (cc) cc.onclick = async () => { const o = D.chats.find((c) => c.status === "open"); if (o && await closeChat(o.id)) { await loadClient(); draw(); } };
   document.querySelectorAll("form[data-req]").forEach((f) => f.onsubmit = async (e) => { e.preventDefault();
     const req = D.requests.find((x) => String(x.id) === f.dataset.req), st = f.status.value, now = new Date().toISOString();
-    const patch = { status: st, hours: f.hours.value === "" ? null : +f.hours.value, resolution: f.resolution.value.trim() };
+    const ph = pickedHours(f), free = !!(f.free && f.free.checked);
+    if (Number.isNaN(ph)) return toast("Type the custom time in hours, e.g. 12.5");
+    const patch = { status: st, hours: ph, resolution: f.resolution.value.trim() };
     if (st !== "new" && !req.started_at) patch.started_at = now; // when we started and finished, for the client's timeline
     if (st === "done" && !req.done_at) patch.done_at = now; if (st !== "done") patch.done_at = null;
     const { error } = await sb.from("requests").update(patch).eq("id", f.dataset.req);
@@ -1018,29 +1036,30 @@ function bind() {
     // Done with time filled in: put it in the work log so it comes off the monthly hours (or fix the hours already logged)
     let msg = "Saved";
     if (st === "done" && patch.hours != null) {
-      const w = D.worklog.find((x) => x.request_id === req.id), counted = req.type === "edit" && !freeNow();
+      const w = D.worklog.find((x) => x.request_id === req.id), counted = req.type === "edit" && !freeNow() && !free;
       const bill = w ? 0 : overage(patch.hours, counted);
-      const r2 = w ? await sb.from("worklog").update({ hours: patch.hours, counted: w.counted && counted }).eq("id", w.id)
+      const r2 = w ? await sb.from("worklog").update({ hours: patch.hours, counted, ...(counted ? {} : { billable_hours: 0 }) }).eq("id", w.id)
         : await sb.from("worklog").insert({ client_id: CUR.id, title: req.title, kind: req.type === "glitch" ? "fix" : "edit", hours: patch.hours, counted, billable_hours: bill, request_id: req.id, date: today() }).select().single();
       if (r2.error) return fail(r2.error);
       await loadClient();
-      if (req.type === "edit") msg = "Saved." + (freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(patch.hours) + billMsg(bill));
+      if (req.type === "edit") msg = "Saved." + (free ? " Free: no charge and it didn't use their hours." : freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(patch.hours) + billMsg(bill));
       if (bill > 0) draftFrom([r2.data]);
     } else await loadClient();
     toast(msg); draw(); loadClients(); });
   document.querySelectorAll("[data-finish]").forEach((b) => b.onclick = async () => {
-    const req = D.requests.find((x) => String(x.id) === b.dataset.finish), f = b.closest("form"), h = +(f.hours.value || 0);
-    if (req.type === "edit" && !f.hours.value) return toast("Pick the time spent first.");
+    const req = D.requests.find((x) => String(x.id) === b.dataset.finish), f = b.closest("form"), ph = pickedHours(f), h = ph || 0, free = !!(f.free && f.free.checked);
+    if (Number.isNaN(ph)) return toast("Type the custom time in hours, e.g. 12.5");
+    if (req.type === "edit" && ph == null && !free) return toast("Pick the time spent first, or tick Free.");
     const did = f.resolution.value.trim(), now = new Date().toISOString();
     if (!did && !confirm("Finish without writing what you did? The client sees that note when they open the request.")) return;
     const u = await sb.from("requests").update({ status: "done", hours: h, resolution: did, done_at: now, started_at: req.started_at || now }).eq("id", req.id); if (u.error) return fail(u.error);
-    const counted = req.type === "edit" && !freeNow(), bill = overage(h, counted);
+    const counted = req.type === "edit" && !freeNow() && !free, bill = overage(h, counted);
     const w = await sb.from("worklog").insert({ client_id: CUR.id, title: req.title, kind: req.type === "glitch" ? "fix" : "edit", hours: h, counted, billable_hours: bill, request_id: req.id, date: today() }).select().single();
     if (w.error) return fail(w.error);
     if (bill > 0) draftFrom([w.data]);
-    const m = await sb.from("messages").insert({ client_id: CUR.id, sender: ME.id, sender_name: ME.name, from_role: "staff", body: `Done: ${req.title}.${did ? " " + did : ""}${req.type === "edit" && h ? ` That took ${dur(h)}.` : " No charge, it didn't use your hours."}` }).select().single();
+    const m = await sb.from("messages").insert({ client_id: CUR.id, sender: ME.id, sender_name: ME.name, from_role: "staff", body: `Done: ${req.title}.${did ? " " + did : ""}${req.type === "edit" && h && counted ? ` That took ${dur(h)}.` : req.type === "edit" && free ? ` No charge for this one${h ? ` (it took ${dur(h)})` : ""}, it didn't use your hours.` : " No charge, it didn't use your hours."}` }).select().single();
     if (!m.error) sb.functions.invoke("notify", { body: { kind: "message", id: m.data.id } });
-    await loadClient(); toast("Done and the client was told." + (req.type === "edit" && h ? (freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(h) + billMsg(bill)) : "")); draw(); loadClients(); });
+    await loadClient(); toast("Done and the client was told." + (req.type === "edit" ? (free ? " Free: no charge." : !h ? "" : freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(h) + billMsg(bill)) : "")); draw(); loadClients(); });
   const cpl = $("complete"); if (cpl) cpl.onclick = completeOrder;
   const cxp = $("cxplan"); if (cxp) cxp.onclick = cancelPlan;
   const apf = $("apform"); if (apf) apf.onsubmit = async (e) => { e.preventDefault(); const btn = apf.querySelector("button.go"); btn.disabled = true; btn.textContent = "Sending…";
@@ -1052,9 +1071,10 @@ function bind() {
   document.querySelectorAll("[data-file]").forEach((b) => b.onclick = async () => {
     const { data, error } = await sb.storage.from("uploads").createSignedUrl(b.dataset.file, 300); if (error) return fail(error); open(data.signedUrl, "_blank", "noopener"); });
   const wl = $("wlog"); if (wl) wl.onsubmit = async (e) => { e.preventDefault();
-    const counted = wl.kind.value === "edit" && !freeNow(), bill = overage(+wl.hours.value || 0, counted);
-    const { data: row, error } = await sb.from("worklog").insert({ client_id: CUR.id, date: wl.date.value, title: wl.title.value.trim(), kind: wl.kind.value, hours: +wl.hours.value || 0, counted, billable_hours: bill }).select().single();
-    if (error) return fail(error); if (bill > 0) draftFrom([row]); await loadClient(); toast("Logged." + (wl.kind.value === "edit" ? (freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(+wl.hours.value || 0) + billMsg(bill)) : "")); draw(); };
+    const hw = pickedHours(wl); if (Number.isNaN(hw)) return toast("Type the custom time in hours, e.g. 12.5");
+    const free = wl.kind.value === "free", kind = free ? "edit" : wl.kind.value, counted = kind === "edit" && !freeNow() && !free, bill = overage(hw || 0, counted);
+    const { data: row, error } = await sb.from("worklog").insert({ client_id: CUR.id, date: wl.date.value, title: wl.title.value.trim(), kind, hours: hw || 0, counted, billable_hours: bill }).select().single();
+    if (error) return fail(error); if (bill > 0) draftFrom([row]); await loadClient(); toast("Logged." + (free ? " Free: no charge." : kind === "edit" ? (freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(hw || 0) + billMsg(bill)) : "")); draw(); };
   const al = $("addline"); if (al) al.onclick = () => $("lines").insertAdjacentHTML("beforeend", line());
   const ln = $("lines"); if (ln) ln.onclick = (e) => { const x = e.target.closest("[data-rmline]"); if (!x) return; if (ln.children.length > 1) x.closest(".row").remove(); else x.closest(".row").querySelectorAll("input").forEach((i) => { i.value = ""; }); };
   const ub = $("ubgo"); if (ub) ub.onclick = () => { const ids = [...document.querySelectorAll("[data-ub]:checked")].map((c) => +c.dataset.ub); if (!ids.length) return toast("Tick at least one.");

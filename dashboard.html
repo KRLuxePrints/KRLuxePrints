@@ -431,7 +431,7 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
       <a href="#messages"><b>Message us</b><span>Questions, ideas, anything</span></a></div></section>`;
   function reqRows(list) {
     if (!list.length) return `<p class="empty">No requests yet.</p>`;
-    return `<ul class="rows">${list.map((r) => `<li class="rq" id="req-${esc(r.id)}"><details><summary><span class="t">${esc(r.title)}<small>${r.type === "glitch" ? "Glitch" : "Edit"} · ${esc(r.id)} · ${day(r.date)}${r.status === "done" && r.hours != null ? (r.type === "glitch" || !r.hours ? " · free" : " · " + hrs(r.hours)) : ""}</small></span><span class="r">${pill(r.status)}</span></summary>${reqBody(r)}</details></li>`).join("")}</ul>`;
+    return `<ul class="rows">${list.map((r) => `<li class="rq" id="req-${esc(r.id)}"><details><summary><span class="t">${esc(r.title)}<small>${r.type === "glitch" ? "Glitch" : "Edit"} · ${esc(r.id)} · ${day(r.date)}${r.status === "done" && r.hours != null ? (r.type === "glitch" || !r.hours || reqFree(r) ? " · free" : " · " + hrs(r.hours)) : ""}</small></span><span class="r">${pill(r.status)}</span></summary>${reqBody(r)}</details></li>`).join("")}</ul>`;
   }
   // What they asked for, what we did, and when each step happened
   const URG = { orders: "Stopping orders", broken: "Something's broken", minor: "Minor" };
@@ -440,7 +440,7 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
     const now = r.status === "done" ? (did ? esc(r.resolution) : `Done${r.done ? " on " + full(r.done) : ""}. We'll add notes here on future requests.`)
       : r.status === "in progress" ? "We're working on it now. We'll write what we did here when it's finished."
       : r.status === "waiting on you" ? `We need something from you first. <a href="#messages">See messages</a>.` : "We've got it and will start soon. You'll get a message when it's done.";
-    const time = r.status === "done" && r.hours != null ? (r.type === "glitch" ? "Free: glitch fixes never use your hours" + (r.hours ? ` (took ${hrs(r.hours)})` : "") : r.hours ? hrs(r.hours) + " from your edit hours" : "No charge") : "";
+    const time = r.status === "done" && r.hours != null ? (r.type === "glitch" ? "Free: glitch fixes never use your hours" + (r.hours ? ` (took ${hrs(r.hours)})` : "") : reqFree(r) ? "No charge" + (r.hours ? ` (took ${hrs(r.hours)})` : "") : r.hours ? hrs(r.hours) + " from your edit hours" : "No charge") : "";
     return `<div class="rqb">
       <div><h4>What you asked for</h4><p>${r.detail ? esc(r.detail) : esc(r.title)}</p>${r.urgency ? `<p class="hint" style="margin-top:4px">How bad: ${URG[r.urgency] || esc(r.urgency)}</p>` : ""}</div>
       <div><h4>What we did</h4><p>${now}</p>${time ? `<p class="hint" style="margin-top:4px">${time}</p>` : ""}</div>
@@ -1121,6 +1121,8 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
   const mapChat = (c) => ({ id: c.id, title: c.title, status: c.status, created: c.created_at, closed: c.closed_at });
   const mapMsg = (m) => ({ dbid: m.id, chat: m.chat_id ?? null, from: m.from_role === "client" ? "client" : "studio", name: m.sender_name, at: m.created_at, text: m.body, unread: m.from_role === "staff" && !m.read_at });
   const mapBk = (b) => ({ id: b.id, topic: b.topic, meet: b.meet, phone: b.phone, about: b.about, asap: b.asap, slot: b.slot, status: b.status, created: b.created_at });
+  // An edit we didn't charge for: its work-log entry doesn't count against the hours.
+  const reqFree = (r) => { const w = (P.worklog || []).find((x) => x.req != null && x.req === r.dbid); return !!w && w.kind === "edit" && !w.counted; };
   const mapReq = (r) => ({ dbid: r.id, created: r.created_at, resolution: r.resolution || "", started: r.started_at, done: r.done_at, id: "R-" + r.id, type: r.type, title: r.title, detail: r.detail, urgency: r.urgency, status: r.status, date: r.created_at.slice(0, 10), hours: r.hours == null ? null : +r.hours });
   async function load() {
     const id = ME.client_id, q = (t, order, asc = true) => sb.from(t).select("*").eq("client_id", id).order(order, { ascending: asc });
