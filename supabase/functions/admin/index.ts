@@ -86,6 +86,9 @@ Deno.serve(async (req) => {
       }
       const draft = await s.invoices.create({
         customer, collection_method: "send_invoice", auto_advance: false,
+        // Studio choice: invoices are paid by bank (ACH Direct Debit) only. Stripe can't switch cards off in a
+        // payment method configuration, so this is the one place the type is set explicitly.
+        payment_settings: { payment_method_types: ["us_bank_account"] },
         days_until_due: Math.min(60, Math.max(0, Number(body.days_until_due) || 7)),
         description: items[0].description, metadata: { client_id: client.id },
       });
