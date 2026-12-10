@@ -289,7 +289,7 @@ details.fold>summary .r{margin-left:8px}
 .sdates{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.sdates label{display:grid;gap:6px;font-size:13px;font-weight:600}.sdates small{flex:1 1 220px}
 .sdet{display:grid;gap:6px;font-size:13px;font-weight:600}.spanel h4{margin:4px 0 0;font-size:14px}
 .ssteps{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ssteps li{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
-.ssteps li span{flex:1}.ssteps li.done span{color:var(--muted);text-decoration:line-through}.ssteps .pill{cursor:pointer;border:0;min-width:58px;text-align:center}.ssteps .x{all:unset;cursor:pointer;color:var(--muted);padding:0 4px}
+.ssteps li span{flex:1}.ssteps li.done span{color:var(--muted);text-decoration:line-through}.ssteps .pill{cursor:pointer;border:0;min-width:58px;text-align:center}.ssteps .x{all:unset;cursor:pointer;color:var(--muted);padding:0 4px}.ssteps .mv{flex:none;display:flex;gap:2px}.ssteps .mv button{all:unset;cursor:pointer;color:var(--muted);width:24px;height:24px;text-align:center;line-height:24px;border-radius:6px}.ssteps .mv button:hover{background:var(--line);color:var(--ink)}.ssteps .mv button:disabled{opacity:.25;cursor:default;background:none}
 .stadd{display:flex;gap:8px}.stadd input{flex:1}
 @media(max-width:900px){.sboard{grid-template-columns:1fr 1fr!important}.sb>button{min-height:120px}}
 .chathd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.chathd h2{margin:0}
@@ -1030,7 +1030,7 @@ function stagesCard() {
     <div class="sdates"><label>Start<input type="date" id="sstart" value="${sel.start_date || ""}"></label><label>Finish (planned)<input type="date" id="send" value="${sel.end_date || ""}"></label><small class="hint">Start fills itself in when you make a stage current, and Finish when you mark it done.</small></div>
     <label class="sdet"><span>What happens in this stage <span class="hint" style="font-weight:400">(the client reads this)</span> <button type="button" class="link" data-aidraft="stage_detail" data-target="sdetail">✨ Write it for me</button></span><textarea id="sdetail" rows="3" maxlength="2000">${esc(sel.detail || "")}</textarea></label>
     <h4>Steps <span class="hint">${sp.filter((y) => y.s === "done").length} of ${sp.length} done · click a step's status to move it along</span></h4>
-    <ul class="ssteps">${sp.map((y, j) => `<li class="${esc(y.s)}"><button type="button" class="pill ${STEP_ST[y.s]?.[1] || ""}" data-stcyc="${j}" title="Click: To do → Doing → Done">${STEP_ST[y.s]?.[0] || "To do"}</button><span>${esc(y.t)}</span><button type="button" class="x" data-strm="${j}" aria-label="Remove step">✕</button></li>`).join("")}</ul>
+    <ul class="ssteps">${sp.map((y, j) => `<li class="${esc(y.s)}"><button type="button" class="pill ${STEP_ST[y.s]?.[1] || ""}" data-stcyc="${j}" title="Click: To do → Doing → Done">${STEP_ST[y.s]?.[0] || "To do"}</button><span>${esc(y.t)}</span><span class="mv"><button type="button" data-stmv="${j}" data-d="-1" aria-label="Move step up" title="Move up"${j ? "" : " disabled"}>↑</button><button type="button" data-stmv="${j}" data-d="1" aria-label="Move step down" title="Move down"${j < sp.length - 1 ? "" : " disabled"}>↓</button></span><button type="button" class="x" data-strm="${j}" aria-label="Remove step">✕</button></li>`).join("")}</ul>
     <div class="aiwrap"><form id="staddf" class="stadd"><input type="text" name="t" maxlength="120" placeholder="Add a step, or type a topic and press Suggest" required autocomplete="off"><button type="button" class="btn sm ai" id="stsugb" title="Suggest steps for this stage, fitted to this client's site">✨ Suggest</button><button class="btn sm">Add step</button></form>
       <div class="aidrop" id="stsug" hidden></div></div></div>`;
   return head + board + panel + `</section>`;
@@ -1068,6 +1068,9 @@ function bindStages() {
   document.querySelectorAll("[data-stset]").forEach((b) => b.onclick = () => setStage(x, b.dataset.stset));
   const steps = () => (Array.isArray(x.steps) ? x.steps : []).map((y) => ({ ...y }));
   document.querySelectorAll("[data-stcyc]").forEach((b) => b.onclick = () => { const sp = steps(), y = sp[+b.dataset.stcyc]; y.s = y.s === "todo" ? "doing" : y.s === "doing" ? "done" : "todo"; saveStage(x.id, { steps: sp }, `${y.t}: ${STEP_ST[y.s][0]}`); });
+  // Move a step up or down the list (the client sees the new order).
+  document.querySelectorAll("[data-stmv]").forEach((b) => b.onclick = () => { const sp = steps(), i = +b.dataset.stmv, j = i + +b.dataset.d; if (j < 0 || j >= sp.length) return;
+    [sp[i], sp[j]] = [sp[j], sp[i]]; saveStage(x.id, { steps: sp }); });
   document.querySelectorAll("[data-strm]").forEach((b) => b.onclick = () => { const sp = steps(); sp.splice(+b.dataset.strm, 1); saveStage(x.id, { steps: sp }); });
   const af = $("staddf"); if (af) af.onsubmit = (e) => { e.preventDefault(); const t = af.t.value.trim(); if (t) saveStage(x.id, { steps: [...steps(), { t, s: "todo" }] }, "Step added"); };
   // ✨ Suggest: steps that fit this stage and this client's site, in a dropdown. Typing filters them; click to add.
