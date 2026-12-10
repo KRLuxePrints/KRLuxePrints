@@ -346,7 +346,8 @@ html:not(:has(.signin)) body{zoom:1.06}
   // ---- derived numbers
   function hoursInfo() {
     if (!P.plan) return null;
-    const used = P.worklog.filter((w) => w.counted && w.date >= P.plan.cycleStart).reduce((a, w) => a + w.hours, 0);
+    const start = P.plan.cycleStart || (P.plan.renews ? (() => { const d = new Date(P.plan.renews + "T12:00:00"); d.setMonth(d.getMonth() - 1); return d.toISOString().slice(0, 10); })() : todayIso().slice(0, 8) + "01");
+    const used = Math.round(P.worklog.filter((w) => w.counted && w.date >= start).reduce((a, w) => a + w.hours, 0) * 100) / 100;
     const extra = Math.max(0, used - P.plan.hours);
     return { used, total: P.plan.hours, left: Math.max(0, P.plan.hours - used), extra };
   }

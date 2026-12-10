@@ -465,7 +465,11 @@ document.addEventListener("click", async (e) => {
 });
 
 // ---------- tabs ----------
-const hoursUsed = () => CUR.cycle_start ? D.worklog.filter((w) => w.counted && w.date >= CUR.cycle_start).reduce((a, w) => a + +w.hours, 0) : 0;
+// Monthly edit hours. The cycle starts on the Stripe billing date; without one, a month before renewal, else the 1st of this month.
+const freeNow = () => !!(CUR.free_until && today() < CUR.free_until); // the 30 free days after delivery: edits don't use hours
+const cycleStart = () => { if (CUR.cycle_start) return CUR.cycle_start; if (CUR.renews) { const d = new Date(CUR.renews + "T12:00:00"); d.setMonth(d.getMonth() - 1); return d.toISOString().slice(0, 10); } return today().slice(0, 8) + "01"; };
+const hoursUsed = () => CUR.plan_name ? Math.round(D.worklog.filter((w) => w.counted && w.date >= cycleStart()).reduce((a, w) => a + +w.hours, 0) * 100) / 100 : 0;
+const hoursLeftMsg = (h) => CUR.plan_name ? ` ${dur(h)} taken off their hours: ${dur(Math.max(0, (+CUR.plan_hours || 0) - hoursUsed()))} left this month${hoursUsed() > +CUR.plan_hours ? ` (${dur(hoursUsed() - CUR.plan_hours)} over)` : ""}.` : "";
 const V = {};
 // Time picker in 15-minute steps (0.25 h), up to 8 hours, so logging time is one click.
 const dur = (h) => { const m = Math.round(h * 60), hh = Math.floor(m / 60), mm = m % 60; return hh ? hh + " h" + (mm ? " " + mm + " min" : "") : mm + " min"; };
@@ -491,7 +495,7 @@ V.work = () => {
       <label>Time${timeSel(0.5)}</label>
       <label class="wide">What we did<input type="text" name="title" required placeholder="e.g. Added holiday shipping banner"></label>
       <button class="btn go">Add</button></form></section>
-    <section class="card"><h2>Hours this cycle</h2>${CUR.plan_name ? `<p><b>${used}</b> of ${CUR.plan_hours} hours used on ${esc(CUR.plan_name)} (since ${day(CUR.cycle_start)}, resets ${day(CUR.renews)}).</p><div class="meter"><i style="width:${Math.min(100, used / CUR.plan_hours * 100)}%"></i></div>${used > CUR.plan_hours ? `<p class="hint">${used - CUR.plan_hours} hours over: invoice them under Billing at $100 an hour.</p>` : ""}` : `<p class="hint">No care plan yet. Edits are billed at $100 an hour.</p>`}</section></div>
+    <section class="card"><h2>Hours this cycle</h2>${CUR.plan_name ? `<p><b>${used}</b> of ${CUR.plan_hours} hours used on ${esc(CUR.plan_name)} (since ${day(cycleStart())}${CUR.renews ? ", resets " + day(CUR.renews) : ""}).</p><div class="meter"><i style="width:${Math.min(100, used / CUR.plan_hours * 100)}%"></i></div>${used > CUR.plan_hours ? `<p class="hint">${used - CUR.plan_hours} hours over: invoice them under Billing at $100 an hour.</p>` : ""}` : `<p class="hint">No care plan yet. Edits are billed at $100 an hour.</p>`}</section></div>
     <details class="card fold"><summary><h2>Work log</h2><span class="cnt">${D.worklog.length}</span></summary><ul class="rows">${D.worklog.map((w) => `<li><span>${esc(w.title)}<small>${day(w.date)} · ${w.kind === "fix" ? "Fix, free" : w.kind === "care" ? "Included" : "Edit"} · ${dur(+w.hours)}${w.counted ? " · counts toward hours" : ""}</small></span><button class="btn bad sm" data-del="worklog:${w.id}">Delete</button></li>`).join("") || `<li class="empty">Nothing logged yet.</li>`}</ul></details>`;
 };
 V.build = () => `${editor("stages")}${editor("waiting")}${editor("approvals", true)}${editor("tasks", true)}${editor("updates", true)}${V.onboarding()}`;
@@ -664,23 +668,34 @@ function bind() {
     if (st !== "new" && !req.started_at) patch.started_at = now; // when we started and finished, for the client's timeline
     if (st === "done" && !req.done_at) patch.done_at = now; if (st !== "done") patch.done_at = null;
     const { error } = await sb.from("requests").update(patch).eq("id", f.dataset.req);
-    if (error) return fail(error); toast("Saved"); await loadClient(); draw(); loadClients(); });
+    if (error) return fail(error);
+    // Done with time filled in: put it in the work log so it comes off the monthly hours (or fix the hours already logged)
+    let msg = "Saved";
+    if (st === "done" && patch.hours != null) {
+      const w = D.worklog.find((x) => x.request_id === req.id), counted = req.type === "edit" && !freeNow();
+      const r2 = w ? await sb.from("worklog").update({ hours: patch.hours, counted: w.counted && counted }).eq("id", w.id)
+        : await sb.from("worklog").insert({ client_id: CUR.id, title: req.title, kind: req.type === "glitch" ? "fix" : "edit", hours: patch.hours, counted, request_id: req.id, date: today() });
+      if (r2.error) return fail(r2.error);
+      await loadClient();
+      if (req.type === "edit") msg = "Saved." + (freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(patch.hours));
+    } else await loadClient();
+    toast(msg); draw(); loadClients(); });
   document.querySelectorAll("[data-finish]").forEach((b) => b.onclick = async () => {
     const req = D.requests.find((x) => String(x.id) === b.dataset.finish), f = b.closest("form"), h = +(f.hours.value || 0);
     if (req.type === "edit" && !f.hours.value) return toast("Pick the time spent first.");
     const did = f.resolution.value.trim(), now = new Date().toISOString();
     if (!did && !confirm("Finish without writing what you did? The client sees that note when they open the request.")) return;
     const u = await sb.from("requests").update({ status: "done", hours: h, resolution: did, done_at: now, started_at: req.started_at || now }).eq("id", req.id); if (u.error) return fail(u.error);
-    const w = await sb.from("worklog").insert({ client_id: CUR.id, title: req.title, kind: req.type === "glitch" ? "fix" : "edit", hours: h, counted: req.type === "edit", request_id: req.id, date: today() });
+    const w = await sb.from("worklog").insert({ client_id: CUR.id, title: req.title, kind: req.type === "glitch" ? "fix" : "edit", hours: h, counted: req.type === "edit" && !freeNow(), request_id: req.id, date: today() });
     if (w.error) return fail(w.error);
     const m = await sb.from("messages").insert({ client_id: CUR.id, sender: ME.id, sender_name: ME.name, from_role: "staff", body: `Done: ${req.title}.${did ? " " + did : ""}${req.type === "edit" && h ? ` That took ${dur(h)}.` : " No charge, it didn't use your hours."}` }).select().single();
     if (!m.error) sb.functions.invoke("notify", { body: { kind: "message", id: m.data.id } });
-    toast("Done, logged and the client was told."); await loadClient(); draw(); loadClients(); });
+    await loadClient(); toast("Done and the client was told." + (req.type === "edit" && h ? (freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(h)) : "")); draw(); loadClients(); });
   document.querySelectorAll("[data-file]").forEach((b) => b.onclick = async () => {
     const { data, error } = await sb.storage.from("uploads").createSignedUrl(b.dataset.file, 300); if (error) return fail(error); open(data.signedUrl, "_blank", "noopener"); });
   const wl = $("wlog"); if (wl) wl.onsubmit = async (e) => { e.preventDefault();
-    const { error } = await sb.from("worklog").insert({ client_id: CUR.id, date: wl.date.value, title: wl.title.value.trim(), kind: wl.kind.value, hours: +wl.hours.value || 0, counted: wl.kind.value === "edit" });
-    if (error) return fail(error); toast("Logged"); await loadClient(); draw(); };
+    const { error } = await sb.from("worklog").insert({ client_id: CUR.id, date: wl.date.value, title: wl.title.value.trim(), kind: wl.kind.value, hours: +wl.hours.value || 0, counted: wl.kind.value === "edit" && !freeNow() });
+    if (error) return fail(error); await loadClient(); toast("Logged." + (wl.kind.value === "edit" ? (freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(+wl.hours.value || 0)) : "")); draw(); };
   const al = $("addline"); if (al) al.onclick = () => $("lines").insertAdjacentHTML("beforeend", line());
   const inv = $("inv"); if (inv) inv.onsubmit = async (e) => { e.preventDefault(); const btn = inv.querySelector("button.go"); btn.disabled = true; btn.textContent = "Creating…";
     const items = [...inv.querySelectorAll("#lines .row")].map((r) => ({ description: r.querySelector("[name=desc]").value, amount: +r.querySelector("[name=amt]").value }));
