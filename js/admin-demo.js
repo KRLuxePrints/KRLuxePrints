@@ -82,7 +82,7 @@
       { title: "Eliminate render-blocking resources", ms: 310, note: "" }] },
     { client_id: C.at, uptime: 99.21, speed_mobile: 61, speed_desktop: 88, last_backup: t(-50), checked_at: t(-6) },
     { client_id: C.ff, uptime: 100, speed_mobile: 92, speed_desktop: 99, last_backup: null, checked_at: t(-6) });
-  add("incidents", [{ client_id: C.at, date: d(-2), body: "Site was unreachable (Connection Timeout). We were alerted automatically.", minutes: 42 }]);
+  add("incidents", [{ client_id: C.at, date: d(-2), started_at: d(-2) + "T14:05:00Z", body: "Site was unreachable. We were alerted automatically.", cause: "Connection Timeout", fix: "", minutes: 42, reported_at: null }]);
   DB.monitoring.push(
     { client_id: C.nw, uptimerobot_id: 7781, backup_token: uid(), synced_at: t(-6), last_error: "" },
     { client_id: C.at, uptimerobot_id: 7782, backup_token: uid(), synced_at: t(-6), last_error: "" },

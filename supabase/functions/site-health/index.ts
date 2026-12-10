@@ -164,6 +164,9 @@ async function sync(onlyClient?: string) {
     report[c.name] = notes.length ? notes.join("; ") : "ok";
   });
 
+  const reported = await reportOutages(list, monitors);
+  if (reported.length) report["Outage reports sent"] = reported.join(", ");
+
   // Late backups: only for clients whose backup job has pinged at least once.
   if (!onlyClient) {
     // Keep 90 days of history
@@ -181,6 +184,54 @@ async function sync(onlyClient?: string) {
     }
   }
   return report;
+}
+
+// ---------- outage reports ----------
+const TZ = Deno.env.get("STUDIO_TIMEZONE") || "America/New_York";
+const fmtTime = (iso: string) => new Date(iso).toLocaleString("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+const fmtMin = (m: number) => m < 60 ? `${m} minute${m === 1 ? "" : "s"}` : `${Math.floor(m / 60)} hour${m >= 120 ? "s" : ""}${m % 60 ? ` ${m % 60} min` : ""}`;
+type Incident = { id: number; client_id: string; source: string; started_at: string | null; date: string; minutes: number; cause: string; fix: string; body: string };
+
+/** The report the client reads. The control center builds the same text for reports written by hand. */
+function reportText(i: Incident) {
+  const start = i.started_at || i.date + "T12:00:00Z", end = new Date(Date.parse(start) + i.minutes * 6e4).toISOString();
+  return [`Outage report: your website was down for ${fmtMin(i.minutes)}. It's back up and working.`,
+    `Went down: ${fmtTime(start)}\nBack up: ${fmtTime(end)}\nDown for: ${fmtMin(i.minutes)}`,
+    `What caused it: ${i.cause && !/^Not reported/.test(i.cause) ? i.cause : "Our monitor couldn't reach the site. We're still looking into the exact cause."}`,
+    `What we did: ${i.fix || "We were alerted the moment it went down and watched it until it was back. If we find anything that needs fixing, we'll let you know here."}`,
+    "You can see every outage under Health, Outages in your dashboard. Questions? Just reply here."].join("\n\n");
+}
+
+/** Once an outage is over, tell the client once: a dashboard message and an email. Only outages from the last 3 days,
+ *  so turning this on never sends old news. Skipped for clients with automatic reports turned off. */
+async function reportOutages(clients: Client[], monitors: Monitor[]) {
+  const db = admin(), sent: string[] = [];
+  if (!clients.length) return sent;
+  const { data: open, error } = await db.from("incidents").select("*").is("reported_at", null).like("source", "uptimerobot:%")
+    .in("client_id", clients.map((c) => c.id)).gte("started_at", new Date(Date.now() - 3 * DAY).toISOString());
+  if (error || !open?.length) return sent; // error: the outage_reports SQL hasn't been run yet
+  const { data: mons } = await db.from("monitoring").select("client_id, uptimerobot_id, auto_outage_reports").in("client_id", open.map((i) => i.client_id));
+  const M = new Map((mons ?? []).map((m) => [m.client_id, m]));
+  const site = env("SITE_URL").replace(/\/$/, "");
+  for (const i of open as Incident[]) {
+    const c = clients.find((x) => x.id === i.client_id)!, m = M.get(i.client_id);
+    if (m?.auto_outage_reports === false) continue;
+    const mon = monitors.find((x) => m?.uptimerobot_id ? x.id === m.uptimerobot_id : host(x.url) === host(c.site));
+    if (!mon) continue;
+    const logId = +i.source.split(":")[1], log = (mon.logs ?? []).find((l) => l.id === logId);
+    const over = mon.status === 2 || (mon.logs ?? []).some((l) => l.datetime > (log?.datetime ?? Infinity));
+    if (!over) continue; // still down, or not sure yet
+    if (log) i.minutes = Math.max(1, Math.round(log.duration / 60));
+    // Claim it first so two runs can't both send it.
+    const { data: claimed } = await db.from("incidents").update({ reported_at: new Date().toISOString(), minutes: i.minutes }).eq("id", i.id).is("reported_at", null).select("id");
+    if (!claimed?.length) continue;
+    const text = reportText(i);
+    await db.from("messages").insert({ client_id: c.id, sender: null, sender_name: "KRWebWorks", from_role: "staff", body: text });
+    const { data: cl } = await db.from("clients").select("email, contact_name").eq("id", c.id).maybeSingle();
+    if (cl?.email) await sendEmail(cl.email, `Outage report: your website was down for ${fmtMin(i.minutes)}`, [`Hi ${cl.contact_name || "there"},`, ...text.split("\n\n")], { url: `${site}/dashboard#health`, label: "See it in your dashboard" });
+    sent.push(`${c.name}: ${fmtMin(i.minutes)}`);
+  }
+  return sent;
 }
 
 /** Wakes the auto-fix agent: a Claude Code routine with an API trigger (claude.ai/code/routines). One call starts one session. */
@@ -220,7 +271,8 @@ async function watch() {
     }, { onConflict: "source", ignoreDuplicates: true }).select("id");
     if (added?.length) fresh.push(`- ${c.name} (client id ${c.id}, ${c.platform || "unknown platform"}): ${mon.url} is ${mon.status === 9 ? "down" : "seems down"} since ${new Date(log.datetime * 1000).toISOString()}. Reason: ${log.reason?.detail || "not given"}. UptimeRobot monitor ${mon.id} "${mon.friendly_name}".`);
   }
-  if (!fresh.length) return { down: 0 };
+  const reported = await reportOutages(list, monitors);
+  if (!fresh.length) return { down: 0, reported };
   let agent = "";
   try { agent = await fireAgent(`New outage${fresh.length > 1 ? "s" : ""} detected by UptimeRobot:\n${fresh.join("\n")}`); }
   catch (e) { agent = "failed: " + String((e as Error).message ?? e); }
@@ -228,7 +280,7 @@ async function watch() {
     await sendEmail(env("STUDIO_EMAIL"), `Site down: ${fresh.length} new outage${fresh.length > 1 ? "s" : ""}`, [fresh.join("\n"),
       agent.startsWith("failed") ? `The auto-fix agent could not be started (${agent}). Please check it yourself.` : `The auto-fix agent is on it: ${agent}`]);
   }
-  return { down: fresh.length, agent };
+  return { down: fresh.length, agent, reported };
 }
 
 Deno.serve(async (req) => {

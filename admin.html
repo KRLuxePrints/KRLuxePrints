@@ -83,6 +83,7 @@ label{font-weight:600;font-size:12px;color:var(--muted);display:flex;flex-direct
 .ed .row{display:grid;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:10px}
 .ed .row.new{border-style:dashed}
 .ed .row .acts{display:flex;gap:6px}
+.ed .row[data-ed="incidents"]:not(.new) .acts{grid-column:1/-1;justify-content:flex-end}
 .ed label{font-size:11px}
 .pill{font-size:11px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap;background:var(--mist);color:var(--muted);display:inline-block}
 .pill.ok{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green-ink)}
@@ -532,7 +533,7 @@ const ED = {
   approvals: { title: "Designs to approve", hint: "Clients see an Approve button on anything 'ready for review'.", fields: [["title", "Design", "text"], ["url", "Link to view it", "text"], ["status", "Status", ["ready for review", "approved", "change requested"]], ["date", "Date", "date"]] },
   updates: { title: "Updates feed", hint: "Short news for the client, newest first: what got done and what's next.", fields: [["date", "Date", "date", 150], ["body", "Update", "text"]] },
   services: { title: "Services the client pays others for", hint: "Shopify plan, apps, domain, AI usage… Leave price empty for 'Varies'. Your own care plan is added automatically from Stripe.", fields: [["name", "Service", "text"], ["provider", "Paid to", "text"], ["price", "Price", "number", 100], ["cycle", "Per", ["month", "year"], 100], ["note", "Note", "text"]] },
-  incidents: { title: "Outages", hint: "The client sees these under Health, Outages: when it started, how long, the cause and the fix. Outages from UptimeRobot are added on their own; fill in the fix.", fields: [["started_at", "Started", "datetime-local", 200], ["minutes", "Minutes down", "number", 110], ["body", "What happened", "text"], ["cause", "Cause", "text"], ["fix", "How we fixed it", "text"]] },
+  incidents: { title: "Outages", hint: "The client sees these under Health, Outages: when it started, how long, the cause and the fix. Outages from UptimeRobot are added on their own, and once one is over the client gets a short outage report by message and email. Fill in the cause and fix first if you want them in it, or press Send report to write one yourself.", extra: (r) => `<button class="btn sm${r.reported_at ? "" : " go"}" type="button" data-oreport="${r.id}" title="${r.reported_at ? "Report sent " + esc(when(r.reported_at)) : "Not reported to the client yet"}">${r.reported_at ? "Report sent ✓" : "Send report"}</button>`, fields: [["started_at", "Started", "datetime-local", 200], ["minutes", "Minutes down", "number", 110], ["body", "What happened", "text"], ["cause", "Cause", "text"], ["fix", "How we fixed it", "text"]] },
   reports: { title: "Monthly reports", fields: [["date", "Date", "date", 150], ["label", "Name", "text"], ["url", "Link", "text"]] },
   access: { title: "Accounts we can access", fields: [["account", "Account", "text"], ["who", "Who", "text"], ["since", "Since", "date", 150]] },
   links: { title: "Files and links", fields: [["position", "#", "number", 60], ["label", "Name", "text"], ["url", "Link", "text"]] },
@@ -546,7 +547,7 @@ function field(f, v, idp) {
 }
 function editor(t, fold) {
   const spec = ED[t], cols = spec.fields.map((f) => f[3] ? f[3] + "px" : "minmax(0,1fr)").join(" ") + " auto";
-  const row = (r, isNew) => `<form class="row${isNew ? " new" : ""}" data-ed="${t}" data-id="${isNew ? "" : r.id}" style="grid-template-columns:${cols}">${spec.fields.map((f) => field(f, r[f[0]], `${t}-${isNew ? "n" : r.id}-`)).join("")}<span class="acts">${isNew ? `<button class="btn go sm">Add</button>` : `<button class="btn sm">Save</button><button class="btn bad sm" type="button" data-del="${t}:${r.id}">Delete</button>`}</span></form>`;
+  const row = (r, isNew) => `<form class="row${isNew ? " new" : ""}" data-ed="${t}" data-id="${isNew ? "" : r.id}" style="grid-template-columns:${cols}">${spec.fields.map((f) => field(f, r[f[0]], `${t}-${isNew ? "n" : r.id}-`)).join("")}<span class="acts">${isNew ? `<button class="btn go sm">Add</button>` : `<button class="btn sm">Save</button>${spec.extra ? spec.extra(r) : ""}<button class="btn bad sm" type="button" data-del="${t}:${r.id}">Delete</button>`}</span></form>`;
   const blank = {}; spec.fields.forEach(([k, , ty]) => { blank[k] = ty === "date" ? today() : Array.isArray(ty) ? ty[0] : ty === "number" ? (k === "position" ? D[t].length : "") : ""; });
   const body = `${spec.hint ? `<p class="hint" style="margin:-6px 0 10px">${esc(spec.hint)}</p>` : ""}<div class="ed">${D[t].map((r) => row(r)).join("")}${row(blank, true)}</div>`;
   if (fold) return `<details class="card fold" id="ed-${t}"><summary><h2>${esc(spec.title)}</h2><span class="cnt">${D[t].length}</span></summary>${body}</details>`;
@@ -645,6 +646,34 @@ function cancelPlan() {
     if (error || data?.error) { btn.disabled = false; btn.textContent = "Cancel the plan"; let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} return fail({ message: m || "Couldn't cancel it" }); }
     d.close(); toast(f.when.value === "now" ? "Plan cancelled. They were told." : `Plan ends ${day(data.ends)}. They were told.`); await loadClient(); draw(); loadClients(); };
 }
+// ---------- outage reports: the same text the automatic ones use, editable before it goes ----------
+const TZ = (PORTAL.booking && PORTAL.booking.timezone) || "America/New_York";
+const fmtTime = (iso) => new Date(iso).toLocaleString("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+const fmtMin = (m) => m < 60 ? `${m} minute${m === 1 ? "" : "s"}` : `${Math.floor(m / 60)} hour${m >= 120 ? "s" : ""}${m % 60 ? ` ${m % 60} min` : ""}`;
+function reportText(i) {
+  const m = Math.max(0, +i.minutes || 0), start = i.started_at || (i.date + "T12:00:00"), end = new Date(Date.parse(start) + m * 6e4).toISOString();
+  return [m ? `Outage report: your website was down for ${fmtMin(m)}. It's back up and working.` : "Outage report: your website had a problem. It's sorted now.",
+    `Went down: ${fmtTime(start)}` + (m ? `\nBack up: ${fmtTime(end)}\nDown for: ${fmtMin(m)}` : ""),
+    `What caused it: ${i.cause && !/^Not reported/.test(i.cause) ? i.cause : i.body && !/^Site was unreachable/.test(i.body) ? i.body : "Our monitor couldn't reach the site. We're still looking into the exact cause."}`,
+    `What we did: ${i.fix || "We were alerted the moment it went down and watched it until it was back. If we find anything that needs fixing, we'll let you know here."}`,
+    "You can see every outage under Health, Outages in your dashboard. Questions? Just reply here."].join("\n\n");
+}
+function outageReport(id) {
+  const i = D.incidents.find((x) => String(x.id) === String(id)); if (!i) return;
+  const d = $("dlg");
+  d.innerHTML = `<h2 style="font-size:20px;margin-bottom:6px">Outage report for ${esc(CUR.name)}</h2>
+    <p class="hint" style="margin-bottom:14px">${i.reported_at ? `A report already went out ${esc(when(i.reported_at))}. Sending again adds a new message. ` : ""}Goes to their dashboard messages and their email. Change anything you like. Tip: fill in the cause and the fix on the outage and save first, and they'll be filled in here.</p>
+    <form id="orf" class="form" style="grid-template-columns:1fr"><label>Report<textarea name="body" rows="14" maxlength="5000" required>${esc(reportText(i))}</textarea></label>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" id="orx">Cancel</button><button class="btn go">Send to client</button></div></form>`;
+  d.showModal(); $("orx").onclick = () => d.close();
+  $("orf").onsubmit = async (e) => { e.preventDefault(); const body = e.target.body.value.trim(), btn = e.target.querySelector(".go"); if (!body) return; btn.disabled = true; btn.textContent = "Sending…";
+    const { data: m, error } = await sb.from("messages").insert({ client_id: CUR.id, sender: ME.id, sender_name: ME.name, from_role: "staff", body }).select().single();
+    if (error) { btn.disabled = false; btn.textContent = "Send to client"; return fail(error); }
+    sb.functions.invoke("notify", { body: { kind: "message", id: m.id } });
+    await sb.from("incidents").update({ reported_at: new Date().toISOString() }).eq("id", i.id); // fails quietly before the SQL is run
+    d.close(); toast("Report sent to their dashboard and email."); await loadClient(); draw(); };
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-oreport]"); if (b) outageReport(b.dataset.oreport); });
 // ---------- approvals: send a screenshot for the client to approve or ask for changes ----------
 const APST = { "ready for review": ["Waiting for the client", "prog"], approved: ["Approved", "ok"], "change requested": ["Changes requested", "you"] };
 function approvalsCard() {
@@ -738,6 +767,7 @@ V.site = () => { const H = D.health || {}, M = D.monitoring || {};
       <ul class="rows"><li><span>UptimeRobot monitor<small>Matched by the website address in Settings, or set an id below</small></span><b>${M.uptimerobot_id ? "#" + esc(M.uptimerobot_id) : "Not found yet"}</b></li>
       <li><span>Last automatic check</span><b>${M.synced_at ? when(M.synced_at) : "Never"}</b></li>
       ${M.last_error ? `<li><span>Problem</span><b style="color:var(--amber,#f2b04a)">${esc(M.last_error)}</b></li>` : ""}</ul>
+      <label class="ubl" style="margin-top:12px"><input type="checkbox" id="autorep" ${M.auto_outage_reports === false ? "" : "checked"}><span>Send outage reports automatically<small>When an outage is over, the client gets a message and an email: when it went down, how long, the cause and what we did. Turn off to write every report yourself with Send report under Outages.</small></span></label>
       <form id="monform" class="form" style="margin-top:12px"><label>UptimeRobot monitor id (optional)<input type="number" name="uptimerobot_id" value="${M.uptimerobot_id ?? ""}"></label><button class="btn">Save id</button></form>
       <p class="hint" style="margin-top:8px">Runs every night for live sites: uptime and outages from UptimeRobot, speed scores from Google.</p>
       <h3 style="margin-top:18px;font-size:16px">Backup ping</h3>
@@ -922,6 +952,9 @@ function bind() {
     const { error } = await sb.from("health").upsert({ client_id: CUR.id, uptime: n(hf.uptime.value), speed_mobile: n(hf.speed_mobile.value), speed_desktop: n(hf.speed_desktop.value), last_backup: lb, checked_at: new Date().toISOString() });
     if (!error && lb && (!prev || Date.parse(prev) !== Date.parse(lb))) await sb.from("backups").insert({ client_id: CUR.id, at: lb, source: "manual" }); // shows in the client's backup history
     if (error) return fail(error); toast("Saved"); await loadClient(); draw(); };
+  const ar = $("autorep"); if (ar) ar.onchange = async () => { const { error } = await sb.from("monitoring").update({ auto_outage_reports: ar.checked }).eq("client_id", CUR.id);
+    if (error) { ar.checked = !ar.checked; return fail(/auto_outage_reports/.test(error.message) ? { message: "Run the outage reports SQL (migration 000011) first." } : error); }
+    D.monitoring.auto_outage_reports = ar.checked; toast(ar.checked ? "Outage reports will go out on their own." : "Automatic outage reports are off for this client."); };
   const mf = $("monform"); if (mf) mf.onsubmit = async (e) => { e.preventDefault();
     const { error } = await sb.from("monitoring").update({ uptimerobot_id: mf.uptimerobot_id.value ? +mf.uptimerobot_id.value : null }).eq("client_id", CUR.id);
     if (error) return fail(error); toast("Saved"); await loadClient(); draw(); };
