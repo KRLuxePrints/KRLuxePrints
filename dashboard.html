@@ -156,6 +156,15 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:var(--on-deep);padding:12px 18px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50;max-width:calc(100% - 32px)}
 .note{color:var(--muted);font-size:13px;margin-top:22px}
 .err{padding:80px 0;text-align:center}
+.signin{max-width:640px;margin:0 auto;padding:clamp(40px,10vh,110px) 20px 64px;min-height:calc(100vh - 70px);box-sizing:border-box}
+.signin .card{padding:clamp(28px,5vw,48px);border-radius:22px}
+.signin h1{font-size:clamp(28px,4vw,38px);line-height:1.15;margin-bottom:12px}
+.signin .lead{color:var(--muted);font-size:17px;line-height:1.55;margin-bottom:28px}
+.signin .f label{font-size:15px}
+.signin input[type=text]{font-size:17px;padding:15px 16px;border-radius:13px}
+.signin .btn.go{width:100%;min-height:54px;font-size:16px;margin-top:6px}
+.signin #lmsg{margin-top:16px;font-size:15px}
+.signin .note{text-align:center;font-size:15px;margin-top:20px}
 </style>
 </head>
 <body>
@@ -472,11 +481,11 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex
 
   // ---- sign in
   function loginScreen(note) {
-    $("app").innerHTML = `<div class="wrap" style="max-width:460px;padding-top:56px;padding-bottom:56px"><section class="card"><h1 style="font-size:28px;margin-bottom:8px">Sign in to your dashboard</h1>
-      <p class="hint" style="margin-bottom:18px">Enter the email we invited, and we'll send you a sign-in link. No password needed.</p>
-      <form id="login"><div class="f"><label for="lemail">Email</label><input type="text" inputmode="email" autocomplete="email" id="lemail" required></div><button class="btn go" style="width:100%">Email me a sign-in link</button></form>
-      <p class="hint" id="lmsg" role="status" style="margin-top:14px">${esc(note || "")}</p></section>
-      <p class="note" style="text-align:center">Dashboards are for active clients and are set up by invite. Not a client yet? <a href="index.html#quote">Schedule an appointment</a>.</p></div>`;
+    $("app").innerHTML = `<div class="signin"><section class="card"><h1>Sign in to your dashboard</h1>
+      <p class="lead">Enter the email we invited, and we'll send you a sign-in link. No password needed.</p>
+      <form id="login"><div class="f"><label for="lemail">Email</label><input type="text" inputmode="email" autocomplete="email" id="lemail" placeholder="you@yourbusiness.com" required></div><button class="btn go">Email me a sign-in link</button></form>
+      <p class="hint" id="lmsg" role="status">${esc(note || "")}</p></section>
+      <p class="note">Dashboards are for active clients and are set up by invite. Not a client yet? <a href="index.html#quote">Schedule an appointment</a>.</p></div>`;
   }
   async function login(f) {
     const email = $("lemail").value.trim(), btn = f.querySelector("button"); btn.disabled = true;

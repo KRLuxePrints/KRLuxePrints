@@ -647,6 +647,16 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
 .acct-s a{color:var(--ink)}
 .acct-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
 .acct-d{position:fixed}
+/* bigger account popup */
+.acct-d{width:min(620px,94vw);padding:clamp(28px,5vw,48px);border-radius:22px}
+.acct-d .kicker{font-size:14px}
+.acct-d h2{font-size:clamp(30px,4.2vw,40px);line-height:1.12;margin:8px 0 14px}
+.acct-d>p:not(.kicker):not(.acct-s){font-size:18px;line-height:1.55;margin:0 0 28px}
+.acct-a{gap:12px}
+.acct-d .btn{min-height:56px;font-size:16px;border-radius:13px}
+.acct-s{font-size:15px;margin:28px 0 14px}
+.acct-in svg{width:20px;height:20px}
+.acct-x{top:16px;right:16px;width:42px;height:42px;font-size:26px}
 /* ===== comparison table readability ===== */
 .ctable td,.ctable th,.ctable .us{background:transparent!important}
 .ctable tbody tr:nth-child(odd) td{background:rgba(255,255,255,.035)!important}
