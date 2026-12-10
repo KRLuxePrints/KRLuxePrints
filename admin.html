@@ -1289,23 +1289,23 @@ function bind() {
 
 // ---------- studio views: appointment requests, quotes, reviews ----------
 async function loadCounts() {
-  const [b, q, r, m, rq, inv, hl, mo, cl] = await Promise.all([
+  const [b, q, r, m, rq, inv, hl, mo, cl, sc] = await Promise.all([
     sb.from("bookings").select("id", { count: "exact", head: true }).eq("status", "new"),
     sb.from("quotes").select("id", { count: "exact", head: true }).in("status", ["accepted", "paid"]).is("client_id", null),
     sb.from("reviews").select("id", { count: "exact", head: true }).eq("approved", false),
     sb.from("messages").select("id", { count: "exact", head: true }).eq("from_role", "client").is("read_at", null),
     sb.from("requests").select("urgency").neq("status", "done"),
     sb.from("invoices").select("due").eq("status", "due"),
-    sb.from("health").select("*"), sb.from("monitoring").select("client_id,last_error"), sb.from("clients").select("id,phase,site,launch,delivered_on")]);
+    sb.from("health").select("*"), sb.from("monitoring").select("client_id,last_error"), sb.from("clients").select("id,phase,site,launch,delivered_on"), sb.from("site_checks").select("at,issues").order("at", { ascending: false }).limit(1).maybeSingle()]);
   const late = (inv.data || []).filter((i) => i.due && i.due < today()).length;
-  const sr = siteRows(cl.data || [], hl.data || [], mo.data || []), sites = sr.filter((x) => x.problems.length).length, sitesW = sr.filter((x) => x.warns.length).length;
+  const sr = siteRows(cl.data || [], hl.data || [], mo.data || [], sc.data), sites = sr.filter((x) => x.problems.length).length, sitesW = sr.filter((x) => x.warns.length).length;
   const set = (k, n, cls) => { const e = $("sv-" + k); if (e) { e.hidden = !n; e.textContent = n || ""; e.className = "n" + (cls ? " " + cls : ""); } };
   set("bookings", b.count); set("quotes", q.count); set("reviews", r.count); set("inbox", m.count, "red");
   set("work", (rq.data || []).length, (rq.data || []).some((x) => x.urgency === "orders") ? "red" : "");
   set("invoices", (inv.data || []).length, late ? "red" : "amber"); set("sites", sites || sitesW, sites ? "red" : "amber"); // red only for real errors
 }
 // Every live site with its numbers and what's wrong, for the Site health view and its count.
-function siteRows(C, H, Mo) {
+function siteRows(C, H, Mo, chk) { const iss = (chk && chk.issues) || {};
   return C.filter((c) => c.phase === "live").map((c) => {
     const h = H.find((x) => x.client_id === c.id) || {}, m = Mo.find((x) => x.client_id === c.id) || {};
     // problems: real errors (red). warns: worth a look, not broken (amber). A new site's missing first backup is neither.
@@ -1314,6 +1314,12 @@ function siteRows(C, H, Mo) {
     if (bt === "bad") problems.push(bk == null ? "No backup recorded" : `Backup ${Math.round(bk / 24)} days old`); else if (bt === "warn") warns.push(`Backup ${Math.round(bk)} h old`);
     if (spTier(h.speed_mobile) === "bad") warns.push(`Phone speed ${h.speed_mobile}`);
     if (m.last_error) warns.push(m.last_error);
+    // The 45-minute check's own result: a site that didn't answer or was very slow on the last run.
+    if (iss[c.id]) problems.unshift("Not loading: " + String(iss[c.id]).replace(/^.*?\) /, ""));
+    if (iss[c.id + ":slow"]) warns.push("Very slow: " + String(iss[c.id + ":slow"]).replace(/^.*?: /, ""));
+    // Numbers that stopped updating mean the checks themselves aren't running.
+    const age = h.checked_at ? (Date.now() - Date.parse(h.checked_at)) / 36e5 : null;
+    if (age == null) warns.push("Never checked"); else if (age > 3) warns.push(`Not checked for ${Math.round(age)} h`);
     return { c, h, bk, problems, warns, waiting: bk == null && bt === "" };
   });
 }
@@ -1384,11 +1390,14 @@ async function drawDaily(v, M) {
     return;
   }
   if (v === "sites") {
-    const [hl, mo] = await Promise.all([sb.from("health").select("*"), sb.from("monitoring").select("client_id,last_error,synced_at")]);
-    const rows = siteRows(C || [], hl.data || [], mo.data || []).sort((a, b) => b.problems.length - a.problems.length || b.warns.length - a.warns.length);
+    const [hl, mo, sc] = await Promise.all([sb.from("health").select("*"), sb.from("monitoring").select("client_id,last_error,synced_at"), sb.from("site_checks").select("at,checked,issues").order("at", { ascending: false }).limit(1).maybeSingle()]);
+    const ck = sc.data, ours = ck ? Object.entries(ck.issues || {}).filter(([k]) => /^kr/.test(k)).map(([, v]) => v) : [], ckAge = ck ? (Date.now() - Date.parse(ck.at)) / 6e4 : null;
+    const ckLine = !ck ? `<p class="hint bad">The automatic check hasn't run yet.</p>` : ckAge > 100 ? `<p class="bad">The automatic check last ran ${ago(ck.at)}. It should run every 45 minutes, so something is stopping it.</p>`
+      : `<p class="hint">Last automatic check ${ago(ck.at)}: ${ck.checked} sites${Object.keys(ck.issues || {}).length ? "" : ", all answered"}.</p>`;
+    const rows = siteRows(C || [], hl.data || [], mo.data || [], ck).sort((a, b) => b.problems.length - a.problems.length || b.warns.length - a.warns.length);
     const pct = (v) => v == null || v === "" ? "—" : v + "%";
     M.innerHTML = `<div class="chead"><div><h1 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">Site health <span class="pill ok" style="font-size:13px">Checked every 45 min · next ${nextSweep()}</span><span class="pill ok" style="font-size:13px">Backup daily at 12:00 AM (New York)</span></h1><p class="sub">Every live site: uptime, speed and backups. Sites with something wrong are at the top. Every 45 minutes we check each site and email you if something goes wrong or gets fixed. Every night at midnight each site is backed up.</p></div><div class="acts"><button class="btn go" id="sitesync">Check all sites</button></div></div>
-      <section class="card"><div class="twrap"><table class="dtable"><thead><tr><th>Site</th><th>Uptime</th><th>Phone</th><th>Desktop</th><th>Last backup</th><th>Checked</th><th>Needs attention</th></tr></thead><tbody>
+      ${ckLine}${ours.length ? `<section class="card" style="border-color:var(--red)"><h2 class="bad">Our own site</h2><ul class="rows">${ours.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}<section class="card"><div class="twrap"><table class="dtable"><thead><tr><th>Site</th><th>Uptime</th><th>Phone</th><th>Desktop</th><th>Last backup</th><th>Checked</th><th>Needs attention</th></tr></thead><tbody>
       ${rows.map(({ c, h, bk, problems, warns, waiting }) => `<tr class="go" data-go="${c.id}:site"><td><b>${esc(c.name)}</b><br><small class="hint">${esc((c.site || "").replace(/^https?:\/\//, ""))}</small></td><td class="${upTier(h.uptime)}">${pct(h.uptime)}</td><td class="${spTier(h.speed_mobile)}">${h.speed_mobile ?? "—"}</td><td class="${spTier(h.speed_desktop)}">${h.speed_desktop ?? "—"}</td>
         <td class="${bkTierC(bk, c)}">${bk == null ? (waiting ? "Not yet (new site)" : "None") : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days ago"}</td><td>${h.checked_at ? ago(h.checked_at) : "never"}</td><td>${problems.length ? `<span class="bad">${problems.map(esc).join(" · ")}</span>` : ""}${warns.length ? `${problems.length ? " · " : ""}<span class="warn">${warns.map(esc).join(" · ")}</span>` : ""}${!problems.length && !warns.length ? `<span class="good">All good</span>${waiting ? ' <span class="hint">· first backup due within 3 days of launch</span>' : ""}` : ""}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">No live sites yet. Mark a client Live and its checks start.</td></tr>`}</tbody></table></div></section>`;
     $("sitesync").onclick = async () => { const b = $("sitesync"); b.disabled = true; b.innerHTML = "Checking " + DOTS;
