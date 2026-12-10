@@ -194,6 +194,8 @@
         const invId = DB.invoices[DB.invoices.length - 1].id; DB.worklog.forEach((w) => { if ((body.worklog_ids || []).includes(w.id)) w.invoice_id = invId; });
         return ok({ ok: true });
       }
+      case "cancel_plan": { const c = DB.clients.find((x) => x.id === body.client_id); if (body.when === "now") Object.assign(c, { plan_name: null, plan_price: null, plan_hours: null, renews: null, cancel_at: null }); else c.cancel_at = c.renews; return ok({ ok: true, ends: c.renews }); }
+      case "complete_order": { const c = DB.clients.find((x) => x.id === body.client_id), t0 = d(0); Object.assign(c, { phase: "live", delivered_on: t0, free_until: d(30), working_on: "" }); DB.stages.forEach((s) => { if (s.client_id === c.id) s.status = "done"; }); return ok({ ok: true, free_until: d(30) }); }
       case "send_quote": { const q = DB.quotes.find((x) => String(x.id) === String(body.quote_id)); if (q && q.status === "draft") q.status = "sent"; return ok({ ok: true }); }
       case "list_staff": return ok({ staff: clone(DB.profiles.filter((p) => p.role === "staff")) });
       case "invite_staff": {

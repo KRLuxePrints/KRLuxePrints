@@ -7,6 +7,8 @@
 //   { action: "list_staff" }                                                  everyone with a staff login, with email and last sign-in
 //   { action: "invite_staff", email, name }                                   gives a team member a staff login (emails them an invite)
 //   { action: "remove_staff", user_id }                                       takes away a staff login (you can't remove yourself)
+//   { action: "cancel_plan", client_id, when: "period_end" | "now", reason? }  staff cancels a client's care plan in Stripe and tells them
+//   { action: "complete_order", client_id, note? }                          site finished: marks it Live, starts the 30 free days, emails the client
 // create_client also takes an optional quote_id: the quote is linked to the new client, and a paid deposit shows on their dashboard.
 import { admin, caller, cors, env, json, sendEmail, stripe } from "../_shared/util.ts";
 
@@ -99,6 +101,42 @@ Deno.serve(async (req) => {
         if (inv) await db.from("worklog").update({ invoice_id: inv.id }).in("id", wl).eq("client_id", client.id);
       }
       return json({ id: fin.id, url: fin.hosted_invoice_url });
+    }
+
+    if (body.action === "cancel_plan") {
+      const { data: client } = await db.from("clients").select("*").eq("id", body.client_id).single();
+      if (!client) return json({ error: "No client" }, 404);
+      if (!client.stripe_subscription_id) return json({ error: "This client has no care plan in Stripe to cancel." }, 400);
+      const s = stripe(), now = body.when === "now";
+      const sub = now ? await s.subscriptions.cancel(client.stripe_subscription_id, { prorate: true })
+        : await s.subscriptions.update(client.stripe_subscription_id, { cancel_at_period_end: true, metadata: { cancelled_by: "studio" } });
+      const ends = now ? null : (sub.cancel_at ?? sub.current_period_end);
+      const endDay = ends ? new Date(ends * 1000).toISOString().slice(0, 10) : null;
+      // The Stripe webhook keeps this in step too; set it now so the control center shows it straight away.
+      await db.from("clients").update(now ? { plan_name: null, plan_price: null, plan_hours: null, cycle_start: null, renews: null, cancel_at: null, stripe_subscription_id: null } : { cancel_at: endDay }).eq("id", client.id);
+      const reason = clean(body.reason, 1000);
+      const when = now ? "today" : `on ${new Date(ends! * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`;
+      const text = `We've cancelled your ${client.plan_name} plan. It ends ${when}${now ? ", and you won't be charged again" : ", and you won't be charged after that"}.${reason ? " " + reason : ""} Your site keeps working. After that, any edits or fixes are billed by the hour. Questions? Just reply here.`;
+      await db.from("messages").insert({ client_id: client.id, sender: me.id, sender_name: me.full_name || "", from_role: "staff", body: text });
+      await sendEmail(client.email, `Your ${client.plan_name} plan has been cancelled`, [`Hi ${client.contact_name || "there"},`, text], { url: `${site}/dashboard#billing`, label: "Open your dashboard" });
+      return json({ ok: true, ends: endDay });
+    }
+
+    if (body.action === "complete_order") {
+      const { data: client } = await db.from("clients").select("*").eq("id", body.client_id).single();
+      if (!client) return json({ error: "No client" }, 404);
+      const today = new Date().toISOString().slice(0, 10);
+      const { error } = await db.from("clients").update({ phase: "live", delivered_on: today, launch: client.launch && client.launch <= today ? client.launch : today, working_on: "" }).eq("id", client.id);
+      if (error) return json({ error: error.message }, 400);
+      await db.from("stages").update({ status: "done" }).eq("client_id", client.id);
+      await db.from("waiting").update({ done: true }).eq("client_id", client.id);
+      const free = new Date(Date.now() + 30 * 864e5).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+      const note = clean(body.note, 2000);
+      const text = `Your site is finished and fully handed over. Thank you for building it with us!${note ? "\n\n" + note : ""}\n\nYour 30 free days start today: until ${free}, any edits you ask for are free, and if you choose a care plan it starts, and is first charged, when they end. Send edits and anything broken under Requests in your dashboard.`;
+      await db.from("messages").insert({ client_id: client.id, sender: me.id, sender_name: me.full_name || "", from_role: "staff", body: text });
+      await db.from("updates").insert({ client_id: client.id, date: today, body: "Site finished and handed over. 30 free days of edits start today." });
+      await sendEmail(client.email, "Your website is finished", [`Hi ${client.contact_name || "there"},`, ...text.split("\n\n")], { url: `${site}/dashboard`, label: "Open your dashboard" });
+      return json({ ok: true, free_until: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10) });
     }
 
     if (body.action === "send_quote") {

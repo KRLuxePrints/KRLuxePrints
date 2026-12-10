@@ -258,6 +258,9 @@ details.fold>summary .r{margin-left:8px}
 @media (prefers-reduced-motion:reduce){.bell.ring svg{animation:none}}
 .npanel[hidden]{display:none}
 .ubl{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;font-weight:400;flex:1}.ubl input{margin-top:3px;width:auto}.ubl small{display:block;color:var(--muted)}
+.complete{display:flex;gap:18px;align-items:center;justify-content:space-between;border-color:color-mix(in srgb,var(--green) 45%,var(--line))}.complete h2{margin-bottom:4px}.complete .btn{flex:none;white-space:nowrap}
+.donebar{margin:0 0 16px;padding:10px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--green) 40%,var(--line));color:var(--green-ink);font-weight:600}
+@media(max-width:640px){.complete{flex-direction:column;align-items:flex-start}}
 .draftnote{margin:-4px 0 12px;padding:10px 12px;border-radius:10px;background:var(--amber-bg);color:var(--ink);font-size:14px}
 .sbar .wnow{flex:1 1 260px}.sbar .wnow input{width:100%}
 .big .s .t-good{color:#0aac23}.big .s .t-warn{color:#fbb315}.big .s .t-bad{color:#dc3c3d}
@@ -613,6 +616,35 @@ V.work = () => {
     <section class="card"><h2>Hours this cycle</h2>${CUR.plan_name ? `<p><b>${qh(used)}</b> of ${CUR.plan_hours} hours used, <b>${hrsTxt(Math.max(0, CUR.plan_hours - used))}</b> left on ${esc(CUR.plan_name)} (since ${day(cycleStart())}${CUR.renews ? ", resets " + day(CUR.renews) : ""}).</p><div class="meter"><i style="width:${Math.min(100, used / CUR.plan_hours * 100)}%"></i></div>${used > CUR.plan_hours ? `<p class="hint">${hrsTxt(used - CUR.plan_hours)} over: invoice them under Billing at ${money(RATE)} an hour.</p>` : ""}` : `<p class="hint">No care plan yet. Edits are billed at ${money(RATE)} an hour.</p>`}</section></div>
     <details class="card fold"><summary><h2>Work log</h2><span class="cnt">${D.worklog.length}</span></summary><ul class="rows">${D.worklog.map((w) => `<li><span>${esc(w.title)}<small>${day(w.date)} · ${w.kind === "fix" ? "Fix, free" : w.kind === "care" ? "Included" : "Edit"} · ${dur(+w.hours)}${w.counted ? " · counts toward hours" : ""}</small></span><button class="btn bad sm" data-del="worklog:${w.id}">Delete</button></li>`).join("") || `<li class="empty">Nothing logged yet.</li>`}</ul></details>`;
 };
+// ---------- finishing the order: Live, 30 free days, and the client is told ----------
+function completeCard() {
+  if (CUR.phase === "live") return CUR.delivered_on ? `<p class="donebar">✓ Order completed ${day(CUR.delivered_on)}.${freeNow() ? ` Free edits until ${day(CUR.free_until)}.` : ""}</p>` : "";
+  return `<section class="card complete"><div><h2>Complete order</h2><p class="hint">When the site is fully done: marks it Live, ticks off every stage, and emails the client that it's finished. Their 30 free days start today, and a care plan they choose starts when those end.</p></div><button class="btn go" type="button" id="complete">Complete order</button></section>`;
+}
+function completeOrder() {
+  const d = $("dlg"), end = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  d.innerHTML = `<h2 style="font-size:20px;margin-bottom:6px">Complete ${esc(CUR.name)}'s order?</h2><p class="hint" style="margin-bottom:14px">They get an email and a message saying the site is finished. Free edits run until ${day(end)}, then their care plan (if they pick one) starts.</p>
+    <form id="co" class="form" style="grid-template-columns:1fr"><label>A personal note <span class="hint">(optional, added to the email)</span><textarea name="note" rows="3" placeholder="e.g. It was great working with you. Your walkthrough video is under Your website."></textarea></label>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" id="cox">Not yet</button><button class="btn go">Complete and email them</button></div></form>`;
+  d.showModal(); $("cox").onclick = () => d.close();
+  $("co").onsubmit = async (e) => { e.preventDefault(); const btn = e.target.querySelector("button.go"); btn.disabled = true; btn.textContent = "Completing…";
+    const { data, error } = await sb.functions.invoke("admin", { body: { action: "complete_order", client_id: CUR.id, note: e.target.note.value.trim() } });
+    if (error || data?.error) { btn.disabled = false; btn.textContent = "Complete and email them"; let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} return fail({ message: m || "Couldn't complete it" }); }
+    d.close(); toast(`Done! ${CUR.name} is Live, was emailed, and has free edits until ${day(data.free_until || end)}.`); await loadClient(); draw(); loadClients(); };
+}
+function cancelPlan() {
+  const d = $("dlg");
+  d.innerHTML = `<h2 style="font-size:20px;margin-bottom:6px">Cancel ${esc(CUR.name)}'s ${esc(CUR.plan_name)} plan?</h2><p class="hint" style="margin-bottom:14px">Stops it in Stripe. They get a message and an email. Their site keeps working; after that, edits and fixes are billed by the hour.</p>
+    <form id="cx" class="form" style="grid-template-columns:1fr"><fieldset style="border:0;padding:0;margin:0;display:grid;gap:8px"><label class="ubl"><input type="radio" name="when" value="period_end" checked><span>At the end of what they've paid for<small>${CUR.renews ? "Ends " + day(CUR.renews) + ". No refund needed." : "Ends at the end of this billing month."}</small></span></label>
+      <label class="ubl"><input type="radio" name="when" value="now"><span>Right away<small>Stripe credits the unused days to their account.</small></span></label></fieldset>
+    <label>Message to them <span class="hint">(optional)</span><textarea name="reason" rows="3" placeholder="e.g. Your requests have grown past what the plan covers, so we'll bill work by the hour from now on."></textarea></label>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" id="cxx">Keep the plan</button><button class="btn bad">Cancel the plan</button></div></form>`;
+  d.showModal(); $("cxx").onclick = () => d.close();
+  $("cx").onsubmit = async (e) => { e.preventDefault(); const f = e.target, btn = f.querySelector("button.bad"); btn.disabled = true; btn.textContent = "Cancelling…";
+    const { data, error } = await sb.functions.invoke("admin", { body: { action: "cancel_plan", client_id: CUR.id, when: f.when.value, reason: f.reason.value.trim() } });
+    if (error || data?.error) { btn.disabled = false; btn.textContent = "Cancel the plan"; let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} return fail({ message: m || "Couldn't cancel it" }); }
+    d.close(); toast(f.when.value === "now" ? "Plan cancelled. They were told." : `Plan ends ${day(data.ends)}. They were told.`); await loadClient(); draw(); loadClients(); };
+}
 // ---------- approvals: send a screenshot for the client to approve or ask for changes ----------
 const APST = { "ready for review": ["Waiting for the client", "prog"], approved: ["Approved", "ok"], "change requested": ["Changes requested", "you"] };
 function approvalsCard() {
@@ -640,10 +672,11 @@ async function sendApproval(title, note, url, file) {
   const { data, error } = await sb.from("approvals").insert({ client_id: CUR.id, title, note, url, image_path, status: "ready for review", date: today() }).select().single(); if (error) { fail(error); return false; }
   sb.functions.invoke("notify", { body: { kind: "approval", id: data.id } }); return true;
 }
-V.build = () => `${updateBar()}${approvalsCard()}${editor("stages")}${editor("waiting")}${editor("tasks", true)}${editor("updates", true)}${V.onboarding()}`;
+V.build = () => `${updateBar()}${completeCard()}${approvalsCard()}${editor("stages")}${editor("waiting")}${editor("tasks", true)}${editor("updates", true)}${V.onboarding()}`;
 V.billing = () => `<div class="grid2"><div>
     <section class="card"><h2>Care plan</h2>${CUR.plan_name ? `<p><b>${esc(CUR.plan_name)}</b>, ${money(CUR.plan_price)}/month since ${day(CUR.plan_since)}. Renews ${day(CUR.renews)}.${CUR.cancel_at ? ` <b>Cancels ${day(CUR.cancel_at)}.</b>` : ""}</p>` : `<p class="hint">No plan. The client chooses one from their dashboard (Plan and billing), which takes them to Stripe checkout.</p>`}
-      <p class="hint" style="margin-top:8px">Plans, upgrades and cancellations are handled in Stripe and copied here automatically.${CUR.stripe_customer_id ? ` <a href="https://dashboard.stripe.com/customers/${esc(CUR.stripe_customer_id)}" target="_blank" rel="noopener">Open in Stripe ↗</a>` : ""}</p></section>
+      <p class="hint" style="margin-top:8px">Plans, upgrades and cancellations are handled in Stripe and copied here automatically.${CUR.stripe_customer_id ? ` <a href="https://dashboard.stripe.com/customers/${esc(CUR.stripe_customer_id)}" target="_blank" rel="noopener">Open in Stripe ↗</a>` : ""}</p>
+      ${CUR.plan_name && !CUR.cancel_at ? `<p style="margin-top:12px"><button class="btn bad sm" type="button" id="cxplan">Cancel their plan</button></p>` : ""}</section>
     ${unbilled().length ? `<section class="card" id="unbilled"><h2>Hours to invoice <span class="pill you">${dur(unbilled().reduce((a, w) => a + +w.billable_hours, 0))}</span></h2><p class="hint" style="margin:-6px 0 10px">${CUR.plan_name ? "Edits that went past their monthly hours" : "Edits for a client with no care plan"}, at ${money(RATE)} an hour. Tick them and put them on an invoice.</p>
       <ul class="rows">${unbilled().map((w) => `<li><label class="ubl"><input type="checkbox" data-ub="${w.id}"${DRAFT && DRAFT.client === CUR.id && DRAFT.worklog_ids.includes(w.id) ? " checked disabled" : " checked"}><span>${esc(w.title)}<small>${day(w.date)} · ${dur(+w.billable_hours)} billable of ${dur(+w.hours)}</small></span></label><b>${money(+w.billable_hours * RATE)}</b></li>`).join("")}</ul>
       <button class="btn go sm" type="button" id="ubgo" style="margin-top:10px">Put on an invoice</button></section>` : ""}
@@ -858,6 +891,8 @@ function bind() {
     const m = await sb.from("messages").insert({ client_id: CUR.id, sender: ME.id, sender_name: ME.name, from_role: "staff", body: `Done: ${req.title}.${did ? " " + did : ""}${req.type === "edit" && h ? ` That took ${dur(h)}.` : " No charge, it didn't use your hours."}` }).select().single();
     if (!m.error) sb.functions.invoke("notify", { body: { kind: "message", id: m.data.id } });
     await loadClient(); toast("Done and the client was told." + (req.type === "edit" && h ? (freeNow() ? " Free: inside the 30 free days." : hoursLeftMsg(h) + billMsg(bill)) : "")); draw(); loadClients(); });
+  const cpl = $("complete"); if (cpl) cpl.onclick = completeOrder;
+  const cxp = $("cxplan"); if (cxp) cxp.onclick = cancelPlan;
   const apf = $("apform"); if (apf) apf.onsubmit = async (e) => { e.preventDefault(); const btn = apf.querySelector("button.go"); btn.disabled = true; btn.textContent = "Sending…";
     const ok = await sendApproval(apf.title.value.trim(), apf.note.value.trim(), apf.url.value.trim(), apf.file.files[0]);
     if (!ok) { btn.disabled = false; btn.textContent = "Send to client"; return; } toast("Sent. The client got an email and sees it on their dashboard."); await loadClient(); draw(); };
