@@ -259,6 +259,9 @@ details.fold>summary .r{margin-left:8px}
 @media (prefers-reduced-motion:reduce){.bell.ring svg{animation:none}}
 .npanel[hidden]{display:none}
 .form [hidden]{display:none!important}
+.chathd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.chathd h2{margin:0}
+.pastchat{border-top:1px solid var(--line);padding:10px 0}.pastchat summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}.pastchat summary::-webkit-details-marker{display:none}
+.pastchat summary small{display:block;margin-top:2px}.pastchat .thread{margin-top:12px}
 .ubl{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;font-weight:400;flex:1}.ubl input{margin-top:3px;width:auto}.ubl small{display:block;color:var(--muted)}
 .complete{display:flex;gap:18px;align-items:center;justify-content:space-between;border-color:color-mix(in srgb,var(--green) 45%,var(--line))}.complete h2{margin-bottom:4px}.complete .btn{flex:none;white-space:nowrap}
 .donebar{margin:0 0 16px;padding:10px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--green) 40%,var(--line));color:var(--green-ink);font-weight:600}
@@ -432,7 +435,7 @@ async function start() {
   else if (params.get("client")) await openClient(params.get("client"));
   else location.hash = "#overview"; // the studio home page
   sb.channel("staff").on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, async (p) => {
-    if (CUR && p.new.client_id === CUR.id) { if (!D.messages.some((m) => m.id === p.new.id)) D.messages.push(p.new); if (tab() === "messages") { await markRead(); draw(); } }
+    if (CUR && p.new.client_id === CUR.id) { if (p.new.chat_id && !D.chats.some((c) => c.id === p.new.chat_id)) await loadClient(); else if (!D.messages.some((m) => m.id === p.new.id)) D.messages.push(p.new); if (tab() === "messages") { await markRead(); draw(); } }
     else if (p.new.from_role === "client") toast("New message from " + (CLIENTS.find((c) => c.id === p.new.client_id)?.name || "a client"));
     loadClients();
   }).on("postgres_changes", { event: "INSERT", schema: "public", table: "requests" }, async (p) => {
@@ -503,8 +506,8 @@ async function openClient(id) {
   CUR = { id }; history.replaceState(null, "", qs("client=" + id) + location.hash);
   await loadClient(); if (tab() === "messages") await markRead(); draw(); drawList();
 }
-const TABLES = ["stages", "tasks", "waiting", "approvals", "updates", "messages", "requests", "worklog", "invoices", "services", "incidents", "reports", "access", "links", "access_requests", "backups"];
-const ORDER = { stages: ["position"], tasks: ["position"], waiting: ["due"], approvals: ["date", false], updates: ["date", false], messages: ["created_at"], requests: ["created_at", false], worklog: ["date", false], invoices: ["date", false], services: ["id"], incidents: ["date", false], reports: ["date", false], access: ["since"], links: ["position"] , access_requests: ["created_at", false], backups: ["at", false] };
+const TABLES = ["stages", "tasks", "waiting", "approvals", "updates", "messages", "requests", "worklog", "invoices", "services", "incidents", "reports", "access", "links", "access_requests", "backups", "chats"];
+const ORDER = { stages: ["position"], tasks: ["position"], waiting: ["due"], approvals: ["date", false], updates: ["date", false], messages: ["created_at"], requests: ["created_at", false], worklog: ["date", false], invoices: ["date", false], services: ["id"], incidents: ["date", false], reports: ["date", false], access: ["since"], links: ["position"] , access_requests: ["created_at", false], backups: ["at", false], chats: ["created_at", false] };
 async function loadClient() {
   const id = CUR.id;
   const res = await Promise.all([sb.from("clients").select("*").eq("id", id).single(), sb.from("health").select("*").eq("client_id", id).maybeSingle(),
@@ -588,8 +591,33 @@ const V = {};
 // Time picker in 15-minute steps (0.25 h), up to 8 hours, so logging time is one click.
 const dur = (h) => { const m = Math.round(h * 60), hh = Math.floor(m / 60), mm = m % 60; return hh ? hh + " h" + (mm ? " " + mm + " min" : "") : mm + " min"; };
 const timeSel = (v, blank) => `<select name="hours">${blank ? `<option value=""${v == null || v === "" ? " selected" : ""}>Not logged yet</option>` : ""}${Array.from({ length: 32 }, (_, i) => (i + 1) / 4).concat(v != null && v !== "" && (+v * 4) % 1 ? [+v] : []).sort((a, b) => a - b).map((h) => `<option value="${h}"${v != null && v !== "" && +v === h ? " selected" : ""}>${dur(h)}</option>`).join("")}</select>`;
-V.messages = () => `<section class="card"><h2>Messages with ${esc(CUR.contact_name || CUR.name)}</h2><ul class="thread" id="thread">${D.messages.map((m) => `<li class="msg ${m.from_role === "staff" ? "me" : ""}"><div class="b">${esc(m.body)}</div><small>${esc(m.sender_name || (m.from_role === "staff" ? "Studio" : "Client"))} · ${when(m.created_at)}</small></li>`).join("") || `<li class="empty">No messages yet.</li>`}</ul>
-  <form class="compose" id="reply"><textarea id="rtext" placeholder="Reply… (the client gets an email)" required aria-label="Reply"></textarea><button class="btn go">Send</button></form></section>`;
+// Chats: the client starts one, you talk until you close it, then they start a new one. Closed chats are kept 90 days.
+const msgLis = (list) => list.map((m) => `<li class="msg ${m.from_role === "staff" ? "me" : ""}"><div class="b">${esc(m.body)}</div><small>${esc(m.sender_name || (m.from_role === "staff" ? "Studio" : "Client"))} · ${when(m.created_at)}</small></li>`).join("");
+const hasChats = () => D.chats.length > 0 || D.messages.some((m) => "chat_id" in m);
+const replyForm = (ph) => `<form class="compose" id="reply"><textarea id="rtext" placeholder="${ph}" required aria-label="Reply"></textarea><button class="btn go">Send</button></form>`;
+V.messages = () => {
+  const who = esc(CUR.contact_name || CUR.name);
+  if (!hasChats()) return `<section class="card"><h2>Messages with ${who}</h2><ul class="thread" id="thread">${msgLis(D.messages) || `<li class="empty">No messages yet.</li>`}</ul>${replyForm("Reply… (the client gets an email)")}</section>`;
+  const open = D.chats.find((c) => c.status === "open"), past = D.chats.filter((c) => c.status === "closed"), of = (c) => D.messages.filter((m) => m.chat_id === c.id);
+  const main = open ? `<section class="card"><div class="chathd"><h2>${esc(open.title || "Chat")}</h2><span class="pill ok">Open</span><button class="btn sm" id="closechat" style="margin-left:auto">Close chat</button></div>
+      <p class="hint" style="margin:-2px 0 12px">With ${who} · started ${when(open.created_at)} by ${open.started_by === "client" ? "them" : open.started_by === "staff" ? "you" : "the system"}. Close it when you're done: they'll need to start a new chat for anything else.</p>
+      <ul class="thread" id="thread">${msgLis(of(open)) || `<li class="empty">No messages yet.</li>`}</ul>${replyForm("Reply… (the client gets an email)")}</section>`
+    : `<section class="card"><h2>No open chat with ${who}</h2><p class="hint" style="margin:-4px 0 12px">They start a new chat from their dashboard. Need to reach them first? Writing here starts a chat for them.</p>${replyForm("Start a chat… (the client gets an email)")}</section>`;
+  const kept = (c) => day(new Date(Date.parse(c.closed_at) + 90 * 864e5).toISOString());
+  return `${main}<section class="card"><h2>Past chats <span class="cnt">${past.length}</span></h2><p class="hint" style="margin:-6px 0 10px">Closed chats are kept for 90 days for review, then deleted.</p>
+    ${past.map((c) => `<details class="pastchat"><summary><span><b>${esc(c.title || "Chat")}</b><small class="hint">${day(c.created_at)} to ${day(c.closed_at)} · ${of(c).length} messages · deleted ${kept(c)}</small></span><span class="hint">Read</span></summary><ul class="thread">${msgLis(of(c))}</ul></details>`).join("") || `<p class="hint">None yet.</p>`}</section>`;
+};
+function closeChat(chatId, clientName) {
+  const d = $("dlg");
+  d.innerHTML = `<h2 style="font-size:20px;margin-bottom:6px">Close this chat${clientName ? " with " + esc(clientName) : ""}?</h2><p class="hint" style="margin-bottom:14px">They'll see your closing note, and need to start a new chat for anything else. The chat is kept for 90 days.</p>
+    <form id="ccf" class="form" style="grid-template-columns:1fr"><label>Closing note <span class="hint">(optional: emailed to them if you write one)</span><textarea name="note" rows="3" placeholder="We've closed this chat. Need anything else? Start a new chat any time."></textarea></label>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" id="ccx">Keep it open</button><button class="btn go">Close chat</button></div></form>`;
+  d.showModal(); $("ccx").onclick = () => d.close();
+  return new Promise((done) => { $("ccf").onsubmit = async (e) => { e.preventDefault(); const note = e.target.note.value.trim(); e.target.querySelector(".go").disabled = true;
+    const { data, error } = await sb.rpc("close_chat", { chat: chatId, note }); if (error) { d.close(); return fail(error); }
+    if (note && data) sb.functions.invoke("notify", { body: { kind: "message", id: data } });
+    d.close(); toast(data ? "Chat closed." : "That chat was already closed."); done(true); }; });
+}
 V.requests = () => {
   const urg = { orders: "Stopping orders", broken: "Something's broken", minor: "Minor" };
   const open = D.requests.filter((r) => r.status !== "done"), done = D.requests.filter((r) => r.status === "done");
@@ -895,7 +923,9 @@ function bind() {
     const { data, error } = await sb.from("messages").insert({ client_id: CUR.id, sender: ME.id, sender_name: ME.name, from_role: "staff", body }).select().single();
     if (error) return fail(error);
     sb.functions.invoke("notify", { body: { kind: "message", id: data.id } });
+    if (hasChats() && !D.chats.some((c) => c.id === data.chat_id)) { await loadClient(); return draw(); } // started a new chat
     if (!D.messages.some((m) => m.id === data.id)) D.messages.push(data); draw(); };
+  const cc = $("closechat"); if (cc) cc.onclick = async () => { const o = D.chats.find((c) => c.status === "open"); if (o && await closeChat(o.id)) { await loadClient(); draw(); } };
   document.querySelectorAll("form[data-req]").forEach((f) => f.onsubmit = async (e) => { e.preventDefault();
     const req = D.requests.find((x) => String(x.id) === f.dataset.req), st = f.status.value, now = new Date().toISOString();
     const patch = { status: st, hours: f.hours.value === "" ? null : +f.hours.value, resolution: f.resolution.value.trim() };
@@ -1055,9 +1085,10 @@ async function drawDaily(v, M) {
     list = SF.inbox === "waiting" ? waiting : SF.inbox === "unread" ? list.filter((t) => t.unread) : list;
     M.innerHTML = `<div class="chead"><div><h1>Inbox</h1><p class="sub">Every client conversation in one place, newest first. Reply right here; it goes to their dashboard and their email.</p></div></div>
       ${filt("inbox", [["waiting", `Waiting on you (${waiting.length})`], ["unread", "Unread"], ["all", "All, last 60 days"]])}
-      <section class="card">${list.map((t) => `<article class="item thr"><div class="top"><b>${nm(t.id)}</b>${t.unread ? `<span class="n red" style="background:#dc3c3d;color:#fff">${t.unread} new</span>` : ""}<span class="hint">${t.last.from_role === "client" ? esc(t.last.sender_name || "Client") : "You"} · ${ago(t.last.created_at)}</span><span class="r"><button class="btn sm" data-go="${t.id}:messages">Open thread</button></span></div>
+      <section class="card">${list.map((t) => `<article class="item thr"><div class="top"><b>${nm(t.id)}</b>${t.unread ? `<span class="n red" style="background:#dc3c3d;color:#fff">${t.unread} new</span>` : ""}<span class="hint">${t.last.from_role === "client" ? esc(t.last.sender_name || "Client") : "You"} · ${ago(t.last.created_at)}</span><span class="r">${t.last.chat_id ? `<button class="btn sm" data-ichat="${t.last.chat_id}" data-cname="${nm(t.id)}">Close chat</button>` : ""}<button class="btn sm" data-go="${t.id}:messages">Open chat</button></span></div>
         <p class="last">${esc(t.last.body.length > 400 ? t.last.body.slice(0, 400) + "…" : t.last.body)}</p>
         <form class="qr" data-qr="${t.id}"><textarea name="body" placeholder="Quick reply to ${nm(t.id)}…" required></textarea><button class="btn go sm">Send</button></form></article>`).join("") || `<p class="empty">${SF.inbox === "waiting" ? "Nobody is waiting on a reply. Nice." : "No messages."}</p>`}</section>`;
+    M.querySelectorAll("[data-ichat]").forEach((b) => b.onclick = async () => { if (await closeChat(+b.dataset.ichat, b.dataset.cname)) { loadCounts(); drawStudio(); } });
     M.querySelectorAll("form[data-qr]").forEach((f) => f.onsubmit = async (e) => { e.preventDefault(); const id = f.dataset.qr, body = f.body.value.trim(); if (!body) return; f.querySelector("button").disabled = true;
       const { data: m, error } = await sb.from("messages").insert({ client_id: id, sender: ME.id, sender_name: ME.name, from_role: "staff", body }).select().single(); if (error) return fail(error);
       sb.functions.invoke("notify", { body: { kind: "message", id: m.id } });

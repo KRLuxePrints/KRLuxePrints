@@ -22,7 +22,7 @@
       { id: "staff-2", role: "staff", full_name: "Jordan Lee", client_id: null, created_at: t(-90 * 24), email: "jordan@krwebwork.example", last_sign_in_at: t(-5) },
     ],
     stages: [], tasks: [], waiting: [], approvals: [], updates: [], messages: [], requests: [], worklog: [], invoices: [], services: [],
-    health: [], incidents: [], reports: [], access: [], access_requests: [], backups: [], links: [], monitoring: [], onboarding: [], bookings: [], quotes: [], reviews: [], notifications: [],
+    health: [], incidents: [], reports: [], access: [], access_requests: [], backups: [], links: [], monitoring: [], onboarding: [], bookings: [], quotes: [], reviews: [], notifications: [], chats: [],
   };
   const add = (tbl, rows) => rows.forEach((r) => DB[tbl].push({ id: ++seq, ...r }));
 
@@ -47,6 +47,15 @@
     { client_id: C.hp, title: "Homepage design", note: "", image_path: "", status: "approved", responded_at: t(-100), date: d(-5), created_at: t(-120), url: "" }]);
   add("updates", [{ client_id: C.hp, date: d(-1), body: "Product page design is ready for you to review." }, { client_id: C.hp, date: d(-3), body: "All 24 products loaded with descriptions." }, { client_id: C.lu, date: d(-2), body: "Kickoff done. Quote signed and deposit paid." }]);
 
+  // Chats: Northwind has an open one and a closed one; the others one open chat each
+  add("chats", [{ client_id: C.nw, title: "Holiday shipping banner", status: "open", started_by: "client", created_at: t(-31), closed_at: null },
+    { client_id: C.nw, title: "Wholesale price list page", status: "closed", started_by: "client", created_at: t(-24 * 20), closed_at: t(-24 * 18) },
+    { client_id: C.hp, title: "Single origin on the shop page", status: "open", started_by: "client", created_at: t(-3), closed_at: null },
+    { client_id: C.at, title: "Checkout on phones", status: "open", started_by: "client", created_at: t(-1), closed_at: null }]);
+  add("messages", [
+    { client_id: C.nw, sender: null, sender_name: "Sam", from_role: "client", body: "Can you add a page with our wholesale prices? Login only would be great.", read_at: t(-24 * 20), created_at: t(-24 * 20) },
+    { client_id: C.nw, sender: "staff-2", sender_name: "Jordan Lee", from_role: "staff", body: "It's live: wholesale customers see it once they log in. We've closed this chat. Need anything else? Start a new chat any time.", read_at: null, created_at: t(-24 * 18) }]);
+  DB.messages.forEach((m) => { m.chat_id = DB.chats[1].id; });
   // Messages
   add("messages", [
     { client_id: C.nw, sender: null, sender_name: "Sam", from_role: "client", body: "Could we add a holiday shipping cut-off banner before the 15th?", read_at: t(-30), created_at: t(-31) },
@@ -54,6 +63,7 @@
     { client_id: C.hp, sender: null, sender_name: "Maya", from_role: "client", body: "Love the homepage. Is there a way to show which beans are single origin on the shop page?", read_at: null, created_at: t(-3) },
     { client_id: C.at, sender: null, sender_name: "Derek", from_role: "client", body: "Customers are saying checkout won't load on phones. Can you look ASAP?", read_at: null, created_at: t(-1) },
   ]);
+  DB.messages.forEach((m) => { if (!m.chat_id) m.chat_id = DB.chats.find((c) => c.client_id === m.client_id && c.status === "open").id; });
   // Requests
   add("requests", [
     { client_id: C.nw, created_by: null, type: "edit", title: "Add a holiday shipping cut-off banner", detail: "Top of every page, until Dec 15.", urgency: "", status: "in progress", hours: null, file_path: null, created_at: t(-31) },
@@ -136,7 +146,9 @@
       else if (!["health", "onboarding"].includes(table)) row.id = row.id || ++seq;
       row.created_at = row.created_at || new Date().toISOString();
       if (table === "quotes") { row.token = row.token || uid().replace(/-/g, ""); row.items = row.items || []; row.total = (row.items || []).reduce((a, i) => a + (+i.amount || 0), 0); row.status = row.status || "draft"; row.deposit_pct = row.deposit_pct ?? 50; ["business", "contact_name", "email", "intro", "timeline"].forEach((k) => { row[k] = row[k] ?? ""; }); row.title = row.title || "Website project"; }
-      if (table === "messages") row.read_at = row.read_at ?? null;
+      if (table === "messages") { row.read_at = row.read_at ?? null; // like the database trigger: every message lands in the open chat, or starts one
+        const ch = row.chat_id && DB.chats.find((c) => c.id === row.chat_id && c.status === "open") || DB.chats.find((c) => c.client_id === row.client_id && c.status === "open");
+        if (ch) row.chat_id = ch.id; else { const c = { id: ++seq, client_id: row.client_id, title: String(row.body).replace(/\s+/g, " ").slice(0, 60), status: "open", started_by: row.from_role, created_at: new Date().toISOString(), closed_at: null }; DB.chats.push(c); row.chat_id = c.id; } }
       return row;
     };
     function out(rows) {
@@ -229,6 +241,12 @@
       return from(tbl);
     },
     functions: { invoke },
+    rpc: async (fn, a) => {
+      if (fn === "close_chat") { const c = DB.chats.find((x) => x.id === +a.chat); if (!c || c.status === "closed") return { data: null, error: null };
+        const m = { id: ++seq, client_id: c.client_id, chat_id: c.id, sender: "staff-1", sender_name: "You", from_role: "staff", body: (a.note || "").trim() || "We've closed this chat. Need anything else? Start a new chat any time.", read_at: null, created_at: new Date().toISOString() };
+        DB.messages.push(m); Object.assign(c, { status: "closed", closed_at: new Date().toISOString() }); return { data: m.id, error: null }; }
+      return { data: null, error: null };
+    },
     storage: { from: () => ({ createSignedUrl: async () => ({ data: { signedUrl: "img/dash-requests-d.jpg" }, error: null }), upload: async (path) => ({ data: { path }, error: null }) }) },
     channel: () => chan,
   };

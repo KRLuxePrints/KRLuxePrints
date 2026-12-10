@@ -283,6 +283,8 @@ html:not(:has(.signin)) body{zoom:1.06}
 #talk fieldset{min-width:0}.slots .sdays button{flex:none}#talk-list .rows small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.slots .sdays,.slots .stimes{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.slots .stimes{flex-wrap:wrap;overflow:visible;margin-top:8px}
 .slots button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:7px 12px;font:500 13px Inter,sans-serif;white-space:nowrap;cursor:pointer}
 .slots button[aria-pressed=true]{border-color:var(--green);box-shadow:0 0 0 1px var(--green);color:var(--ink)}
+.chathd{display:flex;gap:10px;align-items:center;margin-bottom:6px}.chathd h2{margin:0}
+.newchat{display:grid;gap:12px}.newchat label{display:grid;gap:6px;font-size:14px;font-weight:600}
 dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-height:60vh}dialog .shot img{display:block;width:100%;height:auto}
 .rate{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:14px;color:var(--muted)}.rate b{color:var(--ink)}
 .fl{margin-top:6px}
@@ -522,9 +524,32 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
       <h2 class="sec">${live ? "Recent work" : "Latest updates"} ${live ? `<a class="link r" href="#health">Everything we've done</a>` : ""}</h2>
       <div class="list">${news.join("") || `<div class="lrow"><span class="t empty">Nothing yet.</span></div>`}</div>`;
   };
-  V.messages = () => `<div class="grid"><section class="card" aria-labelledby="h-msg"><h2 id="h-msg">Messages</h2>
-      <ul class="thread" id="thread">${msgList(P.messages)}</ul>
-      <form class="compose" id="compose"><div style="flex:1"><label for="mtext" class="sr" style="position:absolute;left:-9999px">Message</label><textarea id="mtext" placeholder="Write a message…" required></textarea></div><button class="btn go">Send</button></form></section>
+  // Chats: the client starts a new chat; we talk in it until the studio closes it; then they start a new one.
+  // Closed chats stay readable for 90 days. (P.chats is null on a database from before chats: one plain thread.)
+  const openChat = () => (P.chats || []).find((c) => c.status === "open");
+  const chatMsgs = (c) => P.messages.filter((m) => m.chat === c.id || (m.chat == null && c.status === "open"));
+  const pastChats = () => (P.chats || []).filter((c) => c.status === "closed");
+  function chatMain() {
+    if (!P.chats) return `<section class="card" aria-labelledby="h-msg"><h2 id="h-msg">Messages</h2>
+      <ul class="thread" id="thread">${msgList(P.messages)}</ul>${composeForm()}</section>`;
+    const c = openChat(), last = pastChats()[0];
+    if (c) return `<section class="card chat" aria-labelledby="h-msg"><div class="chathd"><h2 id="h-msg">${esc(c.title || "Chat")}</h2><span class="pill ok">Open</span></div>
+      <p class="hint" style="margin:-4px 0 12px">Started ${when(c.created)}. This chat stays open until we've wrapped it up together.</p>
+      <ul class="thread" id="thread">${msgList(chatMsgs(c)) || `<li class="empty">Say hello. We'll reply here.</li>`}</ul>${composeForm()}</section>`;
+    return `<section class="card chat" aria-labelledby="h-msg"><h2 id="h-msg">Start a new chat</h2>
+      <p class="hint" style="margin:-4px 0 14px">${last ? `Your last chat (${esc(last.title || "Chat")}) was closed ${dayY(String(last.closed).slice(0, 10))}. ` : ""}Ask us anything: a question, an idea, something you'd like changed. We'll talk it through here.</p>
+      <form id="newchat" class="newchat"><label><span>What's it about? <span class="hint" style="font-weight:400;display:inline">(optional)</span></span><input type="text" name="title" maxlength="100" placeholder="e.g. Holiday sale banner"></label>
+        <label>Your message<textarea name="body" rows="4" required placeholder="Write your message…"></textarea></label>
+        <div><button class="btn go">Start chat</button></div></form></section>`;
+  }
+  const composeForm = () => `<form class="compose" id="compose"><div style="flex:1"><label for="mtext" class="sr" style="position:absolute;left:-9999px">Message</label><textarea id="mtext" placeholder="Write a message…" required></textarea></div><button class="btn go">Send</button></form>`;
+  function pastCard() {
+    if (!P.chats) return "";
+    const list = pastChats();
+    return `<section class="card"><h2>Past chats</h2>${list.length ? `<ul class="rows">${list.map((c) => `<li><span class="t">${esc(c.title || "Chat")}<small>${String(c.created).slice(0, 10) === String(c.closed).slice(0, 10) ? dayY(String(c.closed).slice(0, 10)) : dayY(String(c.created).slice(0, 10)) + " to " + dayY(String(c.closed).slice(0, 10))} · ${chatMsgs(c).length} messages</small></span><span class="r"><button class="btn sm" data-chat="${esc(c.id)}">Read</button></span></li>`).join("")}</ul>` : `<p class="hint">None yet.</p>`}
+      <p class="hint" style="margin-top:12px">Closed chats are kept for 90 days, then deleted.</p></section>`;
+  }
+  V.messages = () => `<div class="grid"><div class="col">${chatMain()}${pastCard()}</div>
     <div class="col"><section class="card"><h2>When we reply</h2><ul class="rows"><li><span>Something stopping orders</span><b>Same day</b></li><li><span>Everything else</span><b>${P.plan && P.plan.name === "Care Plus" ? "Same day" : "By the next weekday"}</b></li></ul><p class="hint" style="margin-top:12px">We work Monday to Friday, so a message sent on the weekend is answered Monday. You'll also get an email when we reply. Something broken? <a href="#requests" data-req="glitch">Report a glitch</a> so it's tracked.</p></section>
     ${talkList()}</div></div>${talkCard()}`;
   // ---- Rather talk? Appointments for current clients, booked right here (no trip back to the website).
@@ -782,7 +807,7 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
           ${login && r.status === "requested" ? `<form class="vault" data-vault="${esc(r.id)}" autocomplete="off">
             <label>Email or username<input type="text" name="login" required maxlength="300" autocomplete="off" spellcheck="false"></label>
             <label>Password<span class="pw"><input type="password" name="password" required maxlength="500" autocomplete="new-password"><button type="button" class="link" data-pweye>Show</button></span></label>
-            <label class="wide">Anything else we need <span class="hint" style="font-weight:400;display:inline">(optional)</span><textarea name="extra" rows="2" maxlength="2000" placeholder="e.g. two-step code: text me and I'll send it. Or a PIN or security answer."></textarea></label>
+            <label class="wide"><span>Anything else we need <span class="hint" style="font-weight:400;display:inline">(optional)</span></span><textarea name="extra" rows="2" maxlength="2000" placeholder="e.g. two-step code: text me and I'll send it. Or a PIN or security answer."></textarea></label>
             <p class="lock wide">🔒 Encrypted before it's saved. Only ${esc(CONFIG.brand)} can open it, it's never emailed, and you can delete it here any time. Tip: change the password once we're done.</p>
             <div class="acts wide">${u ? `<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">Open ${esc(r.account.replace(/ \(.*\)$/, ""))} ↗</a>` : ""}<button class="btn go sm">Send securely</button></div></form>` : ""}
           ${login && r.saved && !r.deleted && r.status !== "requested" ? `<div class="acts"><span class="hint">🔒 Login stored encrypted since ${dayY(String(r.saved).slice(0, 10))}.</span><button class="btn sm" type="button" data-vforget="${esc(r.id)}">Delete the stored login</button></div>` : ""}
@@ -796,9 +821,23 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
   };
 
   // Example data: the studio's last message shows as unread, so the red number is visible
-  function demoP() { const p = structuredClone(DEMOS[demoKey]), l = p.messages[p.messages.length - 1]; if (l && l.from === "studio" && !localStorage.getItem("krww-seen-demo")) l.unread = true; demoHistory(p);
+  function demoP() { const p = structuredClone(DEMOS[demoKey]), l = p.messages[p.messages.length - 1]; if (l && l.from === "studio" && !localStorage.getItem("krww-seen-demo")) l.unread = true; demoHistory(p); demoChats(p);
     if (!p.bookings) { const t = new Date(Date.now() + 2 * 864e5); while ([0, 6].includes(t.getDay())) t.setDate(t.getDate() + 1); t.setHours(14, 0, 0, 0); p.bookings = [{ id: 1, topic: "Growing the site: new pages or features", meet: "Zoom", asap: false, slot: t.toISOString(), status: "confirmed", created: nowIso() }]; }
     return p; }
+  // Example chats: one open, one closed earlier (kept 90 days).
+  function demoChats(p) {
+    if (p.phase === "live") {
+      p.chats = [{ id: 2, title: "Bigger notes on the packing screen", status: "open", created: "2026-12-08T14:40:00", closed: null }, { id: 1, title: "Label printer offline", status: "closed", created: "2026-12-04T09:20:00", closed: "2026-12-04T10:02:00" }];
+      p.messages.forEach((m, i) => { m.chat = i < 2 ? 1 : 2; });
+      p.messages.splice(2, 0, { chat: 1, from: "studio", name: "Alex", at: "2026-12-04T10:02:00", text: "We've closed this chat. Need anything else? Start a new chat any time." });
+    } else {
+      p.chats = [{ id: 2, title: "Control center screens", status: "open", created: "2026-12-08T10:12:00", closed: null }, { id: 1, title: "Kickoff questions", status: "closed", created: "2026-11-18T11:00:00", closed: "2026-11-19T16:30:00" }];
+      p.messages.forEach((m) => { m.chat = 2; });
+      p.messages.unshift({ chat: 1, from: "client", name: "Sam", at: "2026-11-18T11:00:00", text: "Quick one: do you need our logo as a vector file, or is a PNG fine?" },
+        { chat: 1, from: "studio", name: "Alex", at: "2026-11-18T13:25:00", text: "A vector (SVG or AI) is best, but a large PNG works too. Send whatever you have!" },
+        { chat: 1, from: "studio", name: "Alex", at: "2026-11-19T16:30:00", text: "Got the files, thanks. We've closed this chat. Need anything else? Start a new chat any time." });
+    }
+  }
   // Example history for the Health pages and requests (90 days, built around today's date so it always looks current)
   function demoHistory(p) {
     const iso = (n, hh, mm) => { const d = new Date(Date.now() - n * 864e5); d.setHours(hh, mm, 0, 0); return d.toISOString(); };
@@ -898,9 +937,11 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
     }
     location.href = data.url;
   }
-  async function sendMessage(text) {
-    const { data, error } = await sb.from("messages").insert({ client_id: ME.client_id, sender: ME.id, sender_name: ME.name, from_role: "client", body: text }).select().single();
-    if (error) return fail(error);
+  async function sendMessage(text, chatId) {
+    const c = chatId === undefined ? null : chatId;
+    const { data, error } = await sb.from("messages").insert({ client_id: ME.client_id, sender: ME.id, sender_name: ME.name, from_role: "client", body: text, ...(c ? { chat_id: c } : {}) }).select().single();
+    if (error) { if (/chat is closed/i.test(error.message)) { await load(); draw(); } return fail(error); }
+    if (P.chats && data.chat_id && !P.chats.some((x) => x.id === data.chat_id)) { await load(); return data; } // it opened a new chat
     if (!P.messages.some((m) => m.dbid === data.id)) P.messages.push(mapMsg(data));
     sb.functions.invoke("notify", { body: { kind: "message", id: data.id } });
     return data;
@@ -929,6 +970,11 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
       if (await sendMessage(`Please remove your access to ${rv.dataset.revoke}.`)) { draw(); toast("Request sent. We'll confirm once our access is removed."); } });
     const cp = e.target.closest("[data-copy]");
     if (cp) { navigator.clipboard.writeText(cp.dataset.copy).then(() => toast("Copied " + cp.dataset.copy), () => toast(cp.dataset.copy)); return; }
+    const pc = e.target.closest("[data-chat]");
+    if (pc) { const c = (P.chats || []).find((x) => String(x.id) === pc.dataset.chat); if (!c) return; const d = $("dlg") || document.body.appendChild(Object.assign(document.createElement("dialog"), { id: "dlg" }));
+      d.className = "wide"; d.innerHTML = `<h2 style="font-size:20px;margin-bottom:4px">${esc(c.title || "Chat")}</h2><p class="hint" style="margin-bottom:12px">${when(c.created)} to ${when(c.closed)} · closed chat, kept until ${dayY(new Date(Date.parse(c.closed) + 90 * 864e5).toISOString().slice(0, 10))}</p>
+        <ul class="thread" style="max-height:60vh">${msgList(chatMsgs(c))}</ul><div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn" type="button" data-x>Close</button></div>`;
+      d.querySelector("[data-x]").onclick = () => d.close(); d.addEventListener("close", () => { d.className = ""; }, { once: true }); d.showModal(); return; }
     const eye = e.target.closest("[data-pweye]");
     if (eye) { const i = eye.previousElementSibling, on = i.type === "password"; i.type = on ? "text" : "password"; eye.textContent = on ? "Hide" : "Show"; return; }
     const vg = e.target.closest("[data-vforget]");
@@ -969,10 +1015,18 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
       if (error || data?.error) { btn.disabled = false; btn.textContent = "Send securely"; let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} return fail({ message: m }); }
       await load(); draw(); return toast("Sent securely. We'll let you know once it works."); }
     if (READONLY && (e.target.id === "compose" || e.target.id === "reqform")) { e.preventDefault(); return toast("You're viewing as staff: reply from the admin page."); }
+    if (e.target.id === "newchat") { e.preventDefault(); const f = e.target, body = f.body.value.trim(), title = f.title.value.trim() || body.replace(/\s+/g, " ").slice(0, 60); if (!body) return;
+      if (READONLY) return toast("You're viewing as staff: the client starts chats.");
+      if (isDemo) { const id = Date.now(); P.chats.unshift({ id, title, status: "open", created: nowIso(), closed: null }); P.messages.push({ chat: id, from: "client", name: P.contact, at: nowIso(), text: body }); draw(); return toast("Example only: nothing was sent."); }
+      const btn = f.querySelector("button"); btn.disabled = true;
+      const { data: c, error } = await sb.from("chats").insert({ client_id: ME.client_id, title, started_by: "client" }).select().single();
+      if (error) { btn.disabled = false; await load(); draw(); return /chats_one_open/.test(error.message) ? toast("You already have an open chat: it's shown here.") : fail(error); }
+      P.chats.unshift(mapChat(c));
+      if (await sendMessage(body, c.id)) { draw(); toast("Chat started. You'll get an email when we reply."); } else btn.disabled = false; return; }
     if (e.target.id === "compose") { e.preventDefault(); const t = $("mtext").value.trim(); if (!t) return;
-      if (isDemo) { P.messages.push({ from: "client", name: P.contact, at: nowIso(), text: t }); draw(); return toast("Example only: message wasn't sent anywhere."); }
+      if (isDemo) { P.messages.push({ chat: openChat() ? openChat().id : null, from: "client", name: P.contact, at: nowIso(), text: t }); draw(); return toast("Example only: message wasn't sent anywhere."); }
       const btn = e.target.querySelector("button"); btn.disabled = true;
-      if (await sendMessage(t)) { draw(); toast("Sent. You'll also get an email when we reply."); } else btn.disabled = false; }
+      if (await sendMessage(t, openChat() ? openChat().id : undefined)) { draw(); toast("Sent. You'll also get an email when we reply."); } else btn.disabled = false; }
     if (e.target.id === "talkform") { e.preventDefault(); const f = e.target;
       if (READONLY) return toast("You're viewing as staff: actions are switched off.");
       const meet = f.tmeet.value, phone = $("tphone").value.trim(), pick = TALK.when === "pick";
@@ -1015,7 +1069,8 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
   }
 
   // ---- live data
-  const mapMsg = (m) => ({ dbid: m.id, from: m.from_role === "client" ? "client" : "studio", name: m.sender_name, at: m.created_at, text: m.body, unread: m.from_role === "staff" && !m.read_at });
+  const mapChat = (c) => ({ id: c.id, title: c.title, status: c.status, created: c.created_at, closed: c.closed_at });
+  const mapMsg = (m) => ({ dbid: m.id, chat: m.chat_id ?? null, from: m.from_role === "client" ? "client" : "studio", name: m.sender_name, at: m.created_at, text: m.body, unread: m.from_role === "staff" && !m.read_at });
   const mapBk = (b) => ({ id: b.id, topic: b.topic, meet: b.meet, phone: b.phone, about: b.about, asap: b.asap, slot: b.slot, status: b.status, created: b.created_at });
   const mapReq = (r) => ({ dbid: r.id, created: r.created_at, resolution: r.resolution || "", started: r.started_at, done: r.done_at, id: "R-" + r.id, type: r.type, title: r.title, detail: r.detail, urgency: r.urgency, status: r.status, date: r.created_at.slice(0, 10), hours: r.hours == null ? null : +r.hours });
   async function load() {
@@ -1054,15 +1109,19 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
     if (withImg.length) { const { data: su } = await sb.storage.from("uploads").createSignedUrls(withImg.map((a) => a.path), 3600); (su || []).forEach((r, i) => { if (r.signedUrl) withImg[i].img = r.signedUrl; }); }
     const bk = await q("bookings", "created_at", false);
     P.bookings = (bk.data || []).map(mapBk);
+    const ch = await q("chats", "created_at", false);
+    P.chats = ch.error ? null : (ch.data || []).map(mapChat);
     const ar = await q("access_requests", "created_at");
     P.accessReqs = (ar.data || []).map((r) => ({ id: r.id, kind: r.kind || "invite", account: r.account, why: r.why, steps: r.steps, url: r.url, email: r.invite_email, level: r.level, status: r.status, date: r.created_at, saved: r.login_saved_at, deleted: r.login_deleted_at }));
   }
   function live() {
     sb.channel("client-" + ME.client_id)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: "client_id=eq." + ME.client_id }, (p) => {
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: "client_id=eq." + ME.client_id }, async (p) => {
         if (P.messages.some((m) => m.dbid === p.new.id)) return;
+        if (P.chats && p.new.chat_id && !P.chats.some((c) => c.id === p.new.chat_id)) { const ch = await sb.from("chats").select("*").eq("id", p.new.chat_id).maybeSingle(); if (ch.data) P.chats.unshift(mapChat(ch.data)); }
         P.messages.push(mapMsg(p.new)); if (p.new.from_role === "staff") toast("New message from " + (p.new.sender_name || CONFIG.brand)); draw(); })
       .on("postgres_changes", { event: "*", schema: "public", table: "requests", filter: "client_id=eq." + ME.client_id }, async () => { await load(); draw(); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "chats", filter: "client_id=eq." + ME.client_id }, async (p) => { await load(); if (!document.querySelector("dialog[open]")) draw(); if (p.eventType === "UPDATE" && p.new.status === "closed") toast("We've closed this chat. Start a new one any time."); })
       .on("postgres_changes", { event: "*", schema: "public", table: "approvals", filter: "client_id=eq." + ME.client_id }, async () => { await load(); if (!document.querySelector("dialog[open]")) draw(); })
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "bookings", filter: "client_id=eq." + ME.client_id }, (p) => {
         const i = (P.bookings || []).findIndex((b) => b.id === p.new.id); if (i < 0) return; const was = P.bookings[i].status; P.bookings[i] = mapBk(p.new);

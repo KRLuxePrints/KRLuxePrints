@@ -174,6 +174,7 @@ async function sync(onlyClient?: string) {
     await db.from("uptime_days").delete().lt("day", cut.slice(0, 10));
     await db.from("speed_checks").delete().lt("checked_at", cut);
     await db.from("backups").delete().lt("at", cut);
+    await db.from("chats").delete().eq("status", "closed").lt("closed_at", cut); // closed chats are kept 90 days (their messages go with them)
     const { data: hs } = await db.from("health").select("client_id, last_backup").in("client_id", list.map((c) => c.id)).not("last_backup", "is", null);
     const late = (hs ?? []).filter((h) => Date.now() - new Date(h.last_backup).getTime() > BACKUP_LATE_HOURS * 3600e3)
       .filter((h) => { const a = M.get(h.client_id)?.backup_alerted_at; return !a || Date.now() - new Date(a).getTime() > 20 * 3600e3; });
