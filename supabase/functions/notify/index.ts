@@ -84,8 +84,9 @@ Deno.serve(async (req) => {
         { url: `${site}/control-center?client=${row.client_id}#messages`, label: "Reply" });
     } else {
       const t = row.type === "glitch" ? `Glitch (${URG[row.urgency] ?? "unrated"})` : "Edit request";
-      await sendEmail(studio, `${row.urgency === "orders" ? "URGENT: " : ""}${t} from ${client!.name}: ${row.title}`,
-        [`${t} from ${client!.name}`, row.title, row.detail || "", row.file_path ? "A file is attached in the admin page." : ""].filter(Boolean),
+      const sos = /^EMERGENCY: /.test(row.title || "");
+      await sendEmail(studio, sos ? `🚨 ${row.title} (${client!.name})` : `${row.urgency === "orders" ? "URGENT: " : ""}${t} from ${client!.name}: ${row.title}`,
+        [sos ? `${client!.name} sent an emergency. They need help now.` : `${t} from ${client!.name}`, row.title, row.detail || "", row.file_path ? "A file is attached in the admin page." : ""].filter(Boolean),
         { url: `${site}/control-center?client=${row.client_id}#requests`, label: "Open request" });
     }
     return json({ ok: true });
