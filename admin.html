@@ -375,7 +375,7 @@ async function start() {
     if (CUR && p.new.client_id === CUR.id) { await loadClient(); draw(); }
     loadClients();
   }).on("postgres_changes", { event: "INSERT", schema: "public", table: "bookings" }, (p) => {
-    toast("New appointment request from " + p.new.name); loadCounts(); if (sview() === "bookings") drawStudio();
+    toast((p.new.priority ? "Priority: client appointment request from " : "New appointment request from ") + p.new.name); loadCounts(); if (sview() === "bookings") drawStudio();
   }).subscribe();
 }
 
@@ -764,13 +764,23 @@ async function drawStudio() {
   if (v === "overview") return drawOverview(M);
   if (v === "team") return drawTeam(M);
   if (v === "bookings") {
-    const { data, error } = await sb.from("bookings").select("*").order("created_at", { ascending: false }).limit(200); if (error) return fail(error);
-    M.innerHTML = `<div class="chead"><div><h1>Appointment requests</h1><p class="sub">From the form on your website. Newest first.</p></div></div><section class="card">${data.map((b) => `<article class="item">
-      <div class="top"><b>${esc(b.name)}</b>${pill(b.status)}<span class="hint">${when(b.created_at)}</span><span class="r"><a class="btn sm" href="mailto:${esc(b.email)}?subject=${encodeURIComponent("Your appointment with " + BRAND)}">Email</a><button class="btn go sm" data-bkq="${b.id}">Make a quote</button></span></div>
-      <dl><dt>Email</dt><dd>${esc(b.email)}</dd>${b.phone ? `<dt>Phone</dt><dd>${esc(b.phone)}</dd>` : ""}<dt>Meet by</dt><dd>${esc(b.meet || "—")}</dd><dt>Requested time</dt><dd>${b.slot ? `${esc(b.slot_text)} · <b>${when(b.slot)}</b> your time` : "None picked"}</dd><dt>Package</dt><dd>${esc(b.package || "—")}</dd><dt>Launch</dt><dd>${esc(b.launch || "—")}</dd>${b.site ? `<dt>Website</dt><dd><a href="${esc(/^https?:\/\//.test(b.site) ? b.site : "https://" + b.site)}" target="_blank" rel="noopener">${esc(b.site)}</a></dd>` : ""}${b.about ? `<dt>About</dt><dd>${esc(b.about)}</dd>` : ""}</dl>
+    const { data: raw, error } = await sb.from("bookings").select("*").order("created_at", { ascending: false }).limit(200); if (error) return fail(error);
+    // Current clients go first while they wait for a confirmation.
+    const data = [...raw].sort((a, b) => (+(b.priority && b.status === "new") - +(a.priority && a.status === "new")));
+    const cname = (id) => { const c = (CLIENTS || []).find((x) => x.id === id); return c ? c.name : "Client"; };
+    M.innerHTML = `<div class="chead"><div><h1>Appointment requests</h1><p class="sub">From your website, and from clients' dashboards. Clients waiting for a confirmation are at the top.</p></div></div><section class="card">${data.map((b) => `<article class="item">
+      <div class="top"><b>${esc(b.name)}</b>${b.client_id ? `<span class="pill ok">${esc(cname(b.client_id))} · priority</span>` : ""}${pill(b.status)}<span class="hint">${when(b.created_at)}</span><span class="r"><a class="btn sm" href="mailto:${esc(b.email)}?subject=${encodeURIComponent("Your appointment with " + BRAND)}">Email</a>${b.client_id ? `<a class="btn sm" href="?client=${esc(b.client_id)}#messages">Open client</a>` : `<button class="btn go sm" data-bkq="${b.id}">Make a quote</button>`}</span></div>
+      <dl>${b.topic ? `<dt>About</dt><dd>${esc(b.topic)}</dd>` : ""}<dt>Email</dt><dd>${esc(b.email)}</dd>${b.phone ? `<dt>Phone</dt><dd>${esc(b.phone)}</dd>` : ""}<dt>Meet by</dt><dd>${esc(b.meet || "—")}</dd><dt>Requested time</dt><dd>${b.asap ? "<b>As soon as possible</b>" : b.slot ? `${esc(b.slot_text)} · <b>${when(b.slot)}</b> your time` : "None picked"}</dd>${b.client_id ? "" : `<dt>Package</dt><dd>${esc(b.package || "—")}</dd><dt>Launch</dt><dd>${esc(b.launch || "—")}</dd>`}${b.site ? `<dt>Website</dt><dd><a href="${esc(/^https?:\/\//.test(b.site) ? b.site : "https://" + b.site)}" target="_blank" rel="noopener">${esc(b.site)}</a></dd>` : ""}${b.about ? `<dt>About</dt><dd>${esc(b.about)}</dd>` : ""}</dl>
       <form class="form" data-bk="${b.id}" style="grid-template-columns:180px 1fr auto"><label>Status<select name="status">${["new", "confirmed", "done", "not a fit"].map((o) => `<option${o === b.status ? " selected" : ""}>${o}</option>`).join("")}</select></label><label>Notes<input type="text" name="notes" value="${esc(b.notes)}"></label><button class="btn sm">Save</button></form>
     </article>`).join("") || `<p class="empty">No requests yet.</p>`}</section>`;
-    M.querySelectorAll("form[data-bk]").forEach((f) => f.onsubmit = async (e) => { e.preventDefault(); const { error } = await sb.from("bookings").update({ status: f.status.value, notes: f.notes.value }).eq("id", f.dataset.bk); if (error) return fail(error); toast("Saved"); loadCounts(); drawStudio(); });
+    M.querySelectorAll("form[data-bk]").forEach((f) => f.onsubmit = async (e) => { e.preventDefault(); const bk = data.find((x) => String(x.id) === f.dataset.bk);
+      const { error } = await sb.from("bookings").update({ status: f.status.value, notes: f.notes.value }).eq("id", f.dataset.bk); if (error) return fail(error);
+      // A client's appointment: tell them in their Messages (and by email) once it's confirmed.
+      if (bk.client_id && f.status.value === "confirmed" && bk.status !== "confirmed") {
+        const m = await sb.from("messages").insert({ client_id: bk.client_id, sender: ME.id, sender_name: ME.name, from_role: "staff", body: `Your appointment is confirmed: ${bk.asap ? "we'll reach you shortly" : bk.slot_text} by ${bk.meet || "phone"}.${f.notes.value ? " " + f.notes.value : ""}` }).select().single();
+        if (!m.error) sb.functions.invoke("notify", { body: { kind: "message", id: m.data.id } });
+        toast("Confirmed, and the client was told."); } else toast("Saved");
+      loadCounts(); drawStudio(); });
     M.querySelectorAll("[data-bkq]").forEach((b) => b.onclick = async () => {
       const bk = data.find((x) => String(x.id) === b.dataset.bkq);
       const { data: q, error } = await sb.from("quotes").insert({ contact_name: bk.name, email: bk.email, title: bk.package && bk.package !== "Not sure yet" ? bk.package : "Website project", booking_id: bk.id, valid_until: new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10) }).select().single();

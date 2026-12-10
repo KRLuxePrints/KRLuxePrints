@@ -18,6 +18,10 @@ window.PORTAL = {
   // The times offered in the built-in time picker, in your own time zone. Visitors see them in theirs.
   booking: { timezone: "America/New_York", days: [1, 2, 3, 4, 5], start: "09:00", end: "17:00", minutes: 30, noticeHours: 24, weeksAhead: 3 },
 
+  // Current clients book from their dashboard (Messages tab) with priority: shorter notice, longer hours, faster confirmation.
+  // "reply" is shown to clients as the promise: "we confirm <reply>".
+  clientBooking: { days: [1, 2, 3, 4, 5], start: "08:00", end: "18:00", minutes: 30, noticeHours: 2, weeksAhead: 3, reply: "within 2 business hours" },
+
   // Reviews to show on the website, besides the ones clients send through review.html that you approve in admin.
   // Only add real reviews, with the client's permission. Format: { name: "Sam Lee", role: "Founder, Vyal", body: "…", rating: 5 }
   reviews: [],
