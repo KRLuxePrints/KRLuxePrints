@@ -257,6 +257,7 @@ details.fold>summary .r{margin-left:8px}
 .bell.ring svg{animation:ring .9s ease}@keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){.bell.ring svg{animation:none}}
 .npanel[hidden]{display:none}
+.sbar .wnow{flex:1 1 260px}.sbar .wnow input{width:100%}
 .big .s .t-good{color:#0aac23}.big .s .t-warn{color:#fbb315}.big .s .t-bad{color:#dc3c3d}
 .npanel{position:absolute;right:0;top:46px;width:min(400px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 80px));display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:20;overflow:hidden}
 .npanel .nh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}.npanel .nh b{font-size:15px}.npanel .nh .r{margin-left:auto;display:flex;gap:6px}
@@ -783,6 +784,7 @@ function updateBar() {
     <label>Status${phSelect("qphase")}</label>
     ${CUR.phase !== "live" && D.stages.length ? `<label>Build step<select id="qstage">${D.stages.map((s) => `<option value="${s.id}"${cur && cur.id === s.id ? " selected" : ""}>${esc(s.name)}</option>`).join("")}<option value="all"${D.stages.every((s) => s.status === "done") ? " selected" : ""}>All steps done</option></select></label>` : ""}
     <label>Launch date<input type="date" id="qlaunch" value="${CUR.launch || ""}"></label>
+    <label class="wnow">Working on now <span class="hint">(the client sees this)</span><input type="text" id="qnow" maxlength="200" value="${esc(CUR.working_on || "")}" placeholder="e.g. Product pages and photos"></label>
     ${CUR.launch_planned && CUR.phase !== "live" ? `<span class="hint" style="align-self:center">First agreed: ${day(CUR.launch_planned)}</span>` : ""}
     <span class="acts">${url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">${CUR.site ? "Visit site" : "Preview"} ↗</a>` : ""}<a class="btn sm" href="${DEMO ? "dashboard.html?demo" : "dashboard.html?client=" + CUR.id}" target="_blank" rel="noopener">View as client ↗</a></span>
   </div>`;
@@ -793,6 +795,7 @@ async function quickSave(patch, msg) {
 }
 function bind() {
   const qp = $("qphase"); if (qp) qp.onchange = () => quickSave(qp.value === "live" ? { phase: "live", launch: CUR.launch || today() } : { phase: qp.value }, qp.value === "live" ? "Marked live. Their dashboard now shows site health and requests first." : "Status set to " + phName(qp.value) + ".");
+  const qn = $("qnow"); if (qn) qn.onchange = () => quickSave({ working_on: qn.value.trim(), working_on_at: new Date().toISOString() }, qn.value.trim() ? "Saved. The client sees what you're working on now." : "Cleared");
   const ql = $("qlaunch"); if (ql) ql.onchange = () => { const p = launchPatch(ql.value), pl = p.launch_planned || CUR.launch_planned;
     quickSave(p, !p.launch || !pl || p.launch === pl ? "Launch date saved" : p.launch < pl ? "Launch date saved. The client sees: Ahead of schedule." : "Launch date saved. The client sees: A little behind."); };
   const qs2 = $("qstage"); if (qs2) qs2.onchange = async () => {

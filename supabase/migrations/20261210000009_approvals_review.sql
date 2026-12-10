@@ -48,3 +48,9 @@ grant execute on function public.request_changes(bigint, text) to authenticated;
 do $$ begin alter publication supabase_realtime add table public.approvals; exception when duplicate_object then null; end $$;
 
 notify pgrst, 'reload schema';
+
+-- "What we're working on right now", shown to the client above their progress tracker.
+alter table public.clients
+  add column if not exists working_on text not null default '' check (length(working_on) <= 200),
+  add column if not exists working_on_at timestamptz;
+notify pgrst, 'reload schema';
