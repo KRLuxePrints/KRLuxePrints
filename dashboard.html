@@ -196,6 +196,13 @@ a.lrow:hover{background:var(--mist)}
 details.more{margin-top:16px}
 details.more>summary{cursor:pointer;font-weight:600;display:flex;gap:10px;align-items:center}
 @media(max-width:560px){.lrow{flex-wrap:wrap}}
+.areq{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px;display:grid;gap:10px}
+.areq.done{opacity:.8}
+.areq .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.areq .hd b{font-size:16px;margin-right:4px}
+.areq p{color:var(--muted)}
+.areq .steps{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+.areq .acts{display:flex;gap:8px;flex-wrap:wrap}
 /* Roomier dashboard: everything scaled up (text, cards, buttons, spacing) except the sign-in box, which has its own sizes */
 html:not(:has(.signin)) body{zoom:1.06}
 @media(min-width:760px){html:not(:has(.signin)) body{zoom:1.16}}
@@ -237,6 +244,14 @@ html:not(:has(.signin)) body{zoom:1.06}
   ];
   // Example projects, shown when the link has no project code.
   const DEMOS = {"build": {"phase": "build", "client": "Northwind Botanicals", "contact": "Sam", "project": "Shopify store with control center", "platform": "Shopify", "site": "", "build": {"started": "2026-11-16", "launch": "2026-12-18", "planned": "2026-12-21", "preview": "", "stages": [{"name": "Discover", "when": "Nov 16 – 20", "status": "done"}, {"name": "Design", "when": "Nov 23 – Dec 1", "status": "done"}, {"name": "Build", "when": "Dec 2 – 16", "status": "current"}, {"name": "Launch and hand over", "when": "Dec 17 – 21", "status": "upcoming"}], "waiting": [{"task": "Send photos or samples for the 6 new spring products", "due": "2026-12-11"}, {"task": "Approve the wording on the shipping policy page", "due": "2026-12-12"}, {"task": "Add us as a staff member in your 3PL account", "due": "2026-12-12"}], "work": [{"group": "Pages", "items": [{"t": "Homepage", "s": "done"}, {"t": "Shop and collection pages", "s": "done"}, {"t": "Product pages", "s": "done"}, {"t": "About and contact", "s": "in progress"}, {"t": "Policy pages", "s": "waiting on you"}]}, {"group": "Store setup", "items": [{"t": "48 products loaded and organised", "s": "done"}, {"t": "Payments, taxes and shipping rates", "s": "done"}, {"t": "Order emails from your domain", "s": "in progress"}, {"t": "Product images (AI-generated)", "s": "in progress"}]}, {"group": "Add-ons", "items": [{"t": "Control center", "s": "in progress"}, {"t": "Warehouses and 3PL routing", "s": "waiting on you"}, {"t": "Review requests", "s": "not started"}, {"t": "Low-stock alerts", "s": "not started"}]}, {"group": "Launch", "items": [{"t": "Testing on phones, tablets and desktop", "s": "not started"}, {"t": "Speed and SEO checks", "s": "not started"}, {"t": "Domain connected", "s": "not started"}, {"t": "Recorded walkthrough", "s": "not started"}]}], "approvals": [{"t": "Homepage design", "s": "approved", "date": "2026-11-27"}, {"t": "Product page design", "s": "approved", "date": "2026-11-28"}, {"t": "Phone layouts", "s": "approved", "date": "2026-12-01"}, {"t": "Control center screens", "s": "ready for review", "date": "2026-12-08"}], "payments": [{"label": "Deposit (50%)", "amount": 9250, "status": "paid", "date": "2026-11-18"}, {"label": "Extra 3PL location (change request)", "amount": 1000, "status": "approved, due at launch"}, {"label": "Balance (50%)", "amount": 9250, "status": "due at launch"}]}, "updates": [{"date": "2026-12-08", "text": "Control center screens are ready for you to review. Order queue and packing screen are working on test orders."}, {"date": "2026-12-05", "text": "All 48 products are loaded with descriptions. First batch of product images is done."}, {"date": "2026-12-02", "text": "Designs approved. Build has started."}, {"date": "2026-11-20", "text": "Kickoff done. Quote and timeline signed, deposit received."}], "plan": null, "messages": [{"from": "studio", "name": "Alex", "at": "2026-12-08T10:12", "text": "Hi Sam, the control center screens are ready for you to look at. Let me know what you think!"}, {"from": "client", "name": "Sam", "at": "2026-12-08T14:40", "text": "Looks great. Can the packing screen show the customer's note in bigger text?"}, {"from": "studio", "name": "Alex", "at": "2026-12-08T15:05", "text": "Yes, easy change. I'll have it done tomorrow."}], "requests": [], "worklog": [], "invoices": [{"id": "INV-1001", "date": "2026-11-17", "label": "Deposit (50%), Shopify store with control center", "amount": 9250, "status": "paid", "url": ""}], "subscriptions": [{"name": "Shopify Basic", "by": "Shopify", "price": 39, "cycle": "month", "note": "Billed to your Shopify account"}], "health": null, "reports": [], "access": [{"account": "Shopify admin", "who": "KRWebWorks, 2 staff accounts", "since": "2026-11-18"}, {"account": "Domain DNS", "who": "KRWebWorks", "since": "2026-11-19"}], "links": [{"label": "Signed quote and timeline", "url": ""}, {"label": "Brand kit and logo files", "url": ""}, {"label": "Terms of Service", "url": "terms.html"}]}, "live": {"phase": "live", "client": "Northwind Botanicals", "contact": "Sam", "project": "Shopify store with control center", "platform": "Shopify", "site": "northwindbotanicals.com", "build": {"started": "2026-08-11", "launch": "2026-09-19", "preview": "", "stages": [{"name": "Discover", "when": "Aug 11 – 15", "status": "done"}, {"name": "Design", "when": "Aug 18 – 26", "status": "done"}, {"name": "Build", "when": "Aug 27 – Sep 12", "status": "done"}, {"name": "Launch and hand over", "when": "Sep 15 – 19", "status": "done"}], "waiting": [], "work": [], "approvals": [], "payments": []}, "updates": [{"date": "2026-12-08", "text": "Packing screen now shows customer notes in large text."}, {"date": "2026-12-03", "text": "Theme and app updates installed and tested."}], "plan": {"name": "Care Plus", "price": 650, "hours": 6, "cycleStart": "2026-12-01", "renews": "2027-01-01", "since": "2026-09-19"}, "messages": [{"from": "studio", "name": "Alex", "at": "2026-12-04T09:20", "text": "Morning Sam! The label printer at the warehouse went offline overnight. We got the alert and reconnected it at 7:40am, before your team started packing. Nothing missed."}, {"from": "client", "name": "Sam", "at": "2026-12-04T09:31", "text": "Amazing, thank you! Didn't even notice."}, {"from": "client", "name": "Sam", "at": "2026-12-08T14:40", "text": "Can the packing screen show the customer's note in bigger text?"}, {"from": "studio", "name": "Alex", "at": "2026-12-08T16:05", "text": "Done! It's live now. That took 30 minutes, so it's come out of this month's hours."}], "requests": [{"id": "R-118", "type": "edit", "title": "Add a holiday shipping cut-off banner", "detail": "Show 'Order by Dec 18 for Christmas delivery' across the top of the site.", "urgency": "", "status": "in progress", "date": "2026-12-08", "hours": null}, {"id": "R-117", "type": "glitch", "title": "Discount code not applying to gift sets", "detail": "Customer emailed that WINTER10 wouldn't work on the Calm gift set.", "urgency": "broken", "status": "done", "date": "2026-12-06", "hours": 0}, {"id": "R-116", "type": "edit", "title": "Bigger customer notes on the packing screen", "detail": "", "urgency": "", "status": "done", "date": "2026-12-08", "hours": 0.5}], "worklog": [{"date": "2026-12-08", "title": "Packing screen: customer notes in large text", "kind": "edit", "hours": 0.5, "counted": true}, {"date": "2026-12-06", "title": "Fixed discount codes not applying to gift sets", "kind": "fix", "hours": 1, "counted": false}, {"date": "2026-12-04", "title": "Warehouse label printer reconnected after going offline", "kind": "fix", "hours": 0.25, "counted": false}, {"date": "2026-12-03", "title": "Theme and app updates installed and tested", "kind": "care", "hours": 1, "counted": false}, {"date": "2026-12-02", "title": "New winter collection page and banner", "kind": "edit", "hours": 2, "counted": true}, {"date": "2026-11-24", "title": "Black Friday offer set up and removed afterwards", "kind": "edit", "hours": 1.5, "counted": true}, {"date": "2026-11-14", "title": "Fixed tracking emails using the wrong carrier link", "kind": "fix", "hours": 0.75, "counted": false}], "invoices": [{"id": "INV-1031", "date": "2026-12-01", "label": "Care Plus, December", "amount": 650, "status": "paid", "url": ""}, {"id": "INV-1027", "date": "2026-11-24", "label": "Extra work: wholesale price list page (1.5 h)", "amount": 150, "status": "due", "due": "2026-12-15", "url": ""}, {"id": "INV-1019", "date": "2026-11-01", "label": "Care Plus, November", "amount": 650, "status": "paid", "url": ""}, {"id": "INV-1004", "date": "2026-09-19", "label": "Balance (50%), Shopify store with control center", "amount": 10250, "status": "paid", "url": ""}], "subscriptions": [{"name": "Care Plus", "by": "us", "price": 650, "cycle": "month", "renews": "2027-01-01"}, {"name": "Shopify Basic", "by": "Shopify", "price": 39, "cycle": "month", "note": "Billed to your Shopify account"}, {"name": "Judge.me reviews (Awesome)", "by": "Judge.me", "price": 15, "cycle": "month", "note": "Shopify app"}, {"name": "PrintNode (label printing)", "by": "PrintNode", "price": 9, "cycle": "month", "note": ""}, {"name": "AI usage (order checks and customer service)", "by": "OpenAI", "price": null, "cycle": "month", "note": "Pay as you go, about $20 to $40 a month"}, {"name": "Domain name", "by": "Namecheap", "price": 16, "cycle": "year", "note": "Renews Aug 2027"}], "health": {"uptime": 99.97, "checked": "2026-12-09T08:00", "backup": "2026-12-09T03:00", "speed": {"mobile": 84, "desktop": 97}, "incidents": [{"date": "2026-12-04", "text": "Warehouse label printer offline. Reconnected before packing started.", "minutes": 0}, {"date": "2026-11-21", "text": "Site slow for 12 minutes during a Shopify outage. Nothing for us to fix.", "minutes": 12}]}, "reports": [{"label": "November 2026 report", "url": ""}, {"label": "October 2026 report", "url": ""}], "access": [{"account": "Shopify admin", "who": "KRWebWorks, 2 staff accounts", "since": "2026-08-12"}, {"account": "Domain DNS", "who": "KRWebWorks", "since": "2026-08-12"}, {"account": "3PL portal (ShipHero)", "who": "KRWebWorks, read only", "since": "2026-09-02"}], "links": [{"label": "Recorded walkthrough of your site", "url": ""}, {"label": "Brand kit and logo files", "url": ""}, {"label": "Terms of Service", "url": "terms.html"}]}};
+  // Example access requests: what the studio asked for, and how the client gives it.
+  DEMOS.build.accessReqs = [
+    { id: 1, account: "Shopify store", level: "Collaborator", status: "requested", url: "https://admin.shopify.com/settings/users", email: "", why: "To load your products and build your theme inside your own store.",
+      steps: "We've sent a collaborator request from our Shopify Partner account.\nOpen Shopify, then Settings, then Users.\nUnder Collaborators, find the request from KRWebWorks and click Review.\nAccept the request." },
+    { id: 2, account: "Domain (DNS settings)", level: "DNS access", status: "granted", url: "", email: "support@krwebwork.com", why: "To point your domain at the new store on launch day.", steps: "Sign in where you bought your domain.\nAdd our email as a user with DNS access." }];
+  DEMOS.live.accessReqs = [
+    { id: 3, account: "Google Analytics", level: "Editor", status: "requested", url: "https://analytics.google.com/", email: "support@krwebwork.com", why: "To set up sales tracking for your new wholesale page.",
+      steps: "Open Google Analytics and pick your property.\nClick Admin (the gear, bottom left), then Property access management.\nClick +, then Add users.\nEnter our email, choose the Editor role and click Add." }];
 
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -256,8 +271,8 @@ html:not(:has(.signin)) body{zoom:1.06}
   document.querySelectorAll(".brand").forEach((n) => { n.textContent = CONFIG.brand; });
 
   let P, isDemo = false, demoKey = "live";
-  const TABS = [["overview", "Overview"], ["messages", "Messages"], ["requests", "Requests"], ["billing", "Billing"], ["site", "Your website"]];
-  const ALIAS = { work: "requests", health: "site", files: "site" }; // old links still work
+  const TABS = [["overview", "Overview"], ["messages", "Messages"], ["requests", "Requests"], ["health", "Health"], ["billing", "Billing"], ["site", "Your website"]];
+  const ALIAS = { work: "health", files: "site" }; // old links still work
   const STAGE = { pre: "Pre-build", build: "Building", final: "Final checks", live: "Live" };
   const tab = () => { const h = location.hash.slice(1), t = ALIAS[h] || h; return TABS.some((x) => x[0] === t) ? t : "overview"; };
 
@@ -324,7 +339,7 @@ html:not(:has(.signin)) body{zoom:1.06}
       const h = hoursInfo();
       stats = [h ? stat("Edit hours left", (Math.round(h.left * 100) / 100) + (h.left === 1 ? " hour" : " hours"), `of ${h.total} on ${esc(P.plan.name)} · resets ${day(P.plan.renews)}`, h.extra ? "warn" : "") : stat("Care plan", "None yet", `<a href="#billing">Choose a plan</a>`),
         stat("Open requests", reqs.length, reqs.length ? reqs.filter((r) => r.status === "in progress").length + " in progress" : "nothing open"),
-        P.health ? stat("Uptime", P.health.uptime + "%", "last 30 days · backed up " + day(P.health.backup)) : stat("Uptime", "—", "checks start soon"),
+        P.health ? stat("Uptime", P.health.uptime + "%", `last 30 days · <a href="#health">site health</a>`) : stat("Uptime", "—", "checks start soon"),
         stat("To pay", money(owed), inv.length ? (late ? "overdue" : "due " + day(inv[0].due)) : "all paid", late ? "warn" : "")];
     } else {
       const B = P.build, all = B.work.flatMap((g) => g.items), done = all.filter((i) => i.s === "done").length, pct = all.length ? Math.round(done / all.length * 100) : 0;
@@ -340,6 +355,7 @@ html:not(:has(.signin)) body{zoom:1.06}
       ...(!live && !P.onboarded ? [row("Fill in your onboarding form", "Your business, brand and products. About 15 minutes, and you can save and come back.", `<a class="btn go sm" href="onboarding.html${isDemo ? "?demo" : ""}">${P.onboardStarted ? "Continue" : "Start"}</a>`)] : []),
       ...inv.map((i) => row("Pay " + esc(i.label), `${esc(i.ref || i.id)}${i.due ? " · due " + day(i.due) : ""}`, `<b class="amt">${money(i.amount)}</b><button class="btn go sm" data-pay="${esc(i.id)}">Pay</button>`)),
       ...(live ? [] : P.build.approvals.filter((a) => a.s === "ready for review").map((a) => { const u = safeUrl(a.url); return row("Approve: " + esc(a.t), u ? `<a href="${esc(u)}" target="_blank" rel="noopener">View it ↗</a>` : "Ready for your review", `<button class="btn go sm" data-approve="${esc(a.id ?? a.t)}">Approve</button>`); })),
+      ...pendingAccess().map((r) => row("Give us access: " + esc(r.account), r.why ? esc(r.why) : "A couple of minutes. We never need your password.", `<a class="btn go sm" href="#site">Show me how</a>`)),
       ...(live ? [] : P.build.waiting.map((w) => row(esc(w.task), "", `<span class="pill you">by ${day(w.due)}</span>`)))];
     const help = [["glitch", "#requests", "Report a glitch", "Something broken or not working. Fixes in our work are free."], ["edit", "#requests", "Request an edit", "A change or something new"], ["", "#messages", "Message us", "Questions, ideas, anything"]];
     const news = live ? P.worklog.slice(0, 4).map((w) => row(esc(w.title), day(w.date), kindPill(w))) : P.updates.slice(0, 4).map((u) => row(esc(u.text), day(u.date)));
@@ -354,7 +370,7 @@ html:not(:has(.signin)) body{zoom:1.06}
       </div>`}
       <h2 class="sec">How can we help?</h2>
       <div class="list">${help.map(([k, h, t, d]) => row(`<b>${t}</b>`, d, "→", { href: h, data: k ? ` data-req="${k}"` : "" })).join("")}</div>
-      <h2 class="sec">${live ? "Recent work" : "Latest updates"} ${live ? `<a class="link r" href="#requests">Everything we've done</a>` : ""}</h2>
+      <h2 class="sec">${live ? "Recent work" : "Latest updates"} ${live ? `<a class="link r" href="#health">Everything we've done</a>` : ""}</h2>
       <div class="list">${news.join("") || `<div class="lrow"><span class="t empty">Nothing yet.</span></div>`}</div>`;
   };
   V.messages = () => `<div class="grid"><section class="card" aria-labelledby="h-msg"><h2 id="h-msg">Messages</h2>
@@ -374,7 +390,7 @@ html:not(:has(.signin)) body{zoom:1.06}
         ${REQ === "glitch" ? `<div class="f"><span style="font-weight:600;font-size:14px" id="urg-l">How bad is it?</span><div class="urg" role="radiogroup" aria-labelledby="urg-l"><label><input type="radio" name="urg" value="orders" required> Stopping orders</label><label><input type="radio" name="urg" value="broken"> Something's broken</label><label><input type="radio" name="urg" value="minor"> Minor</label></div></div>` : ""}
         <button class="btn go">${REQ === "glitch" ? "Send glitch report" : "Send edit request"}</button>
       </form></section>
-    <div class="col">${P.plan ? hoursCard() : ""}<section class="card"><h2>Your requests <span class="count">${P.requests.length}</span></h2>${reqRows(P.requests)}</section></div></div>${P.phase === "live" ? `<div style="margin-top:20px">${V.work()}</div>` : ""}`;
+    <div class="col">${P.plan ? hoursCard() : ""}<section class="card"><h2>Your requests <span class="count">${P.requests.length}</span></h2>${reqRows(P.requests)}</section></div></div>`;
   function kindPill(w) { return w.kind === "fix" ? `<span class="pill ok">Fix · free</span>` : w.kind === "care" ? `<span class="pill">Included</span>` : `<span class="pill prog">Edit · ${hrs(w.hours)}</span>`; }
   V.work = () => {
     if (!P.worklog.length) return `<section class="card"><h2>Work log</h2><p class="empty">Every fix, edit and update we make after launch will be listed here, with the time it took.</p></section>`;
@@ -409,18 +425,40 @@ html:not(:has(.signin)) body{zoom:1.06}
       <section class="card"><h2>Payment details</h2><p class="hint" style="margin-bottom:14px">Update your card or billing email securely.</p><button class="btn sm" data-card>Update payment method</button></section>
     </div></div>`;
   };
+  // Health: how the site is doing, then everything we've done on it.
   V.health = () => {
-    if (!P.health) return `<section class="card"><h2>Site health</h2><p class="empty">Uptime, speed and backups show here once your site is live.</p></section>`;
-    const H = P.health;
-    return `<div class="col"><section class="card"><h2>Site health <span class="count right">checked ${when(H.checked)}</span></h2><div class="scores">
-        <div class="score"><b>${H.uptime}%</b><span>Uptime, last 30 days</span></div>
-        <div class="score"><b>${H.speed.mobile}</b><span>Phone speed score</span></div>
-        <div class="score"><b>${H.speed.desktop}</b><span>Desktop speed score</span></div>
-        <div class="score"><b>${day(H.backup)}</b><span>Last backup</span></div></div></section>
-      <div class="grid even"><section class="card"><h2>Incidents</h2>${H.incidents.length ? `<ul class="rows">${H.incidents.map((n) => `<li><span class="t">${esc(n.text)}<small>${day(n.date)}${n.minutes ? " · " + n.minutes + " minutes" : ""}</small></span></li>`).join("")}</ul>` : `<p class="empty">No incidents.</p>`}</section>
-      <section class="card"><h2>Monthly reports</h2>${P.reports.length ? `<ul class="rows">${P.reports.map((r) => { const u = safeUrl(r.url); return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(r.label)} ↗</a>` : `<span>${esc(r.label)}</span><span class="hint">Coming soon</span>`}</li>`; }).join("")}</ul>` : `<p class="empty">${P.plan && P.plan.name === "Care Plus" ? "Your first report arrives at the end of the month." : "Monthly reports come with Care Plus."}</p>`}</section></div></div>`;
+    const H = P.health, live = P.phase === "live";
+    const sc = (v, good, ok) => typeof v !== "number" ? "" : v >= good ? "" : v >= ok ? "warn" : "warn";
+    const top = H ? `<div class="stats">
+        ${stat("Uptime, 30 days", H.uptime + (typeof H.uptime === "number" ? "%" : ""), typeof H.uptime === "number" ? (H.uptime >= 99.5 ? "healthy" : "below 99.5%, see outages below") : "not checked yet", typeof H.uptime === "number" && H.uptime < 99.5 ? "warn" : "")}
+        ${stat("Phone speed", H.speed.mobile, "Google score out of 100", sc(H.speed.mobile, 50, 0))}
+        ${stat("Desktop speed", H.speed.desktop, "Google score out of 100", sc(H.speed.desktop, 50, 0))}
+        ${stat("Last backup", H.backup ? day(H.backup) : "—", H.backup ? "backed up daily" : "not recorded yet", H.backup ? "" : "warn")}</div>
+      <p class="hint" style="margin-top:10px">${H.checked ? "Last checked " + when(H.checked) + ". " : ""}We watch your site around the clock and get an alert the moment it goes down.</p>`
+      : `<div class="list"><div class="lrow"><span class="t">${live ? "Your first health check is on its way." : "Health checks start the day your site goes live."}<small>Uptime, speed scores and daily backups will show here${live ? " within a day" : ""}. Until then, here's everything we've done so far.</small></span></div></div>`;
+    const inc = H && H.incidents.length ? H.incidents : [];
+    const fixes = P.worklog.filter((w) => w.kind === "fix").length, care = P.worklog.filter((w) => w.kind === "care").length, edits = P.worklog.filter((w) => w.kind === "edit");
+    return `${top}
+      ${live || P.worklog.length ? `<div class="stats" style="margin-top:22px">${stat("Fixes", fixes, "glitches fixed, free")}${stat("Edits", edits.length, hrs(edits.reduce((a, w) => a + w.hours, 0)) + " in total")}${stat("Upkeep", care, "updates, checks and tune-ups")}${stat("Outages", inc.length, inc.length ? inc.reduce((a, n) => a + (+n.minutes || 0), 0) + " minutes in total" : "none recorded", inc.length ? "warn" : "")}</div>` : ""}
+      <h2 class="sec">Everything we've done</h2>
+      ${P.worklog.length ? V.work().replace(/^<section class="card"><h2>Work log<\/h2>/, '<section class="card">') : !live && P.updates.length ? `<div class="list">${P.updates.map((u) => row(esc(u.text), day(u.date))).join("")}</div>` : `<div class="list"><div class="lrow"><span class="t empty">Every fix, edit and update we make will be listed here, with the date and the time it took.</span></div></div>`}
+      ${inc.length ? `<h2 class="sec">Outages</h2><div class="list">${inc.map((n) => row(esc(n.text), day(n.date) + (n.minutes ? " · " + n.minutes + " minutes down" : ""))).join("")}</div>` : ""}
+      ${P.reports.length ? `<h2 class="sec">Monthly reports</h2><div class="list">${P.reports.map((r) => { const u = safeUrl(r.url); return u ? row(`<b>${esc(r.label)}</b>`, "", "↗", { href: esc(u), data: ' target="_blank" rel="noopener"' }) : row(esc(r.label), "Coming soon"); }).join("")}</div>` : ""}`;
   };
-  V.site = () => `${P.phase === "live" ? V.health() : P.build.approvals.length ? `<section class="card" style="margin-bottom:20px"><h2>Designs</h2><ul class="rows">${P.build.approvals.map((a) => { const u = safeUrl(a.url); return `<li><span class="t">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(a.t)} ↗</a>` : esc(a.t)}<small>${day(a.date)}</small></span><span class="r">${a.s === "ready for review" ? `<button class="btn go sm" data-approve="${esc(a.id ?? a.t)}">Approve</button>` : pill(a.s)}</span></li>`; }).join("")}</ul></section>` : ""}<div style="margin-top:${P.phase === "live" ? 20 : 0}px">${V.files()}</div>`;
+  V.site = () => `${accessCard()}${P.build.approvals.length ? `<section class="card" style="margin-bottom:20px"><h2>Designs</h2><ul class="rows">${P.build.approvals.map((a) => { const u = safeUrl(a.url); return `<li><span class="t">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(a.t)} ↗</a>` : esc(a.t)}<small>${day(a.date)}</small></span><span class="r">${a.s === "ready for review" ? `<button class="btn go sm" data-approve="${esc(a.id ?? a.t)}">Approve</button>` : pill(a.s)}</span></li>`; }).join("")}</ul></section>` : ""}${V.files()}`;
+  // What the studio has asked access to, with everything the client needs to give it.
+  const pendingAccess = () => (P.accessReqs || []).filter((r) => r.status === "requested");
+  function accessCard() {
+    const list = (P.accessReqs || []).filter((r) => r.status !== "confirmed");
+    if (!list.length) return "";
+    return `<section class="card" id="access-needed" style="margin-bottom:20px"><h2>Access we need from you <span class="count">${pendingAccess().length}</span></h2>
+      <p class="hint" style="margin:-6px 0 6px">We never need your passwords. Add us as a user instead, by following the steps for each one.</p>
+      ${list.map((r) => { const u = safeUrl(r.url), steps = String(r.steps || "").split("\n").map((x) => x.trim()).filter(Boolean);
+        return `<div class="areq${r.status === "granted" ? " done" : ""}"><div class="hd"><b>${esc(r.account)}</b>${r.level ? `<span class="pill">${esc(r.level)}</span>` : ""}${r.status === "granted" ? `<span class="pill ok">Given, we're checking it</span>` : `<span class="pill you">waiting on you</span>`}</div>
+          ${r.why ? `<p>${esc(r.why)}</p>` : ""}
+          ${r.status === "requested" && steps.length ? `<ol class="steps">${steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
+          ${r.status === "requested" ? `<div class="acts">${u ? `<a class="btn go sm" href="${esc(u)}" target="_blank" rel="noopener">Open ${esc(r.account.replace(/ \(.*\)$/, ""))} ↗</a>` : ""}${r.email ? `<button class="btn sm" type="button" data-copy="${esc(r.email)}">Copy our email: ${esc(r.email)}</button>` : ""}<button class="btn sm" type="button" data-grant="${esc(r.id)}">I've given access</button></div>` : ""}</div>`; }).join("")}</section>`;
+  }
   V.files = () => {
     const links = [...(P.phase === "build" ? [{ label: "Preview your site", url: P.build.preview, soon: "Shared once the build is far enough along" }] : []), ...P.links];
     return `<div class="grid even"><section class="card"><h2>Files and links</h2><ul class="rows">${links.map((l) => { const u = safeUrl(l.url); return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>` : `<span>${esc(l.label)}</span><span class="hint">${esc(l.soon || "Coming soon")}</span>`}</li>`; }).join("")}</ul></section>
@@ -437,7 +475,7 @@ html:not(:has(.signin)) body{zoom:1.06}
     $("app").innerHTML = `<section class="top"><div class="wrap">
         <div class="row"><div><h1>${esc(P.client)}</h1><p class="sub">${esc(P.project)} · ${esc(P.platform)}${P.site ? ` · <a href="https://${esc(P.site)}" target="_blank" rel="noopener">${esc(P.site)}</a>` : ""}</p></div>
         <span class="badge"><i style="${live ? "" : "background:#f2b04a"}"></i>${live ? "Live" + (P.plan ? " · " + esc(P.plan.name) : "") : STAGE[P.stage] || "Building"}</span></div>
-        <nav class="tabs" aria-label="Dashboard">${TABS.map(([k, n]) => `<a href="#${k}"${k === t ? ' aria-current="page"' : ""}>${n}${k === "requests" && openReqs().length ? `<span class="n">${openReqs().length}</span>` : ""}${k === "billing" && dueInv().length ? `<span class="n">${dueInv().length}</span>` : ""}</a>`).join("")}</nav>
+        <nav class="tabs" aria-label="Dashboard">${TABS.map(([k, n]) => `<a href="#${k}"${k === t ? ' aria-current="page"' : ""}>${n}${k === "requests" && openReqs().length ? `<span class="n">${openReqs().length}</span>` : ""}${k === "billing" && dueInv().length ? `<span class="n">${dueInv().length}</span>` : ""}${k === "site" && pendingAccess().length ? `<span class="n">${pendingAccess().length}</span>` : ""}</a>`).join("")}</nav>
       </div></section>
       <main><div class="wrap">${V[t]()}<p class="note">${isDemo ? "This is an example project: nothing you do here is sent." : READONLY ? "Staff preview: this is what your client sees." : "Signed-in dashboard. Questions? Message us any time."}</p></div></main>`;
     const th = $("thread"); if (th) th.scrollTop = th.scrollHeight;
@@ -469,7 +507,7 @@ html:not(:has(.signin)) body{zoom:1.06}
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-req]"); if (a) { REQ = a.dataset.req; if (location.hash === "#requests") { e.preventDefault(); draw(); } }
     if (e.target.closest("[data-signout]")) { sb.auth.signOut().then(() => location.reload()); return; }
-    if (READONLY && e.target.closest("[data-pay],[data-plan],[data-cancel],[data-card],[data-revoke],[data-approve]")) { toast("You're viewing as staff: actions are switched off."); return; }
+    if (READONLY && e.target.closest("[data-pay],[data-plan],[data-cancel],[data-card],[data-revoke],[data-approve],[data-grant]")) { toast("You're viewing as staff: actions are switched off."); return; }
     const pay = e.target.closest("[data-pay]");
     if (pay) { const inv = P.invoices.find((i) => i.id === pay.dataset.pay);
       if (!isDemo) { const u = safeUrl(inv.url); if (u) location.href = u; else billing({ action: "pay", invoice_id: inv.id }); return; }
@@ -488,6 +526,15 @@ html:not(:has(.signin)) body{zoom:1.06}
     if (rv) ask("Remove our access to " + rv.dataset.revoke + "?", "We won't be able to fix or update anything that needs this account. You can add us back any time.", "Ask us to remove it", async () => {
       if (isDemo) return toast("Example only: access removal request wasn't sent.");
       if (await sendMessage(`Please remove your access to ${rv.dataset.revoke}.`)) { draw(); toast("Request sent. We'll confirm once our access is removed."); } });
+    const cp = e.target.closest("[data-copy]");
+    if (cp) { navigator.clipboard.writeText(cp.dataset.copy).then(() => toast("Copied " + cp.dataset.copy), () => toast(cp.dataset.copy)); return; }
+    const gr = e.target.closest("[data-grant]");
+    if (gr) { const r = (P.accessReqs || []).find((x) => String(x.id) === gr.dataset.grant);
+      ask("Given us access to " + r.account + "?", "We'll check it works and let you know. If you got stuck on a step, message us instead and we'll help.", "Yes, it's done", async () => {
+        if (!isDemo) { const { error } = await sb.rpc("grant_access", { request_id: r.id }); if (error) return fail(error);
+          sb.functions.invoke("notify", { body: { kind: "access", id: r.id } }); await load(); }
+        else r.status = "granted";
+        draw(); toast(isDemo ? "Example only: nothing was sent." : "Thanks! We'll check it and confirm."); }); }
     const ap = e.target.closest("[data-approve]");
     if (ap) { const x = P.build.approvals.find((y) => String(y.id ?? y.t) === ap.dataset.approve);
       ask("Approve " + x.t + "?", "Once approved we'll build it as shown. Changes after approval count as change requests.", "Approve", async () => {
@@ -555,6 +602,8 @@ html:not(:has(.signin)) body{zoom:1.06}
       health: H ? { uptime: H.uptime == null ? "–" : +H.uptime, checked: H.checked_at, backup: H.last_backup, speed: { mobile: H.speed_mobile ?? "–", desktop: H.speed_desktop ?? "–" }, incidents: (inc.data || []).map((n) => ({ date: n.date, text: n.body, minutes: n.minutes })) } : null,
       reports: (rp.data || []).map((r) => ({ label: r.label, url: r.url })), access: (ac.data || []).map((a) => ({ account: a.account, who: a.who, since: a.since })), links: (ln.data || []).map((l) => ({ label: l.label, url: l.url })),
     };
+    const ar = await q("access_requests", "created_at");
+    P.accessReqs = (ar.data || []).map((r) => ({ id: r.id, account: r.account, why: r.why, steps: r.steps, url: r.url, email: r.invite_email, level: r.level, status: r.status, date: r.created_at }));
   }
   function live() {
     sb.channel("client-" + ME.client_id)
@@ -569,9 +618,10 @@ html:not(:has(.signin)) body{zoom:1.06}
   const TOUR = [
     ["overview", "Overview", "Your home page: the big numbers at the top, then a <b>To do</b> list with anything we need from you, each with its button right there."],
     ["messages", "Messages", "Talk to us here instead of email. Everything stays in one thread, and you'll get an email when we reply."],
-    ["requests", "Requests", "Something broken, a change you'd like, or a new idea? Send it as a request and follow it until it's done. After launch, every fix and edit we make is listed here too, with the time it took."],
+    ["requests", "Requests", "Something broken, a change you'd like, or a new idea? Send it as a request and follow it until it's done."],
+    ["health", "Health", "How your site is doing (uptime, speed and backups, checked for you), and everything we've done on it: every fix, edit and update, with the date and the time it took."],
     ["billing", "Billing", "Invoices, your care plan and everything your site runs on. Pay or update your card here; we never see your card details."],
-    ["site", "Your website", "Your preview link, files, and the accounts of yours we can log in to. After launch: uptime, speed scores and backups, checked every day."],
+    ["site", "Your website", "Your preview link and files, the accounts of yours we can log in to, and any access we've asked for, with step-by-step instructions."],
   ];
   function tour(fromInvite) {
     const d = $("dlg"), start = location.hash;

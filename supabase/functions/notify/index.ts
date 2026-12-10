@@ -1,5 +1,6 @@
 // Emails the other side when a message or request is sent from a dashboard.
-//   { kind: "message" | "request", id }
+//   { kind: "message" | "request" | "access", id }
+// "access": staff asking for access emails the client; the client marking it given emails the studio.
 // A client's message emails the studio; a staff reply emails the client. Only works for rows the caller can see.
 import { admin, caller, cors, env, json, sendEmail } from "../_shared/util.ts";
 
@@ -11,22 +12,35 @@ Deno.serve(async (req) => {
     const me = await caller(req);
     if (!me) return json({ error: "Not signed in" }, 401);
     const { kind, id } = await req.json().catch(() => ({}));
-    if (!["message", "request"].includes(kind)) return json({ error: "Bad kind" }, 400);
+    if (!["message", "request", "access"].includes(kind)) return json({ error: "Bad kind" }, 400);
     const db = admin();
-    const { data: row } = await db.from(kind === "message" ? "messages" : "requests").select("*").eq("id", id).single();
+    const { data: row } = await db.from(kind === "message" ? "messages" : kind === "access" ? "access_requests" : "requests").select("*").eq("id", id).single();
     if (!row) return json({ error: "Not found" }, 404);
     if (me.role !== "staff" && row.client_id !== me.client_id) return json({ error: "Not allowed" }, 403);
     // Only notify once, and only for something the caller sent themselves.
-    const mine = kind === "message" ? row.sender === me.id : row.created_by === me.id;
+    const mine = kind === "message" ? row.sender === me.id
+      : kind === "access" ? (me.role === "staff" ? row.created_by === me.id : row.status === "granted")
+      : row.created_by === me.id;
     if (!mine) return json({ error: "Not allowed" }, 403);
-    const age = Date.now() - new Date(row.created_at).getTime();
+    const age = Date.now() - new Date(kind === "access" && me.role !== "staff" ? row.granted_at : row.created_at).getTime();
     if (age > 10 * 60 * 1000) return json({ ok: true, skipped: "old" });
 
     const { data: client } = await db.from("clients").select("name, email, contact_name").eq("id", row.client_id).single();
     const site = env("SITE_URL").replace(/\/$/, "");
     const studio = env("STUDIO_EMAIL");
 
-    if (me.role === "staff") {
+    if (kind === "access") {
+      if (me.role === "staff") {
+        await sendEmail(client!.email, `We need access to your ${row.account}`, [`Hi ${client!.contact_name || "there"},`,
+          `To keep working on your site we need access to your ${row.account}.`, row.why || "",
+          "Your dashboard has the link, the email to add and step-by-step instructions. It takes a couple of minutes, and we never need your password."].filter(Boolean),
+          { url: `${site}/dashboard#site`, label: "Give access" });
+      } else {
+        await sendEmail(studio, `${client!.name} gave access: ${row.account}`, [`${me.full_name || me.email} (${client!.name}) says they've given access to ${row.account}${row.invite_email ? " for " + row.invite_email : ""}.`,
+          "Check it works, then click Confirm in the control center so it shows under Who has access."],
+          { url: `${site}/control-center?client=${row.client_id}#site`, label: "Confirm access" });
+      }
+    } else if (me.role === "staff") {
       if (kind === "message") {
         await sendEmail(client!.email, "New message about your website", [`Hi ${client!.contact_name || "there"},`, "You have a new message:", row.body],
           { url: `${site}/dashboard#messages`, label: "Reply in your dashboard" });

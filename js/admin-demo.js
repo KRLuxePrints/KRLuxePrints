@@ -22,9 +22,14 @@
       { id: "staff-2", role: "staff", full_name: "Jordan Lee", client_id: null, created_at: t(-90 * 24), email: "jordan@krwebwork.example", last_sign_in_at: t(-5) },
     ],
     stages: [], tasks: [], waiting: [], approvals: [], updates: [], messages: [], requests: [], worklog: [], invoices: [], services: [],
-    health: [], incidents: [], reports: [], access: [], links: [], monitoring: [], onboarding: [], bookings: [], quotes: [], reviews: [],
+    health: [], incidents: [], reports: [], access: [], access_requests: [], links: [], monitoring: [], onboarding: [], bookings: [], quotes: [], reviews: [],
   };
   const add = (tbl, rows) => rows.forEach((r) => DB[tbl].push({ id: ++seq, ...r }));
+
+  // Access requests: one waiting on Harbor & Pine, one Atlas says they've given
+  add("access_requests", [
+    { client_id: C.hp, account: "Shopify store", level: "Collaborator", url: "https://admin.shopify.com/settings/users", invite_email: "", why: "To build your theme inside your own store.", steps: "Open Shopify, then Settings, then Users.\nAccept the collaborator request from KRWebWorks.", status: "requested", created_at: t(-26), granted_at: null },
+    { client_id: C.at, account: "Google Analytics", level: "Editor", url: "https://analytics.google.com/", invite_email: "support@krwebwork.com", why: "To track wholesale sign-ups.", steps: "Admin, then Property access management.\nAdd our email as Editor.", status: "granted", created_at: t(-50), granted_at: t(-3) }]);
 
   // Build-stage clients
   [[C.hp, 2], [C.lu, 0]].forEach(([c, cur]) => add("stages", ["Discover", "Design", "Build", "Launch and hand over"].map((name, i) => ({ client_id: c, name, position: i, when_text: "", status: i < cur ? "done" : i === cur ? "current" : "upcoming" }))));

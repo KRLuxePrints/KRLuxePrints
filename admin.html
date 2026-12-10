@@ -376,8 +376,8 @@ async function openClient(id) {
   CUR = { id }; history.replaceState(null, "", qs("client=" + id) + location.hash);
   await loadClient(); if (tab() === "messages") await markRead(); draw(); drawList();
 }
-const TABLES = ["stages", "tasks", "waiting", "approvals", "updates", "messages", "requests", "worklog", "invoices", "services", "incidents", "reports", "access", "links"];
-const ORDER = { stages: ["position"], tasks: ["position"], waiting: ["due"], approvals: ["date", false], updates: ["date", false], messages: ["created_at"], requests: ["created_at", false], worklog: ["date", false], invoices: ["date", false], services: ["id"], incidents: ["date", false], reports: ["date", false], access: ["since"], links: ["position"] };
+const TABLES = ["stages", "tasks", "waiting", "approvals", "updates", "messages", "requests", "worklog", "invoices", "services", "incidents", "reports", "access", "links", "access_requests"];
+const ORDER = { stages: ["position"], tasks: ["position"], waiting: ["due"], approvals: ["date", false], updates: ["date", false], messages: ["created_at"], requests: ["created_at", false], worklog: ["date", false], invoices: ["date", false], services: ["id"], incidents: ["date", false], reports: ["date", false], access: ["since"], links: ["position"] , access_requests: ["created_at", false] };
 async function loadClient() {
   const id = CUR.id;
   const res = await Promise.all([sb.from("clients").select("*").eq("id", id).single(), sb.from("health").select("*").eq("client_id", id).maybeSingle(),
@@ -482,6 +482,41 @@ V.billing = () => `<div class="grid2"><div>
     </div>
   <section class="card"><h2>Invoices</h2><ul class="rows">${D.invoices.map((i) => `<li><span>${esc(i.label)}<small>${esc(i.number || "")} · ${day(i.date)}${i.due && i.status === "due" ? " · due " + day(i.due) : ""}</small></span><span style="display:flex;gap:8px;align-items:center"><b>${money(i.amount)}</b>${pill(i.status)}${i.stripe_invoice_id ? `<a class="btn sm" href="https://dashboard.stripe.com/invoices/${esc(i.stripe_invoice_id)}" target="_blank" rel="noopener">Stripe ↗</a>` : ""}</span></li>`).join("") || `<li class="empty">No invoices yet.</li>`}</ul></section></div>${editor("services", true)}`;
 const line = () => `<div class="row" style="grid-template-columns:minmax(0,1fr) 120px"><label>Description<input type="text" name="desc" required placeholder="e.g. Balance (50%), store build"></label><label>Amount ($)<input type="number" name="amt" min="0" step="0.01" required></label></div>`;
+// Asking a client for access. Presets fill in where to go and the steps; edit anything before sending.
+const ME_EMAIL = () => PORTAL.studioEmail || "support@krwebwork.com";
+const PRESETS = {
+  shopify: { account: "Shopify store", level: "Collaborator", url: "https://admin.shopify.com/settings/users", email: "", why: "To build and update your store inside your own Shopify account.",
+    steps: "We've sent a collaborator request from our Shopify Partner account.\nOpen Shopify, then Settings, then Users.\nUnder Collaborators, find the request from KRWebWorks and click Review.\nAccept the request." },
+  domain: { account: "Domain (DNS settings)", level: "DNS access", url: "", email: "@", why: "To connect your domain to your site and keep your email records working.",
+    steps: "Sign in where you bought your domain (for example Squarespace, GoDaddy or Namecheap).\nOpen the domain's settings and look for Users, Permissions or Account access.\nAdd our email with access to DNS settings.\nIf you can't find it, message us and we'll walk you through it." },
+  ga: { account: "Google Analytics", level: "Editor", url: "https://analytics.google.com/", email: "@", why: "To set up and check sales and visitor tracking.",
+    steps: "Open Google Analytics and pick your property.\nClick Admin (the gear, bottom left), then Property access management.\nClick +, then Add users.\nEnter our email, choose the Editor role and click Add." },
+  gsc: { account: "Google Search Console", level: "Full", url: "https://search.google.com/search-console", email: "@", why: "To submit your sitemap and watch how your site shows up on Google.",
+    steps: "Open Search Console and pick your site.\nClick Settings, then Users and permissions.\nClick Add user, enter our email and choose Full.\nClick Add." },
+  meta: { account: "Meta Business (Facebook and Instagram)", level: "Partial access", url: "https://business.facebook.com/settings", email: "@", why: "To connect your Pixel and shop to your site.",
+    steps: "Open Meta Business Settings.\nGo to Users, then People, and click Add.\nEnter our email and give access to your Pixel (and Page or catalog if we asked for them).\nClick Invite." },
+  stripe: { account: "Stripe", level: "Developer", url: "https://dashboard.stripe.com/settings/team", email: "@", why: "To connect payments to your site. We never see your full card or bank details.",
+    steps: "Open Stripe, then Settings, then Team and security.\nClick Add member.\nEnter our email and choose the Developer role.\nClick Send invite." },
+  other: { account: "", level: "", url: "", email: "@", why: "", steps: "" },
+};
+function accessReqCard() {
+  const label = { requested: ["waiting on client", "you"], granted: ["client says done", "prog"], confirmed: ["confirmed", "ok"] };
+  const list = D.access_requests;
+  return `<section class="card"><h2>Access requests${list.some((r) => r.status === "granted") ? ` <span class="n warn">${list.filter((r) => r.status === "granted").length}</span>` : ""}</h2>
+    ${list.length ? `<ul class="rows">${list.map((r) => `<li><span>${esc(r.account)}${r.level ? " · " + esc(r.level) : ""}<small>Asked ${day(r.created_at)}${r.invite_email ? " · for " + esc(r.invite_email) : ""}${r.granted_at ? " · client marked done " + day(r.granted_at) : ""}</small></span>
+      <span style="display:flex;gap:8px;align-items:center"><span class="pill ${(label[r.status] || label.requested)[1]}">${(label[r.status] || label.requested)[0]}</span>${r.status === "granted" ? `<button class="btn go sm" data-aconf="${r.id}">Confirm it works</button>` : ""}<button class="btn bad sm" data-del="access_requests:${r.id}">Delete</button></span></li>`).join("")}</ul>` : `<p class="hint">Nothing asked for yet.</p>`}
+    <h3 style="font-size:15px;margin:18px 0 8px">Ask for access</h3>
+    <form id="areq" class="form">
+      <label>Account<select name="preset">${[["shopify", "Shopify store"], ["domain", "Domain (DNS)"], ["ga", "Google Analytics"], ["gsc", "Google Search Console"], ["meta", "Meta Business"], ["stripe", "Stripe"], ["other", "Something else"]].map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></label>
+      <label>Name shown to the client<input type="text" name="account" required></label>
+      <label>Access level<input type="text" name="level" placeholder="e.g. Editor"></label>
+      <label>Email they add<input type="text" name="invite_email" placeholder="blank if not needed"></label>
+      <label class="wide">Link where they do it<input type="text" name="url" placeholder="https://…"></label>
+      <label class="wide">What we need it for<input type="text" name="why"></label>
+      <label class="wide">Steps (one per line)<textarea name="steps" rows="4"></textarea></label>
+      <button class="btn go">Send request</button></form>
+    <p class="hint" style="margin-top:8px">It shows on their dashboard (Your website, and their To do list) with the link, the email to copy and the steps, and they get an email. When they mark it done you get an email; check it works, then Confirm, and it moves to "Accounts we can access".</p></section>`;
+}
 V.site = () => { const H = D.health || {}, M = D.monitoring || {};
   const ping = PORTAL.supabaseUrl.replace(/\/$/, "") + "/functions/v1/site-health";
   const curl = `curl -X POST ${ping} -H "Content-Type: application/json" -d '{"action":"backup","client_id":"${CUR.id}","token":"${M.backup_token || ""}"}'`;
@@ -502,7 +537,7 @@ V.site = () => { const H = D.health || {}, M = D.monitoring || {};
     ${big("Desktop speed", H.speed_desktop ?? "—", "Google score out of 100", H.speed_desktop != null && H.speed_desktop < 50)}
     ${big("Last backup", bk == null ? "None" : bk < 1 ? "Just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days", bk == null || bk > 26 ? "should check in daily" : "on track", CUR.phase === "live" && (bk == null || bk > 26))}</div>
     ${CUR.phase === "live" ? `<p style="margin:-4px 0 16px"><button class="btn go" type="button" id="hrefresh">Check this site now</button></p>` : `<p class="hint" style="margin:-4px 0 16px">Checks start automatically once the site is marked Live.</p>`}`;
-  return `<div><div>${sum}${editor("incidents")}${CUR.phase === "live" ? auto : ""}<details class="card fold"><summary><h2>Type in numbers by hand</h2></summary><form id="health" class="form">
+  return `<div><div>${sum}${accessReqCard()}${editor("incidents")}${CUR.phase === "live" ? auto : ""}<details class="card fold"><summary><h2>Type in numbers by hand</h2></summary><form id="health" class="form">
       <label>Uptime % (30 days)<input type="number" name="uptime" step="0.001" value="${H.uptime ?? ""}"></label>
       <label>Phone speed score<input type="number" name="speed_mobile" value="${H.speed_mobile ?? ""}"></label>
       <label>Desktop speed score<input type="number" name="speed_desktop" value="${H.speed_desktop ?? ""}"></label>
@@ -613,6 +648,18 @@ function bind() {
     const { data, error } = await sb.functions.invoke("site-health", { body: { action: "sync", client_id: CUR.id } });
     if (error || data?.error) { let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} hr.disabled = false; hr.textContent = "Check this site now"; return fail({ message: m }); }
     toast("Updated: " + (Object.values(data.report || {})[0] || "ok")); await loadClient(); draw(); };
+  const af = $("areq"); if (af) {
+    const fillP = () => { const x = PRESETS[af.preset.value]; ["account", "level", "url", "why", "steps"].forEach((k) => { af[k].value = x[k]; }); af.invite_email.value = x.email === "@" ? ME_EMAIL() : x.email; };
+    af.preset.onchange = fillP; fillP();
+    af.onsubmit = async (e) => { e.preventDefault(); const v = Object.fromEntries(new FormData(af)); delete v.preset;
+      const { data, error } = await sb.from("access_requests").insert({ ...v, status: "requested", client_id: CUR.id, created_by: ME.id }).select().single(); if (error) return fail(error);
+      sb.functions.invoke("notify", { body: { kind: "access", id: data.id } });
+      toast("Request sent. It's on their dashboard and they got an email."); await loadClient(); draw(); }; }
+  document.querySelectorAll("[data-aconf]").forEach((b) => b.onclick = async () => {
+    const r = D.access_requests.find((x) => String(x.id) === b.dataset.aconf);
+    const u = await sb.from("access_requests").update({ status: "confirmed", confirmed_at: new Date().toISOString() }).eq("id", r.id); if (u.error) return fail(u.error);
+    const a = await sb.from("access").insert({ client_id: CUR.id, account: r.account, who: BRAND + (r.level ? " (" + r.level + ")" : ""), since: today() }); if (a.error) return fail(a.error);
+    toast("Confirmed. It's now under Accounts we can access."); await loadClient(); draw(); });
   const cp = $("copyping"); if (cp) cp.onclick = () => { navigator.clipboard.writeText(cp.previousElementSibling.textContent).then(() => toast("Copied")); };
   const cf = $("cform"); if (cf) cf.onsubmit = async (e) => { e.preventDefault(); const v = Object.fromEntries(new FormData(cf)); ["started", "launch", "launch_planned"].forEach((k) => { if (!v[k]) v[k] = null; }); if (v.launch && !v.launch_planned) v.launch_planned = CUR.launch || v.launch;
     const { error } = await sb.from("clients").update(v).eq("id", CUR.id); if (error) return fail(error); toast("Saved"); await loadClient(); draw(); loadClients(); };
@@ -682,6 +729,7 @@ async function drawOverview(M) {
     sb.from("reviews").select("id", { count: "exact", head: true }).eq("approved", false)]);
   if (c.error) return fail(c.error);
   if (sview() !== "overview") return; // moved on while loading
+  const ag = await sb.from("access_requests").select("client_id,account,status").neq("status", "confirmed");
   const C = c.data || [], by = (rows, id) => (rows.data || []).filter((r) => r.client_id === id);
   const nm = (id) => esc(C.find((x) => x.id === id)?.name || "A client");
   const ago = (ts) => { const h = (Date.now() - new Date(ts)) / 36e5; if (h < 1) return "just now"; if (h < 24) return Math.round(h) + " h ago"; const n = Math.round(h / 24); return n === 1 ? "yesterday" : n + " days ago"; };
@@ -709,6 +757,7 @@ async function drawOverview(M) {
     ["Overdue invoices", late.length, late.map((i) => [i.client_id, `${money(i.amount)} · was due ${day(i.due)}`, "#billing"])],
     ["Site problems", site.length, site.map(([id, t]) => [id, t, "#site"])],
     ["Clients late on something we need", lateWait.length, lateWait.map((w) => [w.client_id, `${esc(w.task)} · was due ${day(w.due)}`, "#messages"])],
+    ["Access to confirm (client says it's given)", (ag.data || []).filter((r) => r.status === "granted").length, (ag.data || []).filter((r) => r.status === "granted").map((r) => [r.client_id, esc(r.account), "#site"])],
     ["New appointment requests", (bk.data || []).length, null, "#bookings"],
     ["Accepted quotes to set up", qt.count || 0, null, "#quotes"],
     ["Reviews to approve", rv.count || 0, null, "#reviews"]];
