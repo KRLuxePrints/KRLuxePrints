@@ -1,0 +1,42 @@
+# Puts every push to the site's branch live on the cPanel hosting, with no button to press.
+# It asks cPanel to pull the latest commit, then runs the deploy in .cpanel.yml (copies the site into public_html).
+# Needs four repository secrets (Settings -> Secrets and variables -> Actions), see SETUP.md section 5:
+#   CPANEL_HOST       your cPanel server, e.g. server123.hostingcompany.com (no https, no port)
+#   CPANEL_USER       your cPanel username
+#   CPANEL_TOKEN      a cPanel API token (cPanel -> Security -> Manage API Tokens)
+#   CPANEL_REPO_ROOT  the repository's path in cPanel -> Git Version Control, e.g. /home/USER/repositories/krwebwork
+name: Deploy to cPanel
+on:
+  push:
+    branches: [claude/focused-ramanujan-6esyog]
+  workflow_dispatch:
+concurrency:
+  group: deploy-cpanel
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Pull the latest commit into cPanel and deploy it
+        env:
+          HOST: ${{ secrets.CPANEL_HOST }}
+          USER: ${{ secrets.CPANEL_USER }}
+          TOKEN: ${{ secrets.CPANEL_TOKEN }}
+          ROOT: ${{ secrets.CPANEL_REPO_ROOT }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ -z "$HOST" ] || [ -z "$TOKEN" ]; then echo "cPanel secrets not set yet, skipping deploy."; exit 0; fi
+          api() { curl -sS --fail-with-body -H "Authorization: cpanel $USER:$TOKEN" "https://$HOST:2083/execute/$1" "${@:2}"; }
+          ok() { python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("errors") or "ok"); sys.exit(0 if d.get("status")==1 else 1)'; }
+          echo "Pulling $BRANCH"
+          api VersionControl/update --get --data-urlencode "repository_root=$ROOT" --data-urlencode "branch=$BRANCH" | ok
+          echo "Deploying"
+          api VersionControlDeployment/create --get --data-urlencode "repository_root=$ROOT" | ok
+      - name: Check the site answers
+        run: |
+          sleep 20
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://krwebwork.com/ || true)
+          echo "krwebwork.com answered $code"
+          [ "$code" = "200" ]

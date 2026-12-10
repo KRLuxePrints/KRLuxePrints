@@ -164,6 +164,15 @@ Notes: your UptimeRobot monitors need a **60-second interval** (paid plans) for 
 
 ## 5. Put the site online at krwebwork.com
 
+**If you host on cPanel** (the site is set up for it: `.cpanel.yml` and `.htaccess`), turn on automatic deploys, so every push goes live by itself, including the auto-fix agent's fixes:
+
+1. cPanel → **Git Version Control**: the repository should already be cloned there. Copy its **Repository Path**.
+2. cPanel → **Security → Manage API Tokens → Create**: name it `github-deploy`, no expiry. Copy the token (shown once).
+3. GitHub → the repository → **Settings → Secrets and variables → Actions → New repository secret**. Add `CPANEL_HOST` (your cPanel server name, no https), `CPANEL_USER` (your cPanel username), `CPANEL_TOKEN` and `CPANEL_REPO_ROOT` (the path from step 1).
+4. GitHub → **Actions → Deploy to cPanel → Run workflow** to test it. It pulls the latest commit, deploys it, then checks that krwebwork.com answers. If it can't connect, ask your host whether port 2083 is open to outside connections.
+
+The Netlify steps below are only needed if you host on Netlify instead.
+
 **Netlify (hosting):**
 
 1. Sign up at netlify.com with your GitHub account → **Add new project → Import an existing project → GitHub**, and pick the **KRLuxePrints/KRLuxePrints** repository.
