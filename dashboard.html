@@ -471,7 +471,7 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
     </div>`;
   }
   function msgList(list) {
-    return list.map((m) => `<li class="msg ${m.from === "client" ? "me" : ""}"><div class="b">${esc(m.text)}</div><small>${m.from === "client" ? "You" : esc(m.name) + ", " + esc(CONFIG.brand)} · ${when(m.at)}</small></li>`).join("");
+    return list.map((m) => `<li class="msg ${m.from === "client" ? "me" : ""}"><div class="b">${esc(m.text)}</div><small>${m.from === "client" ? "You" : esc(CONFIG.brand) + " Support"} · ${when(m.at)}</small></li>`).join("");
   }
   // The project's stages: equal boxes, colored by status, and the steps inside the selected one (the current one to start with).
   let STAGE_SEL = null;
@@ -628,7 +628,7 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
   const UPD_IC = [[/^Done: /, "✓"], [/^Approved: /, "👍"], [/^Changes requested/, "✎"], [/^(I've given|I've sent the login|I deleted|Please remove your access)/, "🔑"], [/^Outage report/, "⚠"], [/^(Plan change|We've cancelled|A friendly reminder)/, "$"], [/^Your appointment/, "📅"], [/^Your site is finished/, "🎉"]];
   function updatesCard() {
     const list = P.messages.filter(isUpd).slice().reverse();
-    const li = (m) => `<li class="${m.unread ? "new" : ""}"><span class="ic" aria-hidden="true">${(UPD_IC.find(([r]) => r.test(m.text)) || [0, "•"])[1]}</span><div class="b">${esc(m.text)}</div><small>${m.from === "client" ? "You" : esc(m.name || CONFIG.brand)} · ${when(m.at)}</small></li>`;
+    const li = (m) => `<li class="${m.unread ? "new" : ""}"><span class="ic" aria-hidden="true">${(UPD_IC.find(([r]) => r.test(m.text)) || [0, "•"])[1]}</span><div class="b">${esc(m.text)}</div><small>${m.from === "client" ? "You" : esc(CONFIG.brand) + " Support"} · ${when(m.at)}</small></li>`;
     return `<section class="card" aria-labelledby="h-upd"><h2 id="h-upd">Updates</h2><p class="hint" style="margin:-4px 0 12px">Automatic notes about your site: finished requests, fixes, approvals, access and outage reports. Newest first.</p>
       ${list.length ? `<ul class="upds">${list.map(li).join("")}</ul>` : `<p class="hint">Nothing yet. When we finish a request or fix something, it shows up here.</p>`}</section>`;
   }
@@ -1213,7 +1213,7 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
 
   // ---- live data
   const mapChat = (c) => ({ id: c.id, title: c.title, status: c.status, created: c.created_at, closed: c.closed_at });
-  const mapMsg = (m) => ({ dbid: m.id, chat: m.chat_id ?? null, kind: m.kind || "chat", from: m.from_role === "client" ? "client" : "studio", name: m.sender_name, at: m.created_at, text: m.body, unread: m.from_role === "staff" && !m.read_at });
+  const mapMsg = (m) => ({ dbid: m.id, chat: m.chat_id ?? null, kind: m.kind || "chat", from: m.from_role === "client" ? "client" : "studio", name: m.from_role === "client" ? m.sender_name : "Support", at: m.created_at, text: m.body, unread: m.from_role === "staff" && !m.read_at });
   const mapBk = (b) => ({ id: b.id, topic: b.topic, meet: b.meet, phone: b.phone, about: b.about, asap: b.asap, slot: b.slot, status: b.status, created: b.created_at });
   // An edit we didn't charge for: its work-log entry doesn't count against the hours.
   const reqFree = (r) => { const w = (P.worklog || []).find((x) => x.req != null && x.req === r.dbid); return !!w && w.kind === "edit" && !w.counted; };
@@ -1264,7 +1264,7 @@ dialog.wide{max-width:760px}dialog .shot{display:block;margin-top:14px;border:1p
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: "client_id=eq." + ME.client_id }, async (p) => {
         if (P.messages.some((m) => m.dbid === p.new.id)) return;
         if (P.chats && p.new.chat_id && !P.chats.some((c) => c.id === p.new.chat_id)) { const ch = await sb.from("chats").select("*").eq("id", p.new.chat_id).maybeSingle(); if (ch.data) P.chats.unshift(mapChat(ch.data)); }
-        P.messages.push(mapMsg(p.new)); if (p.new.from_role === "staff") toast((isUpd(mapMsg(p.new)) ? "New update from " : "New message from ") + (p.new.sender_name || CONFIG.brand)); draw(); })
+        P.messages.push(mapMsg(p.new)); if (p.new.from_role === "staff") toast((isUpd(mapMsg(p.new)) ? "New update from " : "New message from ") + (CONFIG.brand + " Support")); draw(); })
       .on("postgres_changes", { event: "*", schema: "public", table: "requests", filter: "client_id=eq." + ME.client_id }, async () => { await load(); draw(); })
       .on("postgres_changes", { event: "*", schema: "public", table: "chats", filter: "client_id=eq." + ME.client_id }, async (p) => { await load(); if (!document.querySelector("dialog[open]")) draw(); if (p.eventType === "UPDATE" && p.new.status === "closed") toast("We've closed this chat. Start a new one any time."); })
       .on("postgres_changes", { event: "*", schema: "public", table: "approvals", filter: "client_id=eq." + ME.client_id }, async () => { await load(); if (!document.querySelector("dialog[open]")) draw(); })

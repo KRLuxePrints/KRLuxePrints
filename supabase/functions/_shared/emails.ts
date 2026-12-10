@@ -106,8 +106,8 @@ export function workDone(site: string, c: Client, items: { title: string; kind: 
 
 /** 4. A message from the studio. 5. A project update from the studio. */
 export function staffMessage(site: string, c: Client, body: string, from = "", update = false): Email {
-  const heading = update ? "Project update" : `New message from ${from || "KRWebWorks"}`;
-  const html = P(hi(c)) + P(update ? `Here's an update on <b>${esc(c.name)}</b>:` : `${esc(from || "We")} sent you a message about <b>${esc(c.name)}</b>:`)
+  const heading = update ? "Project update" : `New message from ${from || "KRWebWorks Support"}`;
+  const html = P(hi(c)) + P(update ? `Here's an update on <b>${esc(c.name)}</b>:` : `${esc(from || "KRWebWorks Support")} sent you a message about <b>${esc(c.name)}</b>:`)
     + box(esc(body).replace(/\n/g, "<br>"), update ? "#e9f8f1" : "#f4f5f7")
     + btn(`${site}/dashboard#messages`, update ? "Open your dashboard" : "Reply on your dashboard")
     + `<p style="margin:10px 0 0;font:13px/1.6 ${F};color:#5b6068">You can also just reply to this email.</p>`;

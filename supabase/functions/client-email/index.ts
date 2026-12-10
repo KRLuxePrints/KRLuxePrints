@@ -14,7 +14,7 @@ function sample(kind: string): Email | null {
   if (kind === "stage") return stageProgress(s, c, [{ stage: "Build", status: "current" }], SAMPLES.stages);
   if (kind === "completed") return completed(s, c, in30);
   if (kind === "work") return workDone(s, c, [{ title: "Added a size chart to every product page", kind: "edit", hours: 1, counted: false }, { title: "Fixed the checkout button on mobile", kind: "fix", hours: 0.5, counted: false }], in30);
-  if (kind === "message") return staffMessage(s, c, "Quick question: do you want the new banner on the home page only, or on every page?", "Kacper");
+  if (kind === "message") return staffMessage(s, c, "Quick question: do you want the new banner on the home page only, or on every page?", "KRWebWorks Support");
   if (kind === "update") return staffMessage(s, c, "The product pages are done. Next up: checkout and shipping.", "", true);
   return null;
 }

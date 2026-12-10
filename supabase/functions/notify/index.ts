@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
     } else if (me.role === "staff") {
       if (kind === "message") {
         // Its own template: a message, or a project update (kind "update", e.g. a finished request).
-        if (client!.email) await sendBuilt(client!.email, staffMessage(site, client!, row.body, (row.sender_name || me.full_name || "").split(" ")[0], row.kind === "update"));
+        if (client!.email) await sendBuilt(client!.email, staffMessage(site, client!, row.body, "KRWebWorks Support", row.kind === "update"));
       }
     } else if (kind === "message") {
       await sendEmail(studio, `Message from ${client!.name}`, [`${me.full_name || me.email} (${client!.name}) wrote:`, row.body],
