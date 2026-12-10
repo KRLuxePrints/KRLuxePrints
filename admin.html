@@ -922,6 +922,9 @@ document.addEventListener("click", async (e) => {
     toast(data.failed?.length ? "Backup problem: " + data.failed[0] : "Backed up: " + (data.done?.[0] || "done").replace(/^[^:]+: /, ""), !!data.failed?.length);
     delete BKF[id]; if (CUR && CUR.id === id) { await loadClient(); draw(); } }
 });
+// The automatic check runs every 45 minutes counting from midnight UTC (see the site-sweep cron jobs).
+const nextSweep = () => { const n = new Date(), m = n.getUTCHours() * 60 + n.getUTCMinutes(), nx = Math.ceil((m + 1) / 45) * 45;
+  return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate()) + nx * 6e4).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); };
 V.site = () => { const H = D.health || {}, M = D.monitoring || {};
   const ping = PORTAL.supabaseUrl.replace(/\/$/, "") + "/functions/v1/site-health";
   const curl = `curl -X POST ${ping} -H "Content-Type: application/json" -d '{"action":"backup","client_id":"${CUR.id}","token":"${M.backup_token || ""}"}'`;
@@ -1384,7 +1387,7 @@ async function drawDaily(v, M) {
     const [hl, mo] = await Promise.all([sb.from("health").select("*"), sb.from("monitoring").select("client_id,last_error,synced_at")]);
     const rows = siteRows(C || [], hl.data || [], mo.data || []).sort((a, b) => b.problems.length - a.problems.length || b.warns.length - a.warns.length);
     const pct = (v) => v == null || v === "" ? "—" : v + "%";
-    M.innerHTML = `<div class="chead"><div><h1>Site health</h1><p class="sub">Every live site: uptime, speed and backups. Sites with something wrong are at the top. Checked automatically every night.</p></div><div class="acts"><button class="btn go" id="sitesync">Check all sites</button></div></div>
+    M.innerHTML = `<div class="chead"><div><h1 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">Site health <span class="pill ok" style="font-size:13px">Checked every 45 min · next ${nextSweep()}</span><span class="pill ok" style="font-size:13px">Backup daily at 12:00 AM (New York)</span></h1><p class="sub">Every live site: uptime, speed and backups. Sites with something wrong are at the top. Every 45 minutes we check each site and email you if something goes wrong or gets fixed. Every night at midnight each site is backed up.</p></div><div class="acts"><button class="btn go" id="sitesync">Check all sites</button></div></div>
       <section class="card"><div class="twrap"><table class="dtable"><thead><tr><th>Site</th><th>Uptime</th><th>Phone</th><th>Desktop</th><th>Last backup</th><th>Checked</th><th>Needs attention</th></tr></thead><tbody>
       ${rows.map(({ c, h, bk, problems, warns, waiting }) => `<tr class="go" data-go="${c.id}:site"><td><b>${esc(c.name)}</b><br><small class="hint">${esc((c.site || "").replace(/^https?:\/\//, ""))}</small></td><td class="${upTier(h.uptime)}">${pct(h.uptime)}</td><td class="${spTier(h.speed_mobile)}">${h.speed_mobile ?? "—"}</td><td class="${spTier(h.speed_desktop)}">${h.speed_desktop ?? "—"}</td>
         <td class="${bkTierC(bk, c)}">${bk == null ? (waiting ? "Not yet (new site)" : "None") : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days ago"}</td><td>${h.checked_at ? ago(h.checked_at) : "never"}</td><td>${problems.length ? `<span class="bad">${problems.map(esc).join(" · ")}</span>` : ""}${warns.length ? `${problems.length ? " · " : ""}<span class="warn">${warns.map(esc).join(" · ")}</span>` : ""}${!problems.length && !warns.length ? `<span class="good">All good</span>${waiting ? ' <span class="hint">· first backup due within 3 days of launch</span>' : ""}` : ""}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">No live sites yet. Mark a client Live and its checks start.</td></tr>`}</tbody></table></div></section>`;
