@@ -5,6 +5,16 @@
 //   { action: "pay", invoice_id }        the hosted page for one open invoice
 import { admin, caller, cors, env, json, plans, stripe } from "../_shared/util.ts";
 
+// The 30 days of free revisions after delivery: a care plan bought in that time starts, and is first charged,
+// when they end (Stripe trial_end). Checkout needs trial_end at least 48 hours ahead, so a plan bought in the
+// last two days starts a day or so later instead of charging early.
+function freeTrialEnd(freeUntil: string | null): number | undefined {
+  if (!freeUntil) return undefined;
+  const end = Date.parse(freeUntil + "T12:00:00Z");
+  if (!(end > Date.now())) return undefined;
+  return Math.floor(Math.max(end, Date.now() + 49 * 3600 * 1000) / 1000);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
@@ -46,7 +56,7 @@ Deno.serve(async (req) => {
           mode: "subscription", customer,
           line_items: [{ price: plan.stripe_price, quantity: 1 }],
           success_url: back, cancel_url: back,
-          subscription_data: { metadata: { client_id: client.id } },
+          subscription_data: { metadata: { client_id: client.id }, ...(freeTrialEnd(client.free_until) ? { trial_end: freeTrialEnd(client.free_until)! } : {}) },
         });
         return json({ url: c.url });
       }

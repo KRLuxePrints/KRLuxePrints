@@ -458,7 +458,7 @@ V.requests = () => {
     <form class="ctl" data-req="${r.id}"><label>Status<select name="status">${["new", "in progress", "waiting on you", "done"].map((s) => `<option${s === r.status ? " selected" : ""}>${s}</option>`).join("")}</select></label>
     <label>Time spent${timeSel(r.hours, true)}</label>
     <button class="btn sm">Save</button>${r.status !== "done" ? `<button class="btn go sm" type="button" data-finish="${r.id}">Mark done and log it</button>` : ""}</form>
-    ${r.status !== "done" ? `<p class="hint">"Mark done and log it" adds it to the work log: ${r.type === "glitch" ? "glitch fixes are free and don't use the client's hours" : "edits use the client's monthly hours"}.</p>` : ""}</div>`;
+    ${r.status !== "done" ? `<p class="hint">"Mark done and log it" adds it to the work log: ${r.type === "glitch" ? "glitch fixes are free and don't use the client's hours" : "edits use the client's monthly hours" + (CUR.free_until && today() < CUR.free_until ? `, except during the 30 free days after delivery (until ${day(CUR.free_until)})` : "")}.</p>` : ""}</div>`;
   return `<section class="card"><h2>Open requests <span class="pill">${open.length}</span></h2>${open.map(card).join("") || `<p class="empty">Nothing open.</p>`}</section>${V.work()}<details class="card fold"><summary><h2>Finished requests</h2><span class="cnt">${done.length}</span></summary>${done.map(card).join("") || `<p class="empty">None yet.</p>`}</details>`;
 };
 V.work = () => {
@@ -556,7 +556,7 @@ V.onboarding = () => {
 V.settings = () => `<section class="card"><h2>Client details</h2><form id="cform" class="form">
     ${[["name", "Business name"], ["contact_name", "Contact name"], ["email", "Billing email"], ["project", "Project"], ["platform", "Platform"], ["site", "Website (no https)"], ["preview_url", "Preview link"]].map(([k, l]) => `<label>${l}<input type="text" name="${k}" value="${esc(CUR[k] ?? "")}"></label>`).join("")}
     <label>Stage${phSelect("", "phase")}</label>
-    <label>Started<input type="date" name="started" value="${CUR.started ?? ""}"></label><label>Launch date<input type="date" name="launch" value="${CUR.launch ?? ""}"></label><label>First agreed launch date<input type="date" name="launch_planned" value="${CUR.launch_planned ?? ""}"></label>
+    <label>Started<input type="date" name="started" value="${CUR.started ?? ""}"></label><label>Launch date<input type="date" name="launch" value="${CUR.launch ?? ""}"></label><label>First agreed launch date<input type="date" name="launch_planned" value="${CUR.launch_planned ?? ""}"></label><label>Delivered on<input type="date" name="delivered_on" value="${CUR.delivered_on ?? ""}" title="Set automatically when marked Live. 30 days of free revisions follow."></label>
     <button class="btn go">Save</button></form><p class="hint" style="margin-top:8px">Switch Stage to Live after launch: their dashboard then shows hours, site health and requests first.</p></section>
   <section class="card"><h2>Give someone else at ${esc(CUR.name)} a login</h2><form id="invite" class="form"><label>Name<input type="text" name="name"></label><label>Email<input type="email" name="email" required></label><button class="btn go">Send invite</button></form></section>`;
 
@@ -578,7 +578,8 @@ function statusBar(open) {
   const url = CUR.site ? (/^https?:\/\//.test(CUR.site) ? CUR.site : "https://" + CUR.site) : CUR.preview_url;
   const big = (k, v, sub, warn) => `<div class="big${warn ? " warn" : ""}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${sub}</span></div>`;
   const urgent = D.requests.some((r) => r.status !== "done" && r.urgency === "orders");
-  const step = CUR.phase === "live" ? (CUR.plan_name ? esc(CUR.plan_name) : "No care plan") : cur ? (D.stages.every((s) => s.status === "done") ? "All steps done" : "Step: " + esc(cur.name)) : "No build steps yet";
+  const freeLeft = CUR.phase === "live" && CUR.free_until ? Math.ceil((new Date(CUR.free_until + "T12:00:00") - Date.now()) / 864e5) : 0;
+  const step = CUR.phase === "live" ? (CUR.plan_name ? esc(CUR.plan_name) : "No care plan") + (freeLeft > 0 ? ` · free revisions ${freeLeft} day${freeLeft === 1 ? "" : "s"} left` : "") : cur ? (D.stages.every((s) => s.status === "done") ? "All steps done" : "Step: " + esc(cur.name)) : "No build steps yet";
   return `<div class="bigs">
       ${big("Status", phName(CUR.phase), step)}
       ${big("Open requests", open, urgent ? "one is urgent" : open ? "none urgent" : "all done", urgent)}
@@ -661,7 +662,7 @@ function bind() {
     const a = await sb.from("access").insert({ client_id: CUR.id, account: r.account, who: BRAND + (r.level ? " (" + r.level + ")" : ""), since: today() }); if (a.error) return fail(a.error);
     toast("Confirmed. It's now under Accounts we can access."); await loadClient(); draw(); });
   const cp = $("copyping"); if (cp) cp.onclick = () => { navigator.clipboard.writeText(cp.previousElementSibling.textContent).then(() => toast("Copied")); };
-  const cf = $("cform"); if (cf) cf.onsubmit = async (e) => { e.preventDefault(); const v = Object.fromEntries(new FormData(cf)); ["started", "launch", "launch_planned"].forEach((k) => { if (!v[k]) v[k] = null; }); if (v.launch && !v.launch_planned) v.launch_planned = CUR.launch || v.launch;
+  const cf = $("cform"); if (cf) cf.onsubmit = async (e) => { e.preventDefault(); const v = Object.fromEntries(new FormData(cf)); ["started", "launch", "launch_planned", "delivered_on"].forEach((k) => { if (!v[k]) v[k] = null; }); if (v.launch && !v.launch_planned) v.launch_planned = CUR.launch || v.launch;
     const { error } = await sb.from("clients").update(v).eq("id", CUR.id); if (error) return fail(error); toast("Saved"); await loadClient(); draw(); loadClients(); };
   const iv = $("invite"); if (iv) iv.onsubmit = async (e) => { e.preventDefault();
     const { data, error } = await sb.functions.invoke("admin", { body: { action: "invite", client_id: CUR.id, email: iv.email.value, name: iv.name.value } });
