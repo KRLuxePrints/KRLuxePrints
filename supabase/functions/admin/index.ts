@@ -11,6 +11,7 @@
 //   { action: "cancel_plan", client_id, when: "period_end" | "now", reason? }  staff cancels a client's care plan in Stripe and tells them
 //   { action: "complete_order", client_id, note? }                          site finished: marks it Live, starts the 30 free days, emails the client
 // create_client also takes an optional quote_id: the quote is linked to the new client, and a paid deposit shows on their dashboard.
+import { completed, sendBuilt } from "../_shared/emails.ts";
 import { admin, caller, cors, env, json, sendEmail, stripe, insertUpdate } from "../_shared/util.ts";
 
 const clean = (v: unknown, max = 200) => String(v ?? "").trim().slice(0, max);
@@ -144,7 +145,7 @@ Deno.serve(async (req) => {
       const text = `Your site is finished and fully handed over. Thank you for building it with us!${note ? "\n\n" + note : ""}\n\nYour 30 free days start today: until ${free}, any edits you ask for are free, and if you choose a care plan it starts, and is first charged, when they end. Send edits and anything broken under Requests in your dashboard.`;
       await insertUpdate(db, { client_id: client.id, sender: me.id, sender_name: me.full_name || "", from_role: "staff", body: text });
       await db.from("updates").insert({ client_id: client.id, date: today, body: "Site finished and handed over. 30 free days of edits start today." });
-      await sendEmail(client.email, "Your website is finished", [`Hi ${client.contact_name || "there"},`, ...text.split("\n\n")], { url: `${site}/dashboard`, label: "Open your dashboard" });
+      if (client.email) await sendBuilt(client.email, completed(site, client, new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), note));
       return json({ ok: true, free_until: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10) });
     }
 

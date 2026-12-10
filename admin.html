@@ -431,7 +431,7 @@ if (!session) {
     $("so").onclick = () => sb.auth.signOut().then(() => location.reload());
   } else {
     if (!DEMO && (linkType === "invite" || linkType === "recovery")) await setPasswordScreen(linkType === "invite");
-    ME = { id: session.user.id, name: prof.full_name || session.user.email.split("@")[0] };
+    ME = { id: session.user.id, email: session.user.email, name: prof.full_name || session.user.email.split("@")[0] };
     $("who").innerHTML = `${esc(ME.name)} · <button class="link" style="color:inherit" id="so">Sign out</button>`;
     $("so").onclick = () => sb.auth.signOut().then(() => location.reload());
     start();
@@ -456,7 +456,7 @@ const launchPatch = (v) => ({ launch: v || null, ...(!CUR.launch_planned && (CUR
 const ALIAS = { onboarding: "build" }; // old links still land somewhere sensible
 // Studio-wide views, not tied to one client: #overview, #bookings, #quotes (or #quotes/<id>), #reviews, #team
 // The first five are the daily checks across every client: messages, requests, money and site health.
-const SVIEWS = [["overview", "Overview"], ["inbox", "Inbox"], ["work", "All requests"], ["invoices", "Invoices"], ["sites", "Site health"], ["bookings", "Appointments"], ["quotes", "Quotes"], ["reviews", "Reviews"], ["team", "Team"]];
+const SVIEWS = [["overview", "Overview"], ["inbox", "Inbox"], ["work", "All requests"], ["invoices", "Invoices"], ["sites", "Site health"], ["bookings", "Appointments"], ["quotes", "Quotes"], ["reviews", "Reviews"], ["emails", "Client emails"], ["team", "Team"]];
 const sview = () => { const t = location.hash.slice(1).split("/")[0]; return SVIEWS.some((x) => x[0] === t) ? t : null; };
 const tab = () => { const h = location.hash.slice(1), t = ALIAS[h] || h; return TABS.some((x) => x[0] === t) ? t : "messages"; };
 const params = new URLSearchParams(location.search);
@@ -1326,6 +1326,7 @@ async function drawStudio() {
   const M = $("main");
   if (v === "overview") return drawOverview(M);
   if (v === "team") return drawTeam(M);
+  if (v === "emails") return drawEmails(M);
   if (["inbox", "work", "invoices", "sites"].includes(v)) return drawDaily(v, M);
   if (v === "bookings") {
     const { data: raw, error } = await sb.from("bookings").select("*").order("created_at", { ascending: false }).limit(200); if (error) return fail(error);
@@ -1464,6 +1465,26 @@ async function drawOverview(M) {
 }
 
 // ---------- team: who has a staff login ----------
+// Client emails: the template behind every automatic email, previewed with example data.
+const EMAILS = [["stage", "A new stage starts", "Each time the project moves to the next stage (Discovery, Design, Build, Final checks, Launch). Shows the whole plan and where they are."],
+  ["completed", "Site finished", "When you press Complete the order: what to do next, the 30 free days, and the Care plans to choose from."],
+  ["work", "Work done on their site", "When work is logged on their site (fixes, edits, care work). Work for one of their requests is announced by the request's own update instead."],
+  ["message", "Your message", "When you or the team send them a message."],
+  ["update", "Project update", "When you post an update or finish one of their requests."]];
+async function drawEmails(M) {
+  const k = location.hash.split("/")[1] || "stage";
+  M.innerHTML = `<div class="phead"><h1>Client emails</h1><p class="sub">Sent automatically. Each kind has its own template, in the same branded frame. Clients without an email address get nothing.</p></div>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)"><section class="card"><h2>Templates</h2><ul class="rows">${EMAILS.map(([id, t, d]) => `<li class="go" data-em="${id}" style="cursor:pointer${id === k ? ";background:rgba(0,168,98,.08)" : ""}"><span>${esc(t)}<small>${esc(d)}</small></span></li>`).join("")}</ul>
+    <button class="btn go" id="emtest" style="margin-top:14px">Email me a test of every template</button><p class="hint" style="margin-top:6px">Sent to ${esc(ME.email || "your account email")}, with example data.</p></section>
+  <section class="card"><h2 id="emsub">Loading…</h2><iframe id="emframe" title="Email preview" style="width:100%;height:820px;border:0;border-radius:12px;background:#f4f5f7"></iframe></section></div>`;
+  M.querySelectorAll("[data-em]").forEach((li) => li.onclick = () => { location.hash = "emails/" + li.dataset.em; });
+  $("emtest").onclick = async (e) => { const b = e.target; b.disabled = true; b.textContent = "Sending…";
+    const { data, error } = await sb.functions.invoke("client-email", { body: { action: "test" } }); b.disabled = false; b.textContent = "Email me a test of every template";
+    if (error || data?.error) return fail({ message: data?.error || "Couldn't send" }); toast(`Sent ${data.sent} test emails to ${data.to}`); };
+  const { data, error } = await sb.functions.invoke("client-email", { body: { action: "preview", kind: k } });
+  if (error || data?.error) { $("emsub").textContent = "Couldn't load the preview"; return; }
+  $("emsub").textContent = "Subject: " + data.subject; $("emframe").srcdoc = data.html;
+}
 async function drawTeam(M) {
   const { data, error } = await sb.functions.invoke("admin", { body: { action: "list_staff" } });
   if (error || data?.error) { let m = data?.error; try { m = m || (await error.context.json()).error; } catch {} return fail({ message: m || "Couldn't load the team" }); }
