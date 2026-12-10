@@ -5,6 +5,10 @@
 //   { action: "backup", client_id, token }   a site's backup job saying "backup done" (token from the admin page)
 //   { action: "speed" }                      a signed-in client opening Health: fresh Google speed scores for their own site,
 //                                            at most once a day (staff can pass client_id)
+//   { action: "sweep" }                      every 45 minutes (scheduler): loads every business's site and ours, refreshes
+//                                            health, and emails the team (and wakes the auto-fix agent) about anything new
+//   { action: "nightly_backup", force? }     at midnight studio time (scheduler): copies our database and every client's
+//                                            public site to the private "backups" storage bucket, kept 30 days
 //   { action: "watch" }                      every minute, from the scheduler (CRON_SECRET header): spots sites that just went
 //                                            down and wakes the auto-fix agent (a Claude Code routine) once per outage
 //
@@ -277,11 +281,147 @@ async function watch() {
   let agent = "";
   try { agent = await fireAgent(`New outage${fresh.length > 1 ? "s" : ""} detected by UptimeRobot:\n${fresh.join("\n")}`); }
   catch (e) { agent = "failed: " + String((e as Error).message ?? e); }
-  if (agent !== "not set up") {
-    await sendEmail(env("STUDIO_EMAIL"), `Site down: ${fresh.length} new outage${fresh.length > 1 ? "s" : ""}`, [fresh.join("\n"),
-      agent.startsWith("failed") ? `The auto-fix agent could not be started (${agent}). Please check it yourself.` : `The auto-fix agent is on it: ${agent}`]);
-  }
+  // Always tell the team, whether or not the auto-fix agent is connected.
+  await alertTeam(`Site down: ${fresh.length} new outage${fresh.length > 1 ? "s" : ""}`, [fresh.join("\n"),
+    agent === "not set up" ? "The auto-fix agent isn't connected yet, so please check it yourself." : agent.startsWith("failed") ? `The auto-fix agent could not be started (${agent}). Please check it yourself.` : `The auto-fix agent is on it: ${agent}`], true);
   return { down: fresh.length, agent, reported };
+}
+
+
+// ---------- alerts to the team ----------
+/** Emails every staff login and the studio address, and puts it on the control center bell. */
+async function alertTeam(subject: string, lines: string[], urgent = false) {
+  const db = admin();
+  const { data: staff } = await db.from("profiles").select("id").eq("role", "staff");
+  const { data: list } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  const to = new Set<string>([Deno.env.get("STUDIO_EMAIL") ?? ""].filter(Boolean));
+  for (const p of staff ?? []) { const e = list?.users.find((u) => u.id === p.id)?.email; if (e) to.add(e.toLowerCase()); }
+  for (const e of to) await sendEmail(e, subject, lines, { url: `${(Deno.env.get("SITE_URL") ?? "https://krwebwork.com").replace(/\/$/, "")}/control-center`, label: "Open the control center" });
+  await db.from("notifications").insert({ kind: "outage", title: subject.slice(0, 200), body: lines.join("\n").slice(0, 2000), tab: "overview", urgent });
+}
+
+// ---------- every-45-minute sweep ----------
+const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+const url = (s: string) => /^https?:\/\//.test(s) ? s : "https://" + s;
+/** Loads a page like a browser would. Cloudflare's bot check (403 from cloudflare) counts as up. */
+async function probe(u: string): Promise<{ ok: boolean; note: string; ms: number }> {
+  const t = Date.now();
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await fetch(u, { headers: { "User-Agent": UA, Accept: "text/html,*/*" }, redirect: "follow", signal: AbortSignal.timeout(20000) });
+      await r.body?.cancel();
+      const ms = Date.now() - t;
+      if (r.status < 400 || (r.status === 403 && /cloudflare/i.test(r.headers.get("server") ?? ""))) return { ok: true, note: "", ms };
+      if (i) return { ok: false, note: `answers with error ${r.status}`, ms };
+    } catch (e) {
+      if (i) return { ok: false, note: /timed? ?out|abort/i.test(String(e)) ? "doesn't answer (timed out after 20 s)" : "can't be reached (" + String((e as Error).message ?? e).slice(0, 120) + ")", ms: Date.now() - t };
+    }
+    await new Promise((r) => setTimeout(r, 5000));
+  }
+  return { ok: false, note: "can't be reached", ms: Date.now() - t };
+}
+
+/** Checks every business's site (and our own), refreshes health, and messages the team about anything new or fixed. */
+async function sweep() {
+  const db = admin();
+  const report = await sync(); // uptime, speed, outages and late backups for live sites
+  const { data: clients } = await db.from("clients").select("id, name, site, phase").neq("site", "");
+  const site = (Deno.env.get("SITE_URL") ?? "https://krwebwork.com").replace(/\/$/, "");
+  const targets = [
+    { key: "kr", name: "krwebwork.com", u: site }, { key: "kr-dash", name: "krwebwork.com client dashboard", u: site + "/dashboard" }, { key: "kr-cc", name: "krwebwork.com control center", u: site + "/control-center" },
+    ...(clients ?? []).map((c) => ({ key: c.id, name: c.name, u: url(c.site) })),
+  ];
+  const issues: Record<string, string> = {};
+  await pool(targets, 4, async (t) => { const r = await probe(t.u); if (!r.ok) issues[t.key] = `${t.name} (${t.u}) ${r.note}`; else if (r.ms > 12000) issues[t.key + ":slow"] = `${t.name} (${t.u}) is very slow: took ${Math.round(r.ms / 1000)} s to answer`; });
+  // Live sites: UptimeRobot says down, uptime dropped, or the phone speed score collapsed.
+  const { data: hs } = await db.from("health").select("client_id, uptime, speed_mobile");
+  for (const h of hs ?? []) {
+    const c = (clients ?? []).find((x) => x.id === h.client_id); if (!c || c.phase !== "live") continue;
+    if (h.uptime != null && h.uptime < 99) issues[c.id + ":uptime"] = `${c.name}: uptime is down to ${h.uptime}% over 30 days`;
+    if (h.speed_mobile != null && h.speed_mobile < 30) issues[c.id + ":speed"] = `${c.name}: phone speed score is only ${h.speed_mobile}/100`;
+  }
+  // Compare with the last sweep: only message about what's new, and say when something is fixed.
+  const { data: last } = await db.from("site_checks").select("issues").order("at", { ascending: false }).limit(1).maybeSingle();
+  const before: Record<string, string> = (last?.issues as Record<string, string>) ?? {};
+  const fresh = Object.keys(issues).filter((k) => !before[k]), fixed = Object.keys(before).filter((k) => !issues[k]);
+  await db.from("site_checks").insert({ issues, checked: targets.length, report });
+  await db.from("site_checks").delete().lt("at", new Date(Date.now() - 14 * DAY).toISOString());
+  if (fresh.length) {
+    let agent = "";
+    try { agent = await fireAgent(`The 45-minute site check found ${fresh.length} new problem${fresh.length > 1 ? "s" : ""}:\n${fresh.map((k) => "- " + issues[k]).join("\n")}`); }
+    catch (e) { agent = "failed: " + String((e as Error).message ?? e); }
+    await alertTeam(`Something looks off: ${fresh.length} new problem${fresh.length > 1 ? "s" : ""}`, [
+      "The automatic site check (every 45 minutes) found:", fresh.map((k) => "• " + issues[k]).join("\n"),
+      ...(fixed.length ? ["Fixed since the last check:", fixed.map((k) => "• " + before[k]).join("\n")] : []),
+      agent === "not set up" ? "The auto-fix agent isn't connected yet, so please take a look." : agent.startsWith("failed") ? `The auto-fix agent couldn't be started (${agent}).` : `The auto-fix agent is looking into it: ${agent}`,
+    ], fresh.some((k) => !k.includes(":")));
+  } else if (fixed.length) {
+    await alertTeam(`All clear: ${fixed.length} problem${fixed.length > 1 ? "s" : ""} fixed`, ["The automatic site check found these are fine again:", fixed.map((k) => "• " + before[k]).join("\n")]);
+  }
+  return { checked: targets.length, issues: Object.values(issues), new: fresh.length, fixed: fixed.length };
+}
+
+// ---------- nightly backups (midnight, studio time) ----------
+const BUCKET = "backups", KEEP_BACKUP_DAYS = 30;
+const STUDIO_TABLES = ["clients", "profiles", "stages", "tasks", "updates", "messages", "chats", "requests", "worklog", "invoices", "quotes", "bookings", "approvals", "waiting", "health", "incidents", "backups", "monitoring", "onboarding", "reviews", "notifications", "email_outbox"];
+async function put(path: string, data: unknown, type = "application/json") {
+  const body = type === "application/json" ? JSON.stringify(data) : String(data);
+  const { error } = await admin().storage.from(BUCKET).upload(path, new Blob([body], { type }), { upsert: true, contentType: type });
+  if (error) throw new Error(`${path}: ${error.message}`);
+  return body.length;
+}
+async function getText(u: string) { const r = await fetch(u, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(25000) }); if (!r.ok) throw new Error(`${r.status}`); return await r.text(); }
+/** A copy of a client's public site: every page in its sitemap (up to 300) and, for Shopify stores, the full product and collection catalog. */
+async function snapshot(c: { id: string; name: string; site: string; platform: string }, day: string) {
+  const base = url(c.site).replace(/\/$/, ""), dir = `clients/${c.id}/${day}`;
+  let bytes = 0, products = 0, pages = 0;
+  if (/shopify/i.test(c.platform || "")) {
+    const all: unknown[] = [];
+    for (let p = 1; p <= 40; p++) { const d = JSON.parse(await getText(`${base}/products.json?limit=250&page=${p}`)); if (!d.products?.length) break; all.push(...d.products); }
+    products = all.length; bytes += await put(`${dir}/products.json`, all);
+    try { bytes += await put(`${dir}/collections.json`, JSON.parse(await getText(`${base}/collections.json?limit=250`)).collections ?? []); } catch { /* not every store shares it */ }
+  }
+  const urls = new Set<string>([base + "/"]);
+  try {
+    const sm = await getText(base + "/sitemap.xml"); bytes += await put(`${dir}/sitemap.xml`, sm, "application/xml");
+    const locs = [...sm.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]);
+    for (const l of locs.filter((l) => /sitemap[^/]*\.xml/i.test(l)).slice(0, 10)) { try { [...(await getText(l)).matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].forEach((m) => urls.add(m[1])); } catch { /* skip */ } }
+    locs.filter((l) => !/\.xml(\?|$)/i.test(l)).forEach((l) => urls.add(l));
+  } catch { /* no sitemap: just the home page */ }
+  const html: Record<string, string> = {};
+  await pool([...urls].filter((u) => !/\.xml(\?|$)/i.test(u)).slice(0, 300), 6, async (u) => { try { html[u] = await getText(u); } catch { /* skip a page that fails */ } });
+  pages = Object.keys(html).length; bytes += await put(`${dir}/pages.json`, html);
+  return { products, pages, bytes };
+}
+async function nightlyBackup(force = false) {
+  const hour = Number(new Date().toLocaleString("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }));
+  if (!force && hour !== 0) return { skipped: `not midnight in ${TZ}` };
+  const db = admin(), day = new Date().toLocaleDateString("en-CA", { timeZone: TZ }), done: string[] = [], failed: string[] = [];
+  // 1. Our own database: every table, as JSON.
+  try {
+    const dump: Record<string, unknown[]> = {};
+    for (const t of STUDIO_TABLES) { const rows: unknown[] = []; for (let f = 0; ; f += 1000) { const { data, error } = await db.from(t).select("*").range(f, f + 999); if (error) break; rows.push(...(data ?? [])); if (!data || data.length < 1000) break; } dump[t] = rows; }
+    const kb = Math.round(await put(`studio/${day}.json`, dump) / 1024);
+    done.push(`KRWebWorks database: ${Object.values(dump).reduce((a, r) => a + r.length, 0)} rows (${kb} KB)`);
+  } catch (e) { failed.push("KRWebWorks database: " + String((e as Error).message ?? e)); }
+  // 2. Every business with a site.
+  const { data: clients } = await db.from("clients").select("id, name, site, platform").neq("site", "");
+  for (const c of clients ?? []) {
+    try {
+      const r = await snapshot(c, day), at = new Date().toISOString(), note = `Nightly copy: ${r.pages} pages${r.products ? `, ${r.products} products` : ""}`;
+      await db.from("backups").insert({ client_id: c.id, at, source: "automatic", note });
+      await db.from("health").upsert({ client_id: c.id, last_backup: at }, { onConflict: "client_id" });
+      done.push(`${c.name}: ${note.replace("Nightly copy: ", "")} (${Math.round(r.bytes / 1024)} KB)`);
+    } catch (e) { failed.push(`${c.name}: ${String((e as Error).message ?? e).slice(0, 200)}`); }
+  }
+  // 3. Keep 30 days.
+  const cut = new Date(Date.now() - KEEP_BACKUP_DAYS * DAY).toLocaleDateString("en-CA", { timeZone: TZ });
+  const { data: old } = await db.from("backup_files").select("path").lt("day", cut);
+  if (old?.length) await db.storage.from(BUCKET).remove(old.map((o) => o.path));
+  await db.from("backup_files").delete().lt("day", cut);
+  await db.from("backup_files").insert([{ day, path: `studio/${day}.json` }, ...(clients ?? []).flatMap((c) => ["products.json", "collections.json", "sitemap.xml", "pages.json"].map((f) => ({ day, path: `clients/${c.id}/${day}/${f}` })))]);
+  if (failed.length) await alertTeam(`Backup problem: ${failed.length} of ${failed.length + done.length} didn't back up`, ["Tonight's backup couldn't finish for:", failed.map((f) => "• " + f).join("\n"), "Backed up fine:", done.map((d) => "• " + d).join("\n") || "none"], false);
+  return { day, done, failed };
 }
 
 Deno.serve(async (req) => {
@@ -320,6 +460,12 @@ Deno.serve(async (req) => {
       const cron = req.headers.get("x-cron-secret");
       if (!cron || cron !== env("CRON_SECRET")) return json({ error: "Not allowed" }, 403);
       return json({ ok: true, ...(await watch()) });
+    }
+
+    if (body.action === "sweep" || body.action === "nightly_backup") {
+      const cron = req.headers.get("x-cron-secret");
+      if (!(cron && cron === env("CRON_SECRET"))) { const me = await caller(req); if (!me || me.role !== "staff") return json({ error: "Not allowed" }, 403); }
+      return json({ ok: true, ...(body.action === "sweep" ? await sweep() : await nightlyBackup(!!body.force)) });
     }
 
     if (body.action === "sync") {
