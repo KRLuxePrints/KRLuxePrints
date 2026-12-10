@@ -488,6 +488,29 @@ Deno.serve(async (req) => {
       return json({ ok: true, ...(body.action === "sweep" ? await sweep() : await nightlyBackup(!!body.force, String(body.client_id ?? ""))) });
     }
 
+    // Staff: a client's backup files for the last 15 days, and a short-lived download link for one file.
+    if (body.action === "backup_files" || body.action === "backup_link") {
+      const me = await caller(req); if (!me || me.role !== "staff") return json({ error: "Not allowed" }, 403);
+      const st = admin().storage.from(BUCKET);
+      if (body.action === "backup_link") {
+        const path = String(body.path ?? "");
+        if (!/^(clients\/[0-9a-f-]{36}\/\d{4}-\d{2}-\d{2}\/[\w.-]+|studio\/\d{4}-\d{2}-\d{2}\.json)$/.test(path)) return json({ error: "Bad path" }, 400);
+        const { data, error } = await st.createSignedUrl(path, 600, { download: true });
+        if (error) return json({ error: error.message }, 400);
+        return json({ ok: true, url: data.signedUrl });
+      }
+      const id = String(body.client_id ?? ""), days = Math.min(30, Number(body.days) || 15);
+      if (!/^[0-9a-f-]{36}$/.test(id)) return json({ error: "Bad client" }, 400);
+      const cut = new Date(Date.now() - days * DAY).toLocaleDateString("en-CA", { timeZone: TZ });
+      const { data: folders } = await st.list(`clients/${id}`, { limit: 100, sortBy: { column: "name", order: "desc" } });
+      const out: { day: string; files: { name: string; size: number }[] }[] = [];
+      for (const f of (folders ?? []).filter((f) => /^\d{4}-\d{2}-\d{2}$/.test(f.name) && f.name > cut)) {
+        const { data: files } = await st.list(`clients/${id}/${f.name}`, { limit: 100, sortBy: { column: "name", order: "asc" } });
+        out.push({ day: f.name, files: (files ?? []).filter((x) => x.id).map((x) => ({ name: x.name, size: Number(x.metadata?.size ?? 0) })) });
+      }
+      return json({ ok: true, days: out });
+    }
+
     if (body.action === "sync") {
       const cron = req.headers.get("x-cron-secret");
       const fromCron = !!cron && cron === env("CRON_SECRET");

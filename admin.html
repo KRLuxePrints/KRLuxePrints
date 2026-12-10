@@ -332,6 +332,7 @@ dialog.chatpop::backdrop{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur
 .aplist .bd{display:grid;gap:4px;min-width:0;justify-items:start}.aplist .bd p{margin:2px 0 0;white-space:pre-wrap}.aplist .fb{color:var(--ink);background:var(--amber-bg);border-radius:8px;padding:8px 10px}
 .aplist .ac{display:flex;flex-direction:column;gap:6px}
 @media(max-width:640px){.aplist li{grid-template-columns:1fr}.aplist .ac{flex-direction:row}}
+.bkfiles{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bkfiles .btn{font-size:12px;padding:4px 9px}
 </style>
 <script src="js/onboarding-fields.js"></script>
 </head>
@@ -883,6 +884,44 @@ const tipsCard = (H) => { const t = Array.isArray(H.speed_tips) ? H.speed_tips :
   const sec = (ms) => ms >= 1000 ? (Math.round(ms / 100) / 10) + " s" : Math.round(ms / 10) * 10 + " ms";
   return `<section class="card" id="speed-tips"><h2>How to speed it up <span class="pill">${t.length}</span></h2><p class="hint" style="margin:-6px 0 10px">Google's biggest suggestions from the last phone test${H.speed_checked_at ? " (" + when(H.speed_checked_at) + ")" : ""}, biggest time saving first. The full report with the exact files: <a href="${esc(speedUrl(CUR.site, "mobile"))}" target="_blank" rel="noopener">open the test ↗</a></p>
     <ol class="tips">${t.map((x) => `<li><b>${esc(x.title)}</b><small>could save about ${sec(+x.ms || 0)}${x.note ? " · " + esc(x.note) : ""}</small></li>`).join("")}</ol></section>`; };
+// Backups, last 15 days: one row per day (New York time), the nightly copy's files to download, and any pinged or hand-typed backup.
+const BKF = {}; // client id -> [{day, files:[{name,size}]}] from the private backups storage
+const nyDay = (d) => new Date(d).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+const kbs = (b) => b >= 1048576 ? (Math.round(b / 104857.6) / 10) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
+const bkName = (n) => n === "products.json" ? "Products" : n === "collections.json" ? "Collections" : n === "sitemap.xml" ? "Sitemap" : /^pages-(\d+)/.test(n) ? "Pages " + (+n.match(/^pages-(\d+)/)[1] * 20 - 19) + "–" + (+n.match(/^pages-(\d+)/)[1] * 20) : n;
+async function loadBk(id) {
+  const { data, error } = await sb.functions.invoke("site-health", { body: { action: "backup_files", client_id: id, days: 15 } });
+  BKF[id] = error || !data?.ok ? { error: (data && data.error) || "Couldn't load the backup files" } : data.days;
+  const el = document.getElementById("bk15"); if (el && CUR && CUR.id === id) el.innerHTML = bkRows();
+}
+function bkRows() {
+  const f = BKF[CUR.id]; if (!f) return `<li class="empty">Loading…</li>`;
+  const recs = D.backups || [], first = recs.length ? nyDay(recs[recs.length - 1].at) : null, files = Array.isArray(f) ? f : [];
+  const out = [];
+  for (let i = 0; i < 15; i++) {
+    const d = nyDay(Date.now() - i * 864e5), r = recs.filter((b) => nyDay(b.at) === d), fl = (files.find((x) => x.day === d) || {}).files || [];
+    const label = new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + (i === 0 ? " · today" : i === 1 ? " · yesterday" : "");
+    const ok = r.length || fl.length, size = fl.reduce((a, x) => a + x.size, 0);
+    const note = r.map((b) => (b.source === "manual" ? "Recorded by hand" : b.note || "Backup reported by the site") + " at " + new Date(b.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })).join(" · ");
+    out.push(`<li class="bkday"><span>${label}<small>${ok ? esc(note || "Nightly copy") + (fl.length ? " · " + kbs(size) : "") : i === 0 ? "Tonight's backup runs at midnight" : !first || d < first ? "Before backups started" : "Nothing backed up this day"}</small>${fl.length ? `<span class="bkfiles">${fl.map((x) => `<button class="btn sm" type="button" data-bkdl="clients/${CUR.id}/${d}/${esc(x.name)}" title="${kbs(x.size)}">${esc(bkName(x.name))}</button>`).join("")}</span>` : ""}</span><span class="pill ${ok ? "ok" : i === 0 || !first || d < first ? "" : "bad"}">${ok ? "Backed up" : i === 0 ? "Pending" : !first || d < first ? "—" : "Missed"}</span></li>`);
+  }
+  return (f.error ? `<li class="empty">${esc(f.error)}. The list below shows what was recorded.</li>` : "") + out.join("");
+}
+const bkCard = () => { if (!BKF[CUR.id]) setTimeout(() => loadBk(CUR.id), 0);
+  return `<section class="card" id="backups"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Backups, last 15 days</h2><span style="display:flex;gap:8px"><button class="btn sm" type="button" id="bkre">Refresh</button><button class="btn go sm" type="button" id="bknow">Back up now</button></span></div>
+    <p class="hint" style="margin:6px 0 10px">Every night at midnight (New York time) we save a copy of the site's public pages${/shopify/i.test(CUR.platform || "") ? " and, when Shopify allows it, the product list" : ""}. Click a file to download it. Files are kept 30 days.</p><ul class="rows" id="bk15">${bkRows()}</ul></section>`; };
+document.addEventListener("click", async (e) => {
+  const dl = e.target.closest("[data-bkdl]"), re = e.target.closest("#bkre"), now = e.target.closest("#bknow");
+  if (dl) { dl.disabled = true; const { data, error } = await sb.functions.invoke("site-health", { body: { action: "backup_link", path: dl.dataset.bkdl } }); dl.disabled = false;
+    if (error || !data?.url) return toast((data && data.error) || "Couldn't get the file", true); location.href = data.url; }
+  if (re) { delete BKF[CUR.id]; document.getElementById("bk15").innerHTML = bkRows(); await loadClient(); draw(); }
+  if (now) { now.disabled = true; now.textContent = "Backing up… (up to 2 min)"; const id = CUR.id;
+    const { data, error } = await sb.functions.invoke("site-health", { body: { action: "nightly_backup", force: true, client_id: id } });
+    now.disabled = false; now.textContent = "Back up now";
+    if (error || !data?.ok) return toast((data && data.error) || "The backup didn't finish", true);
+    toast(data.failed?.length ? "Backup problem: " + data.failed[0] : "Backed up: " + (data.done?.[0] || "done").replace(/^[^:]+: /, ""), !!data.failed?.length);
+    delete BKF[id]; if (CUR && CUR.id === id) { await loadClient(); draw(); } }
+});
 V.site = () => { const H = D.health || {}, M = D.monitoring || {};
   const ping = PORTAL.supabaseUrl.replace(/\/$/, "") + "/functions/v1/site-health";
   const curl = `curl -X POST ${ping} -H "Content-Type: application/json" -d '{"action":"backup","client_id":"${CUR.id}","token":"${M.backup_token || ""}"}'`;
@@ -901,10 +940,10 @@ V.site = () => { const H = D.health || {}, M = D.monitoring || {};
   const sum = `<div class="bigs" id="hsum">${big("Uptime, 30 days", H.uptime != null ? H.uptime + "%" : "—", H.uptime == null ? "not checked yet" : { good: "healthy", warn: "a few blips · see outages", bad: "too much downtime · see outages" }[upTier(H.uptime)], upTier(H.uptime), "#site>ed-incidents")}
     ${big("Phone speed", H.speed_mobile ?? "—", "Google score · test it ↗", spTier(H.speed_mobile), speedUrl(CUR.site, "mobile") || "#site>ed-incidents")}
     ${big("Desktop speed", H.speed_desktop ?? "—", "Google score · test it ↗", spTier(H.speed_desktop), speedUrl(CUR.site, "desktop") || "#site>ed-incidents")}
-    ${big("Last backup", bk == null ? "None" : bk < 1 ? "Just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days", bk == null && bkNew(CUR) ? "first one due within 3 days of launch" : bk == null || bk > 26 ? "should check in daily · setup" : "on track", CUR.phase === "live" ? bkTierC(bk, CUR) : "", "#site>" + (CUR.phase === "live" ? "backups" : "by-hand"))}</div>
+    ${big("Last backup", bk == null ? "None" : bk < 1 ? "Just now" : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days", bk == null && bkNew(CUR) ? "first one due within 3 days of launch" : bk == null || bk > 26 ? "should check in daily · setup" : "on track", CUR.phase === "live" ? bkTierC(bk, CUR) : "", "#site>backups")}</div>
     ${CUR.phase === "live" ? `<p style="margin:-4px 0 16px"><button class="btn go" type="button" id="hrefresh">Check this site now</button></p>` : `<p class="hint" style="margin:-4px 0 16px">Checks start automatically once the site is marked Live.</p>`}
     ${tipsCard(H)}`;
-  return `<div><div>${sum}${accessReqCard()}${editor("incidents")}${CUR.phase === "live" ? auto : ""}<details class="card fold" id="backups"><summary><h2>Backups</h2><span class="cnt">${(D.backups || []).length}</span></summary><p class="hint" style="margin:-6px 0 10px">Every backup in the last 90 days, as the client sees it under Health, Backups. The backup ping adds these on its own; a time typed under "Type in numbers by hand" adds one too.</p><ul class="rows">${(D.backups || []).slice(0, 60).map((b) => `<li><span>${when(b.at)}<small>${b.source === "manual" ? "Recorded by hand" : "Automatic"}${b.note ? " · " + esc(b.note) : ""}</small></span><button class="btn bad sm" data-del="backups:${b.id}">Delete</button></li>`).join("") || `<li class="empty">None recorded yet.</li>`}</ul></details><details class="card fold" id="by-hand"><summary><h2>Type in numbers by hand</h2></summary><form id="health" class="form">
+  return `<div><div>${sum}${accessReqCard()}${editor("incidents")}${CUR.phase === "live" ? auto : ""}${bkCard()}<details class="card fold" id="backup-log"><summary><h2>All backup records</h2><span class="cnt">${(D.backups || []).length}</span></summary><p class="hint" style="margin:-6px 0 10px">Every backup in the last 90 days, as the client sees it under Health, Backups. The backup ping adds these on its own; a time typed under "Type in numbers by hand" adds one too.</p><ul class="rows">${(D.backups || []).slice(0, 60).map((b) => `<li><span>${when(b.at)}<small>${b.source === "manual" ? "Recorded by hand" : "Automatic"}${b.note ? " · " + esc(b.note) : ""}</small></span><button class="btn bad sm" data-del="backups:${b.id}">Delete</button></li>`).join("") || `<li class="empty">None recorded yet.</li>`}</ul></details><details class="card fold" id="by-hand"><summary><h2>Type in numbers by hand</h2></summary><form id="health" class="form">
       <label>Uptime % (30 days)<input type="number" name="uptime" step="0.001" value="${H.uptime ?? ""}"></label>
       <label>Phone speed score<input type="number" name="speed_mobile" value="${H.speed_mobile ?? ""}"></label>
       <label>Desktop speed score<input type="number" name="speed_desktop" value="${H.speed_desktop ?? ""}"></label>
