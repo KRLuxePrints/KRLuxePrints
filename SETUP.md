@@ -125,7 +125,7 @@ That runs at 7:17 UTC every day. Each check takes about 20 seconds per site, so 
 Every minute, the database asks UptimeRobot whether any live client site is down. When one goes down, it wakes a Claude Code session straight away, which:
 
 1. checks the site, works out why it's down (DNS, certificate, platform outage, a code change), and
-2. fixes what it safely can (code in a repository it has access to goes on a new branch for you to review), then
+2. fixes what it safely can: code fixes in a repository it has access to go live straight away, without waiting for your approval. It checks the site afterwards and undoes its own fix if that didn't help. Then it
 3. sends a summary to your phone: what's down, why, what it did, and what you need to do.
 
 It's woken once per outage, not every minute while a site stays down. You also get an email with a link to the session. The outage shows on the client's Site tab as an incident.
