@@ -38,7 +38,14 @@ Deno.serve(async (req) => {
     }
 
     // A client paid the deposit on their quote page.
-    if (event.type === "checkout.session.completed") {
+    // Card deposits are paid at checkout; bank (ACH) deposits clear a few days later ("async_payment_succeeded").
+    if (event.type === "checkout.session.async_payment_failed") {
+      const cs = event.data.object as Stripe.Checkout.Session;
+      if (cs.metadata?.quote_id) await sendEmail(Deno.env.get("STUDIO_EMAIL") ?? "", "A bank deposit payment failed",
+        [`The bank payment for quote ${cs.metadata.quote_id} didn't go through (e.g. not enough funds). The quote is still unpaid: ask the client to pay again.`],
+        { url: `${env("SITE_URL").replace(/\/$/, "")}/control-center#quotes`, label: "Open in admin" });
+    }
+    if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
       const cs = event.data.object as Stripe.Checkout.Session;
       const quoteId = cs.metadata?.quote_id;
       if (quoteId && cs.payment_status === "paid") {

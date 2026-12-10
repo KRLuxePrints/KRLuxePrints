@@ -51,7 +51,7 @@ Until then, `admin.html` runs a demo on made-up example clients (open it from th
 4. **Developers → API keys:** copy the **Secret key** (`sk_...`).
 5. **Developers → Webhooks → Add endpoint:**
    - URL: `https://YOUR-PROJECT.supabase.co/functions/v1/stripe-webhook`
-   - Events: `invoice.finalized`, `invoice.paid`, `invoice.payment_failed`, `invoice.updated`, `invoice.voided`, `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`
+   - Events: `invoice.finalized`, `invoice.paid`, `invoice.payment_failed`, `invoice.updated`, `invoice.voided`, `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` (these two are for bank/ACH payments), `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`
    - Save, then copy the **Signing secret** (`whsec_...`).
 
 ## 4. Deploy the server functions
