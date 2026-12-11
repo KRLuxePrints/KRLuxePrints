@@ -24,6 +24,8 @@ type Client = { id: string; name: string; site: string };
 type Log = { id: number; type: number; datetime: number; duration: number; reason?: { code?: string | number; detail?: string } };
 type Monitor = { id: number; friendly_name: string; url: string; status?: number; interval?: number; custom_uptime_ratio?: string; custom_uptime_ranges?: string; logs?: Log[] };
 
+/** The monitor for a client's site: by id if known, else the one watching the home page (not its control center etc.). */
+const monFor = (monitors: Monitor[], id: number | null | undefined, site: string) => id ? monitors.find((x) => x.id === id) : monitors.filter((x) => host(x.url) === host(site)).sort((a, b) => new URL(a.url).pathname.length - new URL(b.url).pathname.length)[0];
 const host = (u: string) => u.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[/?#].*$/, "");
 const BACKUP_LATE_HOURS = 26;
 const KEEP_DAYS = 90;
@@ -128,7 +130,7 @@ async function sync(onlyClient?: string, withSpeed = true) {
   await pool(list, 3, async (c) => {
     const m = M.get(c.id) ?? {};
     const notes: string[] = [];
-    const mon = monitors.find((x) => m.uptimerobot_id ? x.id === m.uptimerobot_id : host(x.url) === host(c.site));
+    const mon = monFor(monitors, m?.uptimerobot_id, c.site);
     const row: Record<string, unknown> = { client_id: c.id, checked_at: new Date().toISOString() };
     if (mon) {
       const up = parseFloat(mon.custom_uptime_ratio ?? "");
@@ -222,7 +224,7 @@ async function reportOutages(clients: Client[], monitors: Monitor[]) {
   for (const i of open as Incident[]) {
     const c = clients.find((x) => x.id === i.client_id)!, m = M.get(i.client_id);
     if (m?.auto_outage_reports === false) continue;
-    const mon = monitors.find((x) => m?.uptimerobot_id ? x.id === m.uptimerobot_id : host(x.url) === host(c.site));
+    const mon = monFor(monitors, m?.uptimerobot_id, c.site);
     if (!mon) continue;
     const logId = +i.source.split(":")[1], log = (mon.logs ?? []).find((l) => l.id === logId);
     const over = mon.status === 2 || (mon.logs ?? []).some((l) => l.datetime > (log?.datetime ?? Infinity));
@@ -266,7 +268,7 @@ async function watch() {
   const fresh: string[] = [];
   for (const c of list) {
     const m = M.get(c.id);
-    const mon = monitors.find((x) => m?.uptimerobot_id ? x.id === m.uptimerobot_id : host(x.url) === host(c.site));
+    const mon = monFor(monitors, m?.uptimerobot_id, c.site);
     // Uptime refreshed every minute (as often as UptimeRobot can tell us).
     const up = parseFloat(mon?.custom_uptime_ratio ?? "");
     if (mon && !Number.isNaN(up)) await db.from("health").upsert({ client_id: c.id, uptime: up, checked_at: new Date().toISOString() }, { onConflict: "client_id" });
@@ -307,7 +309,7 @@ async function alertTeam(subject: string, lines: string[], urgent = false, clien
 // ---------- problems reported while a site is in use ----------
 // Sites send these from the browser (page errors) or their server (failed prints, checkouts, crashes); the page
 // crawl and the browser walk-through send them too. Repeats of the same problem within an hour count up on one row.
-const KINDS: Record<string, string> = { js_error: "Page error", server_error: "Server error", print_failed: "Print failed", checkout_failed: "Checkout failed", page_broken: "Page broken", journey_failed: "Walk-through failed", action_failed: "Action failed", customer_message: "A customer saw an error" };
+const KINDS: Record<string, string> = { js_error: "Page error", server_error: "Server error", print_failed: "Print failed", checkout_failed: "Checkout failed", page_broken: "Page broken", journey_failed: "Walk-through failed", action_failed: "Action failed", customer_message: "A customer saw an error", email_failed: "Email didn't send" };
 const NOISE = /^(Script error\.?|ResizeObserver loop|Non-Error promise rejection captured|Load failed|cancelled|The operation was aborted)/i;
 const hostOf = (u: string) => { try { return new URL(/^https?:/.test(u) ? u : "https://" + u).hostname.replace(/^www\./, ""); } catch { return ""; } };
 async function report(req: Request, body: Record<string, unknown>) {
@@ -335,7 +337,7 @@ async function recordEvent({ cid, name, site, source, kind, message, page }: { c
   // Email: prints, checkouts, broken pages and walk-throughs straight away; page errors once they happen 3 times (one-offs are usually the visitor's browser).
   const n = open ? open.count + 1 : 1, now = kind === "js_error" ? n === 3 : n === 1; // customer_message: the exact error text someone was shown
   if (now) {
-    const urgent = kind === "print_failed" || kind === "checkout_failed" || kind === "journey_failed";
+    const urgent = kind === "print_failed" || kind === "checkout_failed" || kind === "journey_failed" || kind === "email_failed";
     await alertTeam(`${KINDS[kind]} on ${name}`, [`${KINDS[kind]}${n > 1 ? ` (${n} times in the last hour)` : ""}:`, message, page ? "Page: " + page : "", kind === "customer_message" ? "This is the message shown on screen. The person may have given up, so check whether they need help." : source === "site" ? "Reported by the site while someone was using it." : source === "crawl" ? "Found by the automatic page check." : "Found by the automatic browser walk-through (it scrolls, clicks and goes through to checkout)."].filter(Boolean), urgent, cid);
     if (urgent || kind === "server_error") { try { await fireAgent(`${KINDS[kind]} on ${name} (${site}): ${message}${page ? " on " + page : ""}`); } catch { /* auto-fix not connected yet */ } }
   }
@@ -550,7 +552,102 @@ async function snapshot(c: { id: string; name: string; site: string; platform: s
   if (!pages && !products) throw new Error(skipped.length ? "nothing could be copied: " + skipped.join("; ") : "no pages could be loaded");
   return { products, pages, bytes, files, skipped };
 }
-async function nightlyBackup(force = false, only = "") {
+// The error catcher added to Shopify themes: script errors and error messages shown to shoppers (add to cart,
+// cart, forms), sent to our report endpoint. Small, no libraries, never breaks the page.
+const SHOPIFY_SNIPPET = `{%- comment -%} KRWebWorks: tells us when a shopper hits an error, so we can fix it. Safe to remove. {%- endcomment -%}
+<script>
+(function(){var E="__ENDPOINT__",C="__CLIENT__",S={};if(!navigator.sendBeacon)return;
+function r(k,m){m=String(m||"").replace(/\\s+/g," ").trim().slice(0,450);if(!m||/ResizeObserver|Script error|extension:/.test(m))return;var x=k+m;if((S[x]=(S[x]||0)+1)>3)return;
+try{navigator.sendBeacon(E,JSON.stringify({action:"report",client_id:C,kind:k,message:"Shop: "+m,page:location.pathname}))}catch(e){}}
+addEventListener("error",function(e){if(e.message)r("js_error",e.message+(e.filename?" ("+e.filename.split("/").pop().split("?")[0]+":"+e.lineno+")":""))});
+addEventListener("unhandledrejection",function(e){var v=e.reason;r("js_error","Unhandled: "+((v&&v.message)||v))});
+var Q='[role=alert],.errors,.form__message--error,.product-form__error-message,.product-form__error-message-wrapper:not([hidden]),.cart-errors,.cart__error,.cart-item__error-text,#cart-errors,[data-error]',seen=new WeakSet();
+function chk(el){if(!el||!el.matches||seen.has(el)||el.closest('[role=dialog]'))return;var t=(el.textContent||"").trim();if(t.length<4||!el.offsetParent)return;seen.add(el);setTimeout(function(){r("customer_message","shown on screen: "+t)},50)}
+new MutationObserver(function(ms){ms.forEach(function(m){var n=m.type==="characterData"?m.target.parentElement:m.target;if(n&&n.closest){var a=n.closest(Q);if(a)chk(a)}m.addedNodes&&m.addedNodes.forEach(function(d){if(d.nodeType===1){if(d.matches(Q))chk(d);d.querySelectorAll&&d.querySelectorAll(Q).forEach(chk)}})})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+})();
+</script>`;
+
+// ---------- full data backups (when the business has given us access) ----------
+// Secrets are named after the business's first word: AFA_DB_URL, STATPEPTIDES_DB_URL (read-only database logins),
+// RIVA_SHOPIFY_TOKEN or RIVA_SHOPIFY_CLIENT_ID + RIVA_SHOPIFY_CLIENT_SECRET (a read-only Shopify app), same for VYAL.
+const prefixOf = (name: string) => name.split(/\s+/)[0].toUpperCase().replace(/[^A-Z0-9]/g, "");
+const SKIP_TABLES = /^(sessions?|login_tokens?|auth_tokens?|rate_limits?|password_resets?|magic_links?)$/i; // sign-in secrets aren't worth restoring and shouldn't be copied
+async function dbDump(dbUrl: string, dir: string, until: number) {
+  const { default: postgres } = await import("npm:postgres@3.4.5");
+  const sql = postgres(dbUrl, { ssl: "require", max: 1, prepare: false, idle_timeout: 5, connect_timeout: 20 });
+  const files: string[] = [], skipped: string[] = []; let rows = 0, bytes = 0, tables = 0;
+  try {
+    const list = await sql`select table_name from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE' order by 1`;
+    for (const { table_name: t } of list) {
+      if (SKIP_TABLES.test(t)) continue;
+      if (Date.now() > until) { skipped.push(`${t} and later tables (out of time)`); break; }
+      const data = await sql`select * from ${sql(t)} limit 100000`;
+      if (data.length === 100000) skipped.push(`${t} has over 100,000 rows; only the first 100,000 copied`);
+      bytes += await put(`${dir}/db-${t}.json`, data); files.push(`${dir}/db-${t}.json`); rows += data.length; tables++;
+    }
+  } finally { await sql.end({ timeout: 2 }); }
+  return { note: `Database: ${tables} tables, ${rows} rows`, bytes, files, skipped };
+}
+async function shopifyAuth(c: { name: string; site: string }) {
+  const pre = prefixOf(c.name);
+  let shop = Deno.env.get(`${pre}_SHOPIFY_STORE`) ?? "";
+  if (!shop) { const m = (await getText(url(c.site), 2)).match(/Shopify\.shop\s*=\s*"([^"]+\.myshopify\.com)"/); shop = m?.[1] ?? ""; }
+  if (!shop) throw new Error("couldn't find the store's myshopify address");
+  let token = Deno.env.get(`${pre}_SHOPIFY_TOKEN`) ?? "";
+  const id = Deno.env.get(`${pre}_SHOPIFY_CLIENT_ID`), secret = Deno.env.get(`${pre}_SHOPIFY_CLIENT_SECRET`);
+  if (!token && id && secret) {
+    const r = await fetch(`https://${shop}/admin/oauth/access_token`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "client_credentials", client_id: id, client_secret: secret }) });
+    const d = await r.json().catch(() => ({})); token = d.access_token ?? "";
+    if (!token) throw new Error(`Shopify wouldn't give an access token (${r.status} ${JSON.stringify(d).slice(0, 120)})`);
+  }
+  return token ? { shop, token } : null;
+}
+const SHOP_API = "2025-10";
+async function shopGet(a: { shop: string; token: string }, path: string) {
+  for (let i = 0; ; i++) {
+    const r = await fetch(path.startsWith("https://") ? path : `https://${a.shop}/admin/api/${SHOP_API}/${path}`, { headers: { "X-Shopify-Access-Token": a.token, Accept: "application/json" }, signal: AbortSignal.timeout(30000) });
+    if (r.status === 429 && i < 5) { await r.body?.cancel(); await wait((Number(r.headers.get("retry-after")) || 2) * 1000); continue; }
+    if (!r.ok) { const t = await r.text(); throw new Error(`${path.split("?")[0]}: ${r.status} ${t.slice(0, 120)}`); }
+    const next = (r.headers.get("link") ?? "").match(/<([^>]+)>;\s*rel="next"/)?.[1] ?? "";
+    await wait(550); // Shopify allows about 2 requests a second
+    return { data: await r.json(), next };
+  }
+}
+async function shopAll(a: { shop: string; token: string }, res: string, key: string, until: number) {
+  const out: unknown[] = []; let path = `${res}.json?limit=250${res === "orders" ? "&status=any" : ""}`;
+  while (path && Date.now() < until) { const { data, next } = await shopGet(a, path); out.push(...(data[key] ?? [])); path = next; }
+  return { rows: out, complete: !path };
+}
+async function shopifyData(c: { name: string; site: string }, dir: string, until: number) {
+  const a = await shopifyAuth(c); if (!a) return null;
+  const files: string[] = [], skipped: string[] = [], counts: string[] = []; let bytes = 0;
+  const parts: [string, string, string][] = [["products", "products", "products"], ["custom_collections", "custom_collections", "collections"], ["smart_collections", "smart_collections", "smart collections"], ["customers", "customers", "customers"], ["orders", "orders", "orders"], ["pages", "pages", "pages"], ["redirects", "redirects", "redirects"], ["price_rules", "price_rules", "discounts"], ["blogs", "blogs", "blogs"], ["locations", "locations", "locations"]];
+  bytes += await put(`${dir}/store-shop.json`, (await shopGet(a, "shop.json")).data.shop); files.push(`${dir}/store-shop.json`);
+  for (const [res, key, label] of parts) {
+    if (Date.now() > until) { skipped.push(`${label} (out of time)`); continue; }
+    try { const r = await shopAll(a, res, key, until); bytes += await put(`${dir}/store-${res}.json`, r.rows); files.push(`${dir}/store-${res}.json`); counts.push(`${r.rows.length} ${label}`); if (!r.complete) skipped.push(`rest of ${label} (out of time)`); }
+    catch (e) { skipped.push(`${label} (${String((e as Error).message ?? e).slice(0, 80)})`); }
+  }
+  return { note: `Store data: ${counts.filter((x) => /^(\d+) (products|customers|orders|collections)/.test(x)).join(", ")}`, bytes, files, skipped };
+}
+async function shopifyTheme(c: { name: string; site: string }, dir: string, until: number) {
+  const a = await shopifyAuth(c); if (!a) return null;
+  const themes = (await shopGet(a, "themes.json")).data.themes ?? [], main = themes.find((t: { role: string }) => t.role === "main");
+  if (!main) throw new Error("no live theme found");
+  const keys: string[] = ((await shopGet(a, `themes/${main.id}/assets.json`)).data.assets ?? []).map((x: { key: string }) => x.key);
+  const files: string[] = [], skipped: string[] = []; let bytes = 0, n = 0, batch: Record<string, unknown> = {};
+  const flush = async () => { if (!Object.keys(batch).length) return; const f = `${dir}/theme-${String(files.length + 1).padStart(3, "0")}.json`; bytes += await put(f, { theme: { id: main.id, name: main.name }, files: batch }); files.push(f); batch = {}; };
+  for (const k of keys) {
+    if (Date.now() > until) { skipped.push(`${keys.length - n} theme files (out of time)`); break; }
+    try { const { data } = await shopGet(a, `themes/${main.id}/assets.json?asset[key]=${encodeURIComponent(k)}`); batch[k] = data.asset?.value ?? (data.asset?.attachment ? { base64: data.asset.attachment } : data.asset?.public_url ?? null); n++; }
+    catch (e) { skipped.push(`${k} (${String((e as Error).message ?? e).slice(0, 40)})`); }
+    if (Object.keys(batch).length >= 40) await flush();
+  }
+  await flush();
+  return { note: `Theme "${main.name}": ${n} files`, bytes, files, skipped };
+}
+
+async function nightlyBackup(force = false, only = "", part = "site") {
   const hour = Number(new Date().toLocaleString("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }));
   if (!force && hour !== 0) return { skipped: `not midnight in ${TZ}` };
   const db = admin(), day = new Date().toLocaleDateString("en-CA", { timeZone: TZ }), done: string[] = [], failed: string[] = [], written: string[] = !only || only === "studio" ? [`studio/${day}.json`] : [];
@@ -565,6 +662,17 @@ async function nightlyBackup(force = false, only = "") {
   const { data: clients } = only === "studio" ? { data: [] } : await db.from("clients").select("id, name, site, platform").neq("site", "");
   await pool((clients ?? []).filter((c) => !only || c.id === only), 1, async (c) => {
     try {
+      if (part !== "site") {
+        // Full data: the business's database, or its Shopify store's data and theme. Only when access has been given.
+        const dir = `clients/${c.id}/${day}`, until = Date.now() + 115000, dbUrl = Deno.env.get(`${prefixOf(c.name)}_DB_URL`);
+        const r = part === "data" ? (dbUrl ? await dbDump(dbUrl, dir, until) : /shopify/i.test(c.platform || "") ? await shopifyData(c, dir, until) : null) : /shopify/i.test(c.platform || "") ? await shopifyTheme(c, dir, until) : null;
+        if (!r) return; // no access given (yet): nothing to do
+        const at = new Date().toISOString(), note = `${r.note}${r.skipped.length ? ` (skipped: ${r.skipped.join("; ")})` : ""}`.slice(0, 300);
+        await db.from("backups").insert({ client_id: c.id, at, source: "automatic", note });
+        await db.from("health").upsert({ client_id: c.id, last_backup: at }, { onConflict: "client_id" });
+        done.push(`${c.name}: ${note} (${Math.round(r.bytes / 1024)} KB)`); written.push(...r.files);
+        return;
+      }
       const r = await snapshot(c, day), at = new Date().toISOString(), note = `Nightly copy: ${r.pages} pages${r.products ? `, ${r.products} products` : ""}${r.skipped.length ? ` (skipped: ${r.skipped.join("; ")})` : ""}`.slice(0, 200);
       await db.from("backups").insert({ client_id: c.id, at, source: "automatic", note });
       await db.from("health").upsert({ client_id: c.id, last_backup: at }, { onConflict: "client_id" });
@@ -584,6 +692,15 @@ async function nightlyBackup(force = false, only = "") {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  // Heartbeat for UptimeRobot: answers 503 when the 3-minute check has stopped (or our database isn't answering),
+  // so an outside service tells us if the thing that watches everything else goes quiet.
+  if (req.method === "GET" && new URL(req.url).searchParams.has("heartbeat")) {
+    try {
+      const { data, error } = await admin().from("site_checks").select("at").order("at", { ascending: false }).limit(1).maybeSingle();
+      const age = data ? (Date.now() - Date.parse(data.at)) / 6e4 : 1e9;
+      return new Response(error ? "database not answering" : age > 10 ? `checks stopped ${Math.round(age)} min ago` : "ok", { status: error || age > 10 ? 503 : 200 });
+    } catch { return new Response("database not answering", { status: 503 }); }
+  }
   try {
     const body = await req.json().catch(() => ({}));
 
@@ -677,10 +794,70 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
 
+    // Adds UptimeRobot monitors (every 60 s) for our own site, dashboard, control center, the checker's heartbeat,
+    // and every custom-built client's control center. Skips any that already exist.
+    if (body.action === "setup_monitors") {
+      const cron = req.headers.get("x-cron-secret");
+      if (!(cron && cron === env("CRON_SECRET"))) { const me = await caller(req); if (!me || me.role !== "staff") return json({ error: "Not allowed" }, 403); }
+      const key = Deno.env.get("UPTIMEROBOT_MAIN_KEY") ?? env("UPTIMEROBOT_API_KEY"), kr = (Deno.env.get("SITE_URL") ?? "https://krwebwork.com").replace(/\/$/, "");
+      const { data: cl } = await admin().from("clients").select("name, site, platform, phase").neq("site", "");
+      const want: [string, string][] = [["krwebwork.com", kr + "/"], ["krwebwork.com client dashboard", kr + "/dashboard"], ["krwebwork.com control center", kr + "/control-center"], ["KRWebWorks checker heartbeat", env("SUPABASE_URL").replace(/\/$/, "") + "/functions/v1/site-health?heartbeat=1"],
+        ...(cl ?? []).filter((c) => /custom/i.test(c.platform || "")).map((c) => [`${c.name} control center`, url(c.site).replace(/\/$/, "") + "/control-center"] as [string, string])];
+      const have = await uptimeMonitors(true), norm = (u: string) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+      const ac = await (await fetch("https://api.uptimerobot.com/v2/getAlertContacts", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ api_key: key, format: "json" }) })).json();
+      const contacts = (ac.alert_contacts ?? []).map((x: { id: string }) => `${x.id}_0_0`).join("-");
+      const out: Record<string, string> = {};
+      for (const [name, u] of want) {
+        if (have.some((m) => norm(m.url) === norm(u))) { out[name] = "already there"; continue; }
+        const p = new URLSearchParams({ api_key: key, format: "json", type: "1", friendly_name: name, url: u, interval: "60" }); if (contacts) p.set("alert_contacts", contacts);
+        let d = await (await fetch("https://api.uptimerobot.com/v2/newMonitor", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: p })).json();
+        if (d.stat !== "ok" && /interval/i.test(JSON.stringify(d.error ?? ""))) { p.set("interval", "300"); d = await (await fetch("https://api.uptimerobot.com/v2/newMonitor", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: p })).json(); }
+        out[name] = d.stat === "ok" ? `added (#${d.monitor?.id})` : "failed: " + JSON.stringify(d.error ?? d).slice(0, 150);
+      }
+      return json({ ok: true, monitors: out, alert_contacts: (ac.alert_contacts ?? []).length });
+    }
+
+    // Installs the error catcher into a Shopify store's live theme (needs the store's app access with theme permission).
+    // Adds snippets/krwebworks-report.liquid and one line before </head> in layout/theme.liquid. Safe to run again.
+    if (body.action === "install_shopify_reporter") {
+      const cron = req.headers.get("x-cron-secret");
+      if (!(cron && cron === env("CRON_SECRET"))) { const me = await caller(req); if (!me || me.role !== "staff") return json({ error: "Not allowed" }, 403); }
+      const { data: cl } = await admin().from("clients").select("id, name, site, platform").ilike("platform", "%shopify%");
+      const out: Record<string, string> = {}, endpoint = env("SUPABASE_URL").replace(/\/$/, "") + "/functions/v1/site-health";
+      for (const c of cl ?? []) {
+        try {
+          const a = await shopifyAuth(c); if (!a) { out[c.name] = "no store access given yet"; continue; }
+          const main = ((await shopGet(a, "themes.json")).data.themes ?? []).find((t: { role: string }) => t.role === "main");
+          const put = async (key: string, value: string) => { const r = await fetch(`https://${a.shop}/admin/api/${SHOP_API}/themes/${main.id}/assets.json`, { method: "PUT", headers: { "X-Shopify-Access-Token": a.token, "Content-Type": "application/json" }, body: JSON.stringify({ asset: { key, value } }) }); if (!r.ok) throw new Error(`${key}: ${r.status} ${(await r.text()).slice(0, 120)}`); };
+          await put("snippets/krwebworks-report.liquid", SHOPIFY_SNIPPET.replace("__ENDPOINT__", endpoint).replace("__CLIENT__", c.id));
+          const layout = (await shopGet(a, `themes/${main.id}/assets.json?asset[key]=layout/theme.liquid`)).data.asset.value as string;
+          if (!layout.includes("krwebworks-report")) await put("layout/theme.liquid", layout.replace("</head>", "  {% render 'krwebworks-report' %}\n</head>"));
+          out[c.name] = `installed in theme "${main.name}"`;
+        } catch (e) { out[c.name] = "failed: " + String((e as Error).message ?? e).slice(0, 160); }
+      }
+      return json({ ok: true, installed: out });
+    }
+
     if (body.action === "speed_all") {
       const cron = req.headers.get("x-cron-secret");
       if (!(cron && cron === env("CRON_SECRET"))) { const me = await caller(req); if (!me || me.role !== "staff") return json({ error: "Not allowed" }, 403); }
       return json({ ok: true, ...(await speedAll()) });
+    }
+
+    // A one-time sign-in link for the walk-through's own test logins (set by you: MONITOR_STAFF_EMAIL, MONITOR_CLIENT_EMAIL).
+    // Only those two addresses, only with the monitor token, and never creates an account.
+    if (body.action === "monitor_session") {
+      const mt = Deno.env.get("MONITOR_TOKEN"); if (!mt || req.headers.get("x-monitor-token") !== mt) return json({ error: "Not allowed" }, 403);
+      const email = Deno.env.get(body.who === "staff" ? "MONITOR_STAFF_EMAIL" : "MONITOR_CLIENT_EMAIL")?.trim().toLowerCase();
+      if (!email) return json({ ok: true, skipped: "no test login set" });
+      const db = admin(), { data: list } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 }), u = list?.users.find((x) => x.email?.toLowerCase() === email);
+      if (!u) return json({ ok: true, skipped: `${email} has no login yet` });
+      const { data: prof } = await db.from("profiles").select("role, client_id").eq("id", u.id).maybeSingle();
+      if (body.who === "staff" ? prof?.role !== "staff" : !prof?.client_id) return json({ ok: true, skipped: `${email} isn't a ${body.who === "staff" ? "staff" : "client"} login` });
+      const kr = (Deno.env.get("SITE_URL") ?? "https://krwebwork.com").replace(/\/$/, "");
+      const { data, error } = await db.auth.admin.generateLink({ type: "magiclink", email, options: { redirectTo: kr + (body.who === "staff" ? "/control-center" : "/dashboard") } });
+      if (error) return json({ error: error.message }, 400);
+      return json({ ok: true, link: data.properties.action_link, client_id: prof?.client_id ?? null });
     }
 
     if (body.action === "deep_check") {
@@ -692,7 +869,7 @@ Deno.serve(async (req) => {
     if (body.action === "sweep" || body.action === "nightly_backup") {
       const cron = req.headers.get("x-cron-secret");
       if (!(cron && cron === env("CRON_SECRET"))) { const me = await caller(req); if (!me || me.role !== "staff") return json({ error: "Not allowed" }, 403); }
-      return json({ ok: true, ...(body.action === "sweep" ? await sweep(!!body.light) : await nightlyBackup(!!body.force, String(body.client_id ?? ""))) });
+      return json({ ok: true, ...(body.action === "sweep" ? await sweep(!!body.light) : await nightlyBackup(!!body.force, String(body.client_id ?? ""), String(body.part ?? "site"))) });
     }
 
     // Staff: a client's backup files for the last 15 days, and a short-lived download link for one file.

@@ -19,3 +19,8 @@ jobs:
         env:
           HEALTH_URL: https://cledtwerkvxzmsqnjbzj.supabase.co/functions/v1/site-health
           MONITOR_TOKEN: ${{ secrets.MONITOR_TOKEN }}
+          AFA_MONITOR_TOKEN: ${{ secrets.AFA_MONITOR_TOKEN }}
+          AFA_CC_EMAIL: ${{ secrets.AFA_CC_EMAIL }}
+          AFA_CC_PASSWORD: ${{ secrets.AFA_CC_PASSWORD }}
+          STATPEPTIDES_CC_EMAIL: ${{ secrets.STATPEPTIDES_CC_EMAIL }}
+          STATPEPTIDES_CC_PASSWORD: ${{ secrets.STATPEPTIDES_CC_PASSWORD }}

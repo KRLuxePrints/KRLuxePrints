@@ -615,6 +615,7 @@ async function loadClient() {
   TABLES.forEach((t, i) => { D[t] = res[i + 2].data || []; });
 }
 async function markRead() {
+  if (localStorage.getItem("kr-monitor")) return; // the automatic walk-through only looks: real messages stay unread for you
   const ids = D.messages.filter((m) => m.from_role === "client" && !m.read_at).map((m) => m.id);
   if (!ids.length) return;
   await sb.from("messages").update({ read_at: new Date().toISOString() }).in("id", ids);
@@ -936,7 +937,7 @@ const tipsCard = (H) => { const t = Array.isArray(H.speed_tips) ? H.speed_tips :
 const BKF = {}; // client id -> [{day, files:[{name,size}]}] from the private backups storage
 const nyDay = (d) => new Date(d).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 const kbs = (b) => b >= 1048576 ? (Math.round(b / 104857.6) / 10) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
-const bkName = (n) => n === "products.json" ? "Products" : n === "collections.json" ? "Collections" : n === "sitemap.xml" ? "Sitemap" : /^pages-(\d+)/.test(n) ? "Pages " + (+n.match(/^pages-(\d+)/)[1] * 20 - 19) + "–" + (+n.match(/^pages-(\d+)/)[1] * 20) : n;
+const bkName = (n) => /^db-/.test(n) ? "Database: " + n.slice(3, -5).replace(/_/g, " ") : /^store-/.test(n) ? "Store: " + n.slice(6, -5).replace(/_/g, " ") : /^theme-(\d+)/.test(n) ? "Theme part " + +n.match(/^theme-(\d+)/)[1] : n === "products.json" ? "Products" : n === "collections.json" ? "Collections" : n === "sitemap.xml" ? "Sitemap" : /^pages-(\d+)/.test(n) ? "Pages " + (+n.match(/^pages-(\d+)/)[1] * 20 - 19) + "–" + (+n.match(/^pages-(\d+)/)[1] * 20) : n;
 async function loadBk(id) {
   const { data, error } = await sb.functions.invoke("site-health", { body: { action: "backup_files", client_id: id, days: 15 } });
   BKF[id] = error || !data?.ok ? { error: (data && data.error) || "Couldn't load the backup files" } : data.days;
@@ -957,7 +958,7 @@ function bkRows() {
 }
 const bkCard = () => { if (!BKF[CUR.id]) setTimeout(() => loadBk(CUR.id), 0);
   return `<section class="card" id="backups"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Backups, last 15 days</h2><span style="display:flex;gap:8px"><button class="btn sm" type="button" id="bkre">Refresh</button><button class="btn go sm" type="button" id="bknow">Back up now</button></span></div>
-    <p class="hint" style="margin:6px 0 10px">Every night at midnight (New York time) we save a copy of the site's public pages${/shopify/i.test(CUR.platform || "") ? " and, when Shopify allows it, the product list" : ""}. Click a file to download it. Files are kept 30 days.</p><ul class="rows" id="bk15">${bkRows()}</ul></section>`; };
+    <p class="hint" style="margin:6px 0 10px">Every night at midnight (New York time) we save the site's public pages and, once access is given, its full data: the database for custom-built sites, or for Shopify stores the products, orders, customers, collections, pages and the live theme's code. Click a file to download it. Files are kept 30 days.</p><ul class="rows" id="bk15">${bkRows()}</ul></section>`; };
 document.addEventListener("click", async (e) => {
   const dl = e.target.closest("[data-bkdl]"), re = e.target.closest("#bkre"), now = e.target.closest("#bknow");
   if (dl) { dl.disabled = true; const { data, error } = await sb.functions.invoke("site-health", { body: { action: "backup_link", path: dl.dataset.bkdl } }); dl.disabled = false;
