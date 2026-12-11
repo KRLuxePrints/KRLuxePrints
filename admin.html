@@ -312,6 +312,9 @@ dialog.errpop{max-width:720px;max-height:88vh;overflow-y:auto}
 .errpop .etab th{text-align:left;width:130px;color:var(--muted);font-weight:500;padding:7px 12px;vertical-align:top;background:var(--mist)}.errpop .etab td{padding:7px 12px;word-break:break-word}
 .errpop .etab tr+tr th,.errpop .etab tr+tr td{border-top:1px solid var(--line)}.errpop code{font-size:13px;color:#ff8a8a}
 .errpop .eagent{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:18px;padding:12px 14px;border:1px solid color-mix(in srgb,#4c8dff 45%,var(--line));background:color-mix(in srgb,#4c8dff 9%,transparent);border-radius:12px;font-size:14px}
+.errpop .eagent .asum{display:block;white-space:pre-wrap;margin-top:8px;color:var(--ink);line-height:1.5}
+.errpop .eagent.needs_you,.errpop .eagent.not_fixed{border-color:rgba(220,60,61,.5);background:rgba(220,60,61,.08)}.errpop .eagent.fixed,.errpop .eagent.no_problem{border-color:rgba(10,172,35,.45);background:rgba(10,172,35,.07)}
+.npanel .agt{font-weight:600}.npanel .agt.ok{color:#2fd25a}.npanel .agt.bad{color:#ff6b6b}.npanel .agt.prog{color:#7fb0ff}
 .errpop .eagent .agentb{flex-shrink:0;border-color:#4c8dff;color:#9cc0ff}.errpop .eagent .agentb:hover{background:color-mix(in srgb,#4c8dff 18%,transparent)}
 @media(max-width:560px){.errpop .eagent{flex-direction:column;align-items:stretch}}
 .errpop .eacts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
@@ -544,7 +547,7 @@ function bellDraw() {
   p.innerHTML = `<div class="nh"><b>Notifications</b>${un ? `<span class="pill">${un} new</span>` : ""}<span class="r">${un ? `<button class="btn sm" type="button" id="nall">Mark all read</button>` : ""}</span></div>
     <div class="nf" role="group" aria-label="Show">${[["all", "All"], ["unread", "Unread"], ["urgent", "Urgent"]].map(([k, n]) => `<button type="button" data-nf="${k}" aria-pressed="${NFILTER === k}">${n}</button>`).join("")}</div>
     ${!NREADY ? `<p class="empty">Notifications aren't switched on yet. Run <b>20261210000008_notifications.sql</b> in Supabase's SQL Editor.</p>`
-      : list.length ? `<ul>${list.map((n) => `<li class="${n.read_at ? "" : "un"}${n.urgent && !n.read_at ? " urg" : ""}"><button type="button" data-note="${n.id}"><span class="ic"></span><span class="tx"><b>${esc(n.title)}</b>${n.body ? `<span>${esc(n.body)}</span>` : ""}<small>${NKIND[n.kind] || "Update"} · ${ago(n.created_at)}</small></span></button></li>`).join("")}</ul>`
+      : list.length ? `<ul>${list.map((n) => `<li class="${n.read_at ? "" : "un"}${n.urgent && !n.read_at ? " urg" : ""}"><button type="button" data-note="${n.id}"><span class="ic"></span><span class="tx"><b>${esc(n.title)}</b>${n.body ? `<span>${esc(n.body)}</span>` : ""}<small>${NKIND[n.kind] || "Update"} · ${ago(n.created_at)}${agentTag(n)}</small></span></button></li>`).join("")}</ul>`
       : `<p class="empty">${NFILTER === "all" ? "Nothing yet. Messages, requests, appointments, payments, reviews and outages all show up here." : "Nothing here."}</p>`}`;
   p.querySelectorAll("[data-nf]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); NFILTER = b.dataset.nf; bellDraw(); });
   const all = $("nall"); if (all) all.onclick = async (e) => { e.stopPropagation(); const at = new Date().toISOString();
@@ -553,6 +556,10 @@ function bellDraw() {
     if (!n.read_at) { n.read_at = new Date().toISOString(); sb.from("notifications").update({ read_at: n.read_at }).eq("id", n.id).then(() => {}); }
     p.hidden = true; $("bell").setAttribute("aria-expanded", "false"); bellDraw(); if (isErrNote(n)) noteDetail(n); else bellGo(n); });
 }
+// What the auto-fix agent did with a problem.
+const AGS = { working: ["🤖 Agent working", "prog"], fixed: ["✓ Fixed by agent", "ok"], no_problem: ["✓ Agent: nothing wrong", "ok"], needs_you: ["Needs you", "bad"], not_fixed: ["Agent couldn't fix", "bad"] };
+const agentTag = (n) => { const st = n.agent_status || (n.agent_at ? "working" : ""); if (!st || !AGS[st]) return ""; const stale = st === "working" && Date.now() - Date.parse(n.agent_at) > 2 * 3600e3;
+  return ` · <span class="agt ${AGS[st][1]}">${stale ? "🤖 Agent didn't report back" : AGS[st][0]}${n.agent_code ? " · code changed" : ""}</span>`; };
 // Errors and problems open in full: the whole message, which client, when, and the records behind it.
 const isErrNote = (n) => !/^All clear/i.test(n.title) && (n.kind === "outage" || n.urgent || /error|fail|down|problem|broken|couldn't|could not|didn't|looks off/i.test(n.title + " " + (n.body || "")));
 const fullTime = (iso) => iso ? new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit", timeZoneName: "short" }) : "";
@@ -575,14 +582,18 @@ async function noteDetail(n) {
     <h3>Full message</h3><pre class="ebody">${esc(body || "(no further details were sent with this one)")}</pre>
     ${evs.length ? `<h3>What the site reported</h3>${evs.map((e) => `<table class="etab">${row("Problem", `<b>${esc(EV_NAME[e.kind] || e.kind)}</b>`)}${row("Error", `<code>${esc(e.message)}</code>`)}${row("Page", e.page ? `<a href="${esc(e.page)}" target="_blank" rel="noopener">${esc(e.page)}</a>` : "")}${row("Seen", `${e.count} time${e.count > 1 ? "s" : ""}`)}${row("First", esc(fullTime(e.first_at)))}${row("Last", esc(fullTime(e.last_at)))}${row("Found by", esc({ site: "the site, while someone used it", crawl: "the automatic page check", journey: "the browser walk-through" }[e.source] || e.source))}${row("Status", e.resolved_at ? `Fixed ${esc(fullTime(e.resolved_at))}` : `<span class="pill bad">Open</span> <button class="btn sm" type="button" data-nfix="${e.id}">Mark fixed</button>`)}</table>`).join("")}` : ""}
     ${incs.length ? `<h3>Outage record</h3>${incs.map((i) => `<table class="etab">${row("Date", esc(i.date))}${row("Went down", esc(fullTime(i.started_at)))}${row("Down for", i.minutes ? esc(i.minutes + " min") : "")}${row("Cause", esc(i.cause))}${row("What was done", esc(i.fix))}${row("Detected by", esc(i.source || ""))}${row("Client told", i.reported_at ? esc(fullTime(i.reported_at)) : "Not yet")}</table>`).join("")}` : ""}
-    <div class="eagent">${n.agent_at ? `<span>🤖 Agent notified ${esc(fullTime(n.agent_at))}.${n.agent_url ? ` <a href="${esc(n.agent_url)}" target="_blank" rel="noopener">Watch it work ↗</a>` : " You'll get a summary when it's done."}</span>` : `<span>Ask the auto-fix agent to read this problem, find the cause and fix what it safely can. You'll get a summary of what it did.</span>`}<button class="btn agentb" type="button" id="eagent">${n.agent_at ? "Notify again" : "🤖 Notify Agent"}</button></div>
+    <div class="eagent ${esc(n.agent_status || "")}">${(() => { const st = n.agent_status || (n.agent_at ? "working" : "");
+      const link = n.agent_url ? ` <a href="${esc(n.agent_url)}" target="_blank" rel="noopener">See its work ↗</a>` : "";
+      if (st === "working") return `<span>🤖 <b>The agent is working on this</b> (since ${esc(fullTime(n.agent_at))}). You'll only hear from it if it needs you, couldn't fix it or changed code.${link}</span>`;
+      if (st && AGS[st]) return `<span><b>${AGS[st][0]}</b>${n.agent_code ? " · it changed code" : ""} · ${esc(fullTime(n.agent_done_at))}${link}<span class="asum">${esc(n.agent_summary || "")}</span></span>`;
+      return `<span>Ask the auto-fix agent to read this problem, find the cause and fix what it safely can. You'll get a summary of what it did.</span>`; })()}<button class="btn agentb" type="button" id="eagent">${n.agent_at ? "Ask again" : "🤖 Notify Agent"}</button></div>
     <div class="eacts"><button class="btn" type="button" id="ecopy">Copy all details</button>${cl ? `<button class="btn" type="button" id="eopen">Open ${esc(cl.name)}</button>` : `<button class="btn" type="button" id="eopen">Go to ${esc((SVIEWS.find(([k]) => k === (n.tab || "overview").split("/")[0]) || [0, "Overview"])[1])}</button>`}<button class="btn go" type="button" data-x>Close</button></div>`;
   d.querySelector("[data-x]").onclick = () => d.close();
   $("ecopy").onclick = () => navigator.clipboard.writeText(text).then(() => toast("Copied. Paste it wherever you need it."), () => toast("Couldn't copy. Select the text and copy it instead.", true));
   $("eagent").onclick = async () => { const b = $("eagent"); b.disabled = true; b.textContent = "Notifying…";
     const { data, error } = await sb.functions.invoke("site-health", { body: { action: "agent", note_id: n.id } });
     let msg = data && data.error; if (error && !msg) { try { msg = (await error.context.json()).error; } catch { msg = error.message; } }
-    if (msg || !data || !data.ok) { b.disabled = false; b.textContent = n.agent_at ? "Notify again" : "🤖 Notify Agent"; return toast(msg || "The agent couldn't be reached. Please try again.", true); }
+    if (msg || !data || !data.ok) { b.disabled = false; b.textContent = n.agent_at ? "Ask again" : "🤖 Notify Agent"; return toast(msg || "The agent couldn't be reached. Please try again.", true); }
     n.agent_at = data.at || n.agent_at || new Date().toISOString(); n.agent_url = data.url || n.agent_url || "";
     await noteDetail(n); toast(data.again ? "The agent was already notified a few minutes ago: it's on it." : "Agent notified. It's reading the problem now."); };
   $("eopen").onclick = async () => { d.close(); if (!cl) return bellGo(n); const t = TABS.some(([k]) => k === n.tab) ? n.tab : "site"; history.replaceState(null, "", location.pathname + location.search + "#" + t); await openClient(cl.id); };

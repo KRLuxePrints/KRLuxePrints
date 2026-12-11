@@ -138,6 +138,8 @@ Every minute, the database asks UptimeRobot whether any live client site is down
 
 It's woken once per outage, not every minute while a site stays down. You also get an email with a link to the session. The outage shows on the client's Site tab as an incident.
 
+**Every problem goes to it automatically:** outages, the site check, errors reported while sites are in use, the browser walk-through and backup failures. Repeats of the same problem within an hour join the agent already on it, and at most 30 problems a day are handed over (a cost guard). When it's done it reports back to the control center (run `20261211000025_agent_reports.sql`): **fixed** or **nothing wrong** only go on the bell; **needs you**, **couldn't fix** and **any code change** also email you. Serious problems (a site down, a failed checkout or print) email you straight away as a heads-up that the agent is on it. If the agent isn't connected, every problem is emailed as before.
+
 You can also wake it yourself: click any error in the control center's bell and press **🤖 Notify Agent**. It gets the full error, the client and the records behind it (run `20261211000024_agent_notify.sql` so the control center remembers when you asked).
 
 What it **won't** do on its own: change DNS or domains, touch payments, change anything inside a client's Shopify admin, delete anything, or contact clients.

@@ -284,26 +284,79 @@ async function watch() {
   }
   const reported = await reportOutages(list, monitors), every = Object.fromEntries(monitors.map((x) => [x.friendly_name, x.interval]));
   if (!fresh.length) return { down: 0, reported, every };
-  let agent = "";
-  try { agent = await fireAgent(`New outage${fresh.length > 1 ? "s" : ""} detected by UptimeRobot:\n${fresh.join("\n")}`); }
-  catch (e) { agent = "failed: " + String((e as Error).message ?? e); }
-  // Always tell the team, whether or not the auto-fix agent is connected.
-  await alertTeam(`Site down: ${fresh.length} new outage${fresh.length > 1 ? "s" : ""}`, [fresh.join("\n"),
-    agent === "not set up" ? "The auto-fix agent isn't connected yet, so please check it yourself." : agent.startsWith("failed") ? `The auto-fix agent could not be started (${agent}). Please check it yourself.` : `The auto-fix agent is on it: ${agent}`], true);
-  return { down: fresh.length, agent, reported };
+  // On the bell, handed to the auto-fix agent, and emailed as a heads-up (a site being down is always serious).
+  await alertTeam(`Site down: ${fresh.length} new outage${fresh.length > 1 ? "s" : ""}`, [`New outage${fresh.length > 1 ? "s" : ""} detected by UptimeRobot:`, fresh.join("\n")], true, fresh.length === 1 ? (list.find((c) => fresh[0].includes(c.id))?.id ?? null) : null);
+  return { down: fresh.length, reported };
 }
 
 
 // ---------- alerts to the team ----------
-/** Emails every staff login and the studio address, and puts it on the control center bell. */
-async function alertTeam(subject: string, lines: string[], urgent = false, clientId: string | null = null) {
+const SITE = () => (Deno.env.get("SITE_URL") ?? "https://krwebwork.com").replace(/\/$/, "");
+const AGENT_DAILY = 30; // most problems handed to the agent automatically per day (cost guard)
+/** Emails every staff login and the studio address. */
+async function emailTeam(subject: string, lines: string[]) {
   const db = admin();
   const { data: staff } = await db.from("profiles").select("id").eq("role", "staff");
   const { data: list } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
   const to = new Set<string>([Deno.env.get("STUDIO_EMAIL") ?? ""].filter(Boolean));
   for (const p of staff ?? []) { const e = list?.users.find((u) => u.id === p.id)?.email; if (e) to.add(e.toLowerCase()); }
-  for (const e of to) await sendEmail(e, subject, lines, { url: `${(Deno.env.get("SITE_URL") ?? "https://krwebwork.com").replace(/\/$/, "")}/control-center`, label: "Open the control center" });
-  await db.from("notifications").insert({ kind: "outage", title: subject.slice(0, 200), body: lines.filter(Boolean).join("\n").slice(0, 2000), tab: "overview", urgent, client_id: clientId });
+  for (const e of to) await sendEmail(e, subject, lines.filter(Boolean), { url: `${SITE()}/control-center`, label: "Open the control center" });
+}
+/** A problem (or good news): on the control center bell, handed to the auto-fix agent, and emailed only when a person is needed:
+ *  serious problems (as a heads-up), or when the agent isn't connected, couldn't start, or hit its daily limit. */
+async function alertTeam(subject: string, lines: string[], urgent = false, clientId: string | null = null) {
+  const db = admin(), problem = !/^All clear/i.test(subject);
+  const body = lines.filter(Boolean).join("\n").slice(0, 2000);
+  const { data: n } = await db.from("notifications").insert({ kind: "outage", title: subject.slice(0, 200), body, tab: "overview", urgent, client_id: clientId }).select("*").single();
+  if (!problem) return; // good news: the bell is enough
+  let agent = "off", url = "";
+  if (n && Deno.env.get("AGENT_FIRE_URL")) {
+    const hour = new Date(Date.now() - 3600e3).toISOString(), day = new Date(Date.now() - DAY).toISOString();
+    let dq = db.from("notifications").select("id, agent_url").eq("title", n.title).gte("agent_at", hour).neq("id", n.id).limit(1);
+    dq = clientId ? dq.eq("client_id", clientId) : dq.is("client_id", null);
+    const { data: dup } = await dq;
+    const { count } = await db.from("notifications").select("id", { count: "exact", head: true }).gte("agent_at", day);
+    if (dup?.length) { agent = "dup"; url = dup[0].agent_url ?? ""; }
+    else if ((count ?? 0) >= AGENT_DAILY) agent = "cap";
+    else { try { url = await handToAgent(n, "auto"); agent = url === "not set up" ? "off" : "fired"; } catch (e) { agent = "failed: " + String((e as Error).message ?? e); } }
+  }
+  if (agent === "dup") return; // the agent is already on this exact problem
+  const note = agent === "fired" ? `The auto-fix agent is on it${/^https?:/.test(url) ? ` (${url})` : ""}. You'll only hear again if it needs you, couldn't fix it or changed code.`
+    : agent === "off" ? "The auto-fix agent isn't connected, so please take a look yourself."
+    : agent === "cap" ? `The auto-fix agent has already taken ${AGENT_DAILY} problems in the last day, so this one wasn't handed over. Please take a look, or press Notify Agent in the control center.`
+    : `The auto-fix agent couldn't be started (${agent.slice(8)}). Please take a look.`;
+  if (agent !== "fired" || urgent) await emailTeam(agent === "fired" ? `${subject} (agent is on it)` : subject, [...lines, note]);
+}
+
+/** Hands one problem (a bell notification) to the auto-fix agent, with everything known about it and a key to report back. */
+async function handToAgent(n: Record<string, any>, by: string): Promise<string> {
+  const db = admin();
+  const { data: c } = n.client_id ? await db.from("clients").select("id, name, site, platform, phase").eq("id", n.client_id).maybeSingle() : { data: null };
+  const since = new Date(Date.parse(n.created_at) - 2 * DAY).toISOString();
+  let eq = db.from("site_events").select("*").gte("last_at", since).order("last_at", { ascending: false }).limit(50);
+  eq = n.client_id ? eq.eq("client_id", n.client_id) : eq;
+  const { data: evs } = await eq;
+  const events = (evs ?? []).filter((e) => (n.body ?? "").includes(e.message)).slice(0, 5);
+  const { data: incs } = n.client_id ? await db.from("incidents").select("*").eq("client_id", n.client_id).gte("date", since.slice(0, 10)).order("date", { ascending: false }).limit(3) : { data: [] };
+  const key = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
+  const text = [
+    by === "auto" ? "The studio's automatic monitoring detected this problem and handed it to you. Nobody is watching right now, so handle it end to end."
+      : `${by} pressed "Notify Agent" in the KRWebWorks control center for this problem.`,
+    "", `Report-back: note_id ${n.id}, key ${key}`,
+    "", `Problem: ${n.title}`,
+    `When: ${n.created_at}${n.urgent ? " (marked urgent)" : ""}`,
+    c ? `Client: ${c.name} (client id ${c.id}), site ${c.site || "none"}, platform ${c.platform || "unknown"}, phase ${c.phase}` : "Client: none named (krwebwork.com itself, or the sites listed below)",
+    "", "Full message:", n.body || "(no further details)",
+    ...events.map((e) => `\nReported problem: ${e.kind}\nError: ${e.message}\nPage: ${e.page || "-"}\nSeen ${e.count} times, first ${e.first_at}, last ${e.last_at}, found by ${e.source}${e.resolved_at ? ", marked fixed " + e.resolved_at : ", still open"}`),
+    ...(incs ?? []).map((i) => `\nOutage: ${i.date}${i.started_at ? " from " + i.started_at : ""}, ${i.minutes ?? "?"} min. Cause: ${i.cause || "-"}. Fix so far: ${i.fix || "-"}. Source: ${i.source || "-"}`),
+  ].join("\n");
+  const url = await fireAgent(text);
+  if (url === "not set up") return url;
+  const link = /^https?:/.test(url) ? url : "";
+  // Before migration 000025 the extra columns don't exist: fall back to the ones from 000024.
+  const r = await db.from("notifications").update({ agent_at: new Date().toISOString(), agent_url: link, agent_key: key, agent_status: "working", agent_summary: null, agent_code: false, agent_done_at: null }).eq("id", n.id);
+  if (r.error) await db.from("notifications").update({ agent_at: new Date().toISOString(), agent_url: link }).eq("id", n.id);
+  return link || "started";
 }
 
 // ---------- problems reported while a site is in use ----------
@@ -339,7 +392,6 @@ async function recordEvent({ cid, name, site, source, kind, message, page }: { c
   if (now) {
     const urgent = kind === "print_failed" || kind === "checkout_failed" || kind === "journey_failed" || kind === "email_failed";
     await alertTeam(`${KINDS[kind]} on ${name}`, [`${KINDS[kind]}${n > 1 ? ` (${n} times in the last hour)` : ""}:`, message, page ? "Page: " + page : "", kind === "customer_message" ? "This is the message shown on screen. The person may have given up, so check whether they need help." : source === "site" ? "Reported by the site while someone was using it." : source === "crawl" ? "Found by the automatic page check." : "Found by the automatic browser walk-through (it scrolls, clicks and goes through to checkout)."].filter(Boolean), urgent, cid);
-    if (urgent || kind === "server_error") { try { await fireAgent(`${KINDS[kind]} on ${name} (${site}): ${message}${page ? " on " + page : ""}`); } catch { /* auto-fix not connected yet */ } }
   }
   return { ok: true };
 }
@@ -487,13 +539,9 @@ async function sweep(light = false) {
   await db.from("site_checks").insert({ issues, checked: targets.length, report });
   await db.from("site_checks").delete().lt("at", new Date(Date.now() - 14 * DAY).toISOString());
   if (fresh.length) {
-    let agent = "";
-    try { agent = await fireAgent(`The automatic site check found ${fresh.length} new problem${fresh.length > 1 ? "s" : ""}:\n${fresh.map((k) => "- " + issues[k]).join("\n")}`); }
-    catch (e) { agent = "failed: " + String((e as Error).message ?? e); }
     await alertTeam(`Something looks off: ${fresh.length} new problem${fresh.length > 1 ? "s" : ""}`, [
       "The automatic site check (every 3 minutes, confirmed twice in a row) found:", fresh.map((k) => "• " + issues[k]).join("\n"),
       ...(fixed.length ? ["Fixed since the last check:", fixed.map((k) => "• " + before[k]).join("\n")] : []),
-      agent === "not set up" ? "The auto-fix agent isn't connected yet, so please take a look." : agent.startsWith("failed") ? `The auto-fix agent couldn't be started (${agent}).` : `The auto-fix agent is looking into it: ${agent}`,
     ], fresh.some((k) => !k.includes(":")));
   } else if (fixed.length) {
     await alertTeam(`All clear: ${fixed.length} problem${fixed.length > 1 ? "s" : ""} fixed`, ["The automatic site check found these are fine again:", fixed.map((k) => "• " + before[k]).join("\n")]);
@@ -740,30 +788,28 @@ Deno.serve(async (req) => {
       const db = admin();
       const { data: n } = await db.from("notifications").select("*").eq("id", body.note_id ?? 0).maybeSingle();
       if (!n) return json({ error: "That notification no longer exists." }, 404);
-      if (n.agent_at && Date.now() - Date.parse(n.agent_at) < 10 * 60e3) return json({ ok: true, again: true, url: n.agent_url ?? "" }); // asked already, a moment ago
-      const { data: c } = n.client_id ? await db.from("clients").select("id, name, site, platform, phase").eq("id", n.client_id).maybeSingle() : { data: null };
-      const since = new Date(Date.parse(n.created_at) - 2 * DAY).toISOString();
-      let eq = db.from("site_events").select("*").gte("last_at", since).order("last_at", { ascending: false }).limit(50);
-      eq = n.client_id ? eq.eq("client_id", n.client_id) : eq.is("client_id", null);
-      const { data: evs } = await eq;
-      const events = (evs ?? []).filter((e) => (n.body ?? "").includes(e.message)).slice(0, 5);
-      const { data: incs } = n.client_id ? await db.from("incidents").select("*").eq("client_id", n.client_id).gte("date", since.slice(0, 10)).order("date", { ascending: false }).limit(3) : { data: [] };
-      const text = [
-        `${me.full_name || "A staff member"} pressed "Notify Agent" in the KRWebWorks control center for this problem. Read it, work out the cause and fix what you safely can, with the same rules as for outages: check the site, fix only what is safe, check again afterwards and undo your own fix if it didn't help, then send a summary of what was wrong, what you did and what still needs a person.`,
-        "",
-        `Problem: ${n.title}`,
-        `When: ${n.created_at}${n.urgent ? " (marked urgent)" : ""}`,
-        c ? `Client: ${c.name} (client id ${c.id}), site ${c.site || "none"}, platform ${c.platform || "unknown"}, phase ${c.phase}` : "Client: none (this is about krwebwork.com itself or several sites)",
-        "", "Full message:", n.body || "(no further details)",
-        ...events.map((e) => `\nReported problem: ${e.kind}\nError: ${e.message}\nPage: ${e.page || "-"}\nSeen ${e.count} times, first ${e.first_at}, last ${e.last_at}, found by ${e.source}${e.resolved_at ? ", marked fixed " + e.resolved_at : ", still open"}`),
-        ...(incs ?? []).map((i) => `\nOutage: ${i.date}${i.started_at ? " from " + i.started_at : ""}, ${i.minutes ?? "?"} min. Cause: ${i.cause || "-"}. Fix so far: ${i.fix || "-"}. Source: ${i.source || "-"}`),
-      ].join("\n");
+      if (n.agent_at && !n.agent_done_at && Date.now() - Date.parse(n.agent_at) < 10 * 60e3) return json({ ok: true, again: true, url: n.agent_url ?? "" }); // asked already, a moment ago
       let url = "";
-      try { url = await fireAgent(text); } catch (e) { return json({ error: "The agent couldn't be started: " + String((e as Error).message ?? e) }, 502); }
+      try { url = await handToAgent(n, me.full_name || "A staff member"); } catch (e) { return json({ error: "The agent couldn't be started: " + String((e as Error).message ?? e) }, 502); }
       if (url === "not set up") return json({ error: "The auto-fix agent isn't connected yet. Set AGENT_FIRE_URL and AGENT_FIRE_TOKEN (see SETUP.md, auto-fix agent), then deploy site-health again." }, 400);
-      const at = new Date().toISOString(), link = /^https?:/.test(url) ? url : "";
-      await db.from("notifications").update({ agent_at: at, agent_url: link }).eq("id", n.id); // fails quietly before migration 000024
-      return json({ ok: true, at, url: link });
+      return json({ ok: true, at: new Date().toISOString(), url: /^https?:/.test(url) ? url : "" });
+    }
+
+    // The auto-fix agent reports back on a problem it was given (it holds that problem's one-time key, nothing else).
+    if (body.action === "agent_report") {
+      const db = admin(), STATUS = ["fixed", "no_problem", "needs_you", "not_fixed"];
+      const { data: n } = await db.from("notifications").select("*").eq("id", Number(body.note_id) || 0).maybeSingle();
+      if (!n || !n.agent_key || typeof body.key !== "string" || body.key !== n.agent_key) return json({ error: "Not allowed" }, 403);
+      const status = STATUS.includes(String(body.status)) ? String(body.status) : "not_fixed", code = body.code_changed === true;
+      const summary = String(body.summary ?? "").trim().slice(0, 4000) || "(no summary given)";
+      const first = !n.agent_done_at;
+      await db.from("notifications").update({ agent_status: status, agent_summary: summary, agent_code: code, agent_done_at: new Date().toISOString(), ...(status === "fixed" || status === "no_problem" ? { read_at: n.read_at ?? new Date().toISOString() } : {}) }).eq("id", n.id);
+      if (!first) return json({ ok: true, updated: true });
+      const needs = status === "needs_you" || status === "not_fixed";
+      const title = (needs ? (status === "needs_you" ? "Needs you: " : "Agent couldn't fix: ") : code ? "Fixed with a code change: " : status === "fixed" ? "✓ Fixed by the agent: " : "✓ Checked by the agent, nothing wrong: ") + n.title;
+      await db.from("notifications").insert({ kind: "outage", title: title.slice(0, 200), body: summary.slice(0, 2000), tab: "overview", urgent: needs, client_id: n.client_id });
+      if (needs || code) await emailTeam(title, [summary, `The problem: ${n.title}`, n.agent_url ? `The agent's session: ${n.agent_url}` : ""]);
+      return json({ ok: true });
     }
 
     if (body.action === "watch") {
