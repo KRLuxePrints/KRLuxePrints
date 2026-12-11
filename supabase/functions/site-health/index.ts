@@ -435,14 +435,19 @@ async function probe(u: string): Promise<{ ok: boolean; note: string; ms: number
 }
 
 /** Checks every business's site (and our own), refreshes health, and messages the team about anything new or fixed. */
-async function sweep() {
+async function sweep(light = false) {
   const db = admin();
-  const report = await sync(); // uptime, speed, outages and late backups for live sites
-  const { data: clients } = await db.from("clients").select("id, name, site, phase").neq("site", "");
+  // Every 3 minutes (light): is everything answering. Every 45 minutes (full): also refresh uptime, speed, outages, backups.
+  const report = light ? {} : await sync();
+  const { data: clients } = await db.from("clients").select("id, name, site, phase, platform").neq("site", "");
   const site = (Deno.env.get("SITE_URL") ?? "https://krwebwork.com").replace(/\/$/, "");
   const targets = [
     { key: "kr", name: "krwebwork.com", u: site }, { key: "kr-dash", name: "krwebwork.com client dashboard", u: site + "/dashboard" }, { key: "kr-cc", name: "krwebwork.com control center", u: site + "/control-center" },
     ...(clients ?? []).map((c) => ({ key: c.id, name: c.name, u: url(c.site) })),
+    // The parts that make money or run the business: shop, cart and checkout; custom sites' sign-in and control center.
+    ...(clients ?? []).flatMap((c) => { const b = url(c.site).replace(/\/$/, "");
+      return /shopify/i.test(c.platform || "") ? [{ key: c.id + ":shop", name: c.name + " shop page", u: b + "/collections/all" }, { key: c.id + ":cart", name: c.name + " cart", u: b + "/cart.js" }, { key: c.id + ":checkout", name: c.name + " checkout", u: b + "/checkout" }]
+        : /custom/i.test(c.platform || "") && c.phase === "live" ? [{ key: c.id + ":signin", name: c.name + " sign-in", u: b + "/signin" }, { key: c.id + ":cc", name: c.name + " control center", u: b + "/control-center" }] : []; }),
   ];
   const issues: Record<string, string> = {};
   await pool(targets, 4, async (t) => { const r = await probe(t.u); if (!r.ok) issues[t.key] = `${t.name} (${t.u}) ${r.note}`; else if (r.ms > 12000) issues[t.key + ":slow"] = `${t.name} (${t.u}) is very slow: took ${Math.round(r.ms / 1000)} s to answer`; });
@@ -454,17 +459,19 @@ async function sweep() {
     if (h.speed_mobile != null && h.speed_mobile < 30) issues[c.id + ":speed"] = `${c.name}: phone speed score is only ${h.speed_mobile}/100`;
   }
   // Compare with the last sweep: only message about what's new, and say when something is fixed.
-  const { data: last } = await db.from("site_checks").select("issues").order("at", { ascending: false }).limit(1).maybeSingle();
-  const before: Record<string, string> = (last?.issues as Record<string, string>) ?? {};
-  const fresh = Object.keys(issues).filter((k) => !before[k]), fixed = Object.keys(before).filter((k) => !issues[k]);
+  // A problem counts once two checks in a row see it (a single slow answer every 3 minutes would mean false alarms).
+  const { data: last2 } = await db.from("site_checks").select("issues").order("at", { ascending: false }).limit(2);
+  const before: Record<string, string> = (last2?.[0]?.issues as Record<string, string>) ?? {}, before2: Record<string, string> = (last2?.[1]?.issues as Record<string, string>) ?? {};
+  const prevConfirmed = Object.keys(before).filter((k) => before2[k]);
+  const fresh = Object.keys(issues).filter((k) => before[k] && !prevConfirmed.includes(k)), fixed = prevConfirmed.filter((k) => !issues[k]);
   await db.from("site_checks").insert({ issues, checked: targets.length, report });
   await db.from("site_checks").delete().lt("at", new Date(Date.now() - 14 * DAY).toISOString());
   if (fresh.length) {
     let agent = "";
-    try { agent = await fireAgent(`The 45-minute site check found ${fresh.length} new problem${fresh.length > 1 ? "s" : ""}:\n${fresh.map((k) => "- " + issues[k]).join("\n")}`); }
+    try { agent = await fireAgent(`The automatic site check found ${fresh.length} new problem${fresh.length > 1 ? "s" : ""}:\n${fresh.map((k) => "- " + issues[k]).join("\n")}`); }
     catch (e) { agent = "failed: " + String((e as Error).message ?? e); }
     await alertTeam(`Something looks off: ${fresh.length} new problem${fresh.length > 1 ? "s" : ""}`, [
-      "The automatic site check (every 45 minutes) found:", fresh.map((k) => "• " + issues[k]).join("\n"),
+      "The automatic site check (every 3 minutes, confirmed twice in a row) found:", fresh.map((k) => "• " + issues[k]).join("\n"),
       ...(fixed.length ? ["Fixed since the last check:", fixed.map((k) => "• " + before[k]).join("\n")] : []),
       agent === "not set up" ? "The auto-fix agent isn't connected yet, so please take a look." : agent.startsWith("failed") ? `The auto-fix agent couldn't be started (${agent}).` : `The auto-fix agent is looking into it: ${agent}`,
     ], fresh.some((k) => !k.includes(":")));
@@ -628,7 +635,7 @@ Deno.serve(async (req) => {
     if (body.action === "sweep" || body.action === "nightly_backup") {
       const cron = req.headers.get("x-cron-secret");
       if (!(cron && cron === env("CRON_SECRET"))) { const me = await caller(req); if (!me || me.role !== "staff") return json({ error: "Not allowed" }, 403); }
-      return json({ ok: true, ...(body.action === "sweep" ? await sweep() : await nightlyBackup(!!body.force, String(body.client_id ?? ""))) });
+      return json({ ok: true, ...(body.action === "sweep" ? await sweep(!!body.light) : await nightlyBackup(!!body.force, String(body.client_id ?? ""))) });
     }
 
     // Staff: a client's backup files for the last 15 days, and a short-lived download link for one file.
