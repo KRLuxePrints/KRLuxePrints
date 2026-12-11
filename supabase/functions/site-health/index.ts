@@ -701,20 +701,34 @@ async function shopifyData(c: { name: string; site: string }, dir: string, until
   }
   return { note: `Store data: ${counts.filter((x) => /^(\d+) (products|customers|orders|collections)/.test(x)).join(", ")}`, bytes, files, skipped };
 }
+async function shopGql(a: { shop: string; token: string }, query: string, variables: Record<string, unknown>) {
+  for (let i = 0; ; i++) {
+    const r = await fetch(`https://${a.shop}/admin/api/${SHOP_API}/graphql.json`, { method: "POST", headers: { "X-Shopify-Access-Token": a.token, "Content-Type": "application/json" }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(60000) });
+    if (r.status === 429 && i < 5) { await r.body?.cancel(); await wait(2000); continue; }
+    const j = await r.json().catch(() => ({}));
+    const throttled = (j.errors ?? []).some((e: { extensions?: { code?: string } }) => e.extensions?.code === "THROTTLED");
+    if (throttled && i < 8) { await wait(2000); continue; }
+    if (!r.ok || j.errors) throw new Error(`graphql: ${r.status} ${JSON.stringify(j.errors ?? "").slice(0, 120)}`);
+    const t = j.extensions?.cost?.throttleStatus; // keep well inside the query-cost budget
+    if (t && t.currentlyAvailable < 400) await wait(Math.ceil((400 - t.currentlyAvailable) / (t.restoreRate || 50)) * 1000);
+    return j.data;
+  }
+}
+const THEME_FILES_Q = `query($id: ID!, $after: String) { theme(id: $id) { files(first: 50, after: $after) { nodes { filename body { __typename ... on OnlineStoreThemeFileBodyText { content } ... on OnlineStoreThemeFileBodyBase64 { contentBase64 } ... on OnlineStoreThemeFileBodyUrl { url } } } pageInfo { hasNextPage endCursor } } } }`;
 async function shopifyTheme(c: { name: string; site: string }, dir: string, until: number) {
   const a = await shopifyAuth(c); if (!a) return null;
   const themes = (await shopGet(a, "themes.json")).data.themes ?? [], main = themes.find((t: { role: string }) => t.role === "main");
   if (!main) throw new Error("no live theme found");
-  const keys: string[] = ((await shopGet(a, `themes/${main.id}/assets.json`)).data.assets ?? []).map((x: { key: string }) => x.key);
-  const files: string[] = [], skipped: string[] = []; let bytes = 0, n = 0, batch: Record<string, unknown> = {};
-  const flush = async () => { if (!Object.keys(batch).length) return; const f = `${dir}/theme-${String(files.length + 1).padStart(3, "0")}.json`; bytes += await put(f, { theme: { id: main.id, name: main.name }, files: batch }); files.push(f); batch = {}; };
-  for (const k of keys) {
-    if (Date.now() > until) { skipped.push(`${keys.length - n} theme files (out of time)`); break; }
-    try { const { data } = await shopGet(a, `themes/${main.id}/assets.json?asset[key]=${encodeURIComponent(k)}`); batch[k] = data.asset?.value ?? (data.asset?.attachment ? { base64: data.asset.attachment } : data.asset?.public_url ?? null); n++; }
-    catch (e) { skipped.push(`${k} (${String((e as Error).message ?? e).slice(0, 40)})`); }
-    if (Object.keys(batch).length >= 40) await flush();
+  const files: string[] = [], skipped: string[] = []; let bytes = 0, n = 0, after: string | null = null, more = true;
+  while (more) {
+    if (Date.now() > until) { skipped.push("rest of the theme files (out of time)"); break; }
+    const d = await shopGql(a, THEME_FILES_Q, { id: `gid://shopify/OnlineStoreTheme/${main.id}`, after });
+    const page = d?.theme?.files; if (!page) throw new Error("theme files not readable");
+    const batch: Record<string, unknown> = {};
+    for (const f of page.nodes ?? []) { const b = f.body ?? {}; batch[f.filename] = b.content ?? (b.contentBase64 ? { base64: b.contentBase64 } : b.url ?? null); n++; }
+    if (Object.keys(batch).length) { const file = `${dir}/theme-${String(files.length + 1).padStart(3, "0")}.json`; bytes += await put(file, { theme: { id: main.id, name: main.name }, files: batch }); files.push(file); }
+    more = !!page.pageInfo?.hasNextPage; after = page.pageInfo?.endCursor ?? null;
   }
-  await flush();
   return { note: `Theme "${main.name}": ${n} files`, bytes, files, skipped };
 }
 
