@@ -1,5 +1,5 @@
 // Public forms on the website. No login: deployed with JWT checks off (see supabase/config.toml).
-//   { action: "booking", name, email, phone, meet, slot, slot_text, timezone, site, package, launch, about, company }
+//   { action: "booking", name, email, business, estimate, phone, meet, slot, slot_text, timezone, site, package, launch, about, company }
 //   { action: "review", name, email, role, project, rating, body, consent, company }
 // "company" is a hidden field people never see: bots fill it in, so anything with it set is dropped quietly.
 import { admin, cors, env, json, sendEmail } from "../_shared/util.ts";
@@ -25,14 +25,26 @@ Deno.serve(async (req) => {
       const { count } = await db.from("bookings").select("id", { count: "exact", head: true }).eq("email", email).gte("created_at", since);
       if ((count ?? 0) >= 3) return json({ error: "We already have your request. We'll be in touch within one business day." }, 429);
       const slot = b.slot && !isNaN(Date.parse(b.slot)) && Date.parse(b.slot) > Date.now() ? new Date(b.slot).toISOString() : null;
+      const business = clean(b.business, 200);
+      if (!business) return json({ error: "Please add your business name, or N/A if you don't have one yet." }, 400);
+      // What they picked in the price estimator, if they used it: kept small and plain.
+      const est = b.estimate && Array.isArray(b.estimate.items) ? {
+        total: Math.max(0, Math.min(1e7, Number(b.estimate.total) || 0)),
+        plat: clean(b.estimate.plat, 60),
+        items: b.estimate.items.slice(0, 60).map((i: Record<string, unknown>) => ({
+          label: clean(i.label, 200), detail: clean(i.detail, 300),
+          amount: Math.max(0, Math.min(1e7, Math.round(Number(i.amount) || 0))), quoted: i.quoted === true,
+        })).filter((i: { label: string }) => i.label),
+      } : null;
       const row = {
-        name, email, phone: clean(b.phone, 50), meet: clean(b.meet, 60), slot, slot_text: slot ? clean(b.slot_text, 120) : "",
+        business, estimate: est, name, email, phone: clean(b.phone, 50), meet: clean(b.meet, 60), slot, slot_text: slot ? clean(b.slot_text, 120) : "",
         timezone: clean(b.timezone, 60), site: clean(b.site, 300), package: clean(b.package, 100), launch: clean(b.launch, 100), about: clean(b.about, 5000),
       };
       const { data, error } = await db.from("bookings").insert(row).select("id").single();
       if (error) throw error;
       await sendEmail(studio, `New appointment request: ${name}`, [
-        `${name} (${email}${row.phone ? ", " + row.phone : ""}) asked for an appointment.`,
+        `${name}${business && !/^n\/?a$/i.test(business) ? ` from ${business}` : ""} (${email}${row.phone ? ", " + row.phone : ""}) asked for an appointment.`,
+        ...(est ? [`Their estimate: $${est.total.toLocaleString("en-US")}\n` + est.items.map((i: { label: string; amount: number; quoted: boolean }) => `• ${i.label}: ${i.quoted ? "to be quoted" : "$" + i.amount.toLocaleString("en-US")}`).join("\n")] : []),
         `Meet by: ${row.meet || "not said"}\nRequested time: ${row.slot_text || "no time picked"}\nPackage: ${row.package || "not sure"}\nLaunch: ${row.launch || "not said"}\nWebsite: ${row.site || "none"}`,
         row.about,
       ].filter(Boolean), { url: `${site}/control-center#bookings`, label: "Open in admin" });

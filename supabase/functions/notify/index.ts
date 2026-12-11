@@ -4,6 +4,7 @@
 // "booking": a client booking an appointment from their dashboard emails the studio (marked priority) and confirms to the client.
 // "access": staff asking for access emails the client; the client marking it given emails the studio.
 // A client's message emails the studio; a staff reply emails the client. Only works for rows the caller can see.
+import { sendBuilt, staffMessage } from "../_shared/emails.ts";
 import { admin, caller, cors, env, json, sendEmail } from "../_shared/util.ts";
 
 const URG: Record<string, string> = { orders: "STOPPING ORDERS", broken: "Something's broken", minor: "Minor" };
@@ -75,9 +76,8 @@ Deno.serve(async (req) => {
       }
     } else if (me.role === "staff") {
       if (kind === "message") {
-        // Just the message: no heading or greeting around it.
-        await sendEmail(client!.email, "New message about your website", [row.body],
-          { url: `${site}/dashboard#messages`, label: "Reply in your dashboard" }, { heading: false });
+        // Its own template: a message, or a project update (kind "update", e.g. a finished request).
+        if (client!.email) await sendBuilt(client!.email, staffMessage(site, client!, row.body, "KRWebWorks Support", row.kind === "update"));
       }
     } else if (kind === "message") {
       await sendEmail(studio, `Message from ${client!.name}`, [`${me.full_name || me.email} (${client!.name}) wrote:`, row.body],

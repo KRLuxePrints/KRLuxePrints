@@ -54,6 +54,8 @@ Deno.serve(async (req) => {
       if (!client.stripe_subscription_id) {
         const c = await s.checkout.sessions.create({
           mode: "subscription", customer,
+          // Care plans are paid by card: the "Care plans - card only" payment method configuration (STRIPE_PMC_PLANS).
+          ...(Deno.env.get("STRIPE_PMC_PLANS") ? { payment_method_configuration: Deno.env.get("STRIPE_PMC_PLANS")! } : {}),
           line_items: [{ price: plan.stripe_price, quantity: 1 }],
           success_url: back, cancel_url: back,
           subscription_data: { metadata: { client_id: client.id }, ...(freeTrialEnd(client.free_until) ? { trial_end: freeTrialEnd(client.free_until)! } : {}) },

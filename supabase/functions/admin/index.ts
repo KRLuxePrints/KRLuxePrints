@@ -4,12 +4,15 @@
 //   { action: "create_invoice", client_id, items: [{description, amount}], days_until_due, worklog_ids? }  creates and emails a Stripe invoice
 //     (worklog_ids: billable hours on the work log that this invoice covers, so they stop showing as unbilled)
 //   { action: "send_quote", quote_id }                                        marks a quote sent and emails the client its link
+//   { action: "request_payment", quote_id, index }                            asks the client for a later payment of the plan (emails the quote link)
 //   { action: "list_staff" }                                                  everyone with a staff login, with email and last sign-in
 //   { action: "invite_staff", email, name }                                   gives a team member a staff login (emails them an invite)
+//   { action: "update_staff", user_id, name, email, title, phone }          edits a team member (email change applies to their sign-in)
 //   { action: "remove_staff", user_id }                                       takes away a staff login (you can't remove yourself)
 //   { action: "cancel_plan", client_id, when: "period_end" | "now", reason? }  staff cancels a client's care plan in Stripe and tells them
 //   { action: "complete_order", client_id, note? }                          site finished: marks it Live, starts the 30 free days, emails the client
 // create_client also takes an optional quote_id: the quote is linked to the new client, and a paid deposit shows on their dashboard.
+import { completed, sendBuilt } from "../_shared/emails.ts";
 import { admin, caller, cors, env, json, sendEmail, stripe, insertUpdate } from "../_shared/util.ts";
 
 const clean = (v: unknown, max = 200) => String(v ?? "").trim().slice(0, max);
@@ -52,7 +55,10 @@ Deno.serve(async (req) => {
       await db.from("clients").update({ stripe_customer_id: customerId }).eq("id", client.id);
       if (quote) {
         await db.from("quotes").update({ client_id: client.id }).eq("id", quote.id);
-        if (quote.status === "paid" && quote.deposit_paid) {
+        const plan = Array.isArray(quote.payments) ? quote.payments as { label: string; paid_at?: string; amount_paid?: number }[] : [];
+        if (plan.some((p) => p.paid_at)) {
+          for (const [n, p] of plan.entries()) if (p.paid_at) await db.from("invoices").insert({ client_id: client.id, label: `${p.label}${plan.length > 1 ? ` (payment ${n + 1} of ${plan.length})` : ""}, ${quote.title}`.slice(0, 200), amount: p.amount_paid ?? 0, status: "paid", date: String(p.paid_at).slice(0, 10) });
+        } else if (quote.status === "paid" && quote.deposit_paid) {
           await db.from("invoices").insert({ client_id: client.id, label: `Deposit (${quote.deposit_pct}%), ${quote.title}`, amount: quote.deposit_paid, status: "paid", date: String(quote.paid_at ?? "").slice(0, 10) || null });
         }
       }
@@ -86,6 +92,9 @@ Deno.serve(async (req) => {
       }
       const draft = await s.invoices.create({
         customer, collection_method: "send_invoice", auto_advance: false,
+        // Studio choice: invoices are paid by bank (ACH Direct Debit) only. Stripe can't switch cards off in a
+        // payment method configuration, so this is the one place the type is set explicitly.
+        payment_settings: { payment_method_types: ["us_bank_account"] },
         days_until_due: Math.min(60, Math.max(0, Number(body.days_until_due) || 7)),
         description: items[0].description, metadata: { client_id: client.id },
       });
@@ -137,7 +146,7 @@ Deno.serve(async (req) => {
       const text = `Your site is finished and fully handed over. Thank you for building it with us!${note ? "\n\n" + note : ""}\n\nYour 30 free days start today: until ${free}, any edits you ask for are free, and if you choose a care plan it starts, and is first charged, when they end. Send edits and anything broken under Requests in your dashboard.`;
       await insertUpdate(db, { client_id: client.id, sender: me.id, sender_name: me.full_name || "", from_role: "staff", body: text });
       await db.from("updates").insert({ client_id: client.id, date: today, body: "Site finished and handed over. 30 free days of edits start today." });
-      await sendEmail(client.email, "Your website is finished", [`Hi ${client.contact_name || "there"},`, ...text.split("\n\n")], { url: `${site}/dashboard`, label: "Open your dashboard" });
+      if (client.email) await sendBuilt(client.email, completed(site, client, new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), note));
       return json({ ok: true, free_until: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10) });
     }
 
@@ -150,15 +159,39 @@ Deno.serve(async (req) => {
       const url = `${site}/quote?q=${q.token}`;
       await sendEmail(q.email, `Your quote: ${q.title}`, [
         `Hi ${q.contact_name || "there"},`,
-        `Here's your quote for ${q.title}. You can read it, accept it and pay the ${q.deposit_pct}% deposit online.`,
+        `Here's your quote for ${q.title}. You can read it, accept it and pay the first payment (${Array.isArray(q.payments) && q.payments.length ? q.payments[0].pct : q.deposit_pct}%) online.${Array.isArray(q.payments) && q.payments.length > 1 ? ` The rest is split into ${q.payments.length - 1} more payment${q.payments.length > 2 ? "s" : ""}, each shown on the quote with when it's due.` : ""}`,
         q.valid_until ? `It's valid until ${new Date(q.valid_until + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.` : "",
         "Any questions, just reply to this email.",
       ].filter(Boolean), { url, label: "View your quote" });
       return json({ ok: true, url });
     }
 
+    if (body.action === "request_payment") {
+      const { data: q } = await db.from("quotes").select("*").eq("id", body.quote_id).single();
+      if (!q) return json({ error: "No quote" }, 404);
+      const plan = Array.isArray(q.payments) ? [...q.payments] : [];
+      const i = Number(body.index);
+      if (!Number.isInteger(i) || i <= 0 || i >= plan.length) return json({ error: "That payment isn't in the plan" }, 400);
+      if (plan[i].paid_at) return json({ error: "That payment is already paid" }, 400);
+      if (q.status !== "paid" && q.status !== "accepted") return json({ error: "The client hasn't accepted the quote yet" }, 400);
+      if (!isEmail(q.email)) return json({ error: "Add the client's email to the quote first" }, 400);
+      plan[i] = { ...plan[i], requested_at: new Date().toISOString() };
+      await db.from("quotes").update({ payments: plan }).eq("id", q.id);
+      const total = Number(q.total);
+      const amounts = plan.map((p: { pct: number }, n: number) => n < plan.length - 1 ? Math.round(total * p.pct) / 100 : 0);
+      amounts[plan.length - 1] = Math.round((total - amounts.slice(0, -1).reduce((a: number, x: number) => a + x, 0)) * 100) / 100;
+      const amount = amounts[i].toLocaleString("en-US", { style: "currency", currency: "USD" });
+      await sendEmail(q.email, `Payment ${i + 1} of ${plan.length} is due: ${q.title}`, [
+        `Hi ${q.contact_name || "there"},`,
+        `Your next payment for ${q.title} is ready: ${plan[i].label}, ${amount} (payment ${i + 1} of ${plan.length}).`,
+        "You can pay it securely online by card or bank transfer from your quote page.",
+        "Any questions, just reply to this email.",
+      ], { url: `${site}/quote?q=${q.token}`, label: `Pay ${amount}` });
+      return json({ ok: true });
+    }
+
     if (body.action === "list_staff") {
-      const { data: profs } = await db.from("profiles").select("id, full_name, created_at").eq("role", "staff");
+      const { data: profs } = await db.from("profiles").select("id, full_name, title, phone, created_at").eq("role", "staff");
       const { data: list } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
       const staff = (profs ?? []).map((p) => {
         const u = list?.users.find((x) => x.id === p.id);
@@ -181,6 +214,25 @@ Deno.serve(async (req) => {
       }
       const { error: pe } = await db.from("profiles").upsert({ id: userId, client_id: null, full_name: name, role: "staff" });
       if (pe) throw pe;
+      return json({ ok: true });
+    }
+
+    if (body.action === "update_staff") {
+      const id = clean(body.user_id);
+      const { data: p } = await db.from("profiles").select("role").eq("id", id).maybeSingle();
+      if (!p || p.role !== "staff") return json({ error: "That isn't a team member" }, 404);
+      const email = clean(body.email).toLowerCase(), name = clean(body.name, 100);
+      if (!name) return json({ error: "Add their name" }, 400);
+      if (!isEmail(email)) return json({ error: "Valid email needed" }, 400);
+      const { data: cur } = await db.auth.admin.getUserById(id);
+      if (cur?.user && cur.user.email?.toLowerCase() !== email) {
+        const { data: list } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
+        if (list?.users.some((u) => u.id !== id && u.email?.toLowerCase() === email)) return json({ error: "Another login already uses that email." }, 400);
+        const { error: ee } = await db.auth.admin.updateUserById(id, { email, email_confirm: true });
+        if (ee) return json({ error: ee.message }, 400);
+      }
+      const { error } = await db.from("profiles").update({ full_name: name, title: clean(body.title, 80), phone: clean(body.phone, 40) }).eq("id", id);
+      if (error) return json({ error: error.message }, 400);
       return json({ ok: true });
     }
 
