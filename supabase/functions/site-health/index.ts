@@ -300,6 +300,119 @@ async function alertTeam(subject: string, lines: string[], urgent = false) {
   await db.from("notifications").insert({ kind: "outage", title: subject.slice(0, 200), body: lines.join("\n").slice(0, 2000), tab: "overview", urgent });
 }
 
+// ---------- problems reported while a site is in use ----------
+// Sites send these from the browser (page errors) or their server (failed prints, checkouts, crashes); the page
+// crawl and the browser walk-through send them too. Repeats of the same problem within an hour count up on one row.
+const KINDS: Record<string, string> = { js_error: "Page error", server_error: "Server error", print_failed: "Print failed", checkout_failed: "Checkout failed", page_broken: "Page broken", journey_failed: "Walk-through failed", action_failed: "Action failed", customer_message: "A customer saw an error" };
+const NOISE = /^(Script error\.?|ResizeObserver loop|Non-Error promise rejection captured|Load failed|cancelled|The operation was aborted)/i;
+const hostOf = (u: string) => { try { return new URL(/^https?:/.test(u) ? u : "https://" + u).hostname.replace(/^www\./, ""); } catch { return ""; } };
+async function report(req: Request, body: Record<string, unknown>) {
+  const db = admin(), mt = Deno.env.get("MONITOR_TOKEN"), monitor = !!mt && req.headers.get("x-monitor-token") === mt;
+  const kind = String(body.kind ?? ""), message = String(body.message ?? "").replace(/\s+/g, " ").trim().slice(0, 500), page = String(body.page ?? "").slice(0, 300);
+  if (!KINDS[kind] || !message) return { error: "Bad report", status: 400 };
+  if (!monitor && (NOISE.test(message) || /(chrome|moz|safari)-extension:/.test(message + page))) return { ok: true, ignored: true };
+  // Who is it from: our own site (no client), or a client whose site address matches where the report came from.
+  const cid = body.client_id ? String(body.client_id) : null;
+  let name = "krwebwork.com", site = Deno.env.get("SITE_URL") ?? "https://krwebwork.com";
+  if (cid) { const { data: c } = await db.from("clients").select("name, site").eq("id", cid).maybeSingle(); if (!c) return { error: "Unknown site", status: 400 }; name = c.name; site = c.site; }
+  if (!monitor) { const o = hostOf(req.headers.get("origin") ?? req.headers.get("referer") ?? ""); if (!o || o !== hostOf(site)) return { error: "Not allowed", status: 403 }; }
+  return await recordEvent({ cid, name, site, source: monitor ? String(body.source ?? "journey") : "site", kind, message, page });
+}
+async function recordEvent({ cid, name, site, source, kind, message, page }: { cid: string | null; name: string; site: string; source: string; kind: string; message: string; page: string }) {
+  message = message.replace(/\s+/g, " ").trim().slice(0, 500);
+  const db = admin(), fp = `${cid ?? "kr"}|${kind}|${message.replace(/\d+/g, "#").slice(0, 200)}`;
+  const { data: open } = await db.from("site_events").select("id, count, first_at").eq("fp", fp).is("resolved_at", null).gte("last_at", new Date(Date.now() - 3600e3).toISOString()).order("last_at", { ascending: false }).limit(1).maybeSingle();
+  if (open) { await db.from("site_events").update({ count: open.count + 1, last_at: new Date().toISOString(), page: page || undefined }).eq("id", open.id); }
+  else {
+    const { count } = await db.from("site_events").select("id", { count: "exact", head: true }).eq("source", source).gte("first_at", new Date(Date.now() - 3600e3).toISOString()).filter("client_id", cid ? "eq" : "is", cid ?? null);
+    if ((count ?? 0) >= 40) return { ok: true, limited: true }; // a flood: 40 different problems an hour is enough to see something's wrong
+    await db.from("site_events").insert({ client_id: cid, source, kind, message, page, fp });
+  }
+  // Email: prints, checkouts, broken pages and walk-throughs straight away; page errors once they happen 3 times (one-offs are usually the visitor's browser).
+  const n = open ? open.count + 1 : 1, now = kind === "js_error" ? n === 3 : n === 1; // customer_message: the exact error text someone was shown
+  if (now) {
+    const urgent = kind === "print_failed" || kind === "checkout_failed" || kind === "journey_failed";
+    await alertTeam(`${KINDS[kind]} on ${name}`, [`${KINDS[kind]}${n > 1 ? ` (${n} times in the last hour)` : ""}:`, message, page ? "Page: " + page : "", kind === "customer_message" ? "This is the message shown on screen. The person may have given up, so check whether they need help." : source === "site" ? "Reported by the site while someone was using it." : source === "crawl" ? "Found by the automatic page check." : "Found by the automatic browser walk-through (it scrolls, clicks and goes through to checkout)."].filter(Boolean), urgent);
+    if (urgent || kind === "server_error") { try { await fireAgent(`${KINDS[kind]} on ${name} (${site}): ${message}${page ? " on " + page : ""}`); } catch { /* auto-fix not connected yet */ } }
+  }
+  return { ok: true };
+}
+
+// ---------- deep check: every page, the files they load, and the way to checkout (every 3 hours) ----------
+type Jar = Map<string, string>;
+async function hit(u: string, jar?: Jar, init: RequestInit = {}) {
+  const h = new Headers(init.headers); h.set("User-Agent", UA); if (jar?.size) h.set("Cookie", [...jar].map(([k, v]) => `${k}=${v}`).join("; "));
+  const r = await fetch(u, { ...init, headers: h, redirect: "manual", signal: AbortSignal.timeout(25000) });
+  if (jar) for (const c of r.headers.getSetCookie?.() ?? []) { const [kv] = c.split(";"); const i = kv.indexOf("="); if (i > 0) jar.set(kv.slice(0, i).trim(), kv.slice(i + 1)); }
+  return r;
+}
+/** Follows redirects by hand (keeping cookies) and returns the last response and where it ended up. */
+async function follow(u: string, jar?: Jar, init: RequestInit = {}) {
+  let r = await hit(u, jar, init), at = u;
+  for (let i = 0; i < 8 && r.status >= 300 && r.status < 400 && r.headers.get("location"); i++) { await r.body?.cancel(); at = new URL(r.headers.get("location")!, at).href; r = await hit(at, jar); }
+  return { r, at };
+}
+async function deepCheck(only: string) {
+  const db = admin(), krSite = (Deno.env.get("SITE_URL") ?? "https://krwebwork.com").replace(/\/$/, "");
+  const target = only === "kr" ? { id: null, name: "krwebwork.com", site: krSite, platform: "" } : (await db.from("clients").select("id, name, site, platform").eq("id", only).maybeSingle()).data;
+  if (!target?.site) return { skipped: "no site" };
+  const base = url(target.site).replace(/\/$/, ""), shop = /shopify/i.test(target.platform || ""), until = Date.now() + 120000;
+  const found: { kind: string; message: string; page: string }[] = [], bad = (kind: string, message: string, page = "") => found.push({ kind, message, page });
+  // 1. Pages: everything in the sitemap (plus the dashboard and control center for our own site).
+  const urls = new Set<string>([base + "/"]);
+  if (!target.id) ["/dashboard", "/control-center", "/privacy", "/terms"].forEach((p) => urls.add(base + p));
+  try {
+    const sm = await getText(base + "/sitemap.xml", 2);
+    if (/<(urlset|sitemapindex)/i.test(sm)) {
+      const locs = [...sm.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+      for (const l of locs.filter((l) => /\.xml(\?|$)/i.test(l)).slice(0, 10)) { try { [...(await getText(l, 2)).matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].forEach((m) => urls.add(m[1].replace(/&amp;/g, "&"))); } catch { /* skip */ } }
+      locs.filter((l) => !/\.xml(\?|$)/i.test(l)).forEach((l) => urls.add(l));
+    }
+  } catch { /* no sitemap: home page only */ }
+  const list = [...urls].filter((u) => !/\.xml(\?|$)/i.test(u) && hostOf(u) === hostOf(base)).slice(0, shop ? 120 : 250), assets = new Set<string>();
+  let checked = 0, productPage = "", cartTest = shop ? "no product page found" : "not a shop";
+  await pool(list, shop ? 2 : 5, async (u) => {
+    if (Date.now() > until - 40000) return;
+    if (shop) await wait(500);
+    try {
+      const { r } = await follow(u); const t = await r.text(); checked++;
+      if (r.status === 429) return; // the store asked us to slow down, not a broken page
+      if (r.status >= 400 && !(r.status === 403 && /cloudflare/i.test(r.headers.get("server") ?? ""))) return bad("page_broken", `${r.status} error`, u);
+      const html = /text\/html/i.test(r.headers.get("content-type") ?? "");
+      if (html && r.status < 300 && !/<\/html>|<\/body>/i.test(t)) bad("page_broken", "page stopped loading part way", u);
+      if (/Application error: a (client|server)-side exception|Internal Server Error|Fatal error:|Liquid error/i.test(t)) bad("page_broken", "the page shows an error: " + (t.match(/Application error[^<]{0,80}|Internal Server Error|Fatal error:[^<]{0,80}|Liquid error[^<]{0,80}/i)?.[0] ?? ""), u);
+      if (!productPage && /\/products\/[^/?#]+$/.test(u)) productPage = u;
+      for (const m of t.matchAll(/<(?:script[^>]+src|link[^>]+rel=["']?stylesheet["']?[^>]*href)=["']([^"']+)["']/gi)) { const a = new URL(m[1].replace(/&amp;/g, "&"), u).href; if (hostOf(a) === hostOf(base) || /cdn\.shopify\.com/.test(a)) assets.add(a); }
+    } catch (e) { bad("page_broken", "didn't load: " + String((e as Error).message ?? e).slice(0, 80), u); }
+  });
+  // 2. The scripts and styles pages load (a missing one breaks buttons, menus and checkout).
+  await pool([...assets].slice(0, 80), 6, async (a) => { if (Date.now() > until - 25000) return; try { const r = await hit(a); await r.body?.cancel(); if (r.status >= 400 && r.status !== 429) bad("page_broken", `a file the site needs is missing (${r.status}): ${a.split("?")[0].split("/").pop()}`, a); } catch { /* slow CDN, not counted */ } });
+  // 3. Shopify: put a product in a cart and make sure checkout opens (nothing is bought).
+  if (shop && productPage && Date.now() < until - 15000) {
+    try {
+      const jar: Jar = new Map(), p = await (await follow(productPage + ".js", jar)).r.json(), v = (p.variants ?? []).find((x: { available: boolean }) => x.available);
+      if (v) {
+        const add = await hit(base + "/cart/add.js", jar, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ items: [{ id: v.id, quantity: 1 }] }) });
+        const at = await add.text();
+        if (add.status === 429) { cartTest = "store said slow down (429)"; }
+        else if (!add.ok) bad("checkout_failed", `Add to cart doesn't work (${add.status}): ${at.slice(0, 120)}`, productPage);
+        else {
+          const cart = await (await follow(base + "/cart.js", jar)).r.json();
+          if (!cart.item_count) bad("checkout_failed", "Added a product but the cart stayed empty", base + "/cart");
+          else { const co = await follow(base + "/checkout", jar); await co.r.body?.cancel(); cartTest = `added to cart, checkout ended on ${co.r.status} ${co.at.replace(base, "").split("?")[0]}`; if (co.r.status >= 400 && co.r.status !== 429) bad("checkout_failed", `Checkout page doesn't open (${co.r.status})`, co.at); else if (co.r.status < 400 && !/checkouts?\//.test(co.at)) bad("checkout_failed", "Going to checkout didn't reach the checkout page (ended on " + co.at.replace(base, "") + ")", co.at); }
+        }
+      }
+    } catch (e) { bad("checkout_failed", "Couldn't test the cart: " + String((e as Error).message ?? e).slice(0, 100), productPage); }
+  }
+  // Record new problems; close ones this check found before but not now.
+  for (const f of found) await recordEvent({ cid: target.id, name: target.name, site: target.site, source: "crawl", ...f });
+  const fps = new Set(found.map((f) => `${target.id ?? "kr"}|${f.kind}|${f.message.replace(/\d+/g, "#").slice(0, 200)}`));
+  const { data: openRows } = await db.from("site_events").select("id, fp").eq("source", "crawl").is("resolved_at", null).filter("client_id", target.id ? "eq" : "is", target.id ?? null);
+  const gone = (openRows ?? []).filter((o) => !fps.has(o.fp)).map((o) => o.id);
+  if (gone.length) await db.from("site_events").update({ resolved_at: new Date().toISOString() }).in("id", gone);
+  return { site: target.name, cart: cartTest, pages: checked, of: list.length, files: assets.size, problems: found.length, fixed: gone.length };
+}
+
 // ---------- every-45-minute sweep ----------
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 const url = (s: string) => /^https?:\/\//.test(s) ? s : "https://" + s;
@@ -460,6 +573,8 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
 
+    if (body.action === "report") { const r = await report(req, body); return json(r, (r as { status?: number }).status ?? 200); }
+
     if (body.action === "speed") {
       const me = await caller(req);
       const id = me?.role === "staff" ? body.client_id : me?.client_id;
@@ -480,6 +595,34 @@ Deno.serve(async (req) => {
       const cron = req.headers.get("x-cron-secret");
       if (!cron || cron !== env("CRON_SECRET")) return json({ error: "Not allowed" }, 403);
       return json({ ok: true, ...(await watch()) });
+    }
+
+    // The hourly browser walk-through (GitHub Actions): which sites to walk, and what it found.
+    if (body.action === "journey_targets" || body.action === "journey_done") {
+      const mt = Deno.env.get("MONITOR_TOKEN"); if (!mt || req.headers.get("x-monitor-token") !== mt) return json({ error: "Not allowed" }, 403);
+      const db = admin(), kr = (Deno.env.get("SITE_URL") ?? "https://krwebwork.com").replace(/\/$/, "");
+      if (body.action === "journey_targets") {
+        const { data: c } = await db.from("clients").select("id, name, site, platform").neq("site", "");
+        return json({ ok: true, sites: [{ id: null, name: "krwebwork.com", site: kr, platform: "ours" }, ...(c ?? []).map((x) => ({ ...x, site: url(x.site) }))] });
+      }
+      const results = (Array.isArray(body.results) ? body.results : []).slice(0, 20) as { id: string | null; name: string; site: string; problems?: { kind: string; message: string; page: string }[] }[];
+      for (const r of results) {
+        const probs = (r.problems ?? []).slice(0, 15).filter((p) => KINDS[p.kind]);
+        for (const p of probs) await recordEvent({ cid: r.id, name: r.name, site: r.site, source: "journey", kind: p.kind, message: String(p.message).slice(0, 500), page: String(p.page ?? "").slice(0, 300) });
+        const fps = new Set(probs.map((p) => `${r.id ?? "kr"}|${p.kind}|${String(p.message).slice(0, 500).replace(/\s+/g, " ").trim().replace(/\d+/g, "#").slice(0, 200)}`));
+        const { data: open } = await db.from("site_events").select("id, fp").eq("source", "journey").is("resolved_at", null).filter("client_id", r.id ? "eq" : "is", r.id ?? null);
+        const gone = (open ?? []).filter((o) => !fps.has(o.fp)).map((o) => o.id);
+        if (gone.length) await db.from("site_events").update({ resolved_at: new Date().toISOString() }).in("id", gone);
+      }
+      await db.from("journey_runs").insert({ results: results.map((r) => ({ ...r, problems: (r.problems ?? []).slice(0, 15) })) });
+      await db.from("journey_runs").delete().lt("at", new Date(Date.now() - 14 * DAY).toISOString());
+      return json({ ok: true });
+    }
+
+    if (body.action === "deep_check") {
+      const cron = req.headers.get("x-cron-secret");
+      if (!(cron && cron === env("CRON_SECRET"))) { const me = await caller(req); if (!me || me.role !== "staff") return json({ error: "Not allowed" }, 403); }
+      return json({ ok: true, ...(await deepCheck(String(body.client_id ?? "kr"))) });
     }
 
     if (body.action === "sweep" || body.action === "nightly_backup") {

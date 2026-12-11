@@ -349,7 +349,7 @@ dialog.chatpop::backdrop{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur
 </div><div id="demobar"></div></header>
 <div id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="js/config.js"></script>
+<script src="js/config.js"></script><script src="js/report.js"></script>
 <script type="module">
 const PORTAL = window.PORTAL || {};
 const BRAND = PORTAL.brand || "KRWebWorks";
@@ -1289,23 +1289,26 @@ function bind() {
 
 // ---------- studio views: appointment requests, quotes, reviews ----------
 async function loadCounts() {
-  const [b, q, r, m, rq, inv, hl, mo, cl, sc] = await Promise.all([
+  const [b, q, r, m, rq, inv, hl, mo, cl, sc, ev] = await Promise.all([
     sb.from("bookings").select("id", { count: "exact", head: true }).eq("status", "new"),
     sb.from("quotes").select("id", { count: "exact", head: true }).in("status", ["accepted", "paid"]).is("client_id", null),
     sb.from("reviews").select("id", { count: "exact", head: true }).eq("approved", false),
     sb.from("messages").select("id", { count: "exact", head: true }).eq("from_role", "client").is("read_at", null),
     sb.from("requests").select("urgency").neq("status", "done"),
     sb.from("invoices").select("due").eq("status", "due"),
-    sb.from("health").select("*"), sb.from("monitoring").select("client_id,last_error"), sb.from("clients").select("id,phase,site,launch,delivered_on"), sb.from("site_checks").select("at,issues").order("at", { ascending: false }).limit(1).maybeSingle()]);
+    sb.from("health").select("*"), sb.from("monitoring").select("client_id,last_error"), sb.from("clients").select("id,phase,site,launch,delivered_on"), sb.from("site_checks").select("at,issues").order("at", { ascending: false }).limit(1).maybeSingle(), openEvents()]);
   const late = (inv.data || []).filter((i) => i.due && i.due < today()).length;
-  const sr = siteRows(cl.data || [], hl.data || [], mo.data || [], sc.data), sites = sr.filter((x) => x.problems.length).length, sitesW = sr.filter((x) => x.warns.length).length;
+  const sr = siteRows(cl.data || [], hl.data || [], mo.data || [], sc.data, ev.data), sites = sr.filter((x) => x.problems.length).length, sitesW = sr.filter((x) => x.warns.length).length;
   const set = (k, n, cls) => { const e = $("sv-" + k); if (e) { e.hidden = !n; e.textContent = n || ""; e.className = "n" + (cls ? " " + cls : ""); } };
   set("bookings", b.count); set("quotes", q.count); set("reviews", r.count); set("inbox", m.count, "red");
   set("work", (rq.data || []).length, (rq.data || []).some((x) => x.urgency === "orders") ? "red" : "");
   set("invoices", (inv.data || []).length, late ? "red" : "amber"); set("sites", sites || sitesW, sites ? "red" : "amber"); // red only for real errors
 }
+const EV_NAME = { js_error: "Page error", server_error: "Server error", print_failed: "Print failed", checkout_failed: "Checkout failed", page_broken: "Page broken", journey_failed: "Walk-through failed", action_failed: "Action failed", customer_message: "Customer saw an error" };
+const EV_RED = /print_failed|checkout_failed|page_broken|journey_failed|server_error/;
+const openEvents = () => sb.from("site_events").select("*").is("resolved_at", null).gte("last_at", new Date(Date.now() - 48 * 36e5).toISOString()).order("last_at", { ascending: false }).limit(200);
 // Every live site with its numbers and what's wrong, for the Site health view and its count.
-function siteRows(C, H, Mo, chk) { const iss = (chk && chk.issues) || {};
+function siteRows(C, H, Mo, chk, EV) { const iss = (chk && chk.issues) || {}, ev = EV || [];
   return C.filter((c) => c.phase === "live").map((c) => {
     const h = H.find((x) => x.client_id === c.id) || {}, m = Mo.find((x) => x.client_id === c.id) || {};
     // problems: real errors (red). warns: worth a look, not broken (amber). A new site's missing first backup is neither.
@@ -1320,11 +1323,16 @@ function siteRows(C, H, Mo, chk) { const iss = (chk && chk.issues) || {};
     // Numbers that stopped updating mean the checks themselves aren't running.
     const age = h.checked_at ? (Date.now() - Date.parse(h.checked_at)) / 36e5 : null;
     if (age == null) warns.push("Never checked"); else if (age > 3) warns.push(`Not checked for ${Math.round(age)} h`);
+    // Problems reported while the site was in use, or by the page crawl and browser walk-through (open ones).
+    ev.filter((e) => e.client_id === c.id).forEach((e) => (EV_RED.test(e.kind) ? problems : warns).push(`${EV_NAME[e.kind] || e.kind}${e.count > 1 ? " ×" + e.count : ""}: ${e.message.replace(/^(Control center|Shop|Website|Client dashboard): /, "").slice(0, 90)}`));
     return { c, h, bk, problems, warns, waiting: bk == null && bt === "" };
   });
 }
 // Opens a client on a given tab from a studio view.
 async function goClient(id, t) { history.replaceState(null, "", location.pathname + location.search + "#" + (t || "messages")); await openClient(id); }
+document.addEventListener("click", async (e) => { const b = e.target.closest("[data-evfix]"); if (!b) return; e.stopPropagation(); b.disabled = true;
+  const { error } = await sb.from("site_events").update({ resolved_at: new Date().toISOString() }).eq("id", b.dataset.evfix); if (error) return fail(error);
+  b.closest("li").remove(); toast("Marked fixed"); });
 document.addEventListener("click", (e) => { const a = e.target.closest("[data-go]"); if (!a || e.target.closest("button:not([data-go]),textarea,select,input,a:not([data-go])")) return; e.preventDefault(); const [id, t] = a.dataset.go.split(":"); goClient(id, t); });
 let SF = { inbox: "waiting", work: "open", invoices: "due" };
 const filt = (v, opts) => `<div class="filt" role="group" aria-label="Show">${opts.map(([k, n]) => `<button type="button" data-sf="${v}:${k}" aria-pressed="${SF[v] === k}">${n}</button>`).join("")}</div>`;
@@ -1390,14 +1398,18 @@ async function drawDaily(v, M) {
     return;
   }
   if (v === "sites") {
-    const [hl, mo, sc] = await Promise.all([sb.from("health").select("*"), sb.from("monitoring").select("client_id,last_error,synced_at"), sb.from("site_checks").select("at,checked,issues").order("at", { ascending: false }).limit(1).maybeSingle()]);
+    const [hl, mo, sc, evr, jr] = await Promise.all([sb.from("health").select("*"), sb.from("monitoring").select("client_id,last_error,synced_at"), sb.from("site_checks").select("at,checked,issues").order("at", { ascending: false }).limit(1).maybeSingle(), openEvents(), sb.from("journey_runs").select("at,results").order("at", { ascending: false }).limit(1).maybeSingle()]);
+    const EVS = evr.data || [], J = jr.data;
     const ck = sc.data, ours = ck ? Object.entries(ck.issues || {}).filter(([k]) => /^kr/.test(k)).map(([, v]) => v) : [], ckAge = ck ? (Date.now() - Date.parse(ck.at)) / 6e4 : null;
     const ckLine = !ck ? `<p class="hint bad">The automatic check hasn't run yet.</p>` : ckAge > 100 ? `<p class="bad">The automatic check last ran ${ago(ck.at)}. It should run every 45 minutes, so something is stopping it.</p>`
       : `<p class="hint">Last automatic check ${ago(ck.at)}: ${ck.checked} sites${Object.keys(ck.issues || {}).length ? "" : ", all answered"}.</p>`;
-    const rows = siteRows(C || [], hl.data || [], mo.data || [], ck).sort((a, b) => b.problems.length - a.problems.length || b.warns.length - a.warns.length);
+    const nm = (id) => id ? esc((C || []).find((x) => x.id === id)?.name || "A client") : "krwebwork.com";
+    const jLine = !J ? `<p class="hint">Browser walk-through: not run yet (it starts once its token is saved).</p>` : `<details class="card fold"><summary><h2>Last browser walk-through</h2><span class="cnt">${ago(J.at)}</span></summary><p class="hint" style="margin:-6px 0 10px">Every hour a real browser opens each site, scrolls, clicks around, adds a product to the cart and opens checkout (it never pays).</p><ul class="rows">${(J.results || []).map((r) => `<li><span><b>${esc(r.name)}</b><small>${esc((r.steps || []).join(" → ") || "nothing done")}</small></span>${(r.problems || []).length ? `<span class="pill bad">${r.problems.length} problem${r.problems.length > 1 ? "s" : ""}</span>` : `<span class="pill ok">All good</span>`}</li>`).join("")}</ul></details>`;
+    const evCard = EVS.length ? `<section class="card" id="site-events"><h2>Problems reported <span class="pill bad">${EVS.length}</span></h2><p class="hint" style="margin:-6px 0 10px">From the last 48 hours: errors while people used the sites (including the exact error message a customer saw), failed prints, failed checkouts, and what the page check and walk-through found. Mark one fixed once it's dealt with; the checks close their own when they stop seeing it.</p><ul class="rows">${EVS.map((e) => `<li><span><b>${nm(e.client_id)}</b> · <span class="${EV_RED.test(e.kind) ? "bad" : "warn"}">${EV_NAME[e.kind] || esc(e.kind)}</span>${e.count > 1 ? ` <span class="pill">×${e.count}</span>` : ""}<small>${esc(e.message)}${e.page ? " · " + esc(e.page) : ""} · ${e.source === "site" ? "while in use" : e.source === "crawl" ? "page check" : "walk-through"} · last ${ago(e.last_at)}</small></span><button class="btn sm" data-evfix="${e.id}">Fixed</button></li>`).join("")}</ul></section>` : `<p class="hint">No problems reported in the last 48 hours: no errors while in use, no failed prints or checkouts.</p>`;
+    const rows = siteRows(C || [], hl.data || [], mo.data || [], ck, EVS).sort((a, b) => b.problems.length - a.problems.length || b.warns.length - a.warns.length);
     const pct = (v) => v == null || v === "" ? "—" : v + "%";
     M.innerHTML = `<div class="chead"><div><h1 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">Site health <span class="pill ok" style="font-size:13px">Checked every 45 min · next ${nextSweep()}</span><span class="pill ok" style="font-size:13px">Backup daily at 12:00 AM (New York)</span></h1><p class="sub">Every live site: uptime, speed and backups. Sites with something wrong are at the top. Every 45 minutes we check each site and email you if something goes wrong or gets fixed. Every night at midnight each site is backed up.</p></div><div class="acts"><button class="btn go" id="sitesync">Check all sites</button></div></div>
-      ${ckLine}${ours.length ? `<section class="card" style="border-color:var(--red)"><h2 class="bad">Our own site</h2><ul class="rows">${ours.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}<section class="card"><div class="twrap"><table class="dtable"><thead><tr><th>Site</th><th>Uptime</th><th>Phone</th><th>Desktop</th><th>Last backup</th><th>Checked</th><th>Needs attention</th></tr></thead><tbody>
+      ${ckLine}${evCard}${jLine}${ours.length ? `<section class="card" style="border-color:var(--red)"><h2 class="bad">Our own site</h2><ul class="rows">${ours.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}<section class="card"><div class="twrap"><table class="dtable"><thead><tr><th>Site</th><th>Uptime</th><th>Phone</th><th>Desktop</th><th>Last backup</th><th>Checked</th><th>Needs attention</th></tr></thead><tbody>
       ${rows.map(({ c, h, bk, problems, warns, waiting }) => `<tr class="go" data-go="${c.id}:site"><td><b>${esc(c.name)}</b><br><small class="hint">${esc((c.site || "").replace(/^https?:\/\//, ""))}</small></td><td class="${upTier(h.uptime)}">${pct(h.uptime)}</td><td class="${spTier(h.speed_mobile)}">${h.speed_mobile ?? "—"}</td><td class="${spTier(h.speed_desktop)}">${h.speed_desktop ?? "—"}</td>
         <td class="${bkTierC(bk, c)}">${bk == null ? (waiting ? "Not yet (new site)" : "None") : bk < 48 ? Math.round(bk) + " h ago" : Math.round(bk / 24) + " days ago"}</td><td>${h.checked_at ? ago(h.checked_at) : "never"}</td><td>${problems.length ? `<span class="bad">${problems.map(esc).join(" · ")}</span>` : ""}${warns.length ? `${problems.length ? " · " : ""}<span class="warn">${warns.map(esc).join(" · ")}</span>` : ""}${!problems.length && !warns.length ? `<span class="good">All good</span>${waiting ? ' <span class="hint">· first backup due within 3 days of launch</span>' : ""}` : ""}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">No live sites yet. Mark a client Live and its checks start.</td></tr>`}</tbody></table></div></section>`;
     $("sitesync").onclick = async () => { const b = $("sitesync"); b.disabled = true; b.innerHTML = "Checking " + DOTS;
