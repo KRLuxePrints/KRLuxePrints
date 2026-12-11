@@ -850,6 +850,19 @@ Deno.serve(async (req) => {
       const summary = String(body.summary ?? "").trim().slice(0, 4000) || "(no summary given)";
       const first = !n.agent_done_at;
       await db.from("notifications").update({ agent_status: status, agent_summary: summary, agent_code: code, agent_done_at: new Date().toISOString(), ...(status === "fixed" || status === "no_problem" ? { read_at: n.read_at ?? new Date().toISOString() } : {}) }).eq("id", n.id);
+      // Fixed (or nothing actually wrong): the problem is complete. Close what it came from under "Problems reported"
+      // (the same reports the agent was handed) and any repeat alerts for it on the bell, so nobody has to press Fixed.
+      if (status === "fixed" || status === "no_problem") {
+        const done = new Date().toISOString();
+        let eq = db.from("site_events").select("id, message").is("resolved_at", null).gte("last_at", new Date(Date.parse(n.created_at) - 2 * DAY).toISOString()).limit(200);
+        eq = n.client_id ? eq.eq("client_id", n.client_id) : eq.is("client_id", null);
+        const { data: evs } = await eq;
+        const ids = (evs ?? []).filter((e) => e.message && (n.body ?? "").includes(e.message)).map((e) => e.id);
+        if (ids.length) await db.from("site_events").update({ resolved_at: done }).in("id", ids);
+        let rq = db.from("notifications").update({ read_at: done }).eq("title", n.title).is("read_at", null).gte("created_at", n.created_at);
+        rq = n.client_id ? rq.eq("client_id", n.client_id) : rq.is("client_id", null);
+        await rq;
+      }
       if (!first) return json({ ok: true, updated: true });
       const needs = status === "needs_you" || status === "not_fixed";
       const title = (needs ? (status === "needs_you" ? "Needs you: " : "Agent couldn't fix: ") : code ? "Fixed with a code change: " : status === "fixed" ? "✓ Fixed by the agent: " : "✓ Checked by the agent, nothing wrong: ") + n.title;
