@@ -363,13 +363,20 @@ async function handToAgent(n: Record<string, any>, by: string): Promise<string> 
 // Sites send these from the browser (page errors) or their server (failed prints, checkouts, crashes); the page
 // crawl and the browser walk-through send them too. Repeats of the same problem within an hour count up on one row.
 const KINDS: Record<string, string> = { js_error: "Page error", server_error: "Server error", print_failed: "Print failed", checkout_failed: "Checkout failed", page_broken: "Page broken", journey_failed: "Walk-through failed", action_failed: "Action failed", customer_message: "A customer saw an error", email_failed: "Email didn't send" };
-const NOISE = /^(Script error\.?|ResizeObserver loop|Non-Error promise rejection captured|Load failed|cancelled|The operation was aborted)/i;
+// Errors that say nothing we can fix: a visitor's slow connection, a cancelled request, an error with no details.
+// Checked after the "Shop: " and "Unhandled: " labels the error catchers add.
+const NOISE = /^(Script error\.?|ResizeObserver loop|Non-Error promise rejection captured|Load failed|cancell?ed|The operation was aborted|AbortError|(the )?operation timed out|timed? ?out|timeout( exceeded)?|Failed to fetch|NetworkError|Network request failed|undefined|null|\[object Object\]|Object|)\.?$/i;
+const NOISE_START = /^(Script error|ResizeObserver loop|Non-Error promise rejection|Load failed|The operation was aborted|AbortError|Failed to fetch|NetworkError|Network request failed)/i;
+const isNoise = (m: string) => { const core = m.replace(/^Shop: /, "").replace(/^(Unhandled|Console error|Script error): /i, "").trim(); return NOISE.test(core) || NOISE_START.test(core); };
 const hostOf = (u: string) => { try { return new URL(/^https?:/.test(u) ? u : "https://" + u).hostname.replace(/^www\./, ""); } catch { return ""; } };
 async function report(req: Request, body: Record<string, unknown>) {
   const db = admin(), mt = Deno.env.get("MONITOR_TOKEN"), monitor = !!mt && req.headers.get("x-monitor-token") === mt;
   const kind = String(body.kind ?? ""), message = String(body.message ?? "").replace(/\s+/g, " ").trim().slice(0, 500), page = String(body.page ?? "").slice(0, 300);
   if (!KINDS[kind] || !message) return { error: "Bad report", status: 400 };
-  if (!monitor && (NOISE.test(message) || /(chrome|moz|safari)-extension:/.test(message + page))) return { ok: true, ignored: true };
+  if (!monitor && (isNoise(message) || /(chrome|moz|safari)-extension:/.test(message + page))) return { ok: true, ignored: true };
+  // Our own hourly walk-through blocks some requests on purpose (so it never places an order): what that causes on a page
+  // isn't a customer's problem, and the walk-through reports real problems itself.
+  if (!monitor && /KRWebWorks-check/.test(req.headers.get("user-agent") ?? "")) return { ok: true, ignored: true };
   // Who is it from: our own site (no client), or a client whose site address matches where the report came from.
   const cid = body.client_id ? String(body.client_id) : null;
   let name = "krwebwork.com", site = Deno.env.get("SITE_URL") ?? "https://krwebwork.com";
