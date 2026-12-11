@@ -121,7 +121,10 @@
     { name: "Chris Alvarez", email: "chris@example.com", phone: "", meet: "Zoom", slot: t(26), slot_text: "Tomorrow, 2:00 PM", timezone: "America/New_York", site: "", package: "Online store", launch: "In 1–2 months", about: "Selling handmade candles, about 40 products.", status: "new", notes: "", created_at: t(-4) },
     { name: "Dana Whitfield", email: "dana@example.com", phone: "", meet: "Phone", slot: null, slot_text: "", timezone: "", site: "oldsite.example", package: "Custom build", launch: "Not sure yet", about: "Wholesale supplements, need a portal.", status: "confirmed", notes: "Booked for Friday", created_at: t(-40) },
   ]);
+  DB.site_events = DB.site_events || [];
+  add("site_events", [{ client_id: C.nw, source: "site", kind: "checkout_failed", message: "Stripe: Your card was declined because the payment intent is missing a return_url (payment_intent_unexpected_state)", page: "https://northwindbotanicals.com/checkout", count: 4, first_at: t(-2), last_at: t(-0.5), resolved_at: null, fp: "demo" }]);
   add("notifications", [
+    { kind: "outage", title: "Checkout failed on Northwind Botanicals", body: "Checkout failed (4 times in the last hour):\nStripe: Your card was declined because the payment intent is missing a return_url (payment_intent_unexpected_state)\nPage: https://northwindbotanicals.com/checkout\nReported by the site while someone was using it.", client_id: C.nw, tab: "overview", urgent: true, read_at: null, created_at: t(-0.5) },
     { kind: "booking", title: "Priority appointment: Northwind Botanicals", body: "Growing the site: new pages or features · as soon as possible", client_id: C.nw, tab: "bookings", urgent: true, read_at: null, created_at: t(-1) },
     { kind: "request", title: "Glitch from Atlas Supply Co.", body: "Search results show out-of-stock items", client_id: C.at, tab: "requests", urgent: false, read_at: null, created_at: t(-3) },
     { kind: "booking", title: "Appointment request: Chris Alvarez", body: "Tomorrow, 2:00 PM · Online store", client_id: null, tab: "bookings", urgent: false, read_at: null, created_at: t(-4) },

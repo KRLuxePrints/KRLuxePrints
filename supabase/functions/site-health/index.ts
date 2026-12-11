@@ -80,7 +80,7 @@ async function speed(site: string, strategy: "mobile" | "desktop"): Promise<{ sc
 }
 
 /** Runs fn over items, a few at a time (PageSpeed takes ~10-20 s per check). */
-async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
+async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<unknown>) {
   const q = [...items];
   await Promise.all(Array.from({ length: Math.min(n, q.length) }, async () => { while (q.length) await fn(q.shift()!); }));
 }
@@ -290,14 +290,14 @@ async function watch() {
 
 // ---------- alerts to the team ----------
 /** Emails every staff login and the studio address, and puts it on the control center bell. */
-async function alertTeam(subject: string, lines: string[], urgent = false) {
+async function alertTeam(subject: string, lines: string[], urgent = false, clientId: string | null = null) {
   const db = admin();
   const { data: staff } = await db.from("profiles").select("id").eq("role", "staff");
   const { data: list } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
   const to = new Set<string>([Deno.env.get("STUDIO_EMAIL") ?? ""].filter(Boolean));
   for (const p of staff ?? []) { const e = list?.users.find((u) => u.id === p.id)?.email; if (e) to.add(e.toLowerCase()); }
   for (const e of to) await sendEmail(e, subject, lines, { url: `${(Deno.env.get("SITE_URL") ?? "https://krwebwork.com").replace(/\/$/, "")}/control-center`, label: "Open the control center" });
-  await db.from("notifications").insert({ kind: "outage", title: subject.slice(0, 200), body: lines.join("\n").slice(0, 2000), tab: "overview", urgent });
+  await db.from("notifications").insert({ kind: "outage", title: subject.slice(0, 200), body: lines.filter(Boolean).join("\n").slice(0, 2000), tab: "overview", urgent, client_id: clientId });
 }
 
 // ---------- problems reported while a site is in use ----------
@@ -332,7 +332,7 @@ async function recordEvent({ cid, name, site, source, kind, message, page }: { c
   const n = open ? open.count + 1 : 1, now = kind === "js_error" ? n === 3 : n === 1; // customer_message: the exact error text someone was shown
   if (now) {
     const urgent = kind === "print_failed" || kind === "checkout_failed" || kind === "journey_failed";
-    await alertTeam(`${KINDS[kind]} on ${name}`, [`${KINDS[kind]}${n > 1 ? ` (${n} times in the last hour)` : ""}:`, message, page ? "Page: " + page : "", kind === "customer_message" ? "This is the message shown on screen. The person may have given up, so check whether they need help." : source === "site" ? "Reported by the site while someone was using it." : source === "crawl" ? "Found by the automatic page check." : "Found by the automatic browser walk-through (it scrolls, clicks and goes through to checkout)."].filter(Boolean), urgent);
+    await alertTeam(`${KINDS[kind]} on ${name}`, [`${KINDS[kind]}${n > 1 ? ` (${n} times in the last hour)` : ""}:`, message, page ? "Page: " + page : "", kind === "customer_message" ? "This is the message shown on screen. The person may have given up, so check whether they need help." : source === "site" ? "Reported by the site while someone was using it." : source === "crawl" ? "Found by the automatic page check." : "Found by the automatic browser walk-through (it scrolls, clicks and goes through to checkout)."].filter(Boolean), urgent, cid);
     if (urgent || kind === "server_error") { try { await fireAgent(`${KINDS[kind]} on ${name} (${site}): ${message}${page ? " on " + page : ""}`); } catch { /* auto-fix not connected yet */ } }
   }
   return { ok: true };

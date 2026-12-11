@@ -303,6 +303,15 @@ details.fold>summary .r{margin-left:8px}
 .upds .ic{grid-row:span 2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--mist);font-size:14px}
 .upds .b{white-space:pre-wrap;line-height:1.5}.upds small{color:var(--muted);font-size:12px}
 dialog.chatpop{max-width:760px}
+dialog.errpop{max-width:720px;max-height:88vh;overflow-y:auto}
+.errpop .ehd{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}.errpop .ehd h2{font-size:20px;margin-bottom:4px}
+.errpop .eic{flex-shrink:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(220,60,61,.15);color:#ff6b6b;font-size:20px}
+.errpop h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 8px}
+.errpop .ecl{margin:0 0 4px}.errpop .ebody{white-space:pre-wrap;word-break:break-word;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--mist);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0;max-height:320px;overflow:auto}
+.errpop .etab{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.errpop .etab th{text-align:left;width:130px;color:var(--muted);font-weight:500;padding:7px 12px;vertical-align:top;background:var(--mist)}.errpop .etab td{padding:7px 12px;word-break:break-word}
+.errpop .etab tr+tr th,.errpop .etab tr+tr td{border-top:1px solid var(--line)}.errpop code{font-size:13px;color:#ff8a8a}
+.errpop .eacts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
 dialog.chatpop::backdrop{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .ubl{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;font-weight:400;flex:1}.ubl input{margin-top:3px;width:auto}.ubl small{display:block;color:var(--muted)}
 .complete{display:flex;gap:18px;align-items:center;justify-content:space-between;border-color:color-mix(in srgb,var(--green) 45%,var(--line))}.complete h2{margin-bottom:4px}.complete .btn{flex:none;white-space:nowrap}
@@ -539,7 +548,36 @@ function bellDraw() {
     const { error } = await sb.from("notifications").update({ read_at: at }).is("read_at", null); if (error) return fail(error); NOTES.forEach((n) => { n.read_at = n.read_at || at; }); bellDraw(); };
   p.querySelectorAll("[data-note]").forEach((b) => b.onclick = async () => { const n = NOTES.find((x) => String(x.id) === b.dataset.note);
     if (!n.read_at) { n.read_at = new Date().toISOString(); sb.from("notifications").update({ read_at: n.read_at }).eq("id", n.id).then(() => {}); }
-    p.hidden = true; $("bell").setAttribute("aria-expanded", "false"); bellDraw(); bellGo(n); });
+    p.hidden = true; $("bell").setAttribute("aria-expanded", "false"); bellDraw(); if (isErrNote(n)) noteDetail(n); else bellGo(n); });
+}
+// Errors and problems open in full: the whole message, which client, when, and the records behind it.
+const isErrNote = (n) => !/^All clear/i.test(n.title) && (n.kind === "outage" || n.urgent || /error|fail|down|problem|broken|couldn't|could not|didn't|looks off/i.test(n.title + " " + (n.body || "")));
+const fullTime = (iso) => iso ? new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit", timeZoneName: "short" }) : "";
+async function noteDetail(n) {
+  const d = $("dlg"); d.className = "chatpop errpop";
+  const cl = n.client_id ? (await sb.from("clients").select("id,name,site").eq("id", n.client_id).maybeSingle()).data : null;
+  // The records behind it: matching problems seen on the site, and outages around that time.
+  const since = new Date(Date.parse(n.created_at) - 2 * 864e5).toISOString();
+  let evq = sb.from("site_events").select("*").gte("last_at", since).order("last_at", { ascending: false }).limit(50);
+  evq = n.client_id ? evq.eq("client_id", n.client_id) : evq;
+  const [ev, inc] = await Promise.all([evq, n.client_id || n.kind === "outage" ? (n.client_id ? sb.from("incidents").select("*").eq("client_id", n.client_id) : sb.from("incidents").select("*")).gte("date", since.slice(0, 10)).order("date", { ascending: false }).limit(10) : { data: [] }]);
+  const body = n.body || "", evs = (ev.data || []).filter((e) => body.includes(e.message) || (n.client_id && n.title.startsWith(EV_NAME[e.kind] || "~"))).slice(0, 5);
+  const incs = (inc.data || []).filter((i) => !n.client_id ? body.includes(String(i.client_id)) : true).slice(0, 3);
+  const row = (k, v) => v ? `<tr><th>${k}</th><td>${v}</td></tr>` : "";
+  const text = [n.title, fullTime(n.created_at), cl ? `Client: ${cl.name}${cl.site ? " (" + cl.site + ")" : ""}` : "", "", body,
+    ...evs.map((e) => `\n[${EV_NAME[e.kind] || e.kind}] ${e.message}\nPage: ${e.page || "-"}\nSeen ${e.count}x, first ${fullTime(e.first_at)}, last ${fullTime(e.last_at)}, source ${e.source}${e.resolved_at ? ", marked fixed " + fullTime(e.resolved_at) : ""}`),
+    ...incs.map((i) => `\n[Outage] ${i.date}${i.started_at ? " from " + fullTime(i.started_at) : ""}, ${i.minutes || "?"} min\nCause: ${i.cause || "-"}\nFix: ${i.fix || "-"}\nSource: ${i.source || "-"}`)].filter((x) => x !== "").join("\n");
+  d.innerHTML = `<div class="ehd"><span class="eic">⚠</span><div><h2>${esc(n.title)}</h2><p class="hint">${n.urgent ? `<span class="pill bad">Urgent</span> ` : ""}${esc(n.kind === "outage" && !/down|outage/i.test(n.title) ? "Problem" : NKIND[n.kind] || "Update")} · ${esc(fullTime(n.created_at))}</p></div></div>
+    ${cl ? `<p class="ecl">Client: <b>${esc(cl.name)}</b>${cl.site ? ` · <a href="${esc(/^https?:/.test(cl.site) ? cl.site : "https://" + cl.site)}" target="_blank" rel="noopener">${esc(cl.site)} ↗</a>` : ""}</p>` : ""}
+    <h3>Full message</h3><pre class="ebody">${esc(body || "(no further details were sent with this one)")}</pre>
+    ${evs.length ? `<h3>What the site reported</h3>${evs.map((e) => `<table class="etab">${row("Problem", `<b>${esc(EV_NAME[e.kind] || e.kind)}</b>`)}${row("Error", `<code>${esc(e.message)}</code>`)}${row("Page", e.page ? `<a href="${esc(e.page)}" target="_blank" rel="noopener">${esc(e.page)}</a>` : "")}${row("Seen", `${e.count} time${e.count > 1 ? "s" : ""}`)}${row("First", esc(fullTime(e.first_at)))}${row("Last", esc(fullTime(e.last_at)))}${row("Found by", esc({ site: "the site, while someone used it", crawl: "the automatic page check", journey: "the browser walk-through" }[e.source] || e.source))}${row("Status", e.resolved_at ? `Fixed ${esc(fullTime(e.resolved_at))}` : `<span class="pill bad">Open</span> <button class="btn sm" type="button" data-nfix="${e.id}">Mark fixed</button>`)}</table>`).join("")}` : ""}
+    ${incs.length ? `<h3>Outage record</h3>${incs.map((i) => `<table class="etab">${row("Date", esc(i.date))}${row("Went down", esc(fullTime(i.started_at)))}${row("Down for", i.minutes ? esc(i.minutes + " min") : "")}${row("Cause", esc(i.cause))}${row("What was done", esc(i.fix))}${row("Detected by", esc(i.source || ""))}${row("Client told", i.reported_at ? esc(fullTime(i.reported_at)) : "Not yet")}</table>`).join("")}` : ""}
+    <div class="eacts"><button class="btn" type="button" id="ecopy">Copy all details</button>${cl ? `<button class="btn" type="button" id="eopen">Open ${esc(cl.name)}</button>` : `<button class="btn" type="button" id="eopen">Go to ${esc((SVIEWS.find(([k]) => k === (n.tab || "overview").split("/")[0]) || [0, "Overview"])[1])}</button>`}<button class="btn go" type="button" data-x>Close</button></div>`;
+  d.querySelector("[data-x]").onclick = () => d.close();
+  $("ecopy").onclick = () => navigator.clipboard.writeText(text).then(() => toast("Copied. Paste it wherever you need it."), () => toast("Couldn't copy. Select the text and copy it instead.", true));
+  $("eopen").onclick = async () => { d.close(); if (!cl) return bellGo(n); const t = TABS.some(([k]) => k === n.tab) ? n.tab : "site"; history.replaceState(null, "", location.pathname + location.search + "#" + t); await openClient(cl.id); };
+  d.querySelectorAll("[data-nfix]").forEach((b) => b.onclick = async () => { const { error } = await sb.from("site_events").update({ resolved_at: new Date().toISOString() }).eq("id", b.dataset.nfix); if (error) return fail(error); toast("Marked fixed."); noteDetail(n); });
+  d.addEventListener("close", () => { d.className = ""; }, { once: true }); if (!d.open) d.showModal();
 }
 async function bellGo(n) {
   const studio = SVIEWS.some(([k]) => k === n.tab.split("/")[0]);
