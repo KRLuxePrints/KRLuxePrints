@@ -378,7 +378,7 @@ async function handToAgent(n: Record<string, any>, by: string): Promise<string> 
 // ---------- problems reported while a site is in use ----------
 // Sites send these from the browser (page errors) or their server (failed prints, checkouts, crashes); the page
 // crawl and the browser walk-through send them too. Repeats of the same problem within an hour count up on one row.
-const KINDS: Record<string, string> = { js_error: "Page error", server_error: "Server error", print_failed: "Print failed", checkout_failed: "Checkout failed", page_broken: "Page broken", journey_failed: "Walk-through failed", action_failed: "Action failed", customer_message: "A customer saw an error", email_failed: "Email didn't send" };
+const KINDS: Record<string, string> = { js_error: "Page error", server_error: "Server error", print_failed: "Print failed", checkout_failed: "Checkout failed", page_broken: "Page broken", journey_failed: "Walk-through failed", action_failed: "Action failed", customer_message: "A customer saw an error", email_failed: "Email didn't send", major_error: "Major error" };
 // Errors that say nothing we can fix: a visitor's slow connection, a cancelled request, an error with no details.
 // Checked after the "Shop: " and "Unhandled: " labels the error catchers add.
 const NOISE = /^(Script error\.?|ResizeObserver loop|Non-Error promise rejection captured|Load failed|cancell?ed|The operation was aborted|AbortError|(the )?operation timed out|timed? ?out|timeout( exceeded)?|Failed to fetch|NetworkError|Network request failed|undefined|null|\[object Object\]|Object|)\.?$/i;
@@ -418,7 +418,9 @@ async function recordEvent({ cid, name, site, source, kind, message, page }: { c
   // Email: prints, checkouts, broken pages and walk-throughs straight away; page errors once they happen 3 times (one-offs are usually the visitor's browser).
   const n = open ? open.count + 1 : 1, now = kind === "js_error" ? n === 3 : n === 1; // customer_message: the exact error text someone was shown
   if (now) {
-    const urgent = kind === "print_failed" || kind === "checkout_failed" || kind === "journey_failed" || kind === "email_failed";
+    // Serious: anything customers or money depend on (orders, payments, prints, emails), a crash on the site's server,
+    // or the walk-through failing. You get an email straight away as well as the agent starting on it.
+    const urgent = ["print_failed", "checkout_failed", "journey_failed", "email_failed", "major_error", "server_error"].includes(kind);
     await alertTeam(`${KINDS[kind]} on ${name}`, [`${KINDS[kind]}${n > 1 ? ` (${n} times in the last hour)` : ""}:`, message, page ? "Page: " + page : "", kind === "customer_message" ? "This is the message shown on screen. The person may have given up, so check whether they need help." : source === "site" ? "Reported by the site while someone was using it." : source === "crawl" ? "Found by the automatic page check." : "Found by the automatic browser walk-through (it scrolls, clicks and goes through to checkout)."].filter(Boolean), urgent, cid);
   }
   return { ok: true };

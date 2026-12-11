@@ -1364,8 +1364,8 @@ async function loadCounts() {
   set("work", (rq.data || []).length, (rq.data || []).some((x) => x.urgency === "orders") ? "red" : "");
   set("invoices", (inv.data || []).length, late ? "red" : "amber"); set("sites", sites || sitesW, sites ? "red" : "amber"); // red only for real errors
 }
-const EV_NAME = { js_error: "Page error", server_error: "Server error", print_failed: "Print failed", checkout_failed: "Checkout failed", page_broken: "Page broken", journey_failed: "Walk-through failed", action_failed: "Action failed", customer_message: "Customer saw an error" };
-const EV_RED = /print_failed|checkout_failed|page_broken|journey_failed|server_error/;
+const EV_NAME = { js_error: "Page error", server_error: "Server error", print_failed: "Print failed", checkout_failed: "Checkout failed", page_broken: "Page broken", journey_failed: "Walk-through failed", action_failed: "Action failed", customer_message: "Customer saw an error", email_failed: "Email didn't send", major_error: "Major error" };
+const EV_RED = /print_failed|checkout_failed|page_broken|journey_failed|server_error|major_error|email_failed/;
 const openEvents = () => sb.from("site_events").select("*").is("resolved_at", null).gte("last_at", new Date(Date.now() - 48 * 36e5).toISOString()).order("last_at", { ascending: false }).limit(200);
 // Every live site with its numbers and what's wrong, for the Site health view and its count.
 function siteRows(C, H, Mo, chk, EV) { const iss = (chk && chk.issues) || {}, ev = EV || [];
