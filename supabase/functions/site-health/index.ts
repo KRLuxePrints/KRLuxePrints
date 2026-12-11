@@ -328,6 +328,7 @@ async function alertTeam(subject: string, lines: string[], urgent = false, clien
     const hour = new Date(Date.now() - 3600e3).toISOString(), day = new Date(Date.now() - DAY).toISOString();
     let dq = db.from("notifications").select("id, agent_url").eq("title", n.title).gte("agent_at", hour).neq("id", n.id).limit(1);
     dq = clientId ? dq.eq("client_id", clientId) : dq.is("client_id", null);
+    if (caseNo) dq = dq.eq("case_no", caseNo); // a different case with the same title is a different problem: it gets its own agent
     const { data: dup } = await dq;
     const { count } = await db.from("notifications").select("id", { count: "exact", head: true }).gte("agent_at", day);
     if (dup?.length) { agent = "dup"; url = dup[0].agent_url ?? ""; }
@@ -362,7 +363,8 @@ async function handToAgent(n: Record<string, any>, by: string): Promise<string> 
     by === "auto" ? "The studio's automatic monitoring detected this problem and handed it to you. Nobody is watching right now, so handle it end to end."
       : `${by} pressed "Notify Agent" in the KRWebWorks control center for this problem.`,
     "", `Report-back: note_id ${n.id}, key ${key}`,
-    ...(n.case_no ? [`Case: ${n.case_no} (use this number in your summary)`] : []),
+    ...(n.case_no ? [`Case: ${n.case_no} (use this number in your summary)`,
+      `If your fix also fixes other open cases on this same site (the same cause), end your summary with one line "Also fixes: " followed by their case numbers, for example "Also fixes: ${n.case_no.replace(/\d+$/, "")}0012, ${n.case_no.replace(/\d+$/, "")}0013". Only list cases you have checked are fixed: they are closed automatically.`] : []),
     "", `Problem: ${n.title}`,
     `When: ${n.created_at}${n.urgent ? " (marked urgent)" : ""}`,
     c ? `Client: ${c.name} (client id ${c.id}), site ${c.site || "none"}, platform ${c.platform || "unknown"}, phase ${c.phase}` : "Client: none named (krwebwork.com itself, or the sites listed below)",
@@ -866,11 +868,23 @@ Deno.serve(async (req) => {
         eq = n.client_id ? eq.eq("client_id", n.client_id) : eq.is("client_id", null);
         const { data: evs } = await eq;
         const ids = (evs ?? []).filter((e) => e.message && (n.body ?? "").includes(e.message)).map((e) => e.id);
-        if (n.case_no) { const { data: byCase } = await db.from("site_events").select("id").eq("case_no", n.case_no).is("resolved_at", null); for (const e of byCase ?? []) if (!ids.includes(e.id)) ids.push(e.id); }
+        // This case, plus any the agent says the same fix also solved ("Also fixes: AFA0012, AFA0013"), on the same site only.
+        const also = status === "fixed" ? [...(summary.match(/also fixes:([^\n]*)/i)?.[1] ?? "").matchAll(/\b([A-Z]{2,5})(\d{4,6})\b/gi)].map((m) => m[1].toUpperCase() + m[2]) : [];
+        const caseNos = [...new Set([n.case_no, ...also].filter(Boolean))];
+        if (caseNos.length) {
+          let cq = db.from("site_events").select("id").in("case_no", caseNos).is("resolved_at", null);
+          cq = n.client_id ? cq.eq("client_id", n.client_id) : cq.is("client_id", null);
+          const { data: byCase } = await cq;
+          for (const e of byCase ?? []) if (!ids.includes(e.id)) ids.push(e.id);
+        }
         if (ids.length) await db.from("site_events").update({ resolved_at: done }).in("id", ids);
-        let rq = db.from("notifications").update({ read_at: done }).eq("title", n.title).is("read_at", null).gte("created_at", n.created_at);
-        rq = n.client_id ? rq.eq("client_id", n.client_id) : rq.is("client_id", null);
-        await rq;
+        // Bell alerts: those for the cases just closed; an alert without a case number only by its exact title.
+        if (caseNos.length) await db.from("notifications").update({ read_at: done }).in("case_no", caseNos).is("read_at", null);
+        else {
+          let rq = db.from("notifications").update({ read_at: done }).eq("title", n.title).is("case_no", null).is("read_at", null).gte("created_at", n.created_at);
+          rq = n.client_id ? rq.eq("client_id", n.client_id) : rq.is("client_id", null);
+          await rq;
+        }
       }
       if (!first) return json({ ok: true, updated: true });
       const needs = status === "needs_you" || status === "not_fixed";
