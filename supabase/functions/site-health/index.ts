@@ -792,6 +792,52 @@ async function nightlyBackup(force = false, only = "", part = "site") {
   return { day, done, failed };
 }
 
+/** GitHub often skips hourly scheduled runs, so the browser walk-through is started from here when its last run is
+ *  over 70 minutes old. Needs GITHUB_DISPATCH_TOKEN (a fine-grained token with Actions: read and write on this repo). */
+async function walkthroughKick() {
+  const token = Deno.env.get("GITHUB_DISPATCH_TOKEN"); if (!token) return;
+  const repo = Deno.env.get("WALKTHROUGH_REPO") || "KRLuxePrints/KRLuxePrints", db = admin();
+  const { data: last } = await db.from("journey_runs").select("at").order("at", { ascending: false }).limit(1).maybeSingle();
+  if (last && Date.now() - Date.parse(last.at) < 70 * 60e3) return;
+  const mark = "runs/walkthrough-kick.json";
+  { const { data } = await db.storage.from(BUCKET).download(mark); if (data) { try { if (Date.now() - JSON.parse(await data.text()).at < 60 * 60e3) return; } catch { /* stale mark */ } } }
+  await db.storage.from(BUCKET).upload(mark, new Blob([JSON.stringify({ at: Date.now() })], { type: "application/json" }), { upsert: true, contentType: "application/json" });
+  const gh = (path: string, init?: RequestInit) => fetch(`https://api.github.com/repos/${repo}/${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": "krwebworks-site-health", ...(init?.body ? { "Content-Type": "application/json" } : {}) } });
+  const info = await (await gh("")).json().catch(() => ({}));
+  const r = await gh("actions/workflows/site-walkthrough.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: info.default_branch || "main" }) });
+  if (!r.ok) console.error("walk-through dispatch", r.status, (await r.text()).slice(0, 200));
+}
+
+/** Tonight's backups, done one piece per minute between midnight and 6 am (studio time) until each is done:
+ *  our database, then each site's copy, then (where access was given) its store data / database and theme.
+ *  Doing all of it in one run can't fit in a function's time limit, which is how a site's backup got skipped. */
+async function backupCatchUp() {
+  const now = new Date(), hm = now.toLocaleString("en-US", { timeZone: TZ, hour: "numeric", minute: "numeric", hourCycle: "h23" }).split(":").map(Number);
+  if (hm[0] >= 6) return;
+  const db = admin(), day = now.toLocaleDateString("en-CA", { timeZone: TZ }), since = new Date(now.getTime() - (hm[0] * 60 + hm[1] + 1) * 60e3).toISOString();
+  const runsPath = `runs/${day}.json`;
+  let runs: Record<string, { tries: number; at: number }> = {};
+  { const { data } = await db.storage.from(BUCKET).download(runsPath); if (data) try { runs = JSON.parse(await data.text()); } catch { /* start fresh */ } }
+  const { data: clients } = await db.from("clients").select("id, name, site, platform").neq("site", "");
+  const { data: today } = await db.from("backups").select("client_id, note").gte("at", since).limit(1000);
+  const has = (cid: string, re: RegExp) => (today ?? []).some((b) => b.client_id === cid && re.test(b.note ?? ""));
+  const { data: studioFile } = await db.storage.from(BUCKET).list("studio", { search: `${day}.json` });
+  const todo: { key: string; only: string; part: string }[] = [];
+  if (!(studioFile ?? []).some((f) => f.name === `${day}.json`)) todo.push({ key: "studio", only: "studio", part: "site" });
+  for (const c of clients ?? []) {
+    const pre = prefixOf(c.name), shop = /shopify/i.test(c.platform || ""), shopAccess = !!(Deno.env.get(`${pre}_SHOPIFY_TOKEN`) || (Deno.env.get(`${pre}_SHOPIFY_CLIENT_ID`) && Deno.env.get(`${pre}_SHOPIFY_CLIENT_SECRET`)));
+    if (!has(c.id, /^Nightly copy/)) todo.push({ key: `${c.id}:site`, only: c.id, part: "site" });
+    if ((Deno.env.get(`${pre}_DB_URL`) || (shop && shopAccess)) && !has(c.id, /^(Database|Store data):/)) todo.push({ key: `${c.id}:data`, only: c.id, part: "data" });
+    if (shop && shopAccess && !has(c.id, /^Theme /)) todo.push({ key: `${c.id}:theme`, only: c.id, part: "theme" });
+  }
+  // Next piece: not given up on (3 tries), and not started in the last 4 minutes (a run can take over 2).
+  const next = todo.find((t) => (runs[t.key]?.tries ?? 0) < 3 && Date.now() - (runs[t.key]?.at ?? 0) > 4 * 60e3);
+  if (!next) return;
+  runs[next.key] = { tries: (runs[next.key]?.tries ?? 0) + 1, at: Date.now() };
+  await db.storage.from(BUCKET).upload(runsPath, new Blob([JSON.stringify(runs)], { type: "application/json" }), { upsert: true, contentType: "application/json" });
+  await nightlyBackup(true, next.only, next.part);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   // Heartbeat for UptimeRobot: answers 503 when the 3-minute check has stopped (or our database isn't answering),
@@ -899,6 +945,10 @@ Deno.serve(async (req) => {
     if (body.action === "watch") {
       const cron = req.headers.get("x-cron-secret");
       if (!cron || cron !== env("CRON_SECRET")) return json({ error: "Not allowed" }, 403);
+      // Overnight, each minute's check also makes sure tonight's backups happen, one piece at a time (in the background).
+      const bk = Promise.all([backupCatchUp().catch((e) => console.error("backup catch-up", e)), walkthroughKick().catch((e) => console.error("walk-through kick", e))]);
+      // deno-lint-ignore no-explicit-any
+      const rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(bk);
       return json({ ok: true, ...(await watch()) });
     }
 
