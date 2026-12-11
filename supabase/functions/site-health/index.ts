@@ -242,9 +242,20 @@ async function reportOutages(clients: Client[], monitors: Monitor[]) {
   return sent;
 }
 
-/** Wakes the auto-fix agent: a Claude Code routine with an API trigger (claude.ai/code/routines). One call starts one session. */
-async function fireAgent(text: string): Promise<string> {
-  const url = Deno.env.get("AGENT_FIRE_URL"), token = Deno.env.get("AGENT_FIRE_TOKEN");
+/** Which auto-fix agent looks after a business. Each website can have its own agent (a Claude Code routine with that
+ *  site's code attached), set with ${PREFIX}_AGENT_FIRE_URL and ${PREFIX}_AGENT_FIRE_TOKEN, e.g. AFA_AGENT_FIRE_URL.
+ *  Without one, the studio's main agent (AGENT_FIRE_URL / AGENT_FIRE_TOKEN) takes it. */
+function agentFor(clientName?: string | null): { url?: string; token?: string; name: string; own: boolean } {
+  const pre = clientName ? prefixOf(clientName) : "";
+  const url = pre ? Deno.env.get(`${pre}_AGENT_FIRE_URL`) : undefined, token = pre ? Deno.env.get(`${pre}_AGENT_FIRE_TOKEN`) : undefined;
+  if (url && token) return { url, token, name: `${clientName} agent`, own: true };
+  return { url: Deno.env.get("AGENT_FIRE_URL"), token: Deno.env.get("AGENT_FIRE_TOKEN"), name: "main studio agent", own: false };
+}
+const anyAgent = () => !!Deno.env.get("AGENT_FIRE_URL") || Object.keys(Deno.env.toObject()).some((k) => /_AGENT_FIRE_URL$/.test(k));
+
+/** Wakes an auto-fix agent: a Claude Code routine with an API trigger (claude.ai/code/routines). One call starts one session. */
+async function fireAgent(text: string, clientName?: string | null): Promise<string> {
+  const { url, token } = agentFor(clientName);
   if (!url || !token) return "not set up";
   const r = await fetch(url, {
     method: "POST",
@@ -310,7 +321,7 @@ async function alertTeam(subject: string, lines: string[], urgent = false, clien
   const { data: n } = await db.from("notifications").insert({ kind: "outage", title: subject.slice(0, 200), body, tab: "overview", urgent, client_id: clientId }).select("*").single();
   if (!problem) return; // good news: the bell is enough
   let agent = "off", url = "";
-  if (n && Deno.env.get("AGENT_FIRE_URL")) {
+  if (n && anyAgent()) {
     const hour = new Date(Date.now() - 3600e3).toISOString(), day = new Date(Date.now() - DAY).toISOString();
     let dq = db.from("notifications").select("id, agent_url").eq("title", n.title).gte("agent_at", hour).neq("id", n.id).limit(1);
     dq = clientId ? dq.eq("client_id", clientId) : dq.is("client_id", null);
@@ -339,7 +350,12 @@ async function handToAgent(n: Record<string, any>, by: string): Promise<string> 
   const events = (evs ?? []).filter((e) => (n.body ?? "").includes(e.message)).slice(0, 5);
   const { data: incs } = n.client_id ? await db.from("incidents").select("*").eq("client_id", n.client_id).gte("date", since.slice(0, 10)).order("date", { ascending: false }).limit(3) : { data: [] };
   const key = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
+  const ag = agentFor(c?.name);
   const text = [
+    ag.own ? `You are the dedicated auto-fix agent for ${c!.name} (${c!.site || "no site set"}). The code attached to you is this website's code: work only on this site.`
+      : c ? `You are the studio's main auto-fix agent. ${c.name} has no dedicated agent yet, so you're covering it: if its code isn't attached to you, diagnose from the live site and report needs_you for any code change.`
+      : "You are the studio's main auto-fix agent.",
+    "",
     by === "auto" ? "The studio's automatic monitoring detected this problem and handed it to you. Nobody is watching right now, so handle it end to end."
       : `${by} pressed "Notify Agent" in the KRWebWorks control center for this problem.`,
     "", `Report-back: note_id ${n.id}, key ${key}`,
@@ -350,7 +366,7 @@ async function handToAgent(n: Record<string, any>, by: string): Promise<string> 
     ...events.map((e) => `\nReported problem: ${e.kind}\nError: ${e.message}\nPage: ${e.page || "-"}\nSeen ${e.count} times, first ${e.first_at}, last ${e.last_at}, found by ${e.source}${e.resolved_at ? ", marked fixed " + e.resolved_at : ", still open"}`),
     ...(incs ?? []).map((i) => `\nOutage: ${i.date}${i.started_at ? " from " + i.started_at : ""}, ${i.minutes ?? "?"} min. Cause: ${i.cause || "-"}. Fix so far: ${i.fix || "-"}. Source: ${i.source || "-"}`),
   ].join("\n");
-  const url = await fireAgent(text);
+  const url = await fireAgent(text, c?.name);
   if (url === "not set up") return url;
   const link = /^https?:/.test(url) ? url : "";
   // Before migration 000025 the extra columns don't exist: fall back to the ones from 000024.
@@ -799,7 +815,9 @@ Deno.serve(async (req) => {
       let url = "";
       try { url = await handToAgent(n, me.full_name || "A staff member"); } catch (e) { return json({ error: "The agent couldn't be started: " + String((e as Error).message ?? e) }, 502); }
       if (url === "not set up") return json({ error: "The auto-fix agent isn't connected yet. Set AGENT_FIRE_URL and AGENT_FIRE_TOKEN (see SETUP.md, auto-fix agent), then deploy site-health again." }, 400);
-      return json({ ok: true, at: new Date().toISOString(), url: /^https?:/.test(url) ? url : "" });
+      let cname: string | null = null;
+      if (n.client_id) { const { data: c } = await db.from("clients").select("name").eq("id", n.client_id).maybeSingle(); cname = c?.name ?? null; }
+      return json({ ok: true, at: new Date().toISOString(), url: /^https?:/.test(url) ? url : "", agent: agentFor(cname).name });
     }
 
     // The auto-fix agent reports back on a problem it was given (it holds that problem's one-time key, nothing else).

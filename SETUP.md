@@ -144,7 +144,7 @@ You can also wake it yourself: click any error in the control center's bell and 
 
 What it **won't** do on its own: change DNS or domains, touch payments, change anything inside a client's Shopify admin, delete anything, or contact clients.
 
-**1. Get the agent's address and key.** At [claude.ai/code/routines](https://claude.ai/code/routines), open **KRWebWorks auto-fix: site problems** (already created for you).
+**1. Get the agent's address and key.** At [claude.ai/code/routines](https://claude.ai/code/routines), open **KRWebWorks agent: krwebwork.com (main)** (already created for you).
 - Under repositories, make sure **KRLuxePrints/KRLuxePrints** is selected, plus the repository of any client site whose code you'd like it to be able to fix.
 - Under the trigger, choose **Add another trigger → API → Generate token**.
 - Copy the URL it shows (ends in `/fire`) and the token (starts with `sk-ant-oat01-`, shown only once).
@@ -156,6 +156,17 @@ npx supabase secrets set AGENT_FIRE_URL=https://api.anthropic.com/v1/claude_code
 ```
 
 Then deploy again: `npx supabase functions deploy site-health`.
+
+**2b. One agent per website.** Each client site can have its own agent, with that site's whole code attached, so it can fix the site itself. Already created at [claude.ai/code/routines](https://claude.ai/code/routines): **KRWebWorks agent: AFA Biosciences**, **…: StatPeptides**, **…: RIVA Nutrition** and **…: Vyal Cases**. For each one:
+- Under repositories, select that site's code (e.g. KRLuxePrints/RIVA for RIVA). If you don't see it, connect that repository to the Claude GitHub app first.
+- **Add another trigger → API → Generate token**, and copy the URL and token.
+- Set them under the business's prefix (the first word of the client's name in the control center, in capitals: AFA, STATPEPTIDES, RIVA, VYAL):
+
+```bash
+npx supabase secrets set AFA_AGENT_FIRE_URL=https://api.anthropic.com/v1/claude_code/routines/trig_.../fire AFA_AGENT_FIRE_TOKEN=sk-ant-oat01-...
+```
+
+Then deploy site-health again. From then on, every problem on that client's site (Notify Agent, and everything detected automatically, day or night) goes to that site's own agent. A site without its own agent goes to the main agent. Problems not tied to one client (krwebwork.com itself, several sites down at once) go to the main agent.
 
 **3. Check every minute.** In the SQL Editor (same project ref and `CRON_SECRET` as in 4b):
 

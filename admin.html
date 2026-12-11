@@ -595,7 +595,7 @@ async function noteDetail(n) {
     let msg = data && data.error; if (error && !msg) { try { msg = (await error.context.json()).error; } catch { msg = error.message; } }
     if (msg || !data || !data.ok) { b.disabled = false; b.textContent = n.agent_at ? "Ask again" : "🤖 Notify Agent"; return toast(msg || "The agent couldn't be reached. Please try again.", true); }
     n.agent_at = data.at || n.agent_at || new Date().toISOString(); n.agent_url = data.url || n.agent_url || "";
-    await noteDetail(n); toast(data.again ? "The agent was already notified a few minutes ago: it's on it." : "Agent notified. It's reading the problem now."); };
+    await noteDetail(n); toast(data.again ? "The agent was already notified a few minutes ago: it's on it." : `${data.agent ? data.agent.charAt(0).toUpperCase() + data.agent.slice(1) : "Agent"} notified. It's reading the problem now.`); };
   $("eopen").onclick = async () => { d.close(); if (!cl) return bellGo(n); const t = TABS.some(([k]) => k === n.tab) ? n.tab : "site"; history.replaceState(null, "", location.pathname + location.search + "#" + t); await openClient(cl.id); };
   d.querySelectorAll("[data-nfix]").forEach((b) => b.onclick = async () => { const { error } = await sb.from("site_events").update({ resolved_at: new Date().toISOString() }).eq("id", b.dataset.nfix); if (error) return fail(error); toast("Marked fixed."); noteDetail(n); });
   d.addEventListener("close", () => { d.className = ""; }, { once: true }); if (!d.open) d.showModal();
