@@ -315,10 +315,13 @@ async function emailTeam(subject: string, lines: string[]) {
 }
 /** A problem (or good news): on the control center bell, handed to the auto-fix agent, and emailed only when a person is needed:
  *  serious problems (as a heads-up), or when the agent isn't connected, couldn't start, or hit its daily limit. */
-async function alertTeam(subject: string, lines: string[], urgent = false, clientId: string | null = null) {
+async function alertTeam(subject: string, lines: string[], urgent = false, clientId: string | null = null, caseNo: string | null = null) {
   const db = admin(), problem = !/^All clear/i.test(subject);
+  if (caseNo) lines = [`Case ${caseNo}`, ...lines];
   const body = lines.filter(Boolean).join("\n").slice(0, 2000);
-  const { data: n } = await db.from("notifications").insert({ kind: "outage", title: subject.slice(0, 200), body, tab: "overview", urgent, client_id: clientId }).select("*").single();
+  const row: Record<string, unknown> = { kind: "outage", title: subject.slice(0, 200), body, tab: "overview", urgent, client_id: clientId };
+  let { data: n, error: nerr } = await db.from("notifications").insert(caseNo ? { ...row, case_no: caseNo } : row).select("*").single();
+  if (nerr && caseNo) ({ data: n } = await db.from("notifications").insert(row).select("*").single()); // before migration 000026
   if (!problem) return; // good news: the bell is enough
   let agent = "off", url = "";
   if (n && anyAgent()) {
@@ -359,6 +362,7 @@ async function handToAgent(n: Record<string, any>, by: string): Promise<string> 
     by === "auto" ? "The studio's automatic monitoring detected this problem and handed it to you. Nobody is watching right now, so handle it end to end."
       : `${by} pressed "Notify Agent" in the KRWebWorks control center for this problem.`,
     "", `Report-back: note_id ${n.id}, key ${key}`,
+    ...(n.case_no ? [`Case: ${n.case_no} (use this number in your summary)`] : []),
     "", `Problem: ${n.title}`,
     `When: ${n.created_at}${n.urgent ? " (marked urgent)" : ""}`,
     c ? `Client: ${c.name} (client id ${c.id}), site ${c.site || "none"}, platform ${c.platform || "unknown"}, phase ${c.phase}` : "Client: none named (krwebwork.com itself, or the sites listed below)",
@@ -409,21 +413,25 @@ async function recordEvent({ cid, name, site, source, kind, message, page }: { c
   message = message.replace(/\s+/g, " ").trim().slice(0, 500);
   const db = admin(), fp = `${cid ?? "kr"}|${kind}|${message.replace(/\d+/g, "#").slice(0, 200)}`;
   const { data: open } = await db.from("site_events").select("id, count, first_at").eq("fp", fp).is("resolved_at", null).gte("last_at", new Date(Date.now() - 3600e3).toISOString()).order("last_at", { ascending: false }).limit(1).maybeSingle();
+  let id = open?.id as number | undefined;
   if (open) { await db.from("site_events").update({ count: open.count + 1, last_at: new Date().toISOString(), page: page || undefined }).eq("id", open.id); }
   else {
     const { count } = await db.from("site_events").select("id", { count: "exact", head: true }).eq("source", source).gte("first_at", new Date(Date.now() - 3600e3).toISOString()).filter("client_id", cid ? "eq" : "is", cid ?? null);
     if ((count ?? 0) >= 40) return { ok: true, limited: true }; // a flood: 40 different problems an hour is enough to see something's wrong
-    await db.from("site_events").insert({ client_id: cid, source, kind, message, page, fp });
+    const { data: ins } = await db.from("site_events").insert({ client_id: cid, source, kind, message, page, fp }).select("id").single();
+    id = ins?.id;
   }
+  // The case number the database gave it (migration 000026); none before that migration has run.
+  const caseNo = id ? ((await db.from("site_events").select("case_no").eq("id", id).maybeSingle()).data?.case_no ?? null) : null;
   // Email: prints, checkouts, broken pages and walk-throughs straight away; page errors once they happen 3 times (one-offs are usually the visitor's browser).
   const n = open ? open.count + 1 : 1, now = kind === "js_error" ? n === 3 : n === 1; // customer_message: the exact error text someone was shown
   if (now) {
     // Serious: anything customers or money depend on (orders, payments, prints, emails), a crash on the site's server,
     // or the walk-through failing. You get an email straight away as well as the agent starting on it.
     const urgent = ["print_failed", "checkout_failed", "journey_failed", "email_failed", "major_error", "server_error"].includes(kind);
-    await alertTeam(`${KINDS[kind]} on ${name}`, [`${KINDS[kind]}${n > 1 ? ` (${n} times in the last hour)` : ""}:`, message, page ? "Page: " + page : "", kind === "customer_message" ? "This is the message shown on screen. The person may have given up, so check whether they need help." : source === "site" ? "Reported by the site while someone was using it." : source === "crawl" ? "Found by the automatic page check." : "Found by the automatic browser walk-through (it scrolls, clicks and goes through to checkout)."].filter(Boolean), urgent, cid);
+    await alertTeam(`${KINDS[kind]} on ${name}`, [`${KINDS[kind]}${n > 1 ? ` (${n} times in the last hour)` : ""}:`, message, page ? "Page: " + page : "", kind === "customer_message" ? "This is the message shown on screen. The person may have given up, so check whether they need help." : source === "site" ? "Reported by the site while someone was using it." : source === "crawl" ? "Found by the automatic page check." : "Found by the automatic browser walk-through (it scrolls, clicks and goes through to checkout)."].filter(Boolean), urgent, cid, caseNo);
   }
-  return { ok: true };
+  return { ok: true, case: caseNo ?? undefined };
 }
 
 // ---------- deep check: every page, the files they load, and the way to checkout (every 3 hours) ----------
@@ -858,6 +866,7 @@ Deno.serve(async (req) => {
         eq = n.client_id ? eq.eq("client_id", n.client_id) : eq.is("client_id", null);
         const { data: evs } = await eq;
         const ids = (evs ?? []).filter((e) => e.message && (n.body ?? "").includes(e.message)).map((e) => e.id);
+        if (n.case_no) { const { data: byCase } = await db.from("site_events").select("id").eq("case_no", n.case_no).is("resolved_at", null); for (const e of byCase ?? []) if (!ids.includes(e.id)) ids.push(e.id); }
         if (ids.length) await db.from("site_events").update({ resolved_at: done }).in("id", ids);
         let rq = db.from("notifications").update({ read_at: done }).eq("title", n.title).is("read_at", null).gte("created_at", n.created_at);
         rq = n.client_id ? rq.eq("client_id", n.client_id) : rq.is("client_id", null);
@@ -866,7 +875,9 @@ Deno.serve(async (req) => {
       if (!first) return json({ ok: true, updated: true });
       const needs = status === "needs_you" || status === "not_fixed";
       const title = (needs ? (status === "needs_you" ? "Needs you: " : "Agent couldn't fix: ") : code ? "Fixed with a code change: " : status === "fixed" ? "✓ Fixed by the agent: " : "✓ Checked by the agent, nothing wrong: ") + n.title;
-      await db.from("notifications").insert({ kind: "outage", title: title.slice(0, 200), body: summary.slice(0, 2000), tab: "overview", urgent: needs, client_id: n.client_id });
+      const after: Record<string, unknown> = { kind: "outage", title: title.slice(0, 200), body: (n.case_no ? `Case ${n.case_no}\n` : "") + summary.slice(0, 2000), tab: "overview", urgent: needs, client_id: n.client_id };
+      const { error: aerr } = await db.from("notifications").insert(n.case_no ? { ...after, case_no: n.case_no } : after);
+      if (aerr && n.case_no) await db.from("notifications").insert(after);
       if (needs || code) await emailTeam(title, [summary, `The problem: ${n.title}`, n.agent_url ? `The agent's session: ${n.agent_url}` : ""]);
       return json({ ok: true });
     }

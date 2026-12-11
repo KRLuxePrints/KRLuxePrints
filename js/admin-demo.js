@@ -122,7 +122,7 @@
     { name: "Dana Whitfield", email: "dana@example.com", phone: "", meet: "Phone", slot: null, slot_text: "", timezone: "", site: "oldsite.example", package: "Custom build", launch: "Not sure yet", about: "Wholesale supplements, need a portal.", status: "confirmed", notes: "Booked for Friday", created_at: t(-40) },
   ]);
   DB.site_events = DB.site_events || [];
-  add("site_events", [{ client_id: C.nw, source: "site", kind: "checkout_failed", message: "Stripe: Your card was declined because the payment intent is missing a return_url (payment_intent_unexpected_state)", page: "https://northwindbotanicals.com/checkout", count: 4, first_at: t(-2), last_at: t(-0.5), resolved_at: null, fp: "demo" }]);
+  add("site_events", [{ case_no: "NO0003", client_id: C.nw, source: "site", kind: "checkout_failed", message: "Stripe: Your card was declined because the payment intent is missing a return_url (payment_intent_unexpected_state)", page: "https://northwindbotanicals.com/checkout", count: 4, first_at: t(-2), last_at: t(-0.5), resolved_at: null, fp: "demo" }]);
   add("notifications", [
     { kind: "outage", title: "✓ Fixed by the agent: Page error on Harbor & Pine Coffee", body: "Status now: fixed. Cause: a typo in the menu script after yesterday's update. What I did: corrected one line (Auto-fix commit), checked the menu works on phone and desktop.", client_id: C.hp, tab: "overview", urgent: false, read_at: t(-5), created_at: t(-5) },
     { kind: "outage", title: "Page error on Harbor & Pine Coffee", body: "Page error (3 times in the last hour):\nmenu.js: Cannot read properties of undefined (reading 'open')\nPage: https://harborandpine.example/", client_id: C.hp, tab: "overview", urgent: false, read_at: t(-5), created_at: t(-6), agent_at: t(-6), agent_status: "fixed", agent_code: true, agent_done_at: t(-5), agent_url: "https://claude.ai/code", agent_summary: "Status now: fixed.\nCause: a typo in the menu script after yesterday's update (sure).\nWhat I did: corrected one line and pushed it live (commit Auto-fix: menu toggle). Checked the menu on phone and desktop.\nWhat you need to do: nothing." },
@@ -220,6 +220,12 @@
       const ids = body.client_id ? [body.client_id] : DB.clients.filter((c) => c.phase === "live").map((c) => c.id);
       ids.forEach((id) => { const h = DB.health.find((x) => x.client_id === id); if (h) h.checked_at = new Date().toISOString(); const m = DB.monitoring.find((x) => x.client_id === id); if (m) m.synced_at = new Date().toISOString(); });
       return ok({ ok: true, report: Object.fromEntries(ids.map((id) => { const c = DB.clients.find((x) => x.id === id), m = DB.monitoring.find((x) => x.client_id === id); return [c.name, (m && m.last_error) || "ok"]; })) });
+    }
+    if (name === "ai" && body.action === "page_ask") { // the real one asks Claude with this page and the case records
+      const c = (String(body.question).match(/\b[A-Z]{2,5}\d{4}\b/i) || [])[0];
+      const e = c && DB.site_events.find((x) => (x.case_no || "").toUpperCase() === c.toUpperCase());
+      return ok({ answer: e ? `**${e.case_no}** (demo answer, made-up data)\n\n1. **What went wrong:** ${e.message}, on ${e.page || "the site"}. First seen ${new Date(e.first_at).toLocaleString("en-US", { timeZone: "America/New_York" })}, ${e.count} times since.\n2. **Alert:** the team was emailed right away and the site's auto-fix agent was started.\n3. **Status:** ${e.resolved_at ? "closed " + new Date(e.resolved_at).toLocaleString("en-US", { timeZone: "America/New_York" }) : "still open: no fix has been reported yet"}.\n\nWith the database connected, this answer comes from Claude and covers the agent's own report: the cause it found and exactly what it changed.`
+        : `This is the demo, so answers are made up. With the database connected, Claude reads this page${c ? ` and looks up case ${c}` : ""} and answers from the real records.` });
     }
     if (name !== "admin") return ok({ ok: true });
     switch (body.action) {

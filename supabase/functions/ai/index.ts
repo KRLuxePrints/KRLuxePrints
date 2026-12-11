@@ -67,6 +67,41 @@ async function projectFacts(db: ReturnType<typeof admin>, cid: string, forClient
   };
 }
 
+// The records behind a control-center page: any case asked about in full, and for Site health (or one client's
+// page) the recent problems and what the auto-fix agent did about each. Staff only.
+const CASE = /\b([A-Z]{2,5})-?(\d{3,6})\b/gi;
+async function pageFacts(db: ReturnType<typeof admin>, view: string, cid: string | null, asked: string) {
+  const out: Record<string, unknown> = {};
+  const { data: cl } = await db.from("clients").select("id, name, site").order("name");
+  const nameOf = (id: string | null) => id ? (cl ?? []).find((c) => c.id === id)?.name ?? "a client" : "krwebwork.com (our own site)";
+  const ev = (e: Record<string, any>) => ({ case: e.case_no, site: nameOf(e.client_id), kind: e.kind, message: e.message, page: e.page, found_by: e.source === "site" ? "the site, while someone was using it" : e.source === "crawl" ? "the automatic page check" : e.source === "journey" ? "the browser walk-through" : e.source, times_seen: e.count, first_seen: e.first_at, last_seen: e.last_at, closed: e.resolved_at ?? "still open" });
+  const note = (n: Record<string, any>) => ({ case: n.case_no, at: n.created_at, title: n.title, details: String(n.body ?? "").slice(0, 1500), urgent: n.urgent, agent_started: n.agent_at, agent_status: n.agent_status, agent_finished: n.agent_done_at, agent_changed_code: n.agent_code, agent_report: n.agent_summary ? String(n.agent_summary).slice(0, 3000) : null, agent_session: n.agent_url });
+  // Cases named in the question or the conversation, in full, however old.
+  const cases = [...new Set([...asked.matchAll(CASE)].map((m) => m[1].toUpperCase() + m[2].padStart(4, "0")))].slice(0, 6);
+  if (cases.length) {
+    const [e, n] = await Promise.all([
+      db.from("site_events").select("*").in("case_no", cases),
+      db.from("notifications").select("*").in("case_no", cases).order("created_at"),
+    ]);
+    out.cases_asked_about = cases.map((c) => {
+      const row = (e.data ?? []).find((x) => x.case_no === c);
+      return row ? { ...ev(row), alerts_and_agent: (n.data ?? []).filter((x) => x.case_no === c).map(note) } : { case: c, not_found: "No problem has this case number." };
+    });
+  }
+  if (view === "sites" || cid) {
+    const since = new Date(Date.now() - 30 * 864e5).toISOString();
+    let e = db.from("site_events").select("*").gte("last_at", since).order("last_at", { ascending: false }).limit(120);
+    let n = db.from("notifications").select("*").eq("kind", "outage").gte("created_at", since).order("created_at", { ascending: false }).limit(80);
+    if (cid) { e = e.eq("client_id", cid); n = n.eq("client_id", cid); }
+    const [er, nr, hr] = await Promise.all([e, n, db.from("health").select("*")]);
+    out.problems_last_30_days = (er.data ?? []).map(ev);
+    out.alerts_and_agent_reports_last_30_days = (nr.data ?? []).map(note);
+    out.site_numbers = (hr.data ?? []).filter((h) => !cid || h.client_id === cid).map((h) => ({ site: nameOf(h.client_id), ...h, client_id: undefined }));
+  }
+  if (cid) out.client = await projectFacts(db, cid);
+  return out;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
@@ -139,6 +174,28 @@ Deno.serve(async (req) => {
           `Project data:\n${JSON.stringify(facts)}\n\nQuestion: ${q}`, 1500);
         return json({ answer: a });
       } catch { return json({ error: "The assistant couldn't answer that. Send us a message instead." }, 400); }
+    }
+    if (body.action === "page_ask") {
+      if (!staff) return json({ error: "Not allowed" }, 403);
+      if (!client) return json({ error: "AI isn't switched on yet: add the ANTHROPIC_API_KEY secret." }, 400);
+      const q = clean(body.question, 2000);
+      if (!q) return json({ error: "Ask a question first." }, 400);
+      const history = (Array.isArray(body.history) ? body.history : []).slice(-12)
+        .filter((m: { role?: string; content?: string }) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
+        .map((m: { role: "user" | "assistant"; content: string }) => ({ role: m.role, content: m.content.slice(0, 6000) }));
+      while (history.length && history[0].role !== "user") history.shift();
+      try {
+        const facts = await pageFacts(db, String(body.view || ""), body.client_id ? String(body.client_id) : null, [q, ...history.map((m: { content: string }) => m.content)].join(" "));
+        const page = String(body.page_text ?? "").slice(0, 24000);
+        const system = `${STUDIO}
+You are the assistant in the KRWebWorks control center, used by the studio's own staff. Answer questions about the page they are looking at, using only the page text and the records given. Never invent facts, dates, causes or fixes: if the records don't say, say so plainly and say where they could look (for example the agent's session link).
+Problems under Site health have case numbers like AFA0008 or ST0015 (letters for the site, then a number). For a question about a case, explain it from start to finish in time order: what went wrong and where, when it was first seen and how often, whether the team was emailed, whether the auto-fix agent was started and when, what the agent found (the cause), what it did (the fix, and whether code changed), and when and how the case was closed (by the agent, by a person pressing Fixed, or by the checks seeing it work again). Then say clearly whether it is fixed now. If it is still open, say what is still needed.
+Show times in New York time, in plain words (for example "Dec 11 at 3:15 AM"). Use short paragraphs or a short numbered timeline. No tables. Use the case number when you mention a case.`;
+        const user = `Now: ${new Date().toISOString()}\nPage: ${clean(body.view, 60) || "unknown"}${body.client_id ? " (one client's page)" : ""}\n\nWhat the page shows:\n${page || "(no page text)"}\n\nRecords:\n${JSON.stringify(facts)}\n\nQuestion: ${q}`;
+        const r = await client.messages.create({ model: MODEL, max_tokens: 3000, output_config: { effort: "low" }, system, messages: [...history, { role: "user", content: user }] });
+        if (r.stop_reason === "refusal") throw new Error("refused");
+        return json({ answer: r.content.flatMap((b) => b.type === "text" ? [b.text] : []).join("").trim() });
+      } catch (e) { console.log("page_ask failed", e); return json({ error: "The assistant couldn't answer that. Try asking another way." }, 400); }
     }
     return json({ error: "Unknown action" }, 400);
   } catch (e) {
