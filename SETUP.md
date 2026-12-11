@@ -142,7 +142,7 @@ You can also wake it yourself: click any error in the control center's bell and 
 
 What it **won't** do on its own: change DNS or domains, touch payments, change anything inside a client's Shopify admin, delete anything, or contact clients.
 
-**1. Get the agent's address and key.** At [claude.ai/code/routines](https://claude.ai/code/routines), open **KRWebWorks auto-fix: site down** (already created for you).
+**1. Get the agent's address and key.** At [claude.ai/code/routines](https://claude.ai/code/routines), open **KRWebWorks auto-fix: site problems** (already created for you).
 - Under repositories, make sure **KRLuxePrints/KRLuxePrints** is selected, plus the repository of any client site whose code you'd like it to be able to fix.
 - Under the trigger, choose **Add another trigger → API → Generate token**.
 - Copy the URL it shows (ends in `/fire`) and the token (starts with `sk-ant-oat01-`, shown only once).
