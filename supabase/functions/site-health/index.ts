@@ -394,8 +394,13 @@ async function report(req: Request, body: Record<string, unknown>) {
   // isn't a customer's problem, and the walk-through reports real problems itself.
   if (!monitor && /KRWebWorks-check/.test(req.headers.get("user-agent") ?? "")) return { ok: true, ignored: true };
   // Who is it from: our own site (no client), or a client whose site address matches where the report came from.
-  const cid = body.client_id ? String(body.client_id) : null;
+  let cid = body.client_id ? String(body.client_id) : null;
   let name = "krwebwork.com", site = Deno.env.get("SITE_URL") ?? "https://krwebwork.com";
+  // A client's own site can report without knowing its client id: it's found from the address the report came from.
+  if (!cid && !monitor) {
+    const o = hostOf(req.headers.get("origin") ?? req.headers.get("referer") ?? "");
+    if (o && o !== hostOf(site)) { const { data: cs } = await db.from("clients").select("id, site").neq("site", ""); cid = (cs ?? []).find((c) => hostOf(c.site) === o)?.id ?? null; }
+  }
   if (cid) { const { data: c } = await db.from("clients").select("name, site").eq("id", cid).maybeSingle(); if (!c) return { error: "Unknown site", status: 400 }; name = c.name; site = c.site; }
   if (!monitor) { const o = hostOf(req.headers.get("origin") ?? req.headers.get("referer") ?? ""); if (!o || o !== hostOf(site)) return { error: "Not allowed", status: 403 }; }
   return await recordEvent({ cid, name, site, source: monitor ? String(body.source ?? "journey") : "site", kind, message, page });
