@@ -193,7 +193,7 @@ document.addEventListener("click", (e) => {
   matchMedia("(min-width:861px)").addEventListener("change", (e) => { if (e.matches) set(false); });
 })();
 
-/* Account button: client dashboards are invite-only, so show who it's for before sending anyone to sign in. */
+/* Dashboard button: client dashboards are invite-only, so show who it's for before sending anyone to sign in. */
 (() => {
   const d = document.getElementById("acct-d");
   if (!d || !d.showModal) return;
