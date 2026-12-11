@@ -22,7 +22,7 @@ import { admin, caller, cors, env, json, sendEmail, insertUpdate } from "../_sha
 
 type Client = { id: string; name: string; site: string };
 type Log = { id: number; type: number; datetime: number; duration: number; reason?: { code?: string | number; detail?: string } };
-type Monitor = { id: number; friendly_name: string; url: string; status?: number; custom_uptime_ratio?: string; custom_uptime_ranges?: string; logs?: Log[] };
+type Monitor = { id: number; friendly_name: string; url: string; status?: number; interval?: number; custom_uptime_ratio?: string; custom_uptime_ranges?: string; logs?: Log[] };
 
 const host = (u: string) => u.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[/?#].*$/, "");
 const BACKUP_LATE_HOURS = 26;
@@ -39,7 +39,8 @@ async function uptimeMonitors(light = false): Promise<Monitor[]> {
   const out: Monitor[] = [];
   for (let offset = 0; offset < 5000; offset += 50) {
     const body = new URLSearchParams({ api_key: key, format: "json", logs: "1", logs_limit: light ? "3" : "100", offset: String(offset), limit: "50" });
-    if (!light) { body.set("custom_uptime_ratios", "30"); body.set("custom_uptime_ranges", lastDays().map(([, a, b]) => `${a}_${b}`).join("-")); }
+    body.set("custom_uptime_ratios", "30"); // cheap, so even the every-minute call gets the 30-day uptime
+    if (!light) { body.set("custom_uptime_ranges", lastDays().map(([, a, b]) => `${a}_${b}`).join("-")); }
     const r = await fetch("https://api.uptimerobot.com/v2/getMonitors", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "Cache-Control": "no-cache" }, body });
     const d = await r.json();
     if (d.stat !== "ok") throw new Error("UptimeRobot: " + JSON.stringify(d.error ?? d));
@@ -111,7 +112,7 @@ async function saveHealth(row: Record<string, unknown>): Promise<string> {
   return error ? "couldn't save: " + error.message : "";
 }
 
-async function sync(onlyClient?: string) {
+async function sync(onlyClient?: string, withSpeed = true) {
   const db = admin();
   let qc = db.from("clients").select("id, name, site").eq("phase", "live").neq("site", "");
   if (onlyClient) qc = qc.eq("id", onlyClient);
@@ -160,7 +161,7 @@ async function sync(onlyClient?: string) {
       }
     } else notes.push(urErr || "no UptimeRobot monitor matches " + host(c.site));
 
-    if (!(await speedCheck(c, row))) notes.push("PageSpeed check failed");
+    if (withSpeed && !(await speedCheck(c, row))) notes.push("PageSpeed check failed");
 
     const saved = await saveHealth(row);
     if (saved) notes.push(saved);
@@ -266,6 +267,9 @@ async function watch() {
   for (const c of list) {
     const m = M.get(c.id);
     const mon = monitors.find((x) => m?.uptimerobot_id ? x.id === m.uptimerobot_id : host(x.url) === host(c.site));
+    // Uptime refreshed every minute (as often as UptimeRobot can tell us).
+    const up = parseFloat(mon?.custom_uptime_ratio ?? "");
+    if (mon && !Number.isNaN(up)) await db.from("health").upsert({ client_id: c.id, uptime: up, checked_at: new Date().toISOString() }, { onConflict: "client_id" });
     if (!mon || (mon.status !== 8 && mon.status !== 9)) continue;
     const log = (mon.logs ?? []).find((l) => l.type === 1);
     if (!log) continue;
@@ -276,8 +280,8 @@ async function watch() {
     }, { onConflict: "source", ignoreDuplicates: true }).select("id");
     if (added?.length) fresh.push(`- ${c.name} (client id ${c.id}, ${c.platform || "unknown platform"}): ${mon.url} is ${mon.status === 9 ? "down" : "seems down"} since ${new Date(log.datetime * 1000).toISOString()}. Reason: ${log.reason?.detail || "not given"}. UptimeRobot monitor ${mon.id} "${mon.friendly_name}".`);
   }
-  const reported = await reportOutages(list, monitors);
-  if (!fresh.length) return { down: 0, reported };
+  const reported = await reportOutages(list, monitors), every = Object.fromEntries(monitors.map((x) => [x.friendly_name, x.interval]));
+  if (!fresh.length) return { down: 0, reported, every };
   let agent = "";
   try { agent = await fireAgent(`New outage${fresh.length > 1 ? "s" : ""} detected by UptimeRobot:\n${fresh.join("\n")}`); }
   catch (e) { agent = "failed: " + String((e as Error).message ?? e); }
@@ -413,6 +417,20 @@ async function deepCheck(only: string) {
   return { site: target.name, cart: cartTest, pages: checked, of: list.length, files: assets.size, problems: found.length, fixed: gone.length };
 }
 
+// ---------- speed tests, every 30 minutes (Google PageSpeed, phone and desktop, every live site) ----------
+async function speedAll() {
+  const db = admin();
+  const { data: clients } = await db.from("clients").select("id, name, site").eq("phase", "live").neq("site", "");
+  const out: Record<string, string> = {};
+  await pool((clients ?? []) as Client[], 3, async (c) => {
+    const row: Record<string, unknown> = { client_id: c.id };
+    if (!(await speedCheck(c, row))) { out[c.name] = "PageSpeed check failed"; return; }
+    out[c.name] = `phone ${row.speed_mobile ?? "?"}, desktop ${row.speed_desktop ?? "?"}` + ((await saveHealth(row)) ? " (not saved)" : "");
+  });
+  await db.from("speed_checks").delete().lt("checked_at", new Date(Date.now() - 90 * DAY).toISOString());
+  return { speed: out };
+}
+
 // ---------- every-45-minute sweep ----------
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 const url = (s: string) => /^https?:\/\//.test(s) ? s : "https://" + s;
@@ -438,7 +456,7 @@ async function probe(u: string): Promise<{ ok: boolean; note: string; ms: number
 async function sweep(light = false) {
   const db = admin();
   // Every 3 minutes (light): is everything answering. Every 45 minutes (full): also refresh uptime, speed, outages, backups.
-  const report = light ? {} : await sync();
+  const report = light ? {} : await sync(undefined, false); // speed has its own run every 30 minutes
   const { data: clients } = await db.from("clients").select("id, name, site, phase, platform").neq("site", "");
   const site = (Deno.env.get("SITE_URL") ?? "https://krwebwork.com").replace(/\/$/, "");
   const targets = [
@@ -624,6 +642,12 @@ Deno.serve(async (req) => {
       await db.from("journey_runs").insert({ results: results.map((r) => ({ ...r, problems: (r.problems ?? []).slice(0, 15) })) });
       await db.from("journey_runs").delete().lt("at", new Date(Date.now() - 14 * DAY).toISOString());
       return json({ ok: true });
+    }
+
+    if (body.action === "speed_all") {
+      const cron = req.headers.get("x-cron-secret");
+      if (!(cron && cron === env("CRON_SECRET"))) { const me = await caller(req); if (!me || me.role !== "staff") return json({ error: "Not allowed" }, 403); }
+      return json({ ok: true, ...(await speedAll()) });
     }
 
     if (body.action === "deep_check") {
