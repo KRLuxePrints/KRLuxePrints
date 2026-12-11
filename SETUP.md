@@ -138,6 +138,8 @@ Every minute, the database asks UptimeRobot whether any live client site is down
 
 It's woken once per outage, not every minute while a site stays down. You also get an email with a link to the session. The outage shows on the client's Site tab as an incident.
 
+You can also wake it yourself: click any error in the control center's bell and press **🤖 Notify Agent**. It gets the full error, the client and the records behind it (run `20261211000024_agent_notify.sql` so the control center remembers when you asked).
+
 What it **won't** do on its own: change DNS or domains, touch payments, change anything inside a client's Shopify admin, delete anything, or contact clients.
 
 **1. Get the agent's address and key.** At [claude.ai/code/routines](https://claude.ai/code/routines), open **KRWebWorks auto-fix: site down** (already created for you).

@@ -214,6 +214,7 @@
       if (body.action === "forget") { r.login_deleted_at = new Date().toISOString(); return ok({ ok: true }); }
     }
     if (name === "site-health") {
+      if (body.action === "agent") { const n = DB.notifications.find((x) => x.id === body.note_id); if (n) { n.agent_at = new Date().toISOString(); n.agent_url = "https://claude.ai/code"; } return ok({ ok: true, at: n && n.agent_at, url: "https://claude.ai/code" }); }
       const ids = body.client_id ? [body.client_id] : DB.clients.filter((c) => c.phase === "live").map((c) => c.id);
       ids.forEach((id) => { const h = DB.health.find((x) => x.client_id === id); if (h) h.checked_at = new Date().toISOString(); const m = DB.monitoring.find((x) => x.client_id === id); if (m) m.synced_at = new Date().toISOString(); });
       return ok({ ok: true, report: Object.fromEntries(ids.map((id) => { const c = DB.clients.find((x) => x.id === id), m = DB.monitoring.find((x) => x.client_id === id); return [c.name, (m && m.last_error) || "ok"]; })) });

@@ -311,6 +311,9 @@ dialog.errpop{max-width:720px;max-height:88vh;overflow-y:auto}
 .errpop .etab{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .errpop .etab th{text-align:left;width:130px;color:var(--muted);font-weight:500;padding:7px 12px;vertical-align:top;background:var(--mist)}.errpop .etab td{padding:7px 12px;word-break:break-word}
 .errpop .etab tr+tr th,.errpop .etab tr+tr td{border-top:1px solid var(--line)}.errpop code{font-size:13px;color:#ff8a8a}
+.errpop .eagent{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:18px;padding:12px 14px;border:1px solid color-mix(in srgb,#4c8dff 45%,var(--line));background:color-mix(in srgb,#4c8dff 9%,transparent);border-radius:12px;font-size:14px}
+.errpop .eagent .agentb{flex-shrink:0;border-color:#4c8dff;color:#9cc0ff}.errpop .eagent .agentb:hover{background:color-mix(in srgb,#4c8dff 18%,transparent)}
+@media(max-width:560px){.errpop .eagent{flex-direction:column;align-items:stretch}}
 .errpop .eacts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
 dialog.chatpop::backdrop{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .ubl{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;font-weight:400;flex:1}.ubl input{margin-top:3px;width:auto}.ubl small{display:block;color:var(--muted)}
@@ -564,7 +567,7 @@ async function noteDetail(n) {
   const body = n.body || "", evs = (ev.data || []).filter((e) => body.includes(e.message) || (n.client_id && n.title.startsWith(EV_NAME[e.kind] || "~"))).slice(0, 5);
   const incs = (inc.data || []).filter((i) => !n.client_id ? body.includes(String(i.client_id)) : true).slice(0, 3);
   const row = (k, v) => v ? `<tr><th>${k}</th><td>${v}</td></tr>` : "";
-  const text = [n.title, fullTime(n.created_at), cl ? `Client: ${cl.name}${cl.site ? " (" + cl.site + ")" : ""}` : "", "", body,
+  const text = [n.title, fullTime(n.created_at), n.agent_at ? `Agent notified ${fullTime(n.agent_at)}${n.agent_url ? " " + n.agent_url : ""}` : "", cl ? `Client: ${cl.name}${cl.site ? " (" + cl.site + ")" : ""}` : "", "", body,
     ...evs.map((e) => `\n[${EV_NAME[e.kind] || e.kind}] ${e.message}\nPage: ${e.page || "-"}\nSeen ${e.count}x, first ${fullTime(e.first_at)}, last ${fullTime(e.last_at)}, source ${e.source}${e.resolved_at ? ", marked fixed " + fullTime(e.resolved_at) : ""}`),
     ...incs.map((i) => `\n[Outage] ${i.date}${i.started_at ? " from " + fullTime(i.started_at) : ""}, ${i.minutes || "?"} min\nCause: ${i.cause || "-"}\nFix: ${i.fix || "-"}\nSource: ${i.source || "-"}`)].filter((x) => x !== "").join("\n");
   d.innerHTML = `<div class="ehd"><span class="eic">⚠</span><div><h2>${esc(n.title)}</h2><p class="hint">${n.urgent ? `<span class="pill bad">Urgent</span> ` : ""}${esc(n.kind === "outage" && !/down|outage/i.test(n.title) ? "Problem" : NKIND[n.kind] || "Update")} · ${esc(fullTime(n.created_at))}</p></div></div>
@@ -572,9 +575,16 @@ async function noteDetail(n) {
     <h3>Full message</h3><pre class="ebody">${esc(body || "(no further details were sent with this one)")}</pre>
     ${evs.length ? `<h3>What the site reported</h3>${evs.map((e) => `<table class="etab">${row("Problem", `<b>${esc(EV_NAME[e.kind] || e.kind)}</b>`)}${row("Error", `<code>${esc(e.message)}</code>`)}${row("Page", e.page ? `<a href="${esc(e.page)}" target="_blank" rel="noopener">${esc(e.page)}</a>` : "")}${row("Seen", `${e.count} time${e.count > 1 ? "s" : ""}`)}${row("First", esc(fullTime(e.first_at)))}${row("Last", esc(fullTime(e.last_at)))}${row("Found by", esc({ site: "the site, while someone used it", crawl: "the automatic page check", journey: "the browser walk-through" }[e.source] || e.source))}${row("Status", e.resolved_at ? `Fixed ${esc(fullTime(e.resolved_at))}` : `<span class="pill bad">Open</span> <button class="btn sm" type="button" data-nfix="${e.id}">Mark fixed</button>`)}</table>`).join("")}` : ""}
     ${incs.length ? `<h3>Outage record</h3>${incs.map((i) => `<table class="etab">${row("Date", esc(i.date))}${row("Went down", esc(fullTime(i.started_at)))}${row("Down for", i.minutes ? esc(i.minutes + " min") : "")}${row("Cause", esc(i.cause))}${row("What was done", esc(i.fix))}${row("Detected by", esc(i.source || ""))}${row("Client told", i.reported_at ? esc(fullTime(i.reported_at)) : "Not yet")}</table>`).join("")}` : ""}
+    <div class="eagent">${n.agent_at ? `<span>🤖 Agent notified ${esc(fullTime(n.agent_at))}.${n.agent_url ? ` <a href="${esc(n.agent_url)}" target="_blank" rel="noopener">Watch it work ↗</a>` : " You'll get a summary when it's done."}</span>` : `<span>Ask the auto-fix agent to read this problem, find the cause and fix what it safely can. You'll get a summary of what it did.</span>`}<button class="btn agentb" type="button" id="eagent">${n.agent_at ? "Notify again" : "🤖 Notify Agent"}</button></div>
     <div class="eacts"><button class="btn" type="button" id="ecopy">Copy all details</button>${cl ? `<button class="btn" type="button" id="eopen">Open ${esc(cl.name)}</button>` : `<button class="btn" type="button" id="eopen">Go to ${esc((SVIEWS.find(([k]) => k === (n.tab || "overview").split("/")[0]) || [0, "Overview"])[1])}</button>`}<button class="btn go" type="button" data-x>Close</button></div>`;
   d.querySelector("[data-x]").onclick = () => d.close();
   $("ecopy").onclick = () => navigator.clipboard.writeText(text).then(() => toast("Copied. Paste it wherever you need it."), () => toast("Couldn't copy. Select the text and copy it instead.", true));
+  $("eagent").onclick = async () => { const b = $("eagent"); b.disabled = true; b.textContent = "Notifying…";
+    const { data, error } = await sb.functions.invoke("site-health", { body: { action: "agent", note_id: n.id } });
+    let msg = data && data.error; if (error && !msg) { try { msg = (await error.context.json()).error; } catch { msg = error.message; } }
+    if (msg || !data || !data.ok) { b.disabled = false; b.textContent = n.agent_at ? "Notify again" : "🤖 Notify Agent"; return toast(msg || "The agent couldn't be reached. Please try again.", true); }
+    n.agent_at = data.at || n.agent_at || new Date().toISOString(); n.agent_url = data.url || n.agent_url || "";
+    await noteDetail(n); toast(data.again ? "The agent was already notified a few minutes ago: it's on it." : "Agent notified. It's reading the problem now."); };
   $("eopen").onclick = async () => { d.close(); if (!cl) return bellGo(n); const t = TABS.some(([k]) => k === n.tab) ? n.tab : "site"; history.replaceState(null, "", location.pathname + location.search + "#" + t); await openClient(cl.id); };
   d.querySelectorAll("[data-nfix]").forEach((b) => b.onclick = async () => { const { error } = await sb.from("site_events").update({ resolved_at: new Date().toISOString() }).eq("id", b.dataset.nfix); if (error) return fail(error); toast("Marked fixed."); noteDetail(n); });
   d.addEventListener("close", () => { d.className = ""; }, { once: true }); if (!d.open) d.showModal();

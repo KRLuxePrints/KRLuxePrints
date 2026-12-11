@@ -616,6 +616,39 @@ Deno.serve(async (req) => {
       return json({ ok: true, mobile: row.speed_mobile, desktop: row.speed_desktop });
     }
 
+    // "Notify Agent" on an error in the control center: hands the auto-fix agent everything we know about it.
+    if (body.action === "agent") {
+      const me = await caller(req);
+      if (!me || me.role !== "staff") return json({ error: "Not allowed" }, 403);
+      const db = admin();
+      const { data: n } = await db.from("notifications").select("*").eq("id", body.note_id ?? 0).maybeSingle();
+      if (!n) return json({ error: "That notification no longer exists." }, 404);
+      if (n.agent_at && Date.now() - Date.parse(n.agent_at) < 10 * 60e3) return json({ ok: true, again: true, url: n.agent_url ?? "" }); // asked already, a moment ago
+      const { data: c } = n.client_id ? await db.from("clients").select("id, name, site, platform, phase").eq("id", n.client_id).maybeSingle() : { data: null };
+      const since = new Date(Date.parse(n.created_at) - 2 * DAY).toISOString();
+      let eq = db.from("site_events").select("*").gte("last_at", since).order("last_at", { ascending: false }).limit(50);
+      eq = n.client_id ? eq.eq("client_id", n.client_id) : eq.is("client_id", null);
+      const { data: evs } = await eq;
+      const events = (evs ?? []).filter((e) => (n.body ?? "").includes(e.message)).slice(0, 5);
+      const { data: incs } = n.client_id ? await db.from("incidents").select("*").eq("client_id", n.client_id).gte("date", since.slice(0, 10)).order("date", { ascending: false }).limit(3) : { data: [] };
+      const text = [
+        `${me.full_name || "A staff member"} pressed "Notify Agent" in the KRWebWorks control center for this problem. Read it, work out the cause and fix what you safely can, with the same rules as for outages: check the site, fix only what is safe, check again afterwards and undo your own fix if it didn't help, then send a summary of what was wrong, what you did and what still needs a person.`,
+        "",
+        `Problem: ${n.title}`,
+        `When: ${n.created_at}${n.urgent ? " (marked urgent)" : ""}`,
+        c ? `Client: ${c.name} (client id ${c.id}), site ${c.site || "none"}, platform ${c.platform || "unknown"}, phase ${c.phase}` : "Client: none (this is about krwebwork.com itself or several sites)",
+        "", "Full message:", n.body || "(no further details)",
+        ...events.map((e) => `\nReported problem: ${e.kind}\nError: ${e.message}\nPage: ${e.page || "-"}\nSeen ${e.count} times, first ${e.first_at}, last ${e.last_at}, found by ${e.source}${e.resolved_at ? ", marked fixed " + e.resolved_at : ", still open"}`),
+        ...(incs ?? []).map((i) => `\nOutage: ${i.date}${i.started_at ? " from " + i.started_at : ""}, ${i.minutes ?? "?"} min. Cause: ${i.cause || "-"}. Fix so far: ${i.fix || "-"}. Source: ${i.source || "-"}`),
+      ].join("\n");
+      let url = "";
+      try { url = await fireAgent(text); } catch (e) { return json({ error: "The agent couldn't be started: " + String((e as Error).message ?? e) }, 502); }
+      if (url === "not set up") return json({ error: "The auto-fix agent isn't connected yet. Set AGENT_FIRE_URL and AGENT_FIRE_TOKEN (see SETUP.md, auto-fix agent), then deploy site-health again." }, 400);
+      const at = new Date().toISOString(), link = /^https?:/.test(url) ? url : "";
+      await db.from("notifications").update({ agent_at: at, agent_url: link }).eq("id", n.id); // fails quietly before migration 000024
+      return json({ ok: true, at, url: link });
+    }
+
     if (body.action === "watch") {
       const cron = req.headers.get("x-cron-secret");
       if (!cron || cron !== env("CRON_SECRET")) return json({ error: "Not allowed" }, 403);
