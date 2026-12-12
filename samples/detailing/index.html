@@ -13,7 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,300..900;1,62..125,300..900&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="/samples/detailing/img/car.jpg">
+<link rel="preload" as="image" href="/samples/detailing/img/rr-clean.jpg">
+<link rel="preload" as="image" href="/samples/detailing/img/rr-dirty.jpg">
 <link rel="stylesheet" href="/samples/detailing/style.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -40,7 +41,7 @@
 
     <div class="stage" id="stage">
       <div class="stage__car" id="car">
-        <img class="stage__clean" src="/samples/detailing/img/car.jpg" width="2400" height="1164" alt="A white sports coupe, freshly detailed, parked side-on" fetchpriority="high">
+        <img class="stage__clean" src="/samples/detailing/img/rr-clean.jpg" width="1448" height="870" alt="A black Range Rover, freshly detailed, parked on the street" fetchpriority="high">
         <canvas class="stage__dirt" id="dirt" aria-hidden="true"></canvas>
         <canvas class="stage__fx" id="fx" aria-hidden="true"></canvas>
         <div class="stage__shine" aria-hidden="true"></div>
@@ -49,7 +50,7 @@
     </div>
 
     <div class="wrap hero__foot">
-      <p class="hint" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V6.5a1.5 1.5 0 0 1 3 0V11m0-1V4.5a1.5 1.5 0 0 1 3 0V10m0 0V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-5.2-3L4.6 14a1.5 1.5 0 0 1 2.6-1.5L9 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="hint__text">Move over the car to wash it</span></p>
+      <p class="hint" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V6.5a1.5 1.5 0 0 1 3 0V11m0-1V4.5a1.5 1.5 0 0 1 3 0V10m0 0V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-5.2-3L4.6 14a1.5 1.5 0 0 1 2.6-1.5L9 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="hint__text">Move across the car to wash it</span></p>
       <div class="meter" aria-live="polite"><span class="meter__label">Clean</span><span class="meter__bar"><i id="meterBar"></i></span><span class="meter__num" id="meterNum">0%</span></div>
       <div class="hero__cta">
         <a class="btn" href="#book">Book a detail <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -58,17 +59,16 @@
     </div>
   </section>
 
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee__track">
-      <span>Hand wash</span><i></i><span>Clay bar</span><i></i><span>Paint correction</span><i></i><span>Ceramic coating</span><i></i><span>Interior steam</span><i></i><span>Headlight restore</span><i></i>
-      <span>Hand wash</span><i></i><span>Clay bar</span><i></i><span>Paint correction</span><i></i><span>Ceramic coating</span><i></i><span>Interior steam</span><i></i><span>Headlight restore</span><i></i>
-    </div>
+  <div class="strip">
+    <ul class="wrap strip__list" aria-label="Services">
+      <li>Hand wash</li><li>Clay bar</li><li>Paint correction</li><li>Ceramic coating</li><li>Interior steam</li><li>Headlight restore</li>
+    </ul>
   </div>
 
   <section class="section" id="packages" aria-labelledby="pk-h">
     <div class="wrap">
       <div class="head">
-        <h2 id="pk-h" class="reveal-title">Three packages. <em>One standard.</em></h2>
+        <h2 id="pk-h">Three packages. <em>One standard.</em></h2>
         <p class="lede">Every detail happens in your driveway or office car park. We bring water, power and everything else.</p>
       </div>
       <div class="cards">
@@ -98,26 +98,18 @@
     </div>
   </section>
 
-  <section class="process" id="process" aria-labelledby="pr-h">
-    <div class="process__pin">
-      <div class="wrap process__grid">
-        <div class="process__copy">
-          <h2 id="pr-h" class="reveal-title">How a detail <em>works</em></h2>
-          <ol class="steps">
-            <li class="step is-on"><b>01</b><div><h3>Foam</h3><p>Snow foam lifts road film and grit before anything touches the paint.</p></div></li>
-            <li class="step"><b>02</b><div><h3>Decontaminate</h3><p>Iron remover and a clay bar pull out what washing leaves behind.</p></div></li>
-            <li class="step"><b>03</b><div><h3>Correct</h3><p>A machine polish takes out swirls and haze, panel by panel.</p></div></li>
-            <li class="step"><b>04</b><div><h3>Protect</h3><p>Sealant or ceramic coating, so the next wash is the easy one.</p></div></li>
-          </ol>
-          <div class="process__rail" aria-hidden="true"><i id="rail"></i></div>
-        </div>
-        <div class="process__media">
-          <img class="pm pm--1 is-on" src="/samples/detailing/img/wash.jpg" width="1400" height="834" alt="A detailer rinsing snow foam off a grey saloon" loading="lazy">
-          <img class="pm pm--2" src="/samples/detailing/img/interior.jpg" width="750" height="787" alt="A microfibre cloth wiping down a car's rear seat trim" loading="lazy">
-          <img class="pm pm--3" src="/samples/detailing/img/car-1200.jpg" width="1200" height="582" alt="The clean white coupe, side-on" loading="lazy">
-          <img class="pm pm--4" src="/samples/detailing/img/roof.jpg" width="1400" height="1037" alt="Water beading on a freshly coated red car roof" loading="lazy">
-        </div>
+  <section class="section process" id="process" aria-labelledby="pr-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="pr-h">How a detail <em>works</em></h2>
+        <p class="lede">Four steps on every car, in this order, whatever the package.</p>
       </div>
+      <ol class="steps">
+        <li class="step"><img src="/samples/detailing/img/wash.jpg" width="1400" height="834" alt="A detailer rinsing snow foam off a grey saloon" loading="lazy"><b>01</b><h3>Foam</h3><p>Snow foam lifts road film and grit before anything touches the paint.</p></li>
+        <li class="step"><img src="/samples/detailing/img/interior.jpg" width="750" height="787" alt="A microfibre cloth wiping down a car's rear seat trim" loading="lazy"><b>02</b><h3>Decontaminate</h3><p>Iron remover and a clay bar pull out what washing leaves behind.</p></li>
+        <li class="step"><img src="/samples/detailing/img/rr-clean-1200.jpg" width="1200" height="721" alt="The clean black Range Rover" loading="lazy"><b>03</b><h3>Correct</h3><p>A machine polish takes out swirls and haze, panel by panel.</p></li>
+        <li class="step"><img src="/samples/detailing/img/roof.jpg" width="1400" height="1037" alt="Water beading on a freshly coated red car roof" loading="lazy"><b>04</b><h3>Protect</h3><p>Sealant or ceramic coating, so the next wash is the easy one.</p></li>
+      </ol>
     </div>
   </section>
 
@@ -130,9 +122,12 @@
   </section>
 
   <section class="section" id="area" aria-labelledby="ar-h">
+    <div class="wrap">
+      <figure class="van"><img src="/samples/detailing/img/van-sprinter.jpg" srcset="/samples/detailing/img/van-sprinter-800.jpg 836w, /samples/detailing/img/van-sprinter.jpg 1672w" sizes="(max-width: 1280px) 100vw, 1240px" width="1672" height="941" alt="The Mirrorcoat van, a black Mercedes Sprinter with a roof rack and lights, lettered Mirrorcoat Mobile Detailing with its services and phone number" loading="lazy"></figure>
+    </div>
     <div class="wrap area">
       <div>
-        <h2 id="ar-h" class="reveal-title">We come <em>to you</em></h2>
+        <h2 id="ar-h">We come <em>to you</em></h2>
         <p class="lede">Home, office or apartment garage, anywhere in Riverside and the towns around it. All we need is room to open the doors.</p>
       </div>
       <dl class="facts">
@@ -147,7 +142,7 @@
   <section class="section book" id="book" aria-labelledby="bk-h">
     <div class="wrap book__grid">
       <div>
-        <h2 id="bk-h" class="reveal-title">Book a <em>detail</em></h2>
+        <h2 id="bk-h">Book a <em>detail</em></h2>
         <p class="lede">Pick a package and a day. We confirm by text within a few hours.</p>
       </div>
       <form class="form" id="form" action="mailto:hello@mirrorcoat.example" method="post" enctype="text/plain" novalidate>
@@ -175,7 +170,6 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
 <script src="/samples/detailing/app.js"></script>
 </body>
