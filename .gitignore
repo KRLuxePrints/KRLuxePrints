@@ -2,3 +2,6 @@ supabase/.temp/
 supabase/.branches/
 .env
 _site/
+samples/*/.taste-skill/
+.impeccable/
+samples/*/.impeccable/

@@ -97,10 +97,10 @@ work = (
 
 # ---------------------------------------------------------------- services
 SVCD = [
-    ("Basic websites", ["From $4,500", "About 2 weeks*"],
-     "Landing pages, portfolios and company sites that look sharp, load fast and turn visitors into enquiries.",
-     ["Up to 5 custom-designed pages, with more available", "Contact form and email sign-up", "Search basics and Google Analytics", "A simple editor so you can change text and images yourself"],
-     "New brands, local businesses, service companies and personal brands."),
+    ("Local business and company websites", ["From $4,500", "About 2 weeks*"],
+     "Sites for shops, restaurants, salons, clinics, gyms and trades, plus company sites and portfolios, built to turn visitors into calls, visits and enquiries.",
+     ["Up to 5 custom-designed pages, with more available", "Contact or booking form, click-to-call and Google Maps", "Local SEO basics, Google Business Profile and Google Analytics", "A simple editor so you can change text, hours and images yourself"],
+     "Local businesses, service companies, new brands and personal brands."),
     ("Shopify stores", ["From $10,000", "About 2 weeks*"],
      "A Shopify store with a custom-designed theme, not a stock template, set up and ready to take orders.",
      ["Custom storefront design, coded as your own Shopify theme", "Up to 50 products loaded and organised", "Checkout, payments, shipping and taxes set up and tested", "Reviews, email capture and abandoned-cart email", "Everything stays editable in the Shopify editor"],
@@ -144,7 +144,7 @@ IND_BAND = band("industries", "Built for your industry", "Pick yours for what we
 services = (
     phero("Services", "Everything your business needs online, built properly",
           "Start with one piece or have us set up the whole business: the site, the store, a control center to run it and the images to sell it. Every build is designed for your brand and handed over working.",
-          ("Basic sites", "Shopify stores", "Fully custom builds", "Control centers", "Product images"))
+          ("Local business sites", "Shopify stores", "Fully custom builds", "Control centers", "Product images"))
     + section("services", mist=False)
     + band("services-detail", "What each service includes", "Prices are starting points for a typical project. Your quote is fixed in writing after your discovery appointment.",
            f'      <div class="dgrid">\n{svc_cards}\n      </div>\n      <p class="tl-note muted">*{TL_NOTE}</p>', mist=True)
@@ -279,7 +279,7 @@ def q(k):
         return f"<details><summary>{k}</summary><p>{NEW[k]}</p></details>"
     return re.sub(r"^<details[^>]*>", "<details>", FAQ[k])
 GROUPS = [
-    ("Getting started", ["What platform do you build on?", "We don't like any of the Shopify templates. What can you do?", "Can you redesign my existing site?", "Shopify won't allow my products. Can you still build my store?", "Are there products you won't build for?", "What do you need from me?"]),
+    ("Getting started", ["What platform do you build on?", "Do you build for local businesses without an online store?", "We don't like any of the Shopify templates. What can you do?", "Can you redesign my existing site?", "Shopify won't allow my products. Can you still build my store?", "Are there products you won't build for?", "What do you need from me?"]),
     ("Pricing and payment", ["How does payment work?", "What isn't included in the price?", "What if I want changes after the quote?", "Do I need a Care plan?"]),
     ("The build", ["How long will my build take?", "Can I follow progress during the build?", "Will I be able to edit the site myself?", "What is a control center?", "Can you make my product images?"]),
     ("After launch", ["Who owns the site and the accounts?", "What happens if something breaks after launch?", "Do you offer marketing after launch?"]),
@@ -491,7 +491,7 @@ ind_cards = "\n".join(
           "<ul>" + "".join(f"<li>{x}</li>" for x in pts) + "</ul>"
           + f'<p class="for"><b>Best for:</b> {fit}</p><a class="more" href="{href}">See how we build it {ARROW}</a>')
     for t, href, meta, d, pts, fit in IND_CARDS)
-ALSO = ["Apparel and accessories", "Beauty and cosmetics", "Food and drink", "Home and lifestyle", "Fitness and sports", "Pet products", "Jewelry", "Art and prints", "Professional services", "Local businesses"]
+ALSO = ["Apparel and accessories", "Beauty and cosmetics", "Food and drink", "Home and lifestyle", "Fitness and sports", "Pet products", "Jewelry", "Art and prints", "Professional services", "Real estate", "Events and venues"]
 
 
 def cols3(items):
@@ -499,21 +499,26 @@ def cols3(items):
 
 
 industries = (
-    phero("Industries we serve", "Stores built for how your industry sells",
-          "A store that sells supplements, a store that sells to distributors and a store for products the big platforms won't host all need different things. We build around the rules, customers and buying habits of your industry, so your store works from the first order.",
-          ("Restricted products", "Health and wellness", "Wholesale and B2B", "Custom Shopify themes"))
+    phero("Industries we serve", "Sites and stores built for how your industry works",
+          "A store that sells supplements, a store that sells to distributors and a store for products the big platforms won't host all need different things. We build around the rules, customers and buying habits of your industry, so your store works from the first order. The same goes for local businesses: a restaurant, a salon and a plumber each need customers to find, call or book them in a different way.",
+          ("Restricted products", "Health and wellness", "Wholesale and B2B", "Custom Shopify themes", "Local businesses"))
     + band("industries", "The stores we build most often", "Each one has its own page with exactly what we build and why. Here's the short version.",
            f'      <div class="dgrid">\n{ind_cards}\n      </div>')
-    + band("approach", "Why an industry-aware build sells more", "A generic template treats every store the same. Your customers don't buy the same way, so your store shouldn't either.",
+    + band("local", "Local businesses, <em>no online store needed</em>", "If customers visit, call or book you, your site's job is to get them through the door. We build it around that: your hours, where you are, one tap to call and an easy way to enquire or book. Most local businesses start with our Launch site package.",
+           cols3([("Restaurants, cafés and shops", "Opening hours, a map and directions, your menu or what's in store, and a click-to-call button on every page."),
+                  ("Salons, clinics, gyms and studios", "Services and prices laid out clearly, staff or class details, and an enquiry or booking form so new clients can reach you any time."),
+                  ("Trades and home services", "The areas you cover, the jobs you do and photos of your work, with a quote request form and click-to-call for jobs that can't wait.")])
+           + '\n      <p class="tl-note muted" style="margin-top:20px">Every local site comes with your Google Business Profile matched to it and local search basics set up, so you show up when people nearby search for what you do.</p>', mist=True)
+    + band("approach", "Why an industry-aware build sells more", "A generic template treats every business the same. Your customers don't buy the same way, so your site shouldn't either.",
            cols3([("Built around how your customers buy", "Repeat buyers need subscriptions. Trade buyers need price lists and invoices. Careful buyers need detail and proof. We design each page around the decision your customer is making."),
                   ("Set up for your category from day one", "The right platform, payment provider and policy pages chosen before we build, so you aren't rebuilding later because a platform or processor said no."),
-                  ("Room to grow without starting over", "Add wholesale, subscriptions, more products or an all-in-one control center as you scale. Your store is built to take them, not replaced to fit them.")]), mist=True)
+                  ("Room to grow without starting over", "Add wholesale, subscriptions, more products or an all-in-one control center as you scale. Your store is built to take them, not replaced to fit them.")]))
     + band("also", "We also build for", "Any legal business that sells online or needs a professional site. If your industry isn't listed, tell us about it at your appointment.",
-           '      <ul class="chips">' + "".join(f"<li>{x}</li>" for x in ALSO) + "</ul>")
+           '      <ul class="chips">' + "".join(f"<li>{x}</li>" for x in ALSO) + "</ul>", mist=True)
     + band("every-build", "Included in every industry build", "Whatever you sell, you get the same professional standard.",
            cols3([("A custom design", "Designed for your brand on desktop and phone, with two rounds of changes before anything is built."),
                   ("Your own client dashboard", "Follow every stage, review designs, see progress on each page and message us in one place."),
-                  ("Handed over working", "Every account in your name, a recorded walkthrough of editing your site, and 30 days of fixes after launch.")]), mist=True)
+                  ("Handed over working", "Every account in your name, a recorded walkthrough of editing your site, and 30 days of fixes after launch.")]))
     + cta_band("Don't see your industry?", "We build for any legal business. Tell us what you sell at a free 30-minute appointment and we'll tell you honestly what we'd build and what it would cost.", mist=True)
 )
 
@@ -607,7 +612,7 @@ PAGES = {
     "build-your-own.html": ("Build your own", "Build your own package: estimate your price and timeline", byo),
     "process.html": ("Process", "Our process: from first appointment to launch", process),
     "faq.html": ("FAQ", "Frequently asked questions", faq),
-    "industries.html": ("Industries we serve", "Industries we serve: stores built for your industry", industries),
+    "industries.html": ("Industries we serve", "Industries we serve: stores and local business sites built for your industry", industries),
     "timelines.html": ("Timelines", "Timelines: how long your build will take", timelines),
     "client-dashboard.html": ("Client dashboard", "Client dashboard: follow your build, invoices, fixes and requests", client_dash),
 }

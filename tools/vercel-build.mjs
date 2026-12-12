@@ -20,6 +20,9 @@ const urlPath = (name) => "/" + slug(name);
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT);
 for (const dir of ["js", "img"]) fs.cpSync(path.join(ROOT, dir), path.join(OUT, dir), { recursive: true });
+// Sample designs (made-up businesses shown on the homepage as "Sample design"): served as they are at /samples/<name>/,
+// without their build notes.
+fs.cpSync(path.join(ROOT, "samples"), path.join(OUT, "samples"), { recursive: true, filter: (src) => !path.relative(ROOT, src).split(path.sep).some((part) => part.startsWith(".") || part === "names.json") });
 fs.copyFileSync(path.join(ROOT, "favicon.ico"), path.join(OUT, "favicon.ico")); // browsers ask for /favicon.ico on their own
 
 // "pricing.html", "/pricing.html", "pricing.html#x", "dashboard.html?demo", `onboarding.html${…}` → clean paths

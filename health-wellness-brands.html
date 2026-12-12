@@ -7,8 +7,10 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <title>Health and wellness brands: Stores for health and wellness brands | KRWebWorks</title>
-<meta name="claude:search" content="A sales website for a studio that designs and builds custom websites and online stores. Visitors see past builds as desktop and phone mockups, read the services offered (basic sites, Shopify stores, fully custom sites, sites for restricted industries, control centers and product images), compare fixed-price packages, estimate a project's price and timeline with sliders, read the process and FAQ, and schedule an appointment by phone, Zoom or another way. A dark charcoal hero over clean white sections, like a premium design agency or freelancer studio landing page.">
-<meta name="description" content="Websites, Shopify stores, fully custom sites and complete business setups for any industry, including control centers and product images.">
+<meta name="claude:search" content="A sales website for a studio that designs and builds custom websites and online stores, for e-commerce brands and physical local businesses alike. Visitors see past builds as desktop and phone mockups, read the services offered (basic sites, Shopify stores, fully custom sites, sites for restricted industries, control centers and product images), compare fixed-price packages, estimate a project's price and timeline with sliders, read the process and FAQ, and schedule an appointment by phone, Zoom or another way. A dark charcoal hero over clean white sections, like a premium design agency or freelancer studio landing page.">
+<meta name="description" content="Websites for local businesses, Shopify stores, fully custom sites and complete business setups for any industry, including control centers and product images.">
+<script>/* motion: hide hero parts until GSAP shows them; shown anyway after 3s if scripts fail */
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("mo");setTimeout(function(){document.documentElement.classList.remove("mo")},3000)}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -61,6 +63,10 @@ nav.top .btn,.logo{white-space:nowrap}
 .hero{background:var(--deep);color:var(--on-deep);padding-bottom:0;position:relative;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 75% 100%,rgba(255,255,255,.07),transparent 70%),linear-gradient(transparent 0 calc(100% - 1px),rgba(255,255,255,.04) 0) 0 0/100% 64px,linear-gradient(90deg,transparent 0 calc(100% - 1px),rgba(255,255,255,.04) 0) 0 0/64px 100%;pointer-events:none}
 .hero .wrap{position:relative}
+.tabs .smp{margin-left:8px;padding:2px 7px;border-radius:999px;border:1px solid currentColor;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
+.samples-note{margin:-8px 0 28px;max-width:60ch}
+.mo .hero h1,.mo .hero .cta,.mo .hero .lede,.mo .hero .stats,.mo .hero .devices{visibility:hidden}
+.btn svg{transition:transform .2s}.btn:hover svg{transform:translateX(3px)}
 .hero-top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 64px;align-items:end}
 .hero .lede{color:var(--on-deep-2)}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
@@ -819,7 +825,7 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
   </div>
 </footer>
 
-<script src="js/config.js"></script>
+<script src="js/config.js"></script><script src="js/report.js"></script>
 <script>
 {
   /* ===== Edit before going live ===== */
@@ -829,10 +835,11 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
     { name: "Vyal", domain: "vyalcases.com", link: "https://vyalcases.com/", type: "Online store", img: "vyal", caseUrl: "case-vyal.html", pages: [["home", "Home"], ["shop", "Shop"], ["product", "Product page"], ["story", "Our story"], ["wholesale", "Wholesale"], ["faq", "FAQ"]], shape: "bottle", head: "Carry with confidence.", sub: "A premium black-and-white store for a slim travel case for vials and daily medication, with an ice pack and a built-in temperature display.", cta: "Shop Vyal Compact", a: "#000000", b: "#f0efeb", c: "#9a9a9a", k: "#d8d6cf", items: ["Compact", "Ice pack", "Strap", "Bundle"], tags: ["Shopify store", "Product launch", "Wholesale page"] },
     { name: "AFA Biosciences", domain: "afabiosciences.com", link: "https://afabiosciences.com/", type: "Online store", img: "afa", pages: [["home","Home"],["catalog","Research catalog"],["product","Product page"],["wholesale","Wholesale"],["about","About"]], shape: "vial", head: "Science you can trust, shipped fast", sub: "A research catalog with search by name, CAS or SKU, lot-specific COAs, pack pricing applied automatically at checkout, and a sitewide holiday sale with a live countdown.", cta: "Shop the catalog", a: "#0f2a4a", b: "#f4f7fb", c: "#6b6b6b", k: "#dde2e6", items: ["Starter kit", "Core series", "Lab pack", "Bundle"], tags: ["Online store", "Wholesale pricing", "Sale campaign"] },
     { name: "StatPeptides", domain: "stat-peptides.com", link: "https://stat-peptides.com/", type: "Custom-built store", img: "stat", pages: [["home","Home"],["catalog","Catalog"],["product","Product page"],["wholesale","Wholesale"],["story","Our story"]], shape: "vial", head: "Research-grade, ready when you are", sub: "A fully custom store with a searchable catalog, build-a-bundle savings, quantity pricing on every product page and automatic wholesale tiers, run from its own control center.", cta: "Browse products", a: "#111418", b: "#f5f7f6", c: "#6b6b6b", k: "#dfe1e6", items: ["5 mg", "10 mg", "Twin pack", "Sampler"], tags: ["Custom build", "Wholesale tiers", "Control center"], cc: true },
-    { name: "Riva", domain: "getrivanutrition.com", link: "https://getrivanutrition.com/", type: "Online store", img: "riva", pages: [["home","Home"],["shop","Shop"],["product","Product page"],["story","Our story"],["faq","FAQ"]], shape: "jar", head: "Supplements that taste like a treat", sub: "A store for sugar-free gummy supplements, with a build-your-own trio bundle, subscribe and save, a brand story and a help center.", cta: "Shop gummies", a: "#1d1d1f", b: "#f6f5f2", c: "#6b6b6b", k: "#e4e2dc", items: ["Creatine", "Pre-workout", "NAD+", "Sleep"], tags: ["Online store", "Build-a-bundle", "Subscribe and save"] }
+    { name: "Riva", domain: "getrivanutrition.com", link: "https://getrivanutrition.com/", type: "Online store", img: "riva", pages: [["home","Home"],["shop","Shop"],["product","Product page"],["story","Our story"],["faq","FAQ"]], shape: "jar", head: "Supplements that taste like a treat", sub: "A store for sugar-free gummy supplements, with a build-your-own trio bundle, subscribe and save, a brand story and a help center.", cta: "Shop gummies", a: "#1d1d1f", b: "#f6f5f2", c: "#6b6b6b", k: "#e4e2dc", items: ["Creatine", "Pre-workout", "NAD+", "Sleep"], tags: ["Online store", "Build-a-bundle", "Subscribe and save"] },
+    { name: "Wrenfold Coffee", sample: true, domain: "krwebwork.com/samples/cafe", link: "https://krwebwork.com/samples/cafe/", type: "Local business site", img: "cafe", pages: [["home","Home"],["visit","Visit"],["menu","Menu"],["roastery","Roastery"],["book","Book a table"]], shape: "jar", head: "Coffee bar and roastery on Alder Street", sub: "A sample site for a made-up neighbourhood caf\u00e9: opening hours and directions on the second screen, the menu with prices, click-to-call and a table booking form. It shows how we build for businesses customers visit or call.", cta: "Book a table", a: "#a3472b", b: "#f6f1e7", c: "#a3472b", k: "#ebe3d4", items: ["Espresso", "Flat white", "Filter", "Breakfast"], tags: ["Sample design", "Local business", "Table bookings"] },
   ];
   const SVC = [
-    ["Basic websites", "Landing pages, portfolios and company sites that look sharp and load fast.", "For new brands, local businesses, personal brands", '<rect x="3" y="5" width="22" height="18" rx="3"/><path d="M3 10h22"/>'],
+    ["Local business websites", "Sites for businesses customers visit or call: opening hours, Google Maps, click-to-call, enquiry or booking forms, and your Google Business Profile matched to the site.", "For shops, restaurants, salons, clinics, gyms and trades", '<path d="M14 25s-8-7.2-8-13a8 8 0 0 1 16 0c0 5.8-8 13-8 13z"/><circle cx="14" cy="12" r="3"/>'],
     ["Shopify stores", "Custom-designed Shopify stores with checkout, shipping, taxes and apps set up.", "For product brands of any size", '<path d="M6 9h16l-1.5 14h-13z"/><path d="M10 9a4 4 0 0 1 8 0"/>'],
     ["Fully custom sites", "Hand-coded sites and web apps for when a template or platform can't do what you need.", "For unusual features, bookings, portals", '<path d="M10 8l-6 6 6 6M18 8l6 6-6 6"/>'],
     ["Industries platforms won't host", "Legal products that Shopify and others restrict: we use platforms and payment providers that accept them.", "For regulated and restricted categories", '<path d="M14 3l9 4v6c0 6-4 10-9 12-5-2-9-6-9-12V7z"/><path d="M10 14l3 3 5-6"/>'],
@@ -842,11 +849,11 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
   const PRICES = ["$49", "$89", "$129", "$199"];
   const INC = [
     ["Custom design", "Layouts, type and colour made for your brand, never a reskinned theme.", ["Desktop and phone designs", "Two rounds of changes included", "Design files handed over"], '<rect x="4" y="5" width="22" height="20" rx="3"/><path d="M4 11h22M10 11v14"/>'],
-    ["Built for phones first", "Most shoppers arrive on a phone, so every page is designed for it first.", ["Tested on real iPhone and Android devices", "Thumb-friendly menus and checkout", "Images sized for every screen"], '<rect x="9" y="3" width="12" height="24" rx="3"/><path d="M13 23h4"/>'],
+    ["Built for phones first", "Most customers arrive on a phone, so every page is designed for it first.", ["Tested on real iPhone and Android devices", "Thumb-friendly menus, call buttons and checkout", "Images sized for every screen"], '<rect x="9" y="3" width="12" height="24" rx="3"/><path d="M13 23h4"/>'],
     ["Fast loading", "Lean code and optimised images, so pages open quickly.", ["Compressed, modern image formats", "No unused apps or scripts", "Checked with Google PageSpeed"], '<path d="M15 26a11 11 0 1 1 11-11"/><path d="M15 15l6-5"/>'],
     ["Search-ready", "A clean structure that helps Google understand and list your pages.", ["Page titles and descriptions", "Sitemap and Google Search Console", "Redirects from your old site"], '<circle cx="13" cy="13" r="8"/><path d="M19 19l7 7"/>'],
-    ["Checkout and payments", "Payments, shipping and taxes set up and tested before you open.", ["Cards and digital wallets your provider supports", "Shipping rates and tax settings", "Test orders placed before launch"], '<rect x="3" y="7" width="24" height="16" rx="3"/><path d="M3 12h24M8 18h5"/>'],
-    ["Analytics and tracking", "See where visitors come from and which channels bring sales.", ["Google Analytics 4", "Meta and Google ad pixels", "Purchase and sign-up events"], '<path d="M5 25V15M12 25V9M19 25v-7M26 25V5"/>'],
+    ["Checkout, bookings and enquiries", "For stores, payments, shipping and taxes. For local businesses, contact, enquiry or booking forms. All tested before you open.", ["Cards and digital wallets your provider supports", "Shipping rates and tax settings", "Test orders and test enquiries before launch"], '<rect x="3" y="7" width="24" height="16" rx="3"/><path d="M3 12h24M8 18h5"/>'],
+    ["Analytics and tracking", "See where visitors come from and which channels bring sales, calls and enquiries.", ["Google Analytics 4", "Meta and Google ad pixels", "Purchase, call, form and sign-up events"], '<path d="M5 25V15M12 25V9M19 25v-7M26 25V5"/>'],
     ["Accessibility basics", "Easier to use for every customer, including those using assistive tools.", ["Readable contrast and text sizes", "Image descriptions (alt text)", "Keyboard-friendly menus and forms"], '<circle cx="15" cy="6" r="2.5"/><path d="M6 11l9 2 9-2M15 13v5l-4 8M15 18l4 8"/>'],
     ["Security and accounts", "Set up safely from the start, with you in control.", ["SSL certificate (the padlock)", "Spam protection on forms", "Every account in your name"], '<rect x="6" y="13" width="18" height="13" rx="3"/><path d="M10 13V9a5 5 0 0 1 10 0v4"/>'],
     ["Policies and handover", "Everything you need to run the site with confidence.", ["Terms, privacy and returns pages", "Recorded walkthrough of your site", "30 days of fixes after launch"], '<path d="M8 3h10l6 6v18H8z"/><path d="M18 3v6h6M12 17l3 3 5-6"/>']
@@ -1086,13 +1093,13 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
   /* hero devices */
   if ($("tabs")) {
   let cur = 0, timer = null;
-  $("tabs").insertAdjacentHTML("afterbegin", WORK.map((w, i) => `<button type="button" data-i="${i}" aria-pressed="false"><i style="background:${w.c}"></i>${esc(w.name)}</button>`).join(""));
+  $("tabs").insertAdjacentHTML("afterbegin", WORK.map((w, i) => `<button type="button" data-i="${i}" aria-pressed="false"><i style="background:${w.c}"></i>${esc(w.name)}${w.sample ? `<span class="smp">Sample</span>` : ""}</button>`).join(""));
   const btns = [...document.querySelectorAll("#tabs button")];
   function show(i) {
     cur = i; const w = WORK[i];
     $("url").textContent = w.domain;
     showPage(w, w.pages ? w.pages[0][0] : null);
-    $("hpages").innerHTML = w.pages ? `<span>Pages we built:</span>${w.pages.map(([k, t], j) => `<button type="button" data-p="${k}" aria-pressed="${j ? "false" : "true"}">${esc(t)}</button>`).join("")}` : `<span>Live screenshots coming soon. Preview shown is a concept of the build.</span>`;
+    $("hpages").innerHTML = w.pages ? `<span>${w.sample ? "Sample design, not client work. Pages:" : "Pages we built:"}</span>${w.pages.map(([k, t], j) => `<button type="button" data-p="${k}" aria-pressed="${j ? "false" : "true"}">${esc(t)}</button>`).join("")}` : `<span>Live screenshots coming soon. Preview shown is a concept of the build.</span>`;
     btns.forEach((b, k) => b.setAttribute("aria-pressed", k === i ? "true" : "false"));
   }
   function showPage(w, pg) {
@@ -1133,13 +1140,13 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
         </button>
       </div>
       <div class="feat-body">
-        <p class="kicker">${w.caseUrl ? "Case study" : "Previous build"} · ${esc(w.type)}</p>
+        <p class="kicker">${w.sample ? "Sample design" : w.caseUrl ? "Case study" : "Previous build"} · ${esc(w.type)}</p>
         <h3>${esc(w.name)}</h3>
         <p class="muted">${esc(w.sub)}</p>
         <div class="tags">${w.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
-        <div class="feat-cta">${w.caseUrl ? `<a class="btn go" href="${esc(w.caseUrl)}">Read the case study <svg aria-hidden="true"><use href="#arrow"/></svg></a>` : ""}${/^https:\/\//.test(w.link) ? `<a class="btn" href="${esc(w.link)}">Visit site <svg aria-hidden="true"><use href="#arrow"/></svg></a>` : ""}</div>
+        <div class="feat-cta">${w.caseUrl ? `<a class="btn go" href="${esc(w.caseUrl)}">Read the case study <svg aria-hidden="true"><use href="#arrow"/></svg></a>` : ""}${/^https:\/\//.test(w.link) ? `<a class="btn" href="${esc(w.link)}">${w.sample ? "Open the sample site" : "Visit site"} <svg aria-hidden="true"><use href="#arrow"/></svg></a>` : ""}</div>
       </div>
-      <div class="thumbs feat-thumbs" aria-label="Pages we built for ${esc(w.name)}">${w.pages.map(([k, t]) => `<button type="button" data-w="${i}" data-p="${k}"><img src="${shot(w, k, "t")}" alt="" loading="lazy"><span>${esc(t)}</span></button>`).join("")}</div>${w.cc ? ccBlock() : ""}
+      <div class="thumbs feat-thumbs" aria-label="${w.sample ? "Sample pages for" : "Pages we built for"} ${esc(w.name)}">${w.pages.map(([k, t]) => `<button type="button" data-w="${i}" data-p="${k}"><img src="${shot(w, k, "t")}" alt="" loading="lazy"><span>${esc(t)}</span></button>`).join("")}</div>${w.cc ? ccBlock() : ""}
     </article>`;
   };
   const ccBlock = () => `
@@ -1149,8 +1156,9 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
         <p class="muted">One sign-in for orders, cancellations, payments, financials, stock and reports, with access set per person. Shown here with invented demo data.</p>
         <div class="thumbs cc-thumbs" aria-label="Control center screens">${CC.pages.map(([k, t]) => `<button type="button" data-w="${WORK.length}" data-p="${k}"><img src="${shot(CC, k, "t")}" alt="" loading="lazy"><span>${esc(t)}</span></button>`).join("")}</div>
       </div>`;
-  const feats = WORK.filter((w) => w.pages), rest = WORK.filter((w) => !w.pages);
-  $("work-grid").innerHTML = feats.map(feat).join("") + (rest.length ? `<h3 class="more-h">More recent builds</h3><div class="work more">${rest.map(card).join("")}</div>` : "");
+  const feats = WORK.filter((w) => w.pages && !w.sample), rest = WORK.filter((w) => !w.pages), samples = WORK.filter((w) => w.sample);
+  $("work-grid").innerHTML = feats.map(feat).join("") + (rest.length ? `<h3 class="more-h">More recent builds</h3><div class="work more">${rest.map(card).join("")}</div>` : "")
+    + (samples.length ? `<h3 class="more-h">Sample designs</h3><p class="muted samples-note">Made-up businesses we design to show what a site for your industry could look like. These aren't client work.</p>${samples.map(feat).join("")}` : "");
 
   }
   /* page viewer */
@@ -1338,5 +1346,8 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
 }
 </script>
 <script src="js/site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="js/motion.js"></script>
 </body>
 </html>

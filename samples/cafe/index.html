@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en" data-type="place" data-radius="soft" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wrenfold Coffee: a coffee bar and roastery on Alder Street</title>
+<meta name="description" content="Espresso, filter and beans roasted on site, with breakfast and lunch every day on Alder Street, Riverside. Book a table online.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Wrenfold Coffee: a coffee bar and roastery on Alder Street">
+<meta property="og:description" content="Coffee roasted on site, breakfast and lunch every day on Alder Street, Riverside.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f6f1e7">
+<meta name="site-kind" content="other">
+<meta name="page-type" content="place">
+<meta name="page-kind" content="place">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,0..100,0..1;1,9..144,300..600,0..100,0..1&family=Outfit:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<style>
+:root {
+  --p-bg: #f6f1e7; --p-surface: #ebe3d4; --p-ink: #2b241e; --p-muted: #6a5f54;
+  --p-accent: #a3472b; --p-accent-ink: #ffffff; --p-action: #a3472b; --p-action-ink: #ffffff;
+  --p-inv-bg: #2b241e; --p-inv-surface: #37302a; --p-inv-ink: #f6f1e7; --p-inv-muted: #a29c94;
+  --p-inv-accent: #f6f1e7; --p-inv-accent-ink: #2b241e; --p-inv-action: #f6f1e7; --p-inv-action-ink: #2b241e;
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-text: "Outfit", system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+}
+</style>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/word-highlight/moment.js">
+<!-- page CSS: the editorial upgrade (serif display, full-photo hero, address type moment, dark roastery band) -->
+<style>
+  :root { --font-display: "Fraunces", Georgia, serif; --display-weight: 400; --display-tracking: -0.02em; }
+  h1, h2, h3, .close__word, .type-moment { font-variation-settings: "SOFT" 60, "WONK" 0, "opsz" 96; }
+  ::selection { background: #a3472b; color: #fff; }
+
+  /* hero: the photograph fills the first screen, the words sit on a dark scrim low left */
+  .hero-ed { min-height: calc(100svh - var(--nav-h, 72px)); display: flex; align-items: flex-end; overflow: hidden; }
+  .hero-ed > .hero__bg { transform-origin: 60% 40%; }
+  .hero-ed::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgb(20 15 11 / 0) 25%, rgb(20 15 11 / .5) 55%, rgb(20 15 11 / .9) 100%); }
+  .hero-ed > .wrap { position: relative; z-index: 1; padding-block: clamp(40px, 7vh, 88px); }
+  .hero-ed .hero-text { height: auto; }
+  :root .hero.hero-ed .hero__text > h1 { font-size: clamp(44px, 6vw, 84px); line-height: 1; letter-spacing: -0.025em; max-width: 16ch; color: #fff; }
+  :root .hero.hero-ed .hero__lead { color: rgb(255 255 255 / .88); }
+  :root .hero.hero-ed { background: #1c1612; }
+  :root .hero.hero-ed > .hero__bg { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; z-index: 0; }
+  .hero-ed h1 em { font-style: italic; color: #f1c9a8; }
+  .hero-ed .hero__lead { max-width: 40ch; }
+  .hero-ed .btn--ghost { background: transparent; color: #fff; border: 1px solid rgb(255 255 255 / .55); }
+  .hero-ed .btn--ghost:hover { border-color: #fff; background: rgb(255 255 255 / .08); }
+
+  /* visit: the street set large, then the panel beside the room */
+  .type-moment { font-family: var(--font-display); font-size: clamp(48px, 8vw, 96px); line-height: 1; letter-spacing: -0.03em; margin: 0 0 var(--s-4); grid-column: 1 / -1; }
+  .type-moment a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size .5s cubic-bezier(.2,.7,.2,1); }
+  .type-moment a:hover { background-size: 100% 2px; }
+  .type-moment em { font-style: italic; color: var(--accent); }
+  .visit--card { background: var(--p-surface); padding: 40px; }
+  .visit__head h2 { font-size: 28px; }
+
+  /* menu */
+  .menu-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 32ch); gap: 24px; align-items: end; margin-bottom: var(--s-7); }
+  .menu-head h2 { font-size: clamp(40px, 5vw, 72px); line-height: 1; }
+  .menu-head h2 em { font-style: italic; color: var(--accent); }
+  .menu-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 64px; }
+  .menu-groups h3 { font-size: 24px; font-style: italic; margin-bottom: var(--s-4); color: var(--accent); }
+  .rows small { display: block; color: var(--muted); font-weight: 400; font-size: 16px; line-height: 24px; }
+  .rows__value { font-family: var(--font-display); font-size: 20px; }
+
+  /* photograph compositions: square corners, a slow zoom inside the frame on hover */
+  .comp { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; margin-top: var(--s-7); align-items: start; }
+  .comp a { display: block; overflow: hidden; }
+  .comp img { display: block; width: 100%; height: auto; object-fit: cover; transition: transform .9s cubic-bezier(.16,1,.3,1); }
+  .comp a:hover img { transform: scale(1.04); }
+  .pair > a { grid-column: span 6; } .pair img { aspect-ratio: 2.3 / 1; }
+  .trio { margin-top: auto; align-items: end; }
+  .trio > a:nth-child(1) { grid-column: span 5; } .trio > a:nth-child(1) img { height: min(640px, 70svh); }
+  .trio > a:nth-child(2) { grid-column: span 4; } .trio > a:nth-child(2) img { height: min(480px, 54svh); }
+  .trio > a:nth-child(3) { grid-column: span 3; } .trio > a:nth-child(3) img { height: min(560px, 62svh); }
+
+  /* roastery: the one dark band */
+  #roastery { background: var(--bg); color: var(--ink); }
+  #roastery .mo-wh__text { font-size: clamp(32px, 4vw, 56px); line-height: 1.12; max-width: 22ch; }
+  #roastery .mo-wh__text { max-width: 26ch; margin-top: auto; }
+  #roastery .roast-facts { margin-bottom: auto; }
+  #roastery .roast-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: var(--s-7); border-top: 1px solid rgb(246 241 231 / .2); padding-top: var(--s-5); }
+  #roastery .roast-facts b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 32px; color: #f1c9a8; }
+  #roastery .roast-facts span { color: var(--muted); }
+
+  .close__word { font-style: italic; }
+  .close--word h2 { font-size: clamp(36px, 4vw, 56px); }
+  #book h2 { font-size: clamp(40px, 5vw, 64px); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-ed > .hero__bg { animation: hero-drift 18s cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes hero-drift { from { transform: scale(1.08); } to { transform: scale(1); } }
+  }
+  @media (max-width: 767px) {
+    .visit--card { padding: 24px; }
+    .menu-head, .menu-groups { grid-template-columns: 1fr; }
+    .pair > a, .trio > a:nth-child(1) { grid-column: 1 / -1; } .pair img { aspect-ratio: 4 / 3; }
+    .trio > a:nth-child(2), .trio > a:nth-child(3) { grid-column: span 6; }
+    .trio > a img { height: auto !important; aspect-ratio: 4 / 3; } .trio > a:nth-child(2) img, .trio > a:nth-child(3) img { aspect-ratio: 1 / 1; }
+    #roastery .roast-facts { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<!-- type: place (cafe, coffee bar and roastery)
+     deal: hero place, nav nav-split, close close-word (type moment: name), footer footer-columns, rhythm space,
+     buttons arrow, mark ring, offer pair, the place trio in the dark roastery band;
+     editorial upgrade (impeccable): Fraunces display, full-photo hero, the street set large; palette flour-terracotta, type outfit
+     moments: word-highlight in #roastery
+     Sample design: a fictional cafe built by KRWebWorks to show a local business site. -->
+<header class="nav nav--split">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>Wrenfold Coffee</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#menu">Menu</a></div>
+      <div class="nav__item"><a class="nav__link" href="#roastery">Roastery</a></div>
+      <div class="nav__item"><a class="nav__link" href="#visit">Visit</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="tel:+15550100142">Call</a>
+      <a class="btn btn--primary" href="#book">Book a table</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--photo hero-ed" data-box="none" data-tone="dark" data-enter aria-labelledby="hero-h">
+    <img class="hero__bg" data-phone-fill src="assets/img/photo-m61713362.jpg" srcset="assets/img/photo-m61713362-500.jpg 500w, assets/img/photo-m61713362-960.jpg 960w, assets/img/photo-m61713362.jpg 1280w" sizes="100vw" width="1280" height="853" alt="Milk poured into a latte in a white cup held in one hand" style="--ly-pos: 50% 50%" fetchpriority="high" data-source="library-057" data-subject="hands">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__text">
+        <h1 id="hero-h">Roasted out back, <em>poured at the bar</em></h1>
+        <p class="hero__lead">A neighbourhood coffee bar and roastery on Alder Street, with breakfast and lunch every day.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="#book">Book a table<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--ghost" href="#menu">See the menu</a></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="visit" data-place="visit" aria-labelledby="visit-h">
+    <div class="wrap grid grid--top">
+      <p class="type-moment span-12"><a href="https://www.openstreetmap.org/search?query=Alder%20Street%20Riverside">Alder Street, <em>Riverside</em></a></p>
+      <div class="visit visit--card span-6">
+        <div class="visit__head"><h2 id="visit-h">Find us</h2></div>
+        <div class="visit__cols">
+          <div class="visit__col stack-4">
+            <address class="visit__address">Alder Street<br>Riverside</address>
+            <a class="link" href="tel:+15550100142">(555) 010-0142</a>
+            <a class="btn btn--secondary" href="https://www.openstreetmap.org/search?query=Alder%20Street%20Riverside">Get directions</a>
+          </div>
+          <div class="visit__col">
+            <dl class="hours" data-tz="America/New_York" data-assumed><dt>Mon to Fri</dt><dd>7 to 4</dd><dt>Sat and Sun</dt><dd>8 to 4</dd></dl>
+          </div>
+        </div>
+        <ul class="visit__rows">
+          <li><span>Access</span><span>Step-free at the front door</span></li>
+          <li><span>Walk-ins</span><span>Bar seats are kept free</span></li>
+        </ul>
+      </div>
+      <figure class="pl-photo pl-photo--end span-6 start-7" style="--pl-r: .75"><img src="assets/img/photo-m189498721-960.jpg" srcset="assets/img/photo-m189498721-500.jpg 500w, assets/img/photo-m189498721-960.jpg 960w, assets/img/photo-m189498721.jpg 1280w" sizes="(max-width: 1023px) 100vw, 50vw" width="1280" height="853" alt="A tray of four coffees carried along a wooden bar" loading="lazy" data-source="library-057" data-subject="bar" style="object-position: 45% 60%"></figure>
+    </div>
+  </section>
+
+  <section class="section" id="menu" aria-labelledby="menu-h">
+    <div class="wrap">
+      <div class="menu-head">
+        <h2 id="menu-h">The menu, <em>all day</em></h2>
+        <p class="muted">Coffee from our own roaster, food made in the kitchen each morning.</p>
+      </div>
+      <div class="menu-groups">
+        <div>
+          <h3>Coffee</h3>
+          <ul class="rows" data-assumed>
+            <li><span class="rows__name">Espresso<small>This week's house roast</small></span><span class="rows__value">$3.25</span></li>
+            <li><span class="rows__name">Flat white<small>Double shot, whole or oat milk</small></span><span class="rows__value">$4.75</span></li>
+            <li><span class="rows__name">Batch filter<small>A single origin, changed weekly</small></span><span class="rows__value">$3.50</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Breakfast and lunch</h3>
+          <ul class="rows" data-assumed>
+            <li><span class="rows__name">Eggs on sourdough<small>Until 11:30</small></span><span class="rows__value">$11</span></li>
+            <li><span class="rows__name">Granola and yoghurt<small>Stewed fruit, honey</small></span><span class="rows__value">$9</span></li>
+            <li><span class="rows__name">Soup and bread<small>From 11:30, changes daily</small></span><span class="rows__value">$10</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="comp pair">
+        <a href="#book" aria-label="Book a table for coffee"><img src="assets/img/photo-m61716670-960.jpg" srcset="assets/img/photo-m61716670-500.jpg 500w, assets/img/photo-m61716670-960.jpg 960w, assets/img/photo-m61716670.jpg 1280w" sizes="(max-width: 767px) 100vw, 50vw" width="1280" height="853" alt="Two streams of espresso running into a white cup" loading="lazy" data-source="library-057" data-subject="bar" style="object-position: 45% 60%"></a>
+        <a href="#book" aria-label="Book a table for filter coffee"><img src="assets/img/photo-m61713103-960.jpg" srcset="assets/img/photo-m61713103-500.jpg 500w, assets/img/photo-m61713103-960.jpg 960w, assets/img/photo-m61713103.jpg 1280w" sizes="(max-width: 767px) 100vw, 50vw" width="1280" height="853" alt="Filter coffee dripping into a glass server on a scale" loading="lazy" data-source="library-057" data-subject="bar" style="object-position: 58% 45%"></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-inverse" id="roastery" style="--h: 2" data-moment="word-highlight" aria-labelledby="roast-h">
+    <div class="wrap">
+      <h2 id="roast-h" class="mo-wh__text">Every bean we pour is roasted in the back room, rested for a week and ground to order. Ask at the bar for a bag of <strong>this week's roast</strong> to take home.</h2>
+      <div class="roast-facts" data-assumed>
+        <div><b>Tue and Fri</b><span>Roast days, in the back room</span></div>
+        <div><b>7 days</b><span>Rest before a bean reaches the grinder</span></div>
+        <div><b>Weekly</b><span>A new single origin on batch filter</span></div>
+      </div>
+      <div class="comp trio">
+        <a href="#book" aria-label="Book a table: green beans sorted by hand"><img src="assets/img/photo-m62054123-960.jpg" srcset="assets/img/photo-m62054123-500.jpg 500w, assets/img/photo-m62054123-960.jpg 960w" sizes="(max-width: 767px) 100vw, 40vw" width="960" height="640" alt="A hand sorting green coffee beans in a wide basket" loading="lazy" data-source="library-057" data-subject="roast" style="object-position: 25% 35%"></a>
+        <a href="#book" aria-label="Book a table: the roaster"><img src="assets/img/photo-m147143898-1200.webp" width="1200" height="800" sizes="(max-width: 767px) 50vw, 30vw" alt="A sample trier held out of a roaster with freshly roasted beans" loading="lazy" data-source="library-057" data-subject="roast" style="object-position: 45% 50%"></a>
+        <a href="#book" aria-label="Book a table: the cooling tray"><img src="assets/img/photo-m61712989-500.jpg" srcset="assets/img/photo-m61712989-500.jpg 500w, assets/img/photo-m61712989-960.jpg 960w" sizes="(max-width: 767px) 50vw, 25vw" width="1280" height="853" alt="Roasted beans turning in a roaster's cooling tray" loading="lazy" data-source="library-057" data-subject="roast" style="object-position: 30% 50%"></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="book" aria-labelledby="book-h">
+    <div class="wrap grid grid--top">
+      <div class="span-6 stack-6">
+        <div class="section-head">
+          <h2 id="book-h">Book a table</h2>
+          <p>Tables for up to eight. We reply within a day; for today, call the bar.</p>
+        </div>
+        <form class="form" action="mailto:hello@wrenfold.example" method="post" enctype="text/plain" data-endpoint="" data-sent="Your table request is in. We reply within a day." novalidate>
+          <div class="field"><label for="f-name">Name</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-err">
+            <p class="field__error" id="f-name-err" hidden>Write the name the booking is under.</p></div>
+          <div class="field"><label for="f-email">Email</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="f-email-err">
+            <p class="field__error" id="f-email-err" hidden>Write an email address with an @, like name@example.com.</p></div>
+          <div class="field"><label for="f-date">Day and time</label>
+            <input id="f-date" name="date" type="text" autocomplete="off" required aria-describedby="f-date-err">
+            <p class="field__error" id="f-date-err" hidden>Write the day and time you want to come.</p></div>
+          <div class="field"><label for="f-guests">Guests</label>
+            <input id="f-guests" name="guests" type="text" inputmode="numeric" autocomplete="off" required aria-describedby="f-guests-err">
+            <p class="field__error" id="f-guests-err" hidden>Write how many people, as a number.</p></div>
+          <div class="btn-row"><button class="btn btn--primary" type="submit">Request a table</button></div>
+          <p class="form__status" role="status" data-form-status></p>
+        </form>
+      </div>
+      <figure class="pl-photo pl-photo--end span-6 start-7" style="--pl-r: .8"><img src="assets/img/photo-m201752739-960.jpg" srcset="assets/img/photo-m201752739-500.jpg 500w, assets/img/photo-m201752739-960.jpg 960w" sizes="(max-width: 1023px) 100vw, 50vw" width="960" height="1433" alt="Milk steamed into a red pitcher at the machine" loading="lazy" data-source="library-057" data-subject="bar" style="object-position: 40% 55%"></figure>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">See you at the bar</h2><p class="t-lead">Alder Street, Riverside. Every day from 7.</p></div>
+        <a class="btn btn--primary" href="tel:+15550100142">Call the bar<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">Wrenfold</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>Wrenfold Coffee</a>
+          <p class="footer__lede">A coffee bar and roastery on Alder Street, Riverside.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Eat and drink</h3><ul><li><a href="#menu">Menu</a></li><li><a href="#roastery">Roastery</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Visit</h3><ul><li><a href="#visit">Hours</a></li><li><a href="#book">Book a table</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Contact</h3><ul><li><a href="tel:+15550100142">Call the bar</a></li><li><a href="mailto:hello@wrenfold.example">Email us</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>Sample design by <a href="https://krwebwork.com/">KRWebWorks</a>. Wrenfold Coffee is a fictional caf&eacute;.</span>
+        <a class="credits" href="credits.html">Photographs via Wikimedia Commons</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Quick actions">
+  <a class="btn btn--primary" href="#book">Book a table</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>
