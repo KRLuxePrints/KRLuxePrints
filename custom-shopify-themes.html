@@ -101,7 +101,10 @@ main:has(#tabs)>#services,main:has(#tabs)>#included,main:has(#tabs)>#compare{dis
 .lb-body{display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,19vw,330px);align-items:start;gap:16px;padding:16px;overflow:auto;max-height:calc(88vh - 66px);background:var(--mist)}
 .lb-body img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block}
 .lb.desk .lb-body{grid-template-columns:minmax(0,1fr)}.lb.desk #lb-d{width:auto;max-width:100%;max-height:calc(88vh - 100px);margin:0 auto}
-@media(max-width:700px){.lb{width:100vw;max-width:100vw;max-height:100vh;border-radius:0}.lb-body{grid-template-columns:1fr;max-height:calc(100vh - 66px)}.lb-body #lb-m{max-width:280px;margin:0 auto}.lb-top #lb-n{display:none}}
+.lb-note{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.lb-live{position:relative;width:100%;aspect-ratio:1440/900;border-radius:10px;border:1px solid var(--line);overflow:hidden;background:#fff}
+.lb-live.lbph{aspect-ratio:390/780}.lb-live iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#fff}
+@media(max-width:700px){.lb{width:100vw;max-width:100vw;max-height:100vh;border-radius:0}.lb-body{grid-template-columns:1fr;max-height:calc(100vh - 66px)}.lb-body #lb-m,.lb-body .lbph{max-width:280px;margin:0 auto}.lb-top #lb-n{display:none}}
 .tabs .note{margin-left:auto;align-self:center;font-size:14px;color:var(--on-deep-2)}
 @media(max-width:600px){.tabs{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:36px}.tabs button{flex:none;scroll-snap-align:start}.tabs .note{display:none}}
 .devices{position:relative;padding-right:clamp(0px,9vw,130px)}
@@ -1188,8 +1191,22 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
     if (!w.desk) { $("lb-m").src = shot(w, pg, "m"); $("lb-m").alt = `${w.name} ${w.pages[i][1]} page on a phone`; }
     $("lb-d").alt = w.desk ? `${w.name}: ${w.pages[i][1]} screen` : $("lb-d").alt;
     $("lb-n").textContent = `${i + 1} of ${w.pages.length}`;
+    /* Sample sites are ours, so they open live in the popup: scroll, click, try the forms. Client stores don't allow
+       being shown inside another site, so they stay as screenshots. */
+    const live = !!w.sample && /^https:\/\//.test(w.link || "");
+    $("lb-d").hidden = live; $("lb-m").hidden = live || !!w.desk; $("lb-ld").hidden = !live; $("lb-lm").hidden = !live; $("lb-live-note").hidden = !live;
+    if (live) {
+      const base = w.link.replace(/^https:\/\/(www\.)?krwebwork\.com/, location.hostname.endsWith("krwebwork.com") ? "" : "https://krwebwork.com").replace(/\/?$/, "/");
+      const url = base + "#" + (({ home: "top", van: "area" })[pg] || pg);
+      [$("lb-fd"), $("lb-fm")].forEach((f) => { if (f.dataset.base === base) { try { f.contentWindow.location.hash = url.split("#")[1]; return; } catch { /* other site: reload */ } } f.dataset.base = base; f.src = url; });
+    } else { [$("lb-fd"), $("lb-fm")].forEach((f) => { f.removeAttribute("src"); delete f.dataset.base; }); }
     if (!lb.open) lb.showModal();
+    if (live) fitLive();
   }
+  /* The live frames render at real desktop (1440px) and phone (390px) widths, scaled down to fit the popup. */
+  function fitLive() { [["lb-ld", "lb-fd", 1440, 900], ["lb-lm", "lb-fm", 390, 780]].forEach(([b, f, w, h]) => { const box = $(b); if (box.hidden) return; const k = box.clientWidth / w; Object.assign($(f).style, { width: w + "px", height: h + "px", transform: `scale(${k})` }); }); }
+  addEventListener("resize", () => { if (lb.open) fitLive(); });
+  lb.addEventListener("close", () => { [$("lb-fd"), $("lb-fm")].forEach((f) => { f.removeAttribute("src"); delete f.dataset.base; }); });
   const stepLb = (d) => { const w = GAL[+lb.dataset.w], i = (+lb.dataset.i + d + w.pages.length) % w.pages.length; openLb(+lb.dataset.w, w.pages[i][0]); };
   document.addEventListener("click", (e) => { const b = e.target.closest(".thumbs button, .feat-shot"); if (b) openLb(+b.dataset.w, b.dataset.p); });
   $("lb-x").onclick = () => lb.close(); $("lb-p").onclick = () => stepLb(-1); $("lb-nx").onclick = () => stepLb(1);
