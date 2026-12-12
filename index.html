@@ -9,6 +9,8 @@
 <title>KRWebWorks | Custom websites and Shopify stores</title>
 <meta name="claude:search" content="A sales website for a studio that designs and builds custom websites and online stores. Visitors see past builds as desktop and phone mockups, read the services offered (basic sites, Shopify stores, fully custom sites, sites for restricted industries, control centers and product images), compare fixed-price packages, estimate a project's price and timeline with sliders, read the process and FAQ, and schedule an appointment by phone, Zoom or another way. A dark charcoal hero over clean white sections, like a premium design agency or freelancer studio landing page.">
 <meta name="description" content="Websites, Shopify stores, fully custom sites and complete business setups for any industry, including control centers and product images.">
+<script>/* motion: hide hero parts until GSAP shows them; shown anyway after 3s if scripts fail */
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("mo");setTimeout(function(){document.documentElement.classList.remove("mo")},3000)}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -61,6 +63,8 @@ nav.top .btn,.logo{white-space:nowrap}
 .hero{background:var(--deep);color:var(--on-deep);padding-bottom:0;position:relative;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 75% 100%,rgba(255,255,255,.07),transparent 70%),linear-gradient(transparent 0 calc(100% - 1px),rgba(255,255,255,.04) 0) 0 0/100% 64px,linear-gradient(90deg,transparent 0 calc(100% - 1px),rgba(255,255,255,.04) 0) 0 0/64px 100%;pointer-events:none}
 .hero .wrap{position:relative}
+.mo .hero h1,.mo .hero .cta,.mo .hero .lede,.mo .hero .stats,.mo .hero .devices{visibility:hidden}
+.btn svg{transition:transform .2s}.btn:hover svg{transform:translateX(3px)}
 .hero-top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 64px;align-items:end}
 .hero .lede{color:var(--on-deep-2)}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
@@ -1534,5 +1538,8 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
 }
 </script>
 <script src="js/site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="js/motion.js"></script>
 </body>
 </html>
