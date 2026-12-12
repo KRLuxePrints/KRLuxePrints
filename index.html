@@ -109,6 +109,7 @@ main:has(#tabs)>#services,main:has(#tabs)>#included,main:has(#tabs)>#compare{dis
 .chrome{display:flex;align-items:center;gap:7px;padding:11px 14px;background:#f1f3f2;border-bottom:1px solid #e0e4e2}
 .chrome i{width:11px;height:11px;border-radius:50%;background:#d3d8d5}
 .chrome .url{flex:0 1 360px;margin:0 auto;background:#fff;border:1px solid #e0e4e2;border-radius:7px;padding:4px 12px;font-size:12.5px;color:#5c6461;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-shot{border-radius:14px}.hero-shot #desk{aspect-ratio:1440/900}
 .phone{position:absolute;right:0;bottom:-40px;width:clamp(150px,19vw,232px);aspect-ratio:9/18.5;border-radius:34px;background:#0b0f0d;padding:9px;box-shadow:0 30px 60px -20px rgba(0,0,0,.75),inset 0 0 0 2px #2a322e}
 .phone .screen{height:100%;border-radius:26px;overflow:hidden;position:relative}
 .phone .screen::before{content:"";position:absolute;top:7px;left:50%;width:34%;height:16px;transform:translateX(-50%);background:#0b0f0d;border-radius:10px;z-index:2}
@@ -748,9 +749,8 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
       </div>
       <div class="tabs" id="tabs" role="group" aria-label="Choose a project to preview"><span class="note">Previous builds</span></div>
       <div class="devices" aria-live="polite">
-        <div class="browser">
-          <div class="chrome"><i></i><i></i><i></i><div class="url" id="url"></div></div>
-          <div id="desk" style="height:clamp(300px,34vw,430px)"></div>
+        <div class="browser hero-shot">
+          <div id="desk"></div>
         </div>
         <div class="phone" aria-hidden="true"><div class="screen" id="mob"></div></div>
       </div>
@@ -1294,7 +1294,7 @@ main>section.band+section.band:not(.mist):not(.contact){border-top-color:transpa
   const btns = [...document.querySelectorAll("#tabs button")];
   function show(i) {
     cur = i; const w = WORK[i];
-    $("url").textContent = w.domain;
+    
     showPage(w, w.pages ? w.pages[0][0] : null);
     $("hpages").innerHTML = w.pages ? `<span>${w.sample ? "Sample design, not client work. Pages:" : "Pages we built:"}</span>${w.pages.map(([k, t], j) => `<button type="button" data-p="${k}" aria-pressed="${j ? "false" : "true"}">${esc(t)}</button>`).join("")}` : `<span>Live screenshots coming soon. Preview shown is a concept of the build.</span>`;
     btns.forEach((b, k) => b.setAttribute("aria-pressed", k === i ? "true" : "false"));
