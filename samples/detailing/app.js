@@ -197,4 +197,41 @@
   if (window.SplitText) gsap.registerPlugin(SplitText);
   // the only entrance: the hero fades up once, then the mitt shows what to do
   gsap.from([".hero__tag", ".hero__title", car, ".hero__foot"], { y: 18, autoAlpha: 0, duration: .8, stagger: .1, ease: "power3.out", delay: .1, clearProps: "transform", onComplete: () => setTimeout(demo, 400) });
+
+  /* ---- scroll motion: each block plays once as it arrives, nothing is tied to the scroll bar ---- */
+  if (!window.ScrollTrigger) return;
+  gsap.registerPlugin(ScrollTrigger);
+  const once = (trigger, start = "top 82%") => ({ trigger, start, once: true });
+
+  // the services list ticks in, dot by dot
+  gsap.from(".strip__list li", { y: 12, autoAlpha: 0, duration: .5, stagger: .06, ease: "power2.out", scrollTrigger: once(".strip", "top 92%") });
+
+  // section headings and their intro lines rise in
+  gsap.utils.toArray(".head, .area > div:first-child, .book__grid > div:first-child").forEach((h) => {
+    gsap.from(h.children, { y: 32, autoAlpha: 0, duration: .8, stagger: .12, ease: "power3.out", scrollTrigger: once(h) });
+  });
+
+  // the three packages come up one after another
+  gsap.from(".card", { y: 60, autoAlpha: 0, duration: .8, stagger: .14, ease: "power3.out", clearProps: "transform", scrollTrigger: once(".cards", "top 80%") });
+
+  // process photos are wiped clean left to right, like the hero
+  gsap.utils.toArray(".step").forEach((st, i) => {
+    const tl = gsap.timeline({ scrollTrigger: once(".steps", "top 78%") , delay: i * .15 });
+    tl.from(st.querySelector("img"), { clipPath: "inset(0 100% 0 0 round 14px)", duration: 1, ease: "power3.inOut" })
+      .from(st.querySelectorAll("b, h3, p"), { y: 14, autoAlpha: 0, duration: .5, stagger: .07, ease: "power2.out" }, "-=.45");
+  });
+
+  // water beading: the photo settles in as the section comes up
+  gsap.fromTo(".beads__img", { scale: 1.12 }, { scale: 1, duration: 1.6, ease: "power2.out", scrollTrigger: once(".beads", "top 70%") });
+  gsap.from(".beads__title span", { yPercent: 40, autoAlpha: 0, duration: .9, stagger: .15, ease: "power3.out", scrollTrigger: once(".beads__copy", "top 85%") });
+  gsap.from(".beads__copy p", { y: 20, autoAlpha: 0, duration: .7, delay: .3, ease: "power2.out", scrollTrigger: once(".beads__copy", "top 85%") });
+
+  // the van drives in from the left and settles
+  gsap.from(".van img", { xPercent: -14, autoAlpha: 0, duration: 1.3, ease: "power3.out", scrollTrigger: once(".van", "top 80%") });
+  gsap.from(".facts > div", { y: 24, autoAlpha: 0, duration: .6, stagger: .08, ease: "power2.out", scrollTrigger: once(".facts", "top 88%") });
+
+  // booking form fields
+  gsap.from(".form > *", { y: 20, autoAlpha: 0, duration: .5, stagger: .05, ease: "power2.out", scrollTrigger: once(".form", "top 85%") });
+
+  addEventListener("load", () => ScrollTrigger.refresh());
 })();
