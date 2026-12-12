@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mirrorcoat: mobile car detailing that comes to you</title>
+<meta name="description" content="Hand wash, paint correction and ceramic coating at your home or office. Book a detail online.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c0e11">
+<meta property="og:title" content="Mirrorcoat: mobile car detailing">
+<meta property="og:image" content="https://krwebwork.com/img/detail-home-d.jpg">
+<link rel="icon" href="/samples/detailing/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,300..900;1,62..125,300..900&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="/samples/detailing/img/car.jpg">
+<link rel="stylesheet" href="/samples/detailing/style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="logo" href="#top" aria-label="Mirrorcoat, back to top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22 L10 10 L16 18 L22 10 L28 22" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/></svg>Mirrorcoat</a>
+    <nav class="nav__links" aria-label="Main">
+      <a href="#packages">Packages</a>
+      <a href="#process">Process</a>
+      <a href="#area">Service area</a>
+    </nav>
+    <a class="btn btn--sm" href="#book">Book a detail</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-h">
+    <div class="wrap hero__head">
+      <p class="hero__tag"><span class="dot" aria-hidden="true"></span>Mobile detailing &middot; we come to you</p>
+      <h1 id="hero-h" class="hero__title"><span class="hero__line" data-dirty>Bring it dirty.</span><span class="hero__line hero__line--clean" data-clean aria-hidden="true">Like new.</span></h1>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="stage__car" id="car">
+        <img class="stage__clean" src="/samples/detailing/img/car.jpg" width="2400" height="1164" alt="A white sports coupe, freshly detailed, parked side-on" fetchpriority="high">
+        <canvas class="stage__dirt" id="dirt" aria-hidden="true"></canvas>
+        <canvas class="stage__fx" id="fx" aria-hidden="true"></canvas>
+        <div class="stage__shine" aria-hidden="true"></div>
+        <div class="mitt" id="mitt" aria-hidden="true"><span></span></div>
+      </div>
+    </div>
+
+    <div class="wrap hero__foot">
+      <p class="hint" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V6.5a1.5 1.5 0 0 1 3 0V11m0-1V4.5a1.5 1.5 0 0 1 3 0V10m0 0V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-5.2-3L4.6 14a1.5 1.5 0 0 1 2.6-1.5L9 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="hint__text">Move over the car to wash it</span></p>
+      <div class="meter" aria-live="polite"><span class="meter__label">Clean</span><span class="meter__bar"><i id="meterBar"></i></span><span class="meter__num" id="meterNum">0%</span></div>
+      <div class="hero__cta">
+        <a class="btn" href="#book">Book a detail <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <button class="btn btn--ghost" type="button" id="redirty" hidden>Make it dirty again</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span>Hand wash</span><i></i><span>Clay bar</span><i></i><span>Paint correction</span><i></i><span>Ceramic coating</span><i></i><span>Interior steam</span><i></i><span>Headlight restore</span><i></i>
+      <span>Hand wash</span><i></i><span>Clay bar</span><i></i><span>Paint correction</span><i></i><span>Ceramic coating</span><i></i><span>Interior steam</span><i></i><span>Headlight restore</span><i></i>
+    </div>
+  </div>
+
+  <section class="section" id="packages" aria-labelledby="pk-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="pk-h" class="reveal-title">Three packages. <em>One standard.</em></h2>
+        <p class="lede">Every detail happens in your driveway or office car park. We bring water, power and everything else.</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <p class="card__name">Refresh</p>
+          <p class="card__price"><span>$</span>149</p>
+          <p class="card__time">About 2 hours</p>
+          <ul><li>Two-bucket hand wash and dry</li><li>Wheels, tyres and arches</li><li>Interior vacuum and wipe-down</li><li>Glass inside and out</li></ul>
+          <a class="btn btn--ghost" href="#book" data-pick="Refresh">Book Refresh</a>
+        </article>
+        <article class="card card--pick">
+          <p class="card__badge">Most booked</p>
+          <p class="card__name">Correct</p>
+          <p class="card__price"><span>$</span>449</p>
+          <p class="card__time">About 6 hours</p>
+          <ul><li>Everything in Refresh</li><li>Clay bar decontamination</li><li>One-step machine polish</li><li>Six-month paint sealant</li></ul>
+          <a class="btn" href="#book" data-pick="Correct">Book Correct</a>
+        </article>
+        <article class="card">
+          <p class="card__name">Coat</p>
+          <p class="card__price"><span>$</span>1,190</p>
+          <p class="card__time">Two days</p>
+          <ul><li>Everything in Correct</li><li>Two-step paint correction</li><li>Ceramic coating on paint and wheels</li><li>Glass and trim coating</li></ul>
+          <a class="btn btn--ghost" href="#book" data-pick="Coat">Book Coat</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="process" id="process" aria-labelledby="pr-h">
+    <div class="process__pin">
+      <div class="wrap process__grid">
+        <div class="process__copy">
+          <h2 id="pr-h" class="reveal-title">How a detail <em>works</em></h2>
+          <ol class="steps">
+            <li class="step is-on"><b>01</b><div><h3>Foam</h3><p>Snow foam lifts road film and grit before anything touches the paint.</p></div></li>
+            <li class="step"><b>02</b><div><h3>Decontaminate</h3><p>Iron remover and a clay bar pull out what washing leaves behind.</p></div></li>
+            <li class="step"><b>03</b><div><h3>Correct</h3><p>A machine polish takes out swirls and haze, panel by panel.</p></div></li>
+            <li class="step"><b>04</b><div><h3>Protect</h3><p>Sealant or ceramic coating, so the next wash is the easy one.</p></div></li>
+          </ol>
+          <div class="process__rail" aria-hidden="true"><i id="rail"></i></div>
+        </div>
+        <div class="process__media">
+          <img class="pm pm--1 is-on" src="/samples/detailing/img/wash.jpg" width="1400" height="834" alt="A detailer rinsing snow foam off a grey saloon" loading="lazy">
+          <img class="pm pm--2" src="/samples/detailing/img/interior.jpg" width="750" height="787" alt="A microfibre cloth wiping down a car's rear seat trim" loading="lazy">
+          <img class="pm pm--3" src="/samples/detailing/img/car-1200.jpg" width="1200" height="582" alt="The clean white coupe, side-on" loading="lazy">
+          <img class="pm pm--4" src="/samples/detailing/img/roof.jpg" width="1400" height="1037" alt="Water beading on a freshly coated red car roof" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="beads" aria-labelledby="bd-h">
+    <img class="beads__img" src="/samples/detailing/img/roof.jpg" width="1400" height="1037" alt="" loading="lazy">
+    <div class="wrap beads__copy">
+      <h2 id="bd-h" class="beads__title"><span>Water just</span> <span>rolls off.</span></h2>
+      <p>A ceramic coating keeps paint slick for years, not weeks. Rain beads up and takes the dirt with it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="area" aria-labelledby="ar-h">
+    <div class="wrap area">
+      <div>
+        <h2 id="ar-h" class="reveal-title">We come <em>to you</em></h2>
+        <p class="lede">Home, office or apartment garage, anywhere in Riverside and the towns around it. All we need is room to open the doors.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>Days</dt><dd>Monday to Saturday</dd></div>
+        <div><dt>Hours</dt><dd>7 am to 6 pm</dd></div>
+        <div><dt>Call or text</dt><dd><a href="tel:+15550100177">(555) 010-0177</a></dd></div>
+        <div><dt>Travel</dt><dd>Free within 15 miles</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section book" id="book" aria-labelledby="bk-h">
+    <div class="wrap book__grid">
+      <div>
+        <h2 id="bk-h" class="reveal-title">Book a <em>detail</em></h2>
+        <p class="lede">Pick a package and a day. We confirm by text within a few hours.</p>
+      </div>
+      <form class="form" id="form" action="mailto:hello@mirrorcoat.example" method="post" enctype="text/plain" novalidate>
+        <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" type="text" autocomplete="name" required><p class="err" hidden>Write your name.</p></div>
+        <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required><p class="err" hidden>Write a phone number we can text.</p></div>
+        <div class="field"><label for="f-pack">Package</label><select id="f-pack" name="package"><option>Refresh</option><option selected>Correct</option><option>Coat</option></select></div>
+        <div class="field"><label for="f-day">Preferred day</label><input id="f-day" name="day" type="text" autocomplete="off" required><p class="err" hidden>Write the day that suits you.</p></div>
+        <div class="field field--wide"><label for="f-where">Where is the car?</label><input id="f-where" name="where" type="text" autocomplete="street-address" required><p class="err" hidden>Write where we'll find the car.</p></div>
+        <button class="btn btn--wide" type="submit">Request a booking</button>
+        <p class="form__status" role="status" id="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p class="footer__word" aria-hidden="true">Mirrorcoat</p>
+    <div class="footer__row">
+      <span>Mobile detailing in Riverside &middot; <a href="tel:+15550100177">(555) 010-0177</a></span>
+      <span>Sample design by <a href="https://krwebwork.com/">KRWebWorks</a>. Mirrorcoat is a fictional business.</span>
+      <a href="/samples/detailing/credits">Photographs via Wikimedia Commons</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script src="/samples/detailing/app.js"></script>
+</body>
+</html>
